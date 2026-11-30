@@ -31,15 +31,14 @@ function computeSobelMagnitude(data: Uint8ClampedArray, w: number, h: number): F
   return mag;
 }
 
-/** Rasterizes normalized 0..1 polygon points into a Uint8ClampedArray mask (0..255) */
-export function rasterizePolygonMask(
+function fillPolygonValue(
   polygon: Point2D[],
   w: number,
-  h: number
-): Uint8ClampedArray {
-  const mask = new Uint8ClampedArray(w * h);
-  if (polygon.length < 3) return mask;
-
+  h: number,
+  mask: Uint8ClampedArray,
+  val: number
+) {
+  if (polygon.length < 3) return;
   const pts = polygon.map((p) => ({ x: p.x * w, y: p.y * h }));
   const ys = pts.map((p) => p.y);
   const minY = Math.max(0, Math.floor(Math.min(...ys)));
@@ -63,11 +62,62 @@ export function rasterizePolygonMask(
       const xEnd = Math.min(w - 1, Math.floor(intersections[k + 1]));
       const rowOff = y * w;
       for (let x = xStart; x <= xEnd; x++) {
-        mask[rowOff + x] = 255;
+        mask[rowOff + x] = val;
       }
     }
   }
-  return mask;
+}
+
+/**
+ * Rasterizes normalized 0..1 polygon points into a Uint8ClampedArray mask (0..255),
+ * subtracts optional furniture/fixture hole polygons, and applies gentle edge feathering.
+ */
+export function rasterizePolygonMask(
+  polygon: Point2D[],
+  w: number,
+  h: number,
+  excludePolygons?: Point2D[][],
+  feather = true
+): Uint8ClampedArray {
+  const mask = new Uint8ClampedArray(w * h);
+  fillPolygonValue(polygon, w, h, mask, 255);
+
+  if (excludePolygons && excludePolygons.length > 0) {
+    for (const hole of excludePolygons) {
+      fillPolygonValue(hole, w, h, mask, 0);
+    }
+  }
+
+  if (!feather || w < 16 || h < 16) return mask;
+
+  // Apply gentle 1px boundary feathering ONLY at mask edges so interior stays opaque (255)
+  const out = new Uint8ClampedArray(mask);
+  for (let y = 1; y < h - 1; y++) {
+    const r = y * w;
+    for (let x = 1; x < w - 1; x++) {
+      const idx = r + x;
+      const n0 = mask[idx - 1];
+      const n1 = mask[idx + 1];
+      const n2 = mask[idx - w];
+      const n3 = mask[idx + w];
+      if (n0 !== mask[idx] || n1 !== mask[idx] || n2 !== mask[idx] || n3 !== mask[idx]) {
+        const avg = Math.round(
+          (mask[idx] * 2 +
+            n0 +
+            n1 +
+            n2 +
+            n3 +
+            mask[idx - w - 1] +
+            mask[idx - w + 1] +
+            mask[idx + w - 1] +
+            mask[idx + w + 1]) /
+            10
+        );
+        out[idx] = avg;
+      }
+    }
+  }
+  return out;
 }
 
 /** Computes a bounding quad around active mask pixels for perspective projection */

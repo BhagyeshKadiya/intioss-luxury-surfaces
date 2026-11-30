@@ -132,9 +132,120 @@ export function createPatternCanvas(
 }
 
 /**
- * Solves projective / bilinear UV subdivision onto a 4-point architectural perspective quad.
- * Subdivides the quad into a 16x16 textured triangle grid to render accurate perspective convergence
- * on floors, ceilings, kitchen islands, and tilted tables.
+ * Computes closed-form inverse projective homography matrix mapping normalized destination (x, y in 0..1)
+ * back into continuous texture coordinates (u, v) for exact foreshortening and perspective convergence.
+ */
+function computeInverseHomography(quad: PerspectiveQuad): [
+  number, number, number,
+  number, number, number,
+  number, number, number
+] {
+  const [p0, p1, p2, p3] = quad;
+  const x0 = p0.x, y0 = p0.y;
+  const x1 = p1.x, y1 = p1.y;
+  const x2 = p2.x, y2 = p2.y;
+  const x3 = p3.x, y3 = p3.y;
+
+  const dx1 = x1 - x2;
+  const dx2 = x3 - x2;
+  const sx = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2;
+  const dy2 = y3 - y2;
+  const sy = y0 - y1 + y2 - y3;
+
+  const denom = dx1 * dy2 - dx2 * dy1;
+  let g = 0;
+  let h = 0;
+  if (Math.abs(denom) > 1e-8) {
+    g = (sx * dy2 - sy * dx2) / denom;
+    h = (dx1 * sy - dy1 * sx) / denom;
+  }
+
+  const a = x1 - x0 + g * x1;
+  const b = x3 - x0 + h * x3;
+  const c = x0;
+  const d = y1 - y0 + g * y1;
+  const e = y3 - y0 + h * y3;
+  const f = y0;
+
+  // Exact adjugate inverse H^{-1}
+  return [
+    e - f * h, c * h - b, b * f - c * e,
+    f * g - d, a - c * g, c * d - a * f,
+    d * h - e * g, b * g - a * h, a * e - b * d,
+  ];
+}
+
+/**
+ * Renders true projective-foreshortened perspective stone directly onto pixels (only evaluated where mask > 0).
+ * Seamlessly wraps pattern tiles and uses bilinear filtering so floors & facades align smoothly with zero black corners.
+ */
+export function warpPerspectivePixels(
+  srcCanvas: HTMLCanvasElement,
+  quad: PerspectiveQuad,
+  dstW: number,
+  dstH: number,
+  mask?: Uint8ClampedArray
+): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(dstW * dstH * 4);
+  const sw = srcCanvas.width;
+  const sh = srcCanvas.height;
+  const sctx = srcCanvas.getContext("2d");
+  if (!sctx || sw === 0 || sh === 0) return out;
+
+  const srcData = sctx.getImageData(0, 0, sw, sh).data;
+  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = computeInverseHomography(quad);
+
+  for (let py = 0; py < dstH; py++) {
+    const ny = (py + 0.5) / dstH;
+    const rowBase = py * dstW;
+    for (let px = 0; px < dstW; px++) {
+      const mIdx = rowBase + px;
+      if (mask && mask[mIdx] === 0) continue;
+
+      const nx = (px + 0.5) / dstW;
+      const wHom = m6 * nx + m7 * ny + m8;
+      if (Math.abs(wHom) < 1e-5) continue;
+
+      const uRaw = (m0 * nx + m1 * ny + m2) / wHom;
+      const vRaw = (m3 * nx + m4 * ny + m5) / wHom;
+
+      // Seamless tile repeat wrap across unbounded floors/facades
+      const u = ((uRaw % 1) + 1) % 1;
+      const v = ((vRaw % 1) + 1) % 1;
+
+      const fx = u * (sw - 1);
+      const fy = v * (sh - 1);
+      const x0 = Math.floor(fx);
+      const y0 = Math.floor(fy);
+      const x1 = x0 + 1 < sw ? x0 + 1 : 0;
+      const y1 = y0 + 1 < sh ? y0 + 1 : 0;
+      const wx = fx - x0;
+      const wy = fy - y0;
+
+      const i00 = (y0 * sw + x0) * 4;
+      const i10 = (y0 * sw + x1) * 4;
+      const i01 = (y1 * sw + x0) * 4;
+      const i11 = (y1 * sw + x1) * 4;
+
+      const w00 = (1 - wx) * (1 - wy);
+      const w10 = wx * (1 - wy);
+      const w01 = (1 - wx) * wy;
+      const w11 = wx * wy;
+
+      const oIdx = mIdx * 4;
+      out[oIdx] = Math.round(srcData[i00] * w00 + srcData[i10] * w10 + srcData[i01] * w01 + srcData[i11] * w11);
+      out[oIdx + 1] = Math.round(srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11);
+      out[oIdx + 2] = Math.round(srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11);
+      out[oIdx + 3] = 255;
+    }
+  }
+
+  return out;
+}
+
+/**
+ * Legacy canvas-context wrapper for drawing perspective-warped stone quad into any 2D context.
  */
 export function drawPerspectiveQuad(
   srcCanvas: HTMLCanvasElement,
@@ -143,101 +254,10 @@ export function drawPerspectiveQuad(
   dstW: number,
   dstH: number
 ): void {
-  const [tl, tr, br, bl] = quad.map((p) => ({ x: p.x * dstW, y: p.y * dstH }));
-  const N = 16;
-  const sw = srcCanvas.width;
-  const sh = srcCanvas.height;
-
-  const lerpPt = (u: number, v: number): Point2D => {
-    const topX = tl.x + (tr.x - tl.x) * u;
-    const topY = tl.y + (tr.y - tl.y) * u;
-    const botX = bl.x + (br.x - bl.x) * u;
-    const botY = bl.y + (br.y - bl.y) * u;
-    return {
-      x: topX + (botX - topX) * v,
-      y: topY + (botY - topY) * v,
-    };
-  };
-
-  const drawTexturedTri = (
-    p0: Point2D,
-    p1: Point2D,
-    p2: Point2D,
-    uv0: Point2D,
-    uv1: Point2D,
-    uv2: Point2D
-  ) => {
-    dstCtx.save();
-    dstCtx.beginPath();
-    dstCtx.moveTo(p0.x, p0.y);
-    dstCtx.lineTo(p1.x, p1.y);
-    dstCtx.lineTo(p2.x, p2.y);
-    dstCtx.closePath();
-    dstCtx.clip();
-
-    const u0 = uv0.x * sw;
-    const v0 = uv0.y * sh;
-    const u1 = uv1.x * sw;
-    const v1 = uv1.y * sh;
-    const u2 = uv2.x * sw;
-    const v2 = uv2.y * sh;
-
-    const denom = u0 * (v2 - v1) - u1 * v2 + u2 * v1 + (u1 - u2) * v0;
-    if (Math.abs(denom) < 1e-6) {
-      dstCtx.restore();
-      return;
-    }
-
-    const a = (p0.x * (v2 - v1) - p1.x * v2 + p2.x * v1 + (p1.x - p2.x) * v0) / denom;
-    const b = (p0.y * (v2 - v1) - p1.y * v2 + p2.y * v1 + (p1.y - p2.y) * v0) / denom;
-    const c = (p0.x * (u1 - u2) + p1.x * u2 - p2.x * u1 + (p2.x - p1.x) * u0) / denom;
-    const d = (p0.y * (u1 - u2) + p1.y * u2 - p2.y * u1 + (p2.y - p1.y) * u0) / denom;
-    const e =
-      (p0.x * (u2 * v1 - u1 * v2) + p1.x * (u0 * v2 - u2 * v0) + p2.x * (u1 * v0 - u0 * v1)) /
-      denom;
-    const f =
-      (p0.y * (u2 * v1 - u1 * v2) + p1.y * (u0 * v2 - u2 * v0) + p2.y * (u1 * v0 - u0 * v1)) /
-      denom;
-
-    dstCtx.transform(a, b, c, d, e, f);
-    dstCtx.drawImage(srcCanvas, 0, 0);
-    dstCtx.restore();
-  };
-
-  // Pre-fill destination with tiled stone pattern so wide architectural polygon wings outside the core perspective quad never turn black
-  const bgPat = dstCtx.createPattern(srcCanvas, "repeat");
-  if (bgPat) {
-    dstCtx.save();
-    dstCtx.fillStyle = bgPat;
-    dstCtx.fillRect(0, 0, dstW, dstH);
-    dstCtx.restore();
-  }
-
-  for (let iy = -2; iy < N + 2; iy++) {
-    const v0 = iy / N;
-    const v1 = (iy + 1) / N;
-    const wv0 = ((v0 % 1) + 1) % 1;
-    const wv1 = ((v1 % 1) + 1) % 1;
-    for (let ix = -4; ix < N + 4; ix++) {
-      const u0 = ix / N;
-      const u1 = (ix + 1) / N;
-      const wu0 = ((u0 % 1) + 1) % 1;
-      const wu1 = ((u1 % 1) + 1) % 1;
-
-      const p00 = lerpPt(u0, v0);
-      const p10 = lerpPt(u1, v0);
-      const p11 = lerpPt(u1, v1);
-      const p01 = lerpPt(u0, v1);
-
-      const suv0 = { x: wu0, y: wv0 };
-      const suv1 = { x: wu1 > wu0 ? wu1 : 1, y: wv0 };
-      const suv2 = { x: wu1 > wu0 ? wu1 : 1, y: wv1 > wv0 ? wv1 : 1 };
-      const suv3 = { x: wu0, y: wv1 > wv0 ? wv1 : 1 };
-
-      drawTexturedTri(p00, p10, p11, suv0, suv1, suv2);
-      drawTexturedTri(p00, p11, p01, suv0, suv2, suv3);
-    }
-  }
+  const pixels = warpPerspectivePixels(srcCanvas, quad, dstW, dstH);
+  const imgData = dstCtx.createImageData(dstW, dstH);
+  imgData.data.set(pixels);
+  dstCtx.putImageData(imgData, 0, 0);
 }
 
 /**

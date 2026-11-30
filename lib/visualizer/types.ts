@@ -155,6 +155,7 @@ export interface VisualizerSurface {
   surfaceType: SurfaceType;
   application: VisualizerApplicationType;
   polygon: Point2D[];
+  excludePolygons?: Point2D[][];
   quad: PerspectiveQuad;
   /** Optional raw raster mask (width x height Uint8Clamped values 0..255) encoded in runtime memory, not inside global JSON snapshots */
   hasCustomRasterMask?: boolean;
@@ -185,6 +186,7 @@ export interface VisualizerSpace {
     surfaceType: SurfaceType;
     application: VisualizerApplicationType;
     polygon: Point2D[];
+    excludePolygons?: Point2D[][];
     quad: PerspectiveQuad;
   }>;
 }

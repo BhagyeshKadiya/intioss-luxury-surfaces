@@ -79,27 +79,72 @@ export function extractPureSlabCanvas(img: HTMLImageElement): HTMLCanvasElement 
 
     const isStockyardUrl = /-slab\.(png|jpg|jpeg|webp)$/i.test(img.src || "");
     if (roofHits >= 2 || isStockyardUrl) {
-      // Find lowest row in upper 28% still exhibiting roof dark-beam / steel-rim discontinuity
-      let detectedTopRow = 10; // ~8% minimum top margin
-      for (let y = 4; y <= 34; y++) {
-        let darkPix = 0;
-        let brightFixtures = 0;
-        for (let x = 14; x < probeW - 14; x++) {
-          const idx = (y * probeW + x) * 4;
+      // Sample multiple inner column bands to handle both head-on AND diagonally angled stockyard slabs (e.g. Thassos)
+      const colXs = [0.16, 0.28, 0.42, 0.54, 0.68, 0.80].map((f) => Math.round(probeW * f));
+
+      let detectedTopRow = 12;
+      for (const cx of colXs) {
+        for (let y = 4; y <= 38; y++) {
+          const idx = (y * probeW + cx) * 4;
           const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-          if (lum < 60) darkPix++;
-          if (lum > 240) brightFixtures++;
-        }
-        if (darkPix > 16 || brightFixtures >= 3) {
-          detectedTopRow = y + 1;
+          if (lum < 62 || lum > 240) {
+            if (y + 1 > detectedTopRow) detectedTopRow = y + 1;
+          } else if (y > 16) {
+            break;
+          }
         }
       }
 
-      // Safely inset inside stone boundaries so ceiling lamps, steel top lip, lot stickers & wood blocks are excluded
+      // Compute concrete floor reference from bottom band and scan upward per column for concrete/wood blocks/shadow gaps
+      let floorR = 0;
+      let floorG = 0;
+      let floorB = 0;
+      let floorCnt = 0;
+      for (let x = 20; x < probeW - 20; x++) {
+        const idx = (Math.round(probeH * 0.96) * probeW + x) * 4;
+        floorR += data[idx];
+        floorG += data[idx + 1];
+        floorB += data[idx + 2];
+        floorCnt++;
+      }
+      floorR /= Math.max(1, floorCnt);
+      floorG /= Math.max(1, floorCnt);
+      floorB /= Math.max(1, floorCnt);
+
+      // Scan dense columns across central 70% to catch narrow wooden A-frame blocks AND slanted bottom corners
+      let minBotRow = Math.round(probeH * 0.82);
+      for (let cx = Math.round(probeW * 0.14); cx <= Math.round(probeW * 0.84); cx += 2) {
+        let colBot = Math.round(probeH * 0.96);
+        for (let y = Math.round(probeH * 0.96); y >= Math.round(probeH * 0.68); y--) {
+          const idx = (y * probeW + cx) * 4;
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const sat = Math.max(r, g, b) - Math.min(r, g, b);
+          const diffFloor =
+            Math.abs(r - floorR) + Math.abs(g - floorG) + Math.abs(b - floorB);
+          // Catch concrete floor, brown/cool-lit wooden easel blocks, and dark under-slab shadow gap
+          const isWoodBlock = r >= g && r - b >= 8 && lum < 165;
+          const isFloorOrShadow =
+            (diffFloor < 45 && sat < 22) ||
+            (y > Math.round(probeH * 0.72) && lum < 88);
+          if (isFloorOrShadow || isWoodBlock) {
+            colBot = y;
+          } else {
+            break;
+          }
+        }
+        if (colBot < minBotRow) {
+          minBotRow = colBot;
+        }
+      }
+
+      // Safely inset inside stone boundaries so ceiling lamps, steel lip, wood easel blocks, and angled corners are removed cleanly
       const topFrac = Math.min(0.24, Math.max(0.11, (detectedTopRow + 4) / probeH));
-      const botFrac = 0.85;
-      const leftFrac = 0.095;
-      const rightFrac = 0.905;
+      const botFrac = Math.max(topFrac + 0.42, Math.min(0.815, (minBotRow - 6) / probeH));
+      const leftFrac = 0.11;
+      const rightFrac = 0.86;
 
       sx = Math.round(iw * leftFrac);
       sy = Math.round(ih * topFrac);

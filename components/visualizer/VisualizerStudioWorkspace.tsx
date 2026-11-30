@@ -62,7 +62,7 @@ import {
 import {
   compositeSurfacePixels,
   createPatternCanvas,
-  drawPerspectiveQuad,
+  warpPerspectivePixels,
 } from "@/lib/visualizer/cv/rendering";
 import { createBookmatchTileCanvas } from "@/lib/visualizer/cv/bookmatch";
 import { exportVisualizerProjectPdf } from "@/lib/visualizer/pdfExport";
@@ -155,21 +155,25 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
       findCatalogStoneBySlug("patagonia") ||
       catalog[0];
 
-    const surfaces: VisualizerSurface[] = chosenSpace.predefinedSurfaces.map((ps, idx) => ({
-      id: ps.id,
-      label: ps.label,
-      surfaceType: ps.surfaceType,
-      application: initialApplication || ps.application,
-      polygon: ps.polygon,
-      quad: ps.quad,
-      stoneSlug: idx === 0 ? defaultStone.slug : null,
-      visible: true,
-      bookmatch: createDefaultBookmatchConfig(defaultStone),
-      layout: createDefaultLayoutConfig(defaultStone),
-      finish: createDefaultFinishConfig(defaultStone),
-      detectedBy: "predefined",
-      confidence: 0.96,
-    }));
+    const surfaces: VisualizerSurface[] = chosenSpace.predefinedSurfaces.map((ps, idx) => {
+      const app = initialApplication || ps.application;
+      return {
+        id: ps.id,
+        label: ps.label,
+        surfaceType: ps.surfaceType,
+        application: app,
+        polygon: ps.polygon,
+        excludePolygons: ps.excludePolygons,
+        quad: ps.quad,
+        stoneSlug: idx === 0 ? defaultStone.slug : null,
+        visible: true,
+        bookmatch: createDefaultBookmatchConfig(defaultStone),
+        layout: createDefaultLayoutConfig(defaultStone, app),
+        finish: createDefaultFinishConfig(defaultStone),
+        detectedBy: "predefined",
+        confidence: 0.96,
+      };
+    });
 
     return {
       id: projectId === "new" ? `proj-${Date.now()}` : projectId,
@@ -349,7 +353,10 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         // Ensure every predefined surface has a crisp raster mask initialized
         project.surfaces.forEach((surf) => {
           if (!masksRef.current.has(surf.id) && surf.polygon.length >= 3) {
-            masksRef.current.set(surf.id, rasterizePolygonMask(surf.polygon, w, h));
+            masksRef.current.set(
+              surf.id,
+              rasterizePolygonMask(surf.polygon, w, h, surf.excludePolygons)
+            );
           }
         });
 
@@ -387,12 +394,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
 
       const outData = new ImageData(new Uint8ClampedArray(origData.data), w, h);
 
-      // Scratch canvas for perspective-warped stone projection
-      const warpCanvas = document.createElement("canvas");
-      warpCanvas.width = w;
-      warpCanvas.height = h;
-      const warpCtx = warpCanvas.getContext("2d");
-
       try {
         for (const surf of surfacesToRender) {
           if (!surf.visible || !surf.stoneSlug) continue;
@@ -400,7 +401,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           // Resolve mask
           let mask = masksRef.current.get(surf.id);
           if (!mask && surf.polygon.length >= 3) {
-            mask = rasterizePolygonMask(surf.polygon, w, h);
+            mask = rasterizePolygonMask(surf.polygon, w, h, surf.excludePolygons);
             masksRef.current.set(surf.id, mask);
           }
           if (!mask) continue;
@@ -423,20 +424,16 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           }
 
           const patternTile = createPatternCanvas(stoneImg, surf, 768);
-          if (warpCtx) {
-            warpCtx.clearRect(0, 0, w, h);
-            drawPerspectiveQuad(patternTile, warpCtx, surf.quad, w, h);
-            const warpedPixels = warpCtx.getImageData(0, 0, w, h).data;
-            compositeSurfacePixels(
-              outData.data,
-              warpedPixels,
-              mask,
-              w,
-              h,
-              surf.finish,
-              outData.data
-            );
-          }
+          const warpedPixels = warpPerspectivePixels(patternTile, surf.quad, w, h, mask);
+          compositeSurfacePixels(
+            outData.data,
+            warpedPixels,
+            mask,
+            w,
+            h,
+            surf.finish,
+            outData.data
+          );
         }
 
         if (seq !== renderSeqRef.current) return;
@@ -637,11 +634,12 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
       surfaceType: ps.surfaceType,
       application: ps.application,
       polygon: ps.polygon,
+      excludePolygons: ps.excludePolygons,
       quad: ps.quad,
       stoneSlug: idx === 0 ? currentStone.slug : null,
       visible: true,
       bookmatch: createDefaultBookmatchConfig(currentStone),
-      layout: createDefaultLayoutConfig(currentStone),
+      layout: createDefaultLayoutConfig(currentStone, ps.application),
       finish: createDefaultFinishConfig(currentStone),
       detectedBy: "predefined",
       confidence: 0.96,
@@ -1415,7 +1413,8 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                       rasterizePolygonMask(
                         activeSurface.polygon,
                         maskDimsRef.current.width,
-                        maskDimsRef.current.height
+                        maskDimsRef.current.height,
+                        activeSurface.excludePolygons
                       )
                     );
                   } else {
@@ -1886,7 +1885,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               commitSurfaces((prev) =>
                 prev.map((s) =>
                   s.id === activeSurface.id
-                    ? { ...s, layout: createDefaultLayoutConfig(activeStone) }
+                    ? { ...s, layout: createDefaultLayoutConfig(activeStone, activeSurface.application) }
                     : s
                 )
               )

@@ -129,16 +129,25 @@ export function createDefaultBookmatchConfig(stone?: CatalogStoneExtended): Book
   };
 }
 
-export function createDefaultLayoutConfig(stone?: CatalogStoneExtended): LayoutConfig {
+export function createDefaultLayoutConfig(
+  stone?: CatalogStoneExtended,
+  application?: VisualizerApplicationType
+): LayoutConfig {
+  const isFloorOrFacade =
+    application === "Flooring" ||
+    application === "Exterior Flooring" ||
+    application === "Facade" ||
+    application === "Wall Cladding — Exterior";
+
   return {
-    pattern: "full-slab",
+    pattern: isFloorOrFacade ? "large-format" : "full-slab",
     rotationDeg: 0,
-    scale: 1,
+    scale: isFloorOrFacade ? 0.9 : 1,
     slabWidthMm: stone?.widthMm || 3020,
     slabHeightMm: stone?.heightMm || 1950,
     offsetX: 0,
     offsetY: 0,
-    jointWidthMm: 2,
+    jointWidthMm: isFloorOrFacade ? 1.5 : 2,
     jointColor: "#D6CEC2",
   };
 }
