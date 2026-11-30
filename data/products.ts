@@ -1530,5 +1530,89 @@ export const PRODUCTS: StoneProduct[] = [
     ],
     pairsWithSlugs: ["vatican-grey", "patagonia", "golden-sky"],
   },
+  {
+    id: "p-rhine-green",
+    slug: "rhine-green",
+    name: "Rhine Green",
+    category: "Natural Stones",
+    subCategory: "Quartzite",
+    colorFamily: "Multi",
+    origin: "Exotic Quarry",
+    finishes: ["Polished", "Honed", "Leathered"],
+    applications: [
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Table Top",
+      "Kitchen Countertop",
+    ],
+    thicknesses: ["20mm"],
+    veining: "Bookmatch-ready",
+    priceTier: "tier_3",
+    availability: "Available on request",
+    primaryImage: "/images/stones/rhine-green/rhine-green-slab.png",
+    veinCloseUpImage: "/images/stones/rhine-green/rhine-green-cladding-interior.png",
+    galleryImages: [
+      "/images/stones/rhine-green/rhine-green-slab.png",
+      "/images/stones/rhine-green/rhine-green-kitchen-countertop.png",
+      "/images/stones/rhine-green/rhine-green-bathroom.png",
+      "/images/stones/rhine-green/rhine-green-table-top.png",
+      "/images/stones/rhine-green/rhine-green-cladding-interior.png",
+    ],
+    description:
+      "Rhine Green Quartzite is a dramatic multicolor metamorphic stone where glacial sea-green and deep river-teal quartz fields meet bold rust-copper, burnt-sienna, and crisp white crystalline veins. Supplied in monumental 137\" x 78\" (348 x 198 cm) 20mm bookmatch-ready slabs, it brings bespoke jewel-box depth to luxury architecture while delivering true quartzite endurance—Mohs 7 hardness, acid resistance, and <0.2% water absorption—for walnut butler's pantry kitchen countertops, spa bathroom tub plinths, bookmatched bronze-trimmed elevator lobbies, and bespoke brass foyer console or dining table tops.",
+    bestSuitedFor: [
+      "Walnut Kitchen Countertops, Butler's Pantries & Cocktail Bars",
+      "Bookmatched Elevator Lobbies, Bronze-Trimmed Foyers & Feature Walls",
+      "Luxury Spa Bathroom Plinths, Tub Surrounds & Continuous Wet Floors",
+      "Bespoke Brass-Framed Console Tables, Dining Tops & Accent Furniture",
+    ],
+    specs: {
+      countryOfOrigin: "Exotic Quarry",
+      density: "~2,655 kg/m³ (Mohs 7.0 · <0.2% Water Absorption)",
+      dimensions: "137\" x 78\" (348 x 198 cm) · 20mm Thickness",
+      quarryLocation: "Exotic Quartzite Quarry · Bookmatch Lot HX-23332",
+      recommendedCare:
+        "True metamorphic quartzite (Mohs 7) resistant to everyday kitchen acids, espresso, and heat up to 260°C. Wipe daily with warm water and pH-neutral stone cleaner; apply a penetrating fluoropolymer sealer periodically.",
+    },
+    faqs: [
+      {
+        question: "What makes Rhine Green Quartzite superior to green marble for kitchens and bars?",
+        shortAnswer: "Rhine Green rates Mohs 7 hardness, resisting lemon, coffee, and 260°C heat—unlike softer calcitic green marbles.",
+        answer:
+          "Traditional green marbles are softer calcitic or serpentine stones (Mohs 3–4) that can etch or scratch in busy kitchens and bars. Rhine Green is a true metamorphic quartzite scoring 7 on the Mohs scale, resisting acid etching, cutlery marks, and cookware heat up to 260°C.",
+      },
+      {
+        question: "What are the exact slab dimensions and thickness of Rhine Green (Lot HX-23332)?",
+        shortAnswer: "Monumental jumbo slabs measure 137\" x 78\" (348 x 198 cm) at a calibrated 20mm thickness.",
+        answer:
+          "Lot HX-23332 Rhine Green slabs measure 137 inches in length by 78 inches in height (348 cm × 198 cm) at a calibrated 20mm thickness—offering nearly 11.5 feet of continuous span for oversized kitchen counters, executive tables, and full-height lobby walls.",
+      },
+      {
+        question: "Can Rhine Green slabs be bookmatched for elevator lobbies and feature walls?",
+        shortAnswer: "Yes. Sequential slabs from Lot HX-23332 are precision-sequenced for bookmatched lobby and foyer cladding.",
+        answer:
+          "Sequential slabs of Rhine Green are diamond-sawn and polished in sequence so the diagonal teal quartz bands and copper-oxide veins mirror seamlessly across luxury elevator lobbies, hotel corridors, and residential feature walls.",
+      },
+      {
+        question: "Is Rhine Green Quartzite suitable for wet spa bathrooms and freestanding tub plinths?",
+        shortAnswer: "Yes. With <0.2% water absorption (ASTM C97), it excels on tub plinths, wet floors, and steam rooms.",
+        answer:
+          "With ASTM C97 water absorption below 0.2%, Rhine Green Quartzite resists continuous bathroom humidity, freestanding tub splashes, and soap residue without staining. Honed or leathered finishes are available for wet floor slip resistance.",
+      },
+      {
+        question: "Which cabinetry and metal finishes pair best with Rhine Green Quartzite?",
+        shortAnswer: "American walnut, brushed bronze, unlacquered brass, copper sinks, and warm travertine.",
+        answer:
+          "Rhine Green's cool sea-green base and warm copper-rust veining pair effortlessly with dark American walnut joinery, brushed bronze lift trims, copper undermount sinks, and warm brass hardware.",
+      },
+      {
+        question: "Where can architects and homeowners inspect Rhine Green slabs in India?",
+        shortAnswer: "Inspect full 137\" x 78\" slabs at INTIOSS stockyards in Kishangarh, Mumbai, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, and Surat.",
+        answer:
+          "Full-size 137\" x 78\" Rhine Green Quartzite slabs (Lot HX-23332) are available for private inspection across INTIOSS experience centers in Kishangarh, Mumbai, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, and Surat with pan-India 48-hour dispatch.",
+      },
+    ],
+    pairsWithSlugs: ["tiffany-green", "vatican-grey", "patagonia"],
+  },
 ];
 
