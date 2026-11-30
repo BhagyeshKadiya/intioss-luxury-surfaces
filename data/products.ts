@@ -1446,5 +1446,89 @@ export const PRODUCTS: StoneProduct[] = [
     ],
     pairsWithSlugs: ["patagonia", "tiffany-green", "light-grey-quartzite"],
   },
+  {
+    id: "p-sky-mirror",
+    slug: "sky-mirror",
+    name: "Sky Mirror",
+    category: "Natural Stones",
+    subCategory: "Quartzite",
+    colorFamily: "Multi",
+    origin: "Exotic Quarry",
+    finishes: ["Polished", "Honed", "Leathered"],
+    applications: [
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Table Top",
+      "Kitchen Countertop",
+    ],
+    thicknesses: ["20mm"],
+    veining: "Bookmatch-ready",
+    priceTier: "tier_3",
+    availability: "Available on request",
+    primaryImage: "/images/stones/sky-mirror/sky-mirror-slab.png",
+    veinCloseUpImage: "/images/stones/sky-mirror/sky-mirror-cladding-interior.png",
+    galleryImages: [
+      "/images/stones/sky-mirror/sky-mirror-slab.png",
+      "/images/stones/sky-mirror/sky-mirror-kitchen-countertop.png",
+      "/images/stones/sky-mirror/sky-mirror-bathroom.png",
+      "/images/stones/sky-mirror/sky-mirror-table-top.png",
+      "/images/stones/sky-mirror/sky-mirror-cladding-interior.png",
+    ],
+    description:
+      "Sky Mirror Quartzite is a poetic, horizon-layered multicolor natural stone evoking twilight skies—flowing across dusty terracotta-rose, twilight slate-blue, warm ivory-sand, and fine indigo-dendritic mineral veins. Milled in jumbo 123\" x 79\" (312 x 201 cm) 20mm bookmatch-ready slabs, it transforms architectural interiors into serene natural landscapes while delivering Mohs 7 quartzite hardness, acid resistance, and <0.2% water absorption for sunlit kitchen countertops, bookmatched bathroom vanity walls, linear fireplace feature walls, and executive boardroom or dining table tops.",
+    bestSuitedFor: [
+      "Sunlit Kitchen Countertops & Garden-View Culinary Runs",
+      "Linear Fireplace Feature Walls & Living Room Interior Cladding",
+      "Bookmatched Dual-Vanity Bathroom Walls & Spa Sanctuaries",
+      "Executive Boardroom Tables, Dining Tops & Sculptural Furniture",
+    ],
+    specs: {
+      countryOfOrigin: "Exotic Quarry",
+      density: "~2,645 kg/m³ (Mohs 7.0 · <0.2% Water Absorption)",
+      dimensions: "123\" x 79\" (312 x 201 cm) · 20mm Thickness",
+      quarryLocation: "Exotic Quartzite Quarry · Bookmatch Lot HX-24575",
+      recommendedCare:
+        "Genuine metamorphic quartzite (Mohs 7) impervious to everyday kitchen acids, coffee, and heat up to 260°C. Clean daily with warm water and pH-neutral stone cleaner; apply a penetrating fluoropolymer sealer periodically.",
+    },
+    faqs: [
+      {
+        question: "What makes Sky Mirror Quartzite unique among multicolor natural stones?",
+        shortAnswer: "Sky Mirror features painterly horizon strata in dusty rose, slate-blue, and ivory with Mohs 7 quartzite durability.",
+        answer:
+          "Sky Mirror Quartzite displays natural sedimentary-style horizon bands—blending warm terracotta-rose, muted twilight blue, and creamy ivory quartz traced by delicate indigo veining. Unlike delicate onyx or calcitic marble, it scores Mohs 7 on the hardness scale and resists acid etching, scratches, and heat up to 260°C.",
+      },
+      {
+        question: "What are the exact slab dimensions and thickness of Sky Mirror (Lot HX-24575)?",
+        shortAnswer: "Jumbo slabs measure 123\" x 79\" (312 x 201 cm) at a calibrated 20mm thickness.",
+        answer:
+          "Lot HX-24575 Sky Mirror slabs measure 123 inches in length by 79 inches in height (312 cm × 201 cm) at a calibrated 20mm thickness—ideal for long seamless kitchen countertops, executive conference tables, and floor-to-ceiling fireplace cladding.",
+      },
+      {
+        question: "Can Sky Mirror slabs be bookmatched for bathrooms and fireplace walls?",
+        shortAnswer: "Yes. Sequential slabs from Lot HX-24575 are bookmatch-ready for mirror-symmetrical horizon walls.",
+        answer:
+          "Sequential slabs of Sky Mirror are diamond-cut and polished in sequence so the horizontal rose-and-slate strata align symmetrically across dual-vanity bathroom walls and statement fireplace surrounds.",
+      },
+      {
+        question: "Is Sky Mirror Quartzite suitable for active kitchen countertops and wet bathrooms?",
+        shortAnswer: "Yes. With Mohs 7 hardness and <0.2% water absorption (ASTM C97), it excels in kitchens and wet bathrooms.",
+        answer:
+          "With ASTM C97 water absorption below 0.2% and Mohs 7 scratch resistance, Sky Mirror Quartzite handles lemon juice, spices, hot cookware, and humid steam bathrooms effortlessly without etching or water staining.",
+      },
+      {
+        question: "Which cabinetry and metal finishes pair best with Sky Mirror Quartzite?",
+        shortAnswer: "Cream or warm greige cabinetry, unlacquered brushed brass, bronze pedestals, and natural oak.",
+        answer:
+          "Sky Mirror's muted rose, slate-blue, and sand tones harmonize naturally with cream shaker cabinetry, warm taupe vanities, brushed brass faucets, and sculpted bronze or walnut table bases.",
+      },
+      {
+        question: "Where can architects and homeowners inspect Sky Mirror slabs in India?",
+        shortAnswer: "Inspect full 123\" x 79\" slabs at INTIOSS stockyards in Kishangarh, Mumbai, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, and Surat.",
+        answer:
+          "Full-size 123\" x 79\" Sky Mirror Quartzite slabs (Lot HX-24575) are available for private inspection across INTIOSS experience centers in Kishangarh, Mumbai, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, and Surat with pan-India 48-hour dispatch.",
+      },
+    ],
+    pairsWithSlugs: ["vatican-grey", "patagonia", "golden-sky"],
+  },
 ];
 
