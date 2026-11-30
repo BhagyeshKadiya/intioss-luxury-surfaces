@@ -1614,5 +1614,89 @@ export const PRODUCTS: StoneProduct[] = [
     ],
     pairsWithSlugs: ["tiffany-green", "vatican-grey", "patagonia"],
   },
+  {
+    id: "p-ocean-waves",
+    slug: "ocean-waves",
+    name: "Ocean Waves",
+    category: "Natural Stones",
+    subCategory: "Quartzite",
+    colorFamily: "Multi",
+    origin: "Exotic Quarry",
+    finishes: ["Polished", "Honed", "Leathered"],
+    applications: [
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Table Top",
+      "Kitchen Countertop",
+    ],
+    thicknesses: ["20mm"],
+    veining: "Veined",
+    priceTier: "tier_3",
+    availability: "Available on request",
+    primaryImage: "/images/stones/ocean-waves/ocean-waves-slab.png",
+    veinCloseUpImage: "/images/stones/ocean-waves/ocean-waves-cladding-interior.png",
+    galleryImages: [
+      "/images/stones/ocean-waves/ocean-waves-slab.png",
+      "/images/stones/ocean-waves/ocean-waves-kitchen-countertop.png",
+      "/images/stones/ocean-waves/ocean-waves-bathroom.png",
+      "/images/stones/ocean-waves/ocean-waves-table-top.png",
+      "/images/stones/ocean-waves/ocean-waves-cladding-interior.png",
+    ],
+    description:
+      "Ocean Waves Quartzite is an expressive multicolor natural stone characterized by sweeping diagonal tidal bands of seafoam sage-green, deep charcoal-obsidian, and warm sandstone-blush quartz. Cut in monumental 137\" x 83\" (348 x 211 cm) 20mm slabs, it delivers fluid, organic architectural movement alongside true metamorphic quartzite performance—Mohs 7 hardness, acid resistance, and <0.2% water absorption—tailored for mitered waterfall kitchen islands, sculpted monolithic powder room basins, cove-lit master bedroom feature walls, and executive walnut-and-stone study desks.",
+    bestSuitedFor: [
+      "Mitered Waterfall Kitchen Islands & Matte Charcoal Culinary Spaces",
+      "Cove-Lit Master Bedroom Headboard Walls & Living Feature Cladding",
+      "Monolithic Powder Room Pedestal Basins & Luxury Spa Bathrooms",
+      "Executive Study Desks, Architectural Dining Tables & Bespoke Tops",
+    ],
+    specs: {
+      countryOfOrigin: "Exotic Quarry",
+      density: "~2,650 kg/m³ (Mohs 7.0 · <0.2% Water Absorption)",
+      dimensions: "137\" x 83\" (348 x 211 cm) · 20mm Thickness",
+      quarryLocation: "Exotic Quartzite Quarry · Lot 7341",
+      recommendedCare:
+        "True metamorphic quartzite (Mohs 7) impervious to everyday kitchen acids, coffee, and heat up to 260°C. Wipe daily with warm water and pH-neutral stone cleaner; apply a penetrating fluoropolymer sealer periodically.",
+    },
+    faqs: [
+      {
+        question: "What makes Ocean Waves Quartzite ideal for mitered waterfall kitchen islands?",
+        shortAnswer: "Ocean Waves features continuous directional veining in monumental 137\" x 83\" slabs with Mohs 7 acid and heat resistance.",
+        answer:
+          "Ocean Waves Quartzite combines sweeping diagonal sage-green, charcoal, and warm sand veins that wrap seamlessly down mitered waterfall island edges. Scoring 7 on the Mohs scale, it resists etching from lemon or vinegar, knife scratches, and hot cookware up to 260°C.",
+      },
+      {
+        question: "What are the exact slab dimensions and thickness of Ocean Waves (Lot 7341)?",
+        shortAnswer: "Oversized jumbo slabs measure 137\" x 83\" (348 x 211 cm) at a calibrated 20mm thickness.",
+        answer:
+          "Lot 7341 Ocean Waves slabs measure 137 inches in length by 83 inches in height (348 cm × 211 cm) at a calibrated 20mm thickness—one of the largest quartzite formats available for joint-free kitchen islands, executive desks, and full-height bedroom accent walls.",
+      },
+      {
+        question: "Can Ocean Waves Quartzite be used for monolithic powder room basins and wet bathrooms?",
+        shortAnswer: "Yes. With <0.2% water absorption (ASTM C97), it excels in carved pedestal basins and wet bathroom walls.",
+        answer:
+          "With ASTM C97 water absorption below 0.2%, Ocean Waves Quartzite resists moisture, soap residue, and steam humidity—making it ideal for bespoke carved cylindrical pedestal sinks, vanity walls, and continuous spa bathroom surfaces.",
+      },
+      {
+        question: "How does Ocean Waves look on full-height interior wall cladding?",
+        shortAnswer: "Its sweeping linear tidal strata create a calm, continuous horizon across bedroom and lounge walls.",
+        answer:
+          "When installed across large-format wall panels with warm top-cove lighting, Ocean Waves' layered sage, charcoal, and blush mineral bands create a rhythmic, gallery-like architectural backdrop.",
+      },
+      {
+        question: "Which cabinetry, metals, and wood tones pair best with Ocean Waves Quartzite?",
+        shortAnswer: "Matte charcoal cabinetry, smoked walnut joinery, brushed brass fixtures, and cognac or espresso leather.",
+        answer:
+          "Ocean Waves bridges effortlessly with matte charcoal kitchen cabinetry, dark walnut study panelling, brushed brass lamps and faucets, and warm beige or limestone flooring.",
+      },
+      {
+        question: "Where can architects and homeowners inspect Ocean Waves slabs in India?",
+        shortAnswer: "Inspect full 137\" x 83\" slabs at INTIOSS stockyards in Kishangarh, Mumbai, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, and Surat.",
+        answer:
+          "Full-size 137\" x 83\" Ocean Waves Quartzite slabs (Lot 7341) are available for private inspection across INTIOSS experience centers in Kishangarh, Mumbai, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, and Surat with pan-India 48-hour dispatch.",
+      },
+    ],
+    pairsWithSlugs: ["rhine-green", "vatican-grey", "light-grey-quartzite"],
+  },
 ];
 
