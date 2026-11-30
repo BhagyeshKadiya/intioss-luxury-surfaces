@@ -9,6 +9,7 @@ import { ProductHouzezGallery } from "@/components/products/ProductHouzezGallery
 import { ProductTopCarousel } from "@/components/products/ProductTopCarousel";
 import { ProductAeoGeoSection } from "@/components/products/ProductAeoGeoSection";
 import { ProductUseCasesShowcase } from "@/components/products/ProductUseCasesShowcase";
+import { ProductShareDownloadActions } from "@/components/products/ProductShareDownloadActions";
 import { ArrowLeft, Layers, ShieldCheck, Check } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -337,8 +338,8 @@ export default function ProductDetailPage({
               {product.description}
             </p>
 
-            {/* Try This in Book Match Studio */}
-            <div className="mt-6 pb-6 border-b border-gold/30">
+            {/* Action Row: Book Match Studio, Download Branded PDF & Share */}
+            <div className="mt-6 pb-6 border-b border-gold/30 flex flex-wrap items-center gap-3">
               <Link
                 href={`/book-match?stone=${product.slug}`}
                 className="inline-flex items-center gap-2.5 bg-white hover:bg-maroon-deep text-maroon-deep hover:text-ivory border border-stone-300 hover:border-maroon-deep px-5 py-2.5 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-all"
@@ -346,6 +347,8 @@ export default function ProductDetailPage({
                 <Layers className="w-3.5 h-3.5 text-gold-dark" />
                 <span>Try This in Book Match Studio</span>
               </Link>
+
+              <ProductShareDownloadActions product={product} />
             </div>
 
             {/* Rich Curated Description in AEO / GEO Q&A Format (Marble Reference) */}
