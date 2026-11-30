@@ -817,8 +817,8 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
   return (
     <div
       ref={workspaceStageRef}
-      className={`min-h-screen bg-[#F8F5F0] text-[#252525] flex flex-col ${
-        isFullscreen ? "fixed inset-0 z-[95] overflow-hidden" : "pt-16 sm:pt-20"
+      className={`h-[100dvh] overflow-hidden bg-[#F8F5F0] text-[#252525] flex flex-col ${
+        isFullscreen ? "fixed inset-0 z-[95]" : "pt-16 sm:pt-20"
       }`}
     >
       {/* TOP HEADER BAR */}
@@ -1591,50 +1591,59 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                   className="max-h-[65vh] lg:max-h-[73vh] w-auto max-w-full block border border-[#DEB92D]/40 shadow-2xl cursor-pointer"
                 />
 
-                {/* Surface Indicators — Nirwana-style circular checkmarks on detected surfaces */}
-                {project.surfaces.map((s) => {
-                  const cx = (s.quad[0].x + s.quad[2].x) / 2;
-                  const cy = (s.quad[0].y + s.quad[2].y) / 2;
-                  const isSelected = s.id === activeSurface?.id;
-                  const hasStone = Boolean(s.stoneSlug);
-                  return (
-                    <button
-                      key={`indicator-${s.id}`}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveSurfaceId(s.id);
-                        if (wizardStep === "surface" || wizardStep === "result") {
-                          // Keep on current step
-                        }
-                      }}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 transition-all cursor-pointer ${
-                        isSelected
-                          ? "z-30"
-                          : "z-20"
-                      }`}
-                      style={{ left: `${cx * 100}%`, top: `${cy * 100}%` }}
-                    >
-                      {/* Circle indicator */}
-                      <div className={`flex items-center gap-1.5 px-2.5 py-1.5 backdrop-blur-sm border ${
-                        isSelected
-                          ? "bg-[#35121E]/95 text-[#DEB92D] border-[#DEB92D] shadow-xl"
-                          : hasStone
-                          ? "bg-[#DEB92D]/90 text-[#35121E] border-[#DEB92D]"
-                          : "bg-black/60 text-white/95 border-white/40 hover:border-[#DEB92D]"
-                      }`}>
-                        {hasStone ? (
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                        ) : (
-                          <MousePointerClick className="w-3.5 h-3.5" />
-                        )}
-                        <span className="text-[10px] font-montserrat uppercase tracking-wider font-semibold whitespace-nowrap hidden sm:inline">
-                          {s.label}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
+                {/* Surface Indicators — shown ONLY during surface selection stage, never on final generated image */}
+                {wizardStep === "surface" &&
+                  project.surfaces
+                    .filter((s) => {
+                      if (surfaceFilter === "walls") {
+                        return /wall|cladding|facade|fireplace|backsplash/i.test(s.surfaceType);
+                      }
+                      if (surfaceFilter === "floor") {
+                        return /floor/i.test(s.surfaceType);
+                      }
+                      return true;
+                    })
+                    .map((s) => {
+                      const rawCx = (s.quad[0].x + s.quad[2].x) / 2;
+                      const rawCy = (s.quad[0].y + s.quad[2].y) / 2;
+                      const cx = Math.max(0.12, Math.min(0.88, rawCx));
+                      const cy = Math.max(0.12, Math.min(0.88, rawCy));
+                      const isSelected = s.id === activeSurface?.id;
+                      const hasStone = Boolean(s.stoneSlug);
+                      return (
+                        <button
+                          key={`indicator-${s.id}`}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveSurfaceId(s.id);
+                          }}
+                          className={`absolute -translate-x-1/2 -translate-y-1/2 transition-all cursor-pointer ${
+                            isSelected ? "z-30" : "z-20"
+                          }`}
+                          style={{ left: `${cx * 100}%`, top: `${cy * 100}%` }}
+                        >
+                          <div
+                            className={`flex items-center gap-1.5 px-2.5 py-1.5 backdrop-blur-sm border ${
+                              isSelected
+                                ? "bg-[#35121E]/95 text-[#DEB92D] border-[#DEB92D] shadow-xl"
+                                : hasStone
+                                ? "bg-[#DEB92D]/90 text-[#35121E] border-[#DEB92D]"
+                                : "bg-black/60 text-white/95 border-white/40 hover:border-[#DEB92D]"
+                            }`}
+                          >
+                            {hasStone ? (
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            ) : (
+                              <MousePointerClick className="w-3.5 h-3.5" />
+                            )}
+                            <span className="text-[10px] font-montserrat uppercase tracking-wider font-semibold whitespace-nowrap hidden sm:inline">
+                              {s.label}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
 
                 {isRendering && (
                   <div className="absolute top-3 right-3 bg-[#35121E]/90 text-[#DEB92D] px-3 py-1 text-[10px] font-montserrat uppercase tracking-widest border border-[#DEB92D]/50">

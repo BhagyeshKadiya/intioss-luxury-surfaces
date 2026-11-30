@@ -265,3 +265,101 @@ test("Sky rejection prevents bright blue sky from being detected as an architect
   const skyWall = candidates.find((c) => /wall/i.test(c.surfaceType));
   assert.equal(skyWall, undefined, "Sky region must not be detected as a wall");
 });
+
+test("Mandatory Regression Tests A-E, G, I: deterministic material replacement, veined floor continuity, and mask isolation", () => {
+  const w = 100;
+  const h = 100;
+  const orig = new Uint8ClampedArray(w * h * 4);
+  // Top 40% sky/horizon, bottom 60% dramatic grey veined marble floor
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = (y * w + x) * 4;
+      if (y < 40) {
+        orig[idx] = 110;
+        orig[idx + 1] = 175;
+        orig[idx + 2] = 245;
+      } else if (y === 40) {
+        orig[idx] = 25;
+        orig[idx + 1] = 25;
+        orig[idx + 2] = 25;
+      } else {
+        // Dramatic dark grey veins (35) on light grey marble (205)
+        const isVein = (x + y * 2) % 11 < 3;
+        const v = isVein ? 35 : 205;
+        orig[idx] = v;
+        orig[idx + 1] = v;
+        orig[idx + 2] = v;
+      }
+      orig[idx + 3] = 255;
+    }
+  }
+
+  const fakeImg = { width: w, height: h, data: orig } as unknown as ImageData;
+  const { candidates } = detectRoomSurfacePlanes(fakeImg, "Exterior Flooring");
+  const floorCand = candidates.find((c) => /floor/i.test(c.surfaceType));
+  assert.ok(floorCand, "TEST E: Veined floor must be detected");
+
+  // TEST E: Veined floor must be continuous without vein holes at y=75, x=20..80
+  let covered = 0;
+  let totalCheck = 0;
+  for (let y = 55; y < 95; y++) {
+    for (let x = 15; x < 85; x++) {
+      totalCheck++;
+      if (floorCand.mask[y * w + x] > 127) covered++;
+    }
+  }
+  assert.ok(covered / totalCheck > 0.95, `TEST E: Expected >95% continuous veined floor coverage, got ${(covered / totalCheck).toFixed(2)}`);
+
+  // Stone textures
+  const golden = new Uint8ClampedArray(w * h * 4);
+  const thassos = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const idx = i * 4;
+    const isGoldVein = i % 7 === 0;
+    golden[idx] = isGoldVein ? 185 : 235;
+    golden[idx + 1] = isGoldVein ? 135 : 228;
+    golden[idx + 2] = isGoldVein ? 60 : 215;
+    golden[idx + 3] = 255;
+
+    thassos[idx] = 246;
+    thassos[idx + 1] = 246;
+    thassos[idx + 2] = 246;
+    thassos[idx + 3] = 255;
+  }
+
+  const finish = {
+    finish: "Polished" as const,
+    brightness: 0,
+    reflectionIntensity: 30,
+    highlightStrength: 20,
+    roughness: 10,
+  };
+
+  // TEST B: Original -> Golden Statuario -> (from immutable orig) Thassos White
+  const outGolden = new Uint8ClampedArray(orig);
+  compositeSurfacePixels(orig, golden, floorCand.mask, w, h, finish, outGolden);
+  const outAfterReplace = new Uint8ClampedArray(orig);
+  compositeSurfacePixels(orig, thassos, floorCand.mask, w, h, finish, outAfterReplace);
+
+  // TEST C: Direct Thassos White
+  const outDirect = new Uint8ClampedArray(orig);
+  compositeSurfacePixels(orig, thassos, floorCand.mask, w, h, finish, outDirect);
+  assert.deepEqual(outAfterReplace, outDirect, "TEST B/C: Replace output must equal direct output");
+
+  // TEST D: 10 repeated generations produce identical output
+  for (let run = 0; run < 10; run++) {
+    const outRun = new Uint8ClampedArray(orig);
+    compositeSurfacePixels(orig, thassos, floorCand.mask, w, h, finish, outRun);
+    assert.deepEqual(outRun, outDirect, `TEST D: Run ${run + 1} drifted`);
+  }
+
+  // TEST I: Pixels outside mask (y < 38) remain 100% preserved
+  for (let y = 0; y < 38; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = (y * w + x) * 4;
+      assert.equal(outDirect[idx], orig[idx]);
+      assert.equal(outDirect[idx + 1], orig[idx + 1]);
+      assert.equal(outDirect[idx + 2], orig[idx + 2]);
+    }
+  }
+});

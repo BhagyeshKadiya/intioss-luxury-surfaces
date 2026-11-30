@@ -31,6 +31,180 @@ function computeSobelMagnitude(data: Uint8ClampedArray, w: number, h: number): F
   return mag;
 }
 
+/**
+ * Separable box blur on RGBA buffer so internal marble veins, grout lines, and micro-texture
+ * are smoothed into the dominant architectural plane before edge/region growing.
+ */
+function boxBlurRGBA(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  radius: number
+): Uint8ClampedArray {
+  if (radius < 1) return data;
+  const total = w * h;
+  const temp = new Uint8ClampedArray(total * 4);
+  const out = new Uint8ClampedArray(total * 4);
+
+  // Horizontal pass
+  for (let y = 0; y < h; y++) {
+    let sr = 0, sg = 0, sb = 0, cnt = 0;
+    const row = y * w;
+    for (let x = 0; x < Math.min(radius, w); x++) {
+      const p = (row + x) * 4;
+      sr += data[p]; sg += data[p + 1]; sb += data[p + 2]; cnt++;
+    }
+    for (let x = 0; x < w; x++) {
+      const ax = x + radius;
+      if (ax < w) {
+        const p = (row + ax) * 4;
+        sr += data[p]; sg += data[p + 1]; sb += data[p + 2]; cnt++;
+      }
+      const rx = x - radius - 1;
+      if (rx >= 0) {
+        const p = (row + rx) * 4;
+        sr -= data[p]; sg -= data[p + 1]; sb -= data[p + 2]; cnt--;
+      }
+      const o = (row + x) * 4;
+      temp[o] = Math.round(sr / cnt);
+      temp[o + 1] = Math.round(sg / cnt);
+      temp[o + 2] = Math.round(sb / cnt);
+      temp[o + 3] = 255;
+    }
+  }
+
+  // Vertical pass
+  for (let x = 0; x < w; x++) {
+    let sr = 0, sg = 0, sb = 0, cnt = 0;
+    for (let y = 0; y < Math.min(radius, h); y++) {
+      const p = (y * w + x) * 4;
+      sr += temp[p]; sg += temp[p + 1]; sb += temp[p + 2]; cnt++;
+    }
+    for (let y = 0; y < h; y++) {
+      const ay = y + radius;
+      if (ay < h) {
+        const p = (ay * w + x) * 4;
+        sr += temp[p]; sg += temp[p + 1]; sb += temp[p + 2]; cnt++;
+      }
+      const ry = y - radius - 1;
+      if (ry >= 0) {
+        const p = (ry * w + x) * 4;
+        sr -= temp[p]; sg -= temp[p + 1]; sb -= temp[p + 2]; cnt--;
+      }
+      const o = (y * w + x) * 4;
+      out[o] = Math.round(sr / cnt);
+      out[o + 1] = Math.round(sg / cnt);
+      out[o + 2] = Math.round(sb / cnt);
+      out[o + 3] = 255;
+    }
+  }
+
+  return out;
+}
+
+/**
+ * Morphological closing (dilate then erode) to bridge marble veins and tile grout lines.
+ */
+function morphCloseMask(
+  mask: Uint8ClampedArray,
+  w: number,
+  h: number,
+  radius: number
+): Uint8ClampedArray {
+  if (radius < 1) return mask;
+  const dilated = new Uint8ClampedArray(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let on = 0;
+      for (let dy = -radius; dy <= radius && !on; dy++) {
+        const ny = y + dy;
+        if (ny < 0 || ny >= h) continue;
+        for (let dx = -radius; dx <= radius; dx++) {
+          const nx = x + dx;
+          if (nx >= 0 && nx < w && mask[ny * w + nx] > 127) {
+            on = 255;
+            break;
+          }
+        }
+      }
+      dilated[y * w + x] = on;
+    }
+  }
+
+  const closed = new Uint8ClampedArray(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let on = 255;
+      for (let dy = -radius; dy <= radius && on; dy++) {
+        const ny = y + dy;
+        if (ny < 0 || ny >= h) { on = 0; break; }
+        for (let dx = -radius; dx <= radius; dx++) {
+          const nx = x + dx;
+          if (nx < 0 || nx >= w || dilated[ny * w + nx] <= 127) {
+            on = 0;
+            break;
+          }
+        }
+      }
+      closed[y * w + x] = on;
+    }
+  }
+  return closed;
+}
+
+/**
+ * Fills small enclosed interior holes (caused by dark marble veins or bright reflections)
+ * while preserving large foreground objects (sofas, tables, planters, fire pits) and exterior regions.
+ */
+function fillEnclosedHoles(
+  mask: Uint8ClampedArray,
+  w: number,
+  h: number,
+  maxHoleRatio = 0.03
+): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(mask);
+  const visited = new Uint8Array(w * h);
+  const queue = new Int32Array(w * h);
+  const maxHolePixels = Math.round(w * h * maxHoleRatio);
+
+  for (let i = 0; i < w * h; i++) {
+    if (out[i] > 127 || visited[i]) continue;
+
+    let head = 0;
+    let tail = 0;
+    queue[tail++] = i;
+    visited[i] = 1;
+    let touchesTopOrSideWall = false;
+
+    while (head < tail) {
+      const idx = queue[head++];
+      const x = idx % w;
+      const y = (idx - x) / w;
+      if (y === 0 || (y < h * 0.65 && (x === 0 || x === w - 1))) {
+        touchesTopOrSideWall = true;
+      }
+
+      const n0 = x > 0 ? idx - 1 : -1;
+      const n1 = x < w - 1 ? idx + 1 : -1;
+      const n2 = y > 0 ? idx - w : -1;
+      const n3 = y < h - 1 ? idx + w : -1;
+
+      if (n0 >= 0 && !visited[n0] && out[n0] <= 127) { visited[n0] = 1; queue[tail++] = n0; }
+      if (n1 >= 0 && !visited[n1] && out[n1] <= 127) { visited[n1] = 1; queue[tail++] = n1; }
+      if (n2 >= 0 && !visited[n2] && out[n2] <= 127) { visited[n2] = 1; queue[tail++] = n2; }
+      if (n3 >= 0 && !visited[n3] && out[n3] <= 127) { visited[n3] = 1; queue[tail++] = n3; }
+    }
+
+    if (!touchesTopOrSideWall && tail <= maxHolePixels) {
+      for (let k = 0; k < tail; k++) {
+        out[queue[k]] = 255;
+      }
+    }
+  }
+
+  return out;
+}
+
 function fillPolygonValue(
   polygon: Point2D[],
   w: number,
@@ -176,25 +350,29 @@ export function computeQuadFromMask(mask: Uint8ClampedArray, w: number, h: numbe
 }
 
 /**
- * Smart Edge-Aware Magic-Wand Segmentation.
- * Performs flood-fill from normalized click coordinates bounded by RGB color similarity and Sobel edges.
+ * Texture-Invariant Edge-Aware Surface Segmentation.
+ * Smooths internal marble veins & tile joints before edge/region growing,
+ * then closes vein gaps and fills enclosed vein/reflection holes so floors
+ * and walls segment as continuous physical planes.
  */
 export function smartWandSegment(
   imageData: ImageData,
   normX: number,
   normY: number,
-  colorTolerance = 36,
+  colorTolerance = 42,
   edgeBarrier = 115
 ): { mask: Uint8ClampedArray; quad: PerspectiveQuad; coverageRatio: number } {
   const { width: w, height: h, data } = imageData;
   const sx = Math.min(w - 1, Math.max(0, Math.round(normX * w)));
   const sy = Math.min(h - 1, Math.max(0, Math.round(normY * h)));
 
-  const edges = computeSobelMagnitude(data, w, h);
+  const blurRadius = Math.max(2, Math.round(Math.min(w, h) * 0.01));
+  const smoothed = boxBlurRGBA(data, w, h, blurRadius);
+  const edges = computeSobelMagnitude(smoothed, w, h);
   const mask = new Uint8ClampedArray(w * h);
   const visited = new Uint8Array(w * h);
 
-  // Local 3x3 average seed color for noise immunity
+  // Local 3x3 average seed color on smoothed buffer
   let sr = 0;
   let sg = 0;
   let sb = 0;
@@ -204,9 +382,9 @@ export function smartWandSegment(
       const nx = Math.min(w - 1, Math.max(0, sx + dx));
       const ny = Math.min(h - 1, Math.max(0, sy + dy));
       const p = (ny * w + nx) * 4;
-      sr += data[p];
-      sg += data[p + 1];
-      sb += data[p + 2];
+      sr += smoothed[p];
+      sg += smoothed[p + 1];
+      sb += smoothed[p + 2];
       samples++;
     }
   }
@@ -223,14 +401,12 @@ export function smartWandSegment(
   visited[seedIdx] = 1;
   mask[seedIdx] = 255;
 
-  const maxDistSq = colorTolerance * colorTolerance * 3;
-  let selectedCount = 0;
+  const maxDistSq = colorTolerance * colorTolerance * 3.4;
 
   while (head < tail) {
     const idx = queue[head++];
     const x = idx % w;
     const y = (idx - x) / w;
-    selectedCount++;
 
     const neighbors = [
       x > 0 ? idx - 1 : -1,
@@ -247,45 +423,38 @@ export function smartWandSegment(
       if (edges[nIdx] > edgeBarrier) continue;
 
       const p = nIdx * 4;
-      const dr = data[p] - sr;
-      const dg = data[p + 1] - sg;
-      const db = data[p + 2] - sb;
+      const dr = smoothed[p] - sr;
+      const dg = smoothed[p + 1] - sg;
+      const db = smoothed[p + 2] - sb;
       const distSq = dr * dr + dg * dg + db * db;
 
-      // Also verify smooth step-to-step gradient from current pixel
       const cp = idx * 4;
       const stepDist =
-        Math.abs(data[p] - data[cp]) +
-        Math.abs(data[p + 1] - data[cp + 1]) +
-        Math.abs(data[p + 2] - data[cp + 2]);
+        Math.abs(smoothed[p] - smoothed[cp]) +
+        Math.abs(smoothed[p + 1] - smoothed[cp + 1]) +
+        Math.abs(smoothed[p + 2] - smoothed[cp + 2]);
 
-      if (distSq <= maxDistSq && stepDist < colorTolerance * 2.2) {
+      if (distSq <= maxDistSq && stepDist < colorTolerance * 2.4) {
         mask[nIdx] = 255;
         queue[tail++] = nIdx;
       }
     }
   }
 
-  // Smooth internal pinholes (quick 3x3 majority fill)
-  const cleaned = new Uint8ClampedArray(mask);
-  for (let y = 1; y < h - 1; y++) {
-    for (let x = 1; x < w - 1; x++) {
-      const i = y * w + x;
-      if (mask[i] === 0) {
-        const neighborsOn =
-          (mask[i - 1] > 127 ? 1 : 0) +
-          (mask[i + 1] > 127 ? 1 : 0) +
-          (mask[i - w] > 127 ? 1 : 0) +
-          (mask[i + w] > 127 ? 1 : 0);
-        if (neighborsOn >= 3) cleaned[i] = 255;
-      }
-    }
+  // Bridge vein gaps and fill enclosed vein/reflection holes
+  const closeRadius = Math.max(1, Math.round(Math.min(w, h) * 0.006));
+  const closed = morphCloseMask(mask, w, h, closeRadius);
+  const cleaned = fillEnclosedHoles(closed, w, h, 0.025);
+
+  let finalCount = 0;
+  for (let i = 0; i < cleaned.length; i++) {
+    if (cleaned[i] > 127) finalCount++;
   }
 
   return {
     mask: cleaned,
     quad: computeQuadFromMask(cleaned, w, h),
-    coverageRatio: selectedCount / (w * h),
+    coverageRatio: finalCount / (w * h),
   };
 }
 
@@ -440,37 +609,73 @@ export function detectRoomSurfacePlanes(
     Boolean(targetApplication && /counter|table|vanity|reception/i.test(targetApplication));
 
   if (wantsFloor) {
+    // Multi-seed horizontal sweep across the floor plane so veined marble floors
+    // or furniture-divided floor regions are captured as ONE continuous floor mask.
     const floorSeeds: [number, number][] = [
       [0.5, 0.84],
-      [0.35, 0.82],
-      [0.65, 0.82],
+      [0.32, 0.82],
+      [0.68, 0.82],
+      [0.2, 0.88],
+      [0.8, 0.88],
+      [0.5, 0.68],
     ];
-    let bestFloor: ReturnType<typeof smartWandSegment> | null = null;
+    const unionMask = new Uint8ClampedArray(w * h);
+    let hasAnyFloor = false;
+
     for (const [sx, sy] of floorSeeds) {
-      const probe = smartWandSegment(imageData, sx, sy, 38, 120);
+      const probe = smartWandSegment(imageData, sx, sy, 46, 125);
       if (
-        probe.coverageRatio >= 0.04 &&
-        probe.coverageRatio <= 0.68 &&
-        !isSkyLikeRegion(imageData, probe.mask) &&
-        (!bestFloor || probe.coverageRatio > bestFloor.coverageRatio)
+        probe.coverageRatio >= 0.03 &&
+        probe.coverageRatio <= 0.72 &&
+        !isSkyLikeRegion(imageData, probe.mask)
       ) {
-        bestFloor = probe;
+        hasAnyFloor = true;
+        for (let i = 0; i < unionMask.length; i++) {
+          if (probe.mask[i] > 127) unionMask[i] = 255;
+        }
       }
     }
-    if (bestFloor) {
-      candidates.push({
-        id: `surf-auto-floor-${Date.now()}`,
-        label: "Detected Floor Plane",
-        surfaceType: "Floor",
-        application:
-          targetApplication && /floor|bathroom|staircase/i.test(targetApplication)
-            ? targetApplication
-            : "Flooring",
-        mask: bestFloor.mask,
-        quad: bestFloor.quad,
-        polygon: [...bestFloor.quad],
-        confidence: Number(Math.min(0.92, 0.45 + bestFloor.coverageRatio * 1.4).toFixed(2)),
-      });
+
+    if (hasAnyFloor) {
+      const closeR = Math.max(2, Math.round(Math.min(w, h) * 0.008));
+      const closed = morphCloseMask(unionMask, w, h, closeR);
+      const finalFloorMask = fillEnclosedHoles(closed, w, h, 0.035);
+
+      let floorPixels = 0;
+      let minFloorY = h;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (finalFloorMask[y * w + x] > 127) {
+            floorPixels++;
+            if (y < minFloorY) minFloorY = y;
+          }
+        }
+      }
+      const totalCoverage = floorPixels / (w * h);
+      const topY = Math.max(0.38, Math.min(0.75, minFloorY / h));
+      // Full-plane perspective quad so tiles cover the entire floor smoothly
+      const floorQuad: PerspectiveQuad = [
+        { x: 0.16, y: topY },
+        { x: 0.84, y: topY },
+        { x: 1.16, y: 1.02 },
+        { x: -0.16, y: 1.02 },
+      ];
+
+      if (totalCoverage >= 0.05) {
+        candidates.push({
+          id: `surf-auto-floor-${Date.now()}`,
+          label: "Detected Floor Plane",
+          surfaceType: "Floor",
+          application:
+            targetApplication && /floor|bathroom|staircase/i.test(targetApplication)
+              ? targetApplication
+              : "Flooring",
+          mask: finalFloorMask,
+          quad: floorQuad,
+          polygon: [...floorQuad],
+          confidence: Number(Math.min(0.95, 0.5 + totalCoverage * 1.3).toFixed(2)),
+        });
+      }
     }
   }
 
