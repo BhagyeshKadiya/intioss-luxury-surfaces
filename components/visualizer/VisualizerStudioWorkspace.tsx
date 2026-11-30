@@ -11,17 +11,9 @@ import {
   Download,
   Share2,
   Calculator,
-  Sparkles,
   Layers,
-  Wand2,
-  Paintbrush,
-  Eraser,
-  Hexagon,
-  Move,
   Eye,
   EyeOff,
-  Plus,
-  Trash2,
   ZoomIn,
   ZoomOut,
   Maximize2,
@@ -35,11 +27,15 @@ import {
   AlertTriangle,
   ChevronUp,
   ChevronDown,
-  History,
-  Copy,
   Calendar,
   Menu,
   X,
+  ArrowRight,
+  ArrowLeft,
+  Image as ImageIcon,
+  MousePointerClick,
+  Gem,
+  Play,
 } from "lucide-react";
 import { IntiossLogo } from "@/components/brand/IntiossLogo";
 import { VISUALIZER_SPACES } from "@/data/visualizerSpaces";
@@ -52,10 +48,7 @@ import {
   getExtendedCatalog,
 } from "@/lib/visualizer/catalogBridge";
 import {
-  applyBrushToMask,
-  computeQuadFromMask,
   detectRoomSurfacePlanes,
-  morphMask,
   rasterizePolygonMask,
   smartWandSegment,
 } from "@/lib/visualizer/cv/segmentation";
@@ -80,9 +73,6 @@ import {
 import { trackVisualizerEvent } from "@/lib/visualizer/analytics";
 import {
   CustomStoneAsset,
-  EstimateResult,
-  PerspectiveQuad,
-  Point2D,
   VisualizerApplicationType,
   VisualizerProject,
   VisualizerSurface,
@@ -116,7 +106,13 @@ const APPLICATIONS: VisualizerApplicationType[] = [
   "Backlit Wall Panels",
 ];
 
-type EditToolMode = "select" | "wand" | "brush" | "eraser" | "polygon" | "quad";
+/* ─── Customer-facing wizard step ─── */
+type WizardStep =
+  | "space"       // 1. Upload / Choose Space
+  | "application" // 2. Select Application
+  | "surface"     // 3. Select Surface(s) on Image
+  | "stone"       // 4. Choose INTIOSS Marble
+  | "result";     // 5. View Result (with layout/finish/compare/download)
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -165,7 +161,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         polygon: ps.polygon,
         excludePolygons: ps.excludePolygons,
         quad: ps.quad,
-        stoneSlug: idx === 0 ? defaultStone.slug : null,
+        stoneSlug: null, // Don't auto-assign — user must choose
         visible: true,
         bookmatch: createDefaultBookmatchConfig(defaultStone),
         layout: createDefaultLayoutConfig(defaultStone, app),
@@ -190,6 +186,12 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
       updatedAt: new Date().toISOString(),
     };
   });
+
+  // Wizard step (simplified flow)
+  const [wizardStep, setWizardStep] = useState<WizardStep>(
+    initialUploadTab === "upload" || initialUploadTab === "qr" ? "space" : "surface"
+  );
+  const [hasGenerated, setHasGenerated] = useState(false);
 
   // Active surface + undo/redo stack
   const [activeSurfaceId, setActiveSurfaceId] = useState<string>(
@@ -216,14 +218,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
   const [zoom, setZoom] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Surface editing tools
-  const [editTool, setEditTool] = useState<EditToolMode>("select");
-  const [wandTolerance, setWandTolerance] = useState(34);
-  const [brushRadius, setBrushRadius] = useState(18);
-  const [polygonDraft, setPolygonDraft] = useState<Point2D[]>([]);
-  const [draggingQuadIdx, setDraggingQuadIdx] = useState<number | null>(null);
-  const [segmentationBanner, setSegmentationBanner] = useState<string | null>(null);
-
   // Catalog, Favorites, Custom Stones
   const [favoriteSlugs, setFavoriteSlugs] = useState<string[]>([]);
   const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
@@ -249,7 +243,8 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
-  const isPaintingRef = useRef(false);
+  const [surfaceNotice, setSurfaceNotice] = useState<string | null>(null);
+  const [surfaceFilter, setSurfaceFilter] = useState<"all" | "walls" | "floor">("all");
 
   useEffect(() => {
     setFavoriteSlugs(getFavoriteStoneSlugs());
@@ -288,6 +283,9 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     if (!activeStone) return null;
     return getApplicationCompatibility(activeStone, activeSurface?.application || project.application);
   }, [activeStone, activeSurface?.application, project.application]);
+
+  // Check if any surface has a stone assigned
+  const anySurfaceHasStone = project.surfaces.some((s) => s.stoneSlug);
 
   // Immutable surface updater with undo stack
   const commitSurfaces = useCallback(
@@ -347,20 +345,73 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         ctx.drawImage(img, 0, 0, w, h);
 
         origCanvasRef.current = off;
-        origImageDataRef.current = ctx.getImageData(0, 0, w, h);
+        const origData = ctx.getImageData(0, 0, w, h);
+        origImageDataRef.current = origData;
         maskDimsRef.current = { width: w, height: h };
 
-        // Ensure every predefined surface has a crisp raster mask initialized
-        project.surfaces.forEach((surf) => {
-          if (!masksRef.current.has(surf.id) && surf.polygon.length >= 3) {
-            masksRef.current.set(
-              surf.id,
-              rasterizePolygonMask(surf.polygon, w, h, surf.excludePolygons)
+        // Always draw original photo onto the visible canvas immediately
+        const mainCanvas = mainCanvasRef.current;
+        if (mainCanvas) {
+          mainCanvas.width = w;
+          mainCanvas.height = h;
+          mainCanvas.getContext("2d")?.putImageData(origData, 0, 0);
+        }
+
+        if (project.isCustomUpload) {
+          // Run automatic application-aware surface detection on custom upload
+          const { candidates, overallConfidence } = detectRoomSurfacePlanes(
+            origData,
+            project.application
+          );
+          if (candidates.length > 0 && overallConfidence >= 0.35) {
+            const defaultStone = catalog[0];
+            const detectedSurfaces: VisualizerSurface[] = candidates.map((c) => {
+              masksRef.current.set(c.id, c.mask);
+              return {
+                id: c.id,
+                label: c.label,
+                surfaceType: c.surfaceType,
+                application: c.application,
+                polygon: c.polygon,
+                quad: c.quad,
+                hasCustomRasterMask: true,
+                stoneSlug: null,
+                visible: true,
+                bookmatch: createDefaultBookmatchConfig(defaultStone),
+                layout: createDefaultLayoutConfig(defaultStone, c.application),
+                finish: createDefaultFinishConfig(defaultStone),
+                detectedBy: "ai-plane",
+                confidence: c.confidence,
+              };
+            });
+            setProject((prev) => ({ ...prev, surfaces: detectedSurfaces }));
+            setActiveSurfaceId(detectedSurfaces[0].id);
+            setSurfaceNotice(
+              `Detected ${detectedSurfaces.length} surface${detectedSurfaces.length > 1 ? "s" : ""} automatically. Select a surface on the image to choose a stone.`
+            );
+            void trackVisualizerEvent("surface_detected");
+          } else {
+            setSurfaceNotice(
+              "We couldn't identify a suitable surface automatically. Tap directly on the floor, wall, or countertop in your photo to select it."
             );
           }
-        });
+        } else {
+          // Ensure every predefined surface has a crisp raster mask initialized
+          project.surfaces.forEach((surf) => {
+            if (!masksRef.current.has(surf.id) && surf.polygon.length >= 3) {
+              masksRef.current.set(
+                surf.id,
+                rasterizePolygonMask(surf.polygon, w, h, surf.excludePolygons)
+              );
+            }
+          });
+          setSurfaceNotice(null);
+        }
 
-        await executeRenderPipeline(project.surfaces);
+        // Only render stone overlay if surfaces already have stones assigned
+        if (project.surfaces.some((s) => s.stoneSlug)) {
+          await executeRenderPipeline(project.surfaces);
+        }
       } catch {
         if (!cancelled) {
           setRenderError("Could not load space photograph. Please try replacing the image.");
@@ -459,7 +510,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                 stoneSlug: primarySlug,
                 surfaceType: activeSurface?.surfaceType || "Surface",
                 status: "completed",
-                provider: "Planar-Homography + YCbCr Luminance Lock",
+                provider: "Planar-Homography + Box-Blur Illumination",
                 durationMs: Math.round(performance.now() - startTime),
                 createdAt: new Date().toISOString(),
               },
@@ -479,13 +530,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     },
     [customStones, project.id, project.application, activeSurface?.surfaceType]
   );
-
-  // Trigger deterministic re-render whenever surfaces mutate
-  useEffect(() => {
-    if (origImageDataRef.current) {
-      void executeRenderPipeline(project.surfaces);
-    }
-  }, [project.surfaces, executeRenderPipeline]);
 
   // Debounced autosave to guest storage + server API
   useEffect(() => {
@@ -527,50 +571,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     });
   };
 
-  // Auto-Detect Planes on Current Image
-  const handleAutoDetectPlanes = () => {
-    const orig = origImageDataRef.current;
-    if (!orig) return;
-    const { candidates, overallConfidence } = detectRoomSurfacePlanes(orig);
-    if (candidates.length === 0 || overallConfidence < 0.35) {
-      setSegmentationBanner(
-        "Automatic boundary confidence was low for this angle. Use Smart Wand (click any surface) or the Brush/Quad tools to mark your surface cleanly."
-      );
-      setEditTool("wand");
-      return;
-    }
-
-    const defaultStone = activeStone || catalog[0];
-    const nextSurfaces: VisualizerSurface[] = candidates.map((c, idx) => {
-      masksRef.current.set(c.id, c.mask);
-      return {
-        id: c.id,
-        label: c.label,
-        surfaceType: c.surfaceType,
-        application: c.application,
-        polygon: c.polygon,
-        quad: c.quad,
-        hasCustomRasterMask: true,
-        stoneSlug: idx === 0 ? (activeSurface?.stoneSlug || defaultStone.slug) : null,
-        visible: true,
-        bookmatch: createDefaultBookmatchConfig(defaultStone),
-        layout: createDefaultLayoutConfig(defaultStone),
-        finish: createDefaultFinishConfig(defaultStone),
-        detectedBy: "ai-plane",
-        confidence: c.confidence,
-      };
-    });
-
-    commitSurfaces(() => nextSurfaces);
-    setActiveSurfaceId(nextSurfaces[0].id);
-    setSegmentationBanner(
-      `Detected ${candidates.length} architectural planes (CV confidence ${(overallConfidence * 100).toFixed(
-        0
-      )}%). Click any region to assign stone or refine edges.`
-    );
-    void trackVisualizerEvent("surface_detected");
-  };
-
   // Handle Uploaded / QR / Camera Space
   const handleSpaceUploaded = ({
     imageDataUrl,
@@ -587,7 +587,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
 
     const starterSurface: VisualizerSurface = {
       id: blankSurfaceId,
-      label: "Tap or Brush Target Surface",
+      label: "Detected Surface",
       surfaceType: "Floor",
       application: project.application,
       polygon: [],
@@ -597,7 +597,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         { x: 0.98, y: 0.98 },
         { x: 0.02, y: 0.98 },
       ],
-      stoneSlug: chosenStone.slug,
+      stoneSlug: null, // Don't auto-assign
       visible: true,
       bookmatch: createDefaultBookmatchConfig(chosenStone),
       layout: createDefaultLayoutConfig(chosenStone),
@@ -615,10 +615,8 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
       updatedAt: new Date().toISOString(),
     }));
     setActiveSurfaceId(blankSurfaceId);
-    setEditTool("wand");
-    setSegmentationBanner(
-      "Photo uploaded cleanly! Click directly on your floor, wall, or countertop with Smart Wand (or click AI Auto-Detect Planes) to mask the region."
-    );
+    setWizardStep("application");
+    setHasGenerated(false);
     void trackVisualizerEvent(source === "qr" ? "qr_upload_completed" : "space_uploaded");
   };
 
@@ -628,7 +626,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     if (!sp) return;
     masksRef.current.clear();
     const currentStone = activeStone || catalog[0];
-    const nextSurfaces: VisualizerSurface[] = sp.predefinedSurfaces.map((ps, idx) => ({
+    const nextSurfaces: VisualizerSurface[] = sp.predefinedSurfaces.map((ps) => ({
       id: ps.id,
       label: ps.label,
       surfaceType: ps.surfaceType,
@@ -636,7 +634,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
       polygon: ps.polygon,
       excludePolygons: ps.excludePolygons,
       quad: ps.quad,
-      stoneSlug: idx === 0 ? currentStone.slug : null,
+      stoneSlug: null, // Don't auto-assign
       visible: true,
       bookmatch: createDefaultBookmatchConfig(currentStone),
       layout: createDefaultLayoutConfig(currentStone, ps.application),
@@ -657,155 +655,58 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     }));
     setActiveSurfaceId(nextSurfaces[0]?.id || "");
     setSpacePickerOpen(false);
-    setEditTool("select");
-    setSegmentationBanner(null);
+    setWizardStep("surface");
+    setHasGenerated(false);
     void trackVisualizerEvent("library_space_selected", { spaceId: sp.id });
   };
 
-  // Interactive Canvas Click / Brush / Wand / Polygon / Quad Handler
-  const getNormalizedCoords = (e: React.PointerEvent<HTMLCanvasElement>): Point2D => {
+  // Handle clicking on canvas to select surface
+  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    return {
+    const pt = {
       x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
       y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
     };
-  };
-
-  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const pt = getNormalizedCoords(e);
     const orig = origImageDataRef.current;
     if (!orig) return;
     const { width: w, height: h } = orig;
 
-    if (editTool === "wand" && activeSurface) {
-      const { mask, quad, coverageRatio } = smartWandSegment(orig, pt.x, pt.y, wandTolerance, 115);
-      masksRef.current.set(activeSurface.id, mask);
-      commitSurfaces((prev) =>
-        prev.map((s) =>
-          s.id === activeSurface.id
-            ? {
-                ...s,
-                quad,
-                hasCustomRasterMask: true,
-                detectedBy: "smart-wand",
-                confidence: Number(Math.min(0.95, 0.5 + coverageRatio).toFixed(2)),
-              }
-            : s
-        )
-      );
-      setSegmentationBanner(
-        coverageRatio < 0.005
-          ? "Small area selected. Try increasing Magic Wand Tolerance or use the Brush tool."
-          : `Surface selected (${(coverageRatio * 100).toFixed(1)}% of photo). Select a stone or refine edges.`
-      );
-      void trackVisualizerEvent("surface_selected");
-      return;
-    }
-
-    if ((editTool === "brush" || editTool === "eraser") && activeSurface) {
-      isPaintingRef.current = true;
-      const existing = masksRef.current.get(activeSurface.id) || new Uint8ClampedArray(w * h);
-      const nextMask = applyBrushToMask(
-        existing,
-        w,
-        h,
-        pt.x,
-        pt.y,
-        brushRadius,
-        editTool === "brush" ? "add" : "erase"
-      );
-      masksRef.current.set(activeSurface.id, nextMask);
-      void executeRenderPipeline(project.surfaces);
-      return;
-    }
-
-    if (editTool === "polygon") {
-      setPolygonDraft((prev) => [...prev, pt]);
-      return;
-    }
-
-    if (editTool === "select") {
-      // Hit-test hotspot / masks to select clicked surface
-      for (const s of project.surfaces) {
-        const m = masksRef.current.get(s.id);
-        if (m) {
-          const idx = Math.round(pt.y * h) * w + Math.round(pt.x * w);
-          if (m[idx] > 127) {
-            setActiveSurfaceId(s.id);
-            void trackVisualizerEvent("surface_selected");
-            return;
-          }
-        }
-      }
-    }
-  };
-
-  const handleCanvasPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const pt = getNormalizedCoords(e);
-    const orig = origImageDataRef.current;
-    if (!orig || !activeSurface) return;
-    const { width: w, height: h } = orig;
-
-    if (isPaintingRef.current && (editTool === "brush" || editTool === "eraser")) {
-      const existing = masksRef.current.get(activeSurface.id) || new Uint8ClampedArray(w * h);
-      const nextMask = applyBrushToMask(
-        existing,
-        w,
-        h,
-        pt.x,
-        pt.y,
-        brushRadius,
-        editTool === "brush" ? "add" : "erase"
-      );
-      masksRef.current.set(activeSurface.id, nextMask);
-      void executeRenderPipeline(project.surfaces);
-    }
-  };
-
-  const handleCanvasPointerUp = () => {
-    if (isPaintingRef.current && activeSurface) {
-      isPaintingRef.current = false;
-      const m = masksRef.current.get(activeSurface.id);
-      const { width: w, height: h } = maskDimsRef.current;
-      if (m && w > 0) {
-        const quad = computeQuadFromMask(m, w, h);
+    // If in surface step and this is a custom upload without proper masks, use smart wand
+    if (wizardStep === "surface" && project.isCustomUpload) {
+      const activeSurf = project.surfaces.find((s) => s.id === activeSurfaceId) || project.surfaces[0];
+      if (activeSurf) {
+        const { mask, quad, coverageRatio } = smartWandSegment(orig, pt.x, pt.y, 34, 115);
+        masksRef.current.set(activeSurf.id, mask);
         commitSurfaces((prev) =>
           prev.map((s) =>
-            s.id === activeSurface.id
-              ? { ...s, quad, hasCustomRasterMask: true, detectedBy: "manual-brush" }
+            s.id === activeSurf.id
+              ? {
+                  ...s,
+                  quad,
+                  hasCustomRasterMask: true,
+                  detectedBy: "smart-wand",
+                  confidence: Number(Math.min(0.95, 0.5 + coverageRatio).toFixed(2)),
+                }
               : s
           )
         );
+        void trackVisualizerEvent("surface_selected");
+        return;
       }
     }
-    setDraggingQuadIdx(null);
-  };
 
-  const completePolygonSelection = () => {
-    if (!activeSurface || polygonDraft.length < 3) return;
-    const { width: w, height: h } = maskDimsRef.current;
-    if (w === 0) return;
-    const mask = rasterizePolygonMask(polygonDraft, w, h);
-    const quad = computeQuadFromMask(mask, w, h);
-    masksRef.current.set(activeSurface.id, mask);
-    commitSurfaces((prev) =>
-      prev.map((s) =>
-        s.id === activeSurface.id
-          ? { ...s, polygon: polygonDraft, quad, hasCustomRasterMask: true, detectedBy: "manual-polygon" }
-          : s
-      )
-    );
-    setPolygonDraft([]);
-    setEditTool("select");
-  };
-
-  const handleMorphActiveMask = (op: "dilate" | "erode") => {
-    if (!activeSurface) return;
-    const m = masksRef.current.get(activeSurface.id);
-    const { width: w, height: h } = maskDimsRef.current;
-    if (!m || w === 0) return;
-    masksRef.current.set(activeSurface.id, morphMask(m, w, h, op));
-    void executeRenderPipeline(project.surfaces);
+    // Hit-test masks to select clicked surface
+    for (const s of project.surfaces) {
+      const m = masksRef.current.get(s.id);
+      if (m) {
+        const idx = Math.round(pt.y * h) * w + Math.round(pt.x * w);
+        if (m[idx] > 127) {
+          setActiveSurfaceId(s.id);
+          void trackVisualizerEvent("surface_selected");
+          return;
+        }
+      }
+    }
   };
 
   const handleApplyStoneToActiveSurface = (slug: string, customStoneId?: string) => {
@@ -839,33 +740,21 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     );
   };
 
-  const handleAddSurface = () => {
-    const newId = `surf-custom-${Date.now()}`;
-    const nextIdx = project.surfaces.length + 1;
-    const newSurf: VisualizerSurface = {
-      id: newId,
-      label: `Additional Surface ${nextIdx}`,
-      surfaceType: "Interior Wall",
-      application: project.application,
-      polygon: [],
-      quad: [
-        { x: 0.2, y: 0.2 },
-        { x: 0.8, y: 0.2 },
-        { x: 0.8, y: 0.7 },
-        { x: 0.2, y: 0.7 },
-      ],
-      stoneSlug: null,
-      visible: true,
-      bookmatch: createDefaultBookmatchConfig(activeStone),
-      layout: createDefaultLayoutConfig(activeStone),
-      finish: createDefaultFinishConfig(activeStone),
-      detectedBy: "smart-wand",
-    };
-    commitSurfaces((prev) => [...prev, newSurf]);
-    setActiveSurfaceId(newId);
-    setEditTool("wand");
-    setSegmentationBanner("Added a new independent surface layer. Click on your image with Smart Wand or Brush.");
+  // GENERATE IMAGE — the main customer action
+  const handleGenerateImage = async () => {
+    if (!anySurfaceHasStone) return;
+    setHasGenerated(true);
+    setWizardStep("result");
+    await executeRenderPipeline(project.surfaces);
+    void trackVisualizerEvent("visualization_completed");
   };
+
+  // Re-render when surfaces change (only when already generated)
+  useEffect(() => {
+    if (hasGenerated && origImageDataRef.current) {
+      void executeRenderPipeline(project.surfaces);
+    }
+  }, [project.surfaces, hasGenerated, executeRenderPipeline]);
 
   // Download Exports
   const triggerDownload = (url: string, filename: string) => {
@@ -908,6 +797,17 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     return `/ai-visualizer/compare?space=${s}&stone=${st}`;
   }, [project.spaceId, activeStone?.slug]);
 
+  /* ─── WIZARD STEP INDICATORS ─── */
+  const steps: { key: WizardStep; label: string; icon: React.ReactNode }[] = [
+    { key: "space", label: "Space", icon: <ImageIcon className="w-3.5 h-3.5" /> },
+    { key: "application", label: "Use Case", icon: <Layers className="w-3.5 h-3.5" /> },
+    { key: "surface", label: "Surface", icon: <MousePointerClick className="w-3.5 h-3.5" /> },
+    { key: "stone", label: "Stone", icon: <Gem className="w-3.5 h-3.5" /> },
+    { key: "result", label: "Result", icon: <Play className="w-3.5 h-3.5" /> },
+  ];
+
+  const stepIdx = steps.findIndex((s) => s.key === wizardStep);
+
   return (
     <div
       ref={workspaceStageRef}
@@ -915,7 +815,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         isFullscreen ? "fixed inset-0 z-[95] overflow-hidden" : "pt-16 sm:pt-20"
       }`}
     >
-      {/* TOP WORKSPACE TOOLBAR */}
+      {/* TOP HEADER BAR */}
       <header className="bg-[#35121E] text-white border-b border-[#DEB92D]/50 px-3 sm:px-5 h-14 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           {isFullscreen && <IntiossLogo theme="ivory" size="sm" asLink={false} />}
@@ -929,27 +829,8 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           </div>
         </div>
 
-        {/* Scrollable Action Strip */}
+        {/* Top Action Buttons */}
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
-          <button
-            type="button"
-            onClick={() => setSpacePickerOpen(true)}
-            className="px-2.5 py-1.5 text-[11px] font-montserrat uppercase bg-white/10 hover:bg-white/20 border border-white/20 whitespace-nowrap cursor-pointer"
-          >
-            Change Space
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setUploadInitialTab("upload");
-              setUploadModalOpen(true);
-            }}
-            className="px-2.5 py-1.5 text-[11px] font-montserrat uppercase bg-[#DEB92D] text-[#35121E] font-semibold whitespace-nowrap inline-flex items-center gap-1 cursor-pointer"
-          >
-            <Upload className="w-3.5 h-3.5" />
-            <span>Upload</span>
-          </button>
-
           <button
             type="button"
             onClick={handleUndo}
@@ -971,83 +852,96 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
 
           <button
             type="button"
-            onClick={() => {
-              setCompareMode((c) => !c);
-              void trackVisualizerEvent("comparison_used");
-            }}
-            className={`px-2.5 py-1.5 text-[11px] font-montserrat uppercase border whitespace-nowrap inline-flex items-center gap-1 cursor-pointer ${
-              compareMode
-                ? "bg-[#DEB92D] text-[#35121E] border-[#DEB92D] font-semibold"
-                : "bg-white/10 border-white/20"
-            }`}
-          >
-            <Columns className="w-3.5 h-3.5" />
-            <span>Compare</span>
-          </button>
-
-          <Link
-            href={surfaceCompareQuery}
-            className="hidden md:inline-flex px-2.5 py-1.5 text-[11px] font-montserrat uppercase bg-white/10 hover:bg-white/20 border border-white/20 whitespace-nowrap"
-          >
-            Multi-Stone
-          </Link>
-
-          <button
-            type="button"
             onClick={() => void handleManualSaveProject()}
             className="px-2.5 py-1.5 text-[11px] font-montserrat uppercase bg-white/10 hover:bg-white/20 border border-white/20 whitespace-nowrap inline-flex items-center gap-1 cursor-pointer"
           >
             <Save className="w-3.5 h-3.5 text-[#DEB92D]" />
-            <span>{saveFeedback || "Save"}</span>
+            <span className="hidden sm:inline">{saveFeedback || "Save"}</span>
           </button>
+
+          {hasGenerated && (
+            <>
+              <button
+                type="button"
+                onClick={() => setExportModalMode("export")}
+                className="px-2.5 py-1.5 text-[11px] font-montserrat uppercase bg-white/10 hover:bg-white/20 border border-white/20 whitespace-nowrap inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-[#DEB92D]" />
+                <span className="hidden sm:inline">Download</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShareModalOpen(true)}
+                className="px-2.5 py-1.5 text-[11px] font-montserrat uppercase bg-white/10 hover:bg-white/20 border border-white/20 whitespace-nowrap inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5 text-[#DEB92D]" />
+                <span className="hidden sm:inline">Share</span>
+              </button>
+            </>
+          )}
 
           <button
             type="button"
-            onClick={() => setExportModalMode("versions")}
-            aria-label="Version History"
+            onClick={() => setIsFullscreen((f) => !f)}
+            aria-label="Toggle fullscreen"
             className="p-1.5 bg-white/10 hover:bg-white/20 border border-white/20 cursor-pointer"
           >
-            <History className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setExportModalMode("export")}
-            className="px-2.5 py-1.5 text-[11px] font-montserrat uppercase bg-white/10 hover:bg-white/20 border border-white/20 whitespace-nowrap inline-flex items-center gap-1 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-[#DEB92D]" />
-            <span className="hidden sm:inline">Download</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShareModalOpen(true)}
-            className="px-2.5 py-1.5 text-[11px] font-montserrat uppercase bg-white/10 hover:bg-white/20 border border-white/20 whitespace-nowrap inline-flex items-center gap-1 cursor-pointer"
-          >
-            <Share2 className="w-3.5 h-3.5 text-[#DEB92D]" />
-            <span className="hidden sm:inline">Share</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setEstimateModalOpen(true)}
-            className="px-2.5 py-1.5 text-[11px] font-montserrat uppercase bg-[#5A1D2F] hover:bg-white hover:text-[#35121E] border border-[#DEB92D] whitespace-nowrap inline-flex items-center gap-1 cursor-pointer"
-          >
-            <Calculator className="w-3.5 h-3.5 text-[#DEB92D]" />
-            <span>Estimate</span>
+            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
         </div>
       </header>
 
-      {/* MAIN STUDIO WORKSPACE: LEFT SIDEBAR + PHOTOGRAPHY-FIRST CENTER CANVAS */}
+      {/* WIZARD STEP BAR */}
+      <div className="bg-white border-b border-[#E3DED7] px-3 sm:px-6 py-2.5 shrink-0">
+        <div className="flex items-center justify-center gap-1 sm:gap-0 max-w-3xl mx-auto">
+          {steps.map((step, i) => {
+            const isActive = step.key === wizardStep;
+            const isDone = i < stepIdx;
+            const isClickable = isDone || (step.key === "result" && hasGenerated);
+            return (
+              <React.Fragment key={step.key}>
+                {i > 0 && (
+                  <div className={`hidden sm:block w-8 md:w-12 h-px ${isDone ? "bg-[#DEB92D]" : "bg-[#E3DED7]"}`} />
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isClickable || isActive) setWizardStep(step.key);
+                  }}
+                  disabled={!isClickable && !isActive}
+                  className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-[10px] sm:text-[11px] font-montserrat uppercase tracking-wider border transition-all whitespace-nowrap cursor-pointer disabled:cursor-default ${
+                    isActive
+                      ? "bg-[#5A1D2F] text-white border-[#DEB92D] font-semibold"
+                      : isDone
+                      ? "bg-[#DEB92D]/15 text-[#5A1D2F] border-[#DEB92D]/50 font-semibold"
+                      : "bg-[#F8F5F0] text-[#999] border-[#E3DED7]"
+                  }`}
+                >
+                  {isDone ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#DEB92D]" />
+                  ) : (
+                    step.icon
+                  )}
+                  <span className="hidden sm:inline">{step.label}</span>
+                  <span className="sm:hidden">{i + 1}</span>
+                </button>
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* MAIN CONTENT AREA */}
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 relative">
-        {/* LEFT CONTROL SIDEBAR (Desktop) / Slide Sheet (Mobile & Tablet) */}
+
+        {/* LEFT SIDEBAR */}
         <aside
           className={`${
             mobileSheetOpen
               ? "fixed inset-x-0 bottom-14 top-20 z-[55] block"
               : "hidden lg:block"
-          } w-full lg:w-[330px] bg-white border-r border-[#E3DED7] overflow-y-auto shrink-0 p-4 space-y-5 text-xs`}
+          } w-full lg:w-[320px] bg-white border-r border-[#E3DED7] overflow-y-auto shrink-0 p-4 space-y-4 text-xs`}
         >
           <div className="flex items-center justify-between lg:hidden pb-2 border-b border-[#E3DED7]">
             <span className="font-montserrat text-xs uppercase font-bold text-[#5A1D2F]">
@@ -1058,411 +952,604 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
             </button>
           </div>
 
-          {/* 1. Selected Stone Card */}
-          <div className="border border-[#DEB92D]/60 bg-[#F8F5F0] p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#5A1D2F] font-semibold">
-                Selected Surface Material
-              </span>
-              {activeSurface?.stoneSlug && (
+          {/* ── STEP: SPACE ── */}
+          {wizardStep === "space" && (
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-marcellus text-lg text-[#252525] mb-1">
+                  Upload Your Architectural Space
+                </h3>
+                <p className="text-[11px] text-[#585858] font-poppins leading-relaxed">
+                  Upload a photo of your room, or choose from our curated space library to visualize INTIOSS natural stone in your environment.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setUploadInitialTab("upload");
+                  setUploadModalOpen(true);
+                }}
+                className="w-full bg-[#DEB92D] text-[#35121E] py-3 text-[12px] font-montserrat uppercase font-bold tracking-wider inline-flex items-center justify-center gap-2 border border-[#DEB92D] cursor-pointer hover:bg-[#c5a328]"
+              >
+                <Upload className="w-4 h-4" />
+                <span>Upload Photo</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSpacePickerOpen(true)}
+                className="w-full bg-white text-[#35121E] py-3 text-[12px] font-montserrat uppercase font-semibold tracking-wider inline-flex items-center justify-center gap-2 border border-[#E3DED7] cursor-pointer hover:border-[#DEB92D]"
+              >
+                <ImageIcon className="w-4 h-4 text-[#5A1D2F]" />
+                <span>Browse Space Library</span>
+              </button>
+              {project.spaceImageUrl && (
                 <button
                   type="button"
-                  onClick={() =>
-                    commitSurfaces((prev) =>
-                      prev.map((s) => (s.id === activeSurface.id ? { ...s, stoneSlug: null } : s))
-                    )
-                  }
-                  className="text-[10px] text-rose-700 underline cursor-pointer"
+                  onClick={() => setWizardStep("application")}
+                  className="w-full bg-[#5A1D2F] text-white py-2.5 text-[11px] font-montserrat uppercase tracking-wider font-semibold border border-[#DEB92D] cursor-pointer inline-flex items-center justify-center gap-2"
                 >
-                  Clear Stone
+                  <span>Continue with Current Space</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
+          )}
 
-            {activeStoneImageUrl ? (
-              <div className="flex gap-3 items-center bg-white border border-[#E3DED7] p-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={activeStoneImageUrl}
-                  alt={activeStoneName}
-                  className="w-16 h-14 object-cover border border-[#E3DED7] shrink-0"
-                />
-                <div className="min-w-0 flex-1">
-                  <strong className="font-marcellus text-sm text-[#252525] block truncate">
-                    {activeStoneName}
-                  </strong>
-                  <span className="text-[10px] font-poppins text-[#585858] block truncate">
-                    {activeStone
-                      ? `${activeStone.subCategory || activeStone.category} · ${activeStone.specs.dimensions}`
-                      : activeCustomStone
-                      ? `Customer Slab · ${Math.round(activeCustomStone.widthMm / 25.4)}" × ${Math.round(
-                          activeCustomStone.heightMm / 25.4
-                        )}"`
-                      : ""}
-                  </span>
-                </div>
+          {/* ── STEP: APPLICATION ── */}
+          {wizardStep === "application" && (
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-marcellus text-lg text-[#252525] mb-1">
+                  Select Application
+                </h3>
+                <p className="text-[11px] text-[#585858] font-poppins leading-relaxed">
+                  What surface type would you like to visualize? This helps us detect the right surfaces.
+                </p>
               </div>
-            ) : (
-              <p className="text-[11px] text-[#585858]">No stone applied to this surface yet.</p>
-            )}
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setCatalogDrawerOpen(true)}
-                className="bg-[#5A1D2F] hover:bg-[#35121E] text-white py-2 px-3 text-[11px] font-montserrat uppercase font-semibold border border-[#DEB92D] cursor-pointer"
-              >
-                Change Stone
-              </button>
-              <button
-                type="button"
-                onClick={() => setBookmatchModalOpen(true)}
-                disabled={!activeStoneImageUrl}
-                className="bg-white hover:bg-[#35121E] hover:text-white disabled:opacity-40 text-[#35121E] py-2 px-2 text-[11px] font-montserrat uppercase font-semibold border border-[#E3DED7] cursor-pointer"
-              >
-                Bookmatch
-              </button>
-            </div>
-
-            {compatibility?.advisory && (
-              <div
-                className={`p-2 text-[10px] font-poppins border ${
-                  compatibility.recommended
-                    ? "bg-amber-50 border-amber-200 text-amber-900"
-                    : "bg-rose-50 border-rose-200 text-rose-900"
-                }`}
-              >
-                {compatibility.advisory}
-              </div>
-            )}
-          </div>
-
-          {/* 2. Architectural Application */}
-          <div>
-            <label className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block mb-1.5">
-              Architectural Application
-            </label>
-            <select
-              value={activeSurface?.application || project.application}
-              onChange={(e) => {
-                const nextApp = e.target.value as VisualizerApplicationType;
-                setProject((prev) => ({ ...prev, application: nextApp }));
-                if (activeSurface) {
-                  commitSurfaces((prev) =>
-                    prev.map((s) => (s.id === activeSurface.id ? { ...s, application: nextApp } : s))
+              <div className="grid grid-cols-2 gap-2">
+                {APPLICATIONS.map((app) => {
+                  const isSelected = project.application === app;
+                  return (
+                    <button
+                      key={app}
+                      type="button"
+                      onClick={() => {
+                        setProject((prev) => ({ ...prev, application: app }));
+                        commitSurfaces((prev) =>
+                          prev.map((s) => ({ ...s, application: app })), false
+                        );
+                      }}
+                      className={`py-2.5 px-2 text-[10px] font-montserrat uppercase tracking-wider border text-center cursor-pointer transition-all ${
+                        isSelected
+                          ? "bg-[#5A1D2F] text-white border-[#DEB92D] font-semibold"
+                          : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
+                      }`}
+                    >
+                      {app}
+                    </button>
                   );
-                }
-              }}
-              className="w-full bg-[#F8F5F0] border border-[#E3DED7] px-3 py-2 text-xs font-montserrat"
-            >
-              {APPLICATIONS.map((app) => (
-                <option key={app} value={app}>
-                  {app}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* 3. Multi-Surface Manager */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold">
-                Detected &amp; Active Surfaces ({project.surfaces.length})
-              </span>
-              <button
-                type="button"
-                onClick={handleAddSurface}
-                className="text-[11px] font-montserrat font-semibold text-[#5A1D2F] inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Surface</span>
-              </button>
-            </div>
-
-            {/* Quick Bulk Selectors */}
-            <div className="flex flex-wrap gap-1">
-              {[
-                ["Auto-Detect", handleAutoDetectPlanes],
-                [
-                  "Walls Only",
-                  () =>
-                    commitSurfaces((prev) =>
-                      prev.map((s) => ({
-                        ...s,
-                        visible: /wall|fireplace|cladding|facade|backsplash/i.test(s.surfaceType),
-                      }))
-                    ),
-                ],
-                [
-                  "Floor Only",
-                  () =>
-                    commitSurfaces((prev) =>
-                      prev.map((s) => ({ ...s, visible: /floor/i.test(s.surfaceType) }))
-                    ),
-                ],
-                [
-                  "Show All",
-                  () =>
-                    commitSurfaces((prev) => prev.map((s) => ({ ...s, visible: true }))),
-                ],
-              ].map(([label, fn]) => (
+                })}
+              </div>
+              <div className="flex gap-2 pt-2">
                 <button
-                  key={label as string}
                   type="button"
-                  onClick={fn as () => void}
-                  className="px-2 py-1 text-[10px] font-montserrat bg-[#F8F5F0] border border-[#E3DED7] hover:border-[#DEB92D] cursor-pointer"
+                  onClick={() => setWizardStep("space")}
+                  className="px-4 py-2 text-[11px] font-montserrat uppercase bg-white border border-[#E3DED7] cursor-pointer hover:border-[#DEB92D] inline-flex items-center gap-1"
                 >
-                  {label as string}
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back</span>
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (project.isCustomUpload && origImageDataRef.current) {
+                      const { candidates, overallConfidence } = detectRoomSurfacePlanes(
+                        origImageDataRef.current,
+                        project.application
+                      );
+                      if (candidates.length > 0 && overallConfidence >= 0.35) {
+                        const defaultStone = catalog[0];
+                        const detectedSurfaces: VisualizerSurface[] = candidates.map((c) => {
+                          masksRef.current.set(c.id, c.mask);
+                          return {
+                            id: c.id,
+                            label: c.label,
+                            surfaceType: c.surfaceType,
+                            application: c.application,
+                            polygon: c.polygon,
+                            quad: c.quad,
+                            hasCustomRasterMask: true,
+                            stoneSlug: null,
+                            visible: true,
+                            bookmatch: createDefaultBookmatchConfig(defaultStone),
+                            layout: createDefaultLayoutConfig(defaultStone, c.application),
+                            finish: createDefaultFinishConfig(defaultStone),
+                            detectedBy: "ai-plane",
+                            confidence: c.confidence,
+                          };
+                        });
+                        setProject((prev) => ({ ...prev, surfaces: detectedSurfaces }));
+                        setActiveSurfaceId(detectedSurfaces[0].id);
+                        setSurfaceNotice(
+                          `Detected ${detectedSurfaces.length} surface${detectedSurfaces.length > 1 ? "s" : ""} for ${project.application}. Click any surface to choose a stone.`
+                        );
+                      } else {
+                        setSurfaceNotice(
+                          "We couldn't identify a suitable surface automatically. Tap directly on the floor, wall, or countertop in your photo to select it."
+                        );
+                      }
+                    }
+                    setWizardStep("surface");
+                  }}
+                  className="flex-1 bg-[#5A1D2F] text-white py-2.5 text-[11px] font-montserrat uppercase tracking-wider font-semibold border border-[#DEB92D] cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <span>Continue</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
+          )}
 
-            <div className="space-y-1.5">
-              {project.surfaces.map((s) => {
-                const isActive = s.id === activeSurface?.id;
-                const stoneName = s.stoneSlug?.startsWith("custom:")
-                  ? customStones.find((c) => c.id === s.stoneSlug?.replace("custom:", ""))?.name
-                  : findCatalogStoneBySlug(s.stoneSlug)?.name;
+          {/* ── STEP: SURFACE ── */}
+          {wizardStep === "surface" && (
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-marcellus text-lg text-[#252525] mb-1">
+                  Select Surfaces
+                </h3>
+                <p className="text-[11px] text-[#585858] font-poppins leading-relaxed">
+                  {project.isCustomUpload
+                    ? "Click on the surface in your photo where you want to apply stone. The system will automatically detect the area."
+                    : "Click on the detected surfaces below or on the image to select where to apply stone."}
+                </p>
+              </div>
 
-                return (
-                  <div
-                    key={s.id}
-                    onClick={() => setActiveSurfaceId(s.id)}
-                    className={`p-2.5 border transition-all cursor-pointer flex items-center justify-between gap-2 ${
-                      isActive
-                        ? "border-[#DEB92D] bg-[#F8F5F0]"
-                        : "border-[#E3DED7] bg-white hover:border-[#DEB92D]/60"
+              {/* Walls / Floor / Both Filter */}
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    ["walls", "Walls"],
+                    ["floor", "Floor"],
+                    ["all", "Both"],
+                  ] as const
+                ).map(([fKey, fLabel]) => (
+                  <button
+                    key={fKey}
+                    type="button"
+                    onClick={() => setSurfaceFilter(fKey)}
+                    className={`py-1.5 text-[10px] font-montserrat uppercase border cursor-pointer transition-all ${
+                      surfaceFilter === fKey
+                        ? "bg-[#5A1D2F] text-white border-[#DEB92D] font-semibold"
+                        : "bg-[#F8F5F0] text-[#585858] border-[#E3DED7] hover:border-[#DEB92D]"
                     }`}
                   >
-                    <div className="min-w-0 flex-1">
-                      <span className="font-montserrat font-semibold text-[#252525] block truncate">
-                        {s.label}
-                      </span>
-                      <span className="text-[10px] text-[#585858] block truncate">
-                        {s.surfaceType} · {stoneName || "Unassigned"}
-                      </span>
-                    </div>
+                    {fLabel}
+                  </button>
+                ))}
+              </div>
 
-                    <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        type="button"
-                        aria-label="Toggle visibility"
-                        onClick={() =>
-                          commitSurfaces((prev) =>
-                            prev.map((x) => (x.id === s.id ? { ...x, visible: !x.visible } : x))
-                          )
-                        }
-                        className="p-1 text-[#585858] hover:text-[#5A1D2F] cursor-pointer"
-                      >
-                        {s.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                      </button>
-                      {activeSurface && activeSurface.id !== s.id && activeSurface.stoneSlug && (
+              {/* Surface list */}
+              <div className="space-y-1.5">
+                {project.surfaces
+                  .filter((s) => {
+                    if (surfaceFilter === "walls") {
+                      return /wall|cladding|facade|fireplace|backsplash/i.test(s.surfaceType);
+                    }
+                    if (surfaceFilter === "floor") {
+                      return /floor/i.test(s.surfaceType);
+                    }
+                    return true;
+                  })
+                  .map((s) => {
+                  const isActive = s.id === activeSurface?.id;
+                  const stoneName = s.stoneSlug?.startsWith("custom:")
+                    ? customStones.find((c) => c.id === s.stoneSlug?.replace("custom:", ""))?.name
+                    : findCatalogStoneBySlug(s.stoneSlug)?.name;
+
+                  return (
+                    <div
+                      key={s.id}
+                      onClick={() => setActiveSurfaceId(s.id)}
+                      className={`p-2.5 border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                        isActive
+                          ? "border-[#DEB92D] bg-[#F8F5F0]"
+                          : "border-[#E3DED7] bg-white hover:border-[#DEB92D]/60"
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <span className="font-montserrat font-semibold text-[#252525] block truncate">
+                          {s.label}
+                        </span>
+                        <span className="text-[10px] text-[#585858] block truncate">
+                          {s.surfaceType} · {stoneName || "No stone yet"}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                         <button
                           type="button"
-                          title="Copy current material settings here"
+                          aria-label="Toggle visibility"
                           onClick={() =>
                             commitSurfaces((prev) =>
-                              prev.map((x) =>
-                                x.id === s.id
-                                  ? {
-                                      ...x,
-                                      stoneSlug: activeSurface.stoneSlug,
-                                      layout: { ...activeSurface.layout },
-                                      finish: { ...activeSurface.finish },
-                                      visible: true,
-                                    }
-                                  : x
-                              )
+                              prev.map((x) => (x.id === s.id ? { ...x, visible: !x.visible } : x))
                             )
                           }
                           className="p-1 text-[#585858] hover:text-[#5A1D2F] cursor-pointer"
                         >
-                          <Copy className="w-3.5 h-3.5" />
+                          {s.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                         </button>
-                      )}
-                      {project.surfaces.length > 1 && (
-                        <button
-                          type="button"
-                          aria-label="Delete surface"
-                          onClick={() =>
-                            commitSurfaces((prev) => prev.filter((x) => x.id !== s.id))
-                          }
-                          className="p-1 text-rose-600 hover:text-rose-800 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+                  );
+                })}
+              </div>
 
-          {/* 4. Manual Surface & Edge Mask Tools */}
-          <div className="space-y-2.5 pt-2 border-t border-[#E3DED7]">
-            <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block">
-              Surface Selection &amp; Mask Tools
-            </span>
-            <div className="grid grid-cols-3 gap-1.5">
-              {(
-                [
-                  ["select", "Select", Move],
-                  ["wand", "Smart Wand", Wand2],
-                  ["brush", "Brush +", Paintbrush],
-                  ["eraser", "Eraser -", Eraser],
-                  ["polygon", "Polygon", Hexagon],
-                  ["quad", "4-Pt Quad", Layers],
-                ] as const
-              ).map(([mode, lbl, Icon]) => (
+              <div className="flex gap-2 pt-2">
                 <button
-                  key={mode}
+                  type="button"
+                  onClick={() => setWizardStep("application")}
+                  className="px-4 py-2 text-[11px] font-montserrat uppercase bg-white border border-[#E3DED7] cursor-pointer hover:border-[#DEB92D] inline-flex items-center gap-1"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back</span>
+                </button>
+                <button
                   type="button"
                   onClick={() => {
-                    setEditTool(mode);
-                    setPolygonDraft([]);
+                    setWizardStep("stone");
+                    setCatalogDrawerOpen(true);
                   }}
-                  className={`py-2 px-1.5 text-[10px] font-montserrat flex flex-col items-center gap-1 border cursor-pointer ${
-                    editTool === mode
-                      ? "bg-[#5A1D2F] text-white border-[#DEB92D]"
-                      : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7]"
+                  className="flex-1 bg-[#5A1D2F] text-white py-2.5 text-[11px] font-montserrat uppercase tracking-wider font-semibold border border-[#DEB92D] cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <Gem className="w-3.5 h-3.5" />
+                  <span>Choose Stone</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ── STEP: STONE ── */}
+          {wizardStep === "stone" && (
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-marcellus text-lg text-[#252525] mb-1">
+                  Choose INTIOSS Stone
+                </h3>
+                <p className="text-[11px] text-[#585858] font-poppins leading-relaxed">
+                  Select the stone for <strong>{activeSurface?.label || "the selected surface"}</strong>. Browse our premium collection of natural stones.
+                </p>
+              </div>
+
+              {/* Selected stone card */}
+              {activeStoneImageUrl ? (
+                <div className="border border-[#DEB92D]/60 bg-[#F8F5F0] p-3">
+                  <div className="flex gap-3 items-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={activeStoneImageUrl}
+                      alt={activeStoneName}
+                      className="w-20 h-16 object-cover border border-[#E3DED7] shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <strong className="font-marcellus text-sm text-[#252525] block truncate">
+                        {activeStoneName}
+                      </strong>
+                      <span className="text-[10px] font-poppins text-[#585858] block truncate">
+                        {activeStone
+                          ? `${activeStone.subCategory || activeStone.category} · ${activeStone.specs.dimensions}`
+                          : ""}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="border border-dashed border-[#E3DED7] bg-[#F8F5F0] p-4 text-center">
+                  <p className="text-[11px] text-[#585858] font-poppins">
+                    No stone selected yet. Browse our catalog below.
+                  </p>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setCatalogDrawerOpen(true)}
+                className="w-full bg-[#5A1D2F] hover:bg-[#35121E] text-white py-2.5 text-[12px] font-montserrat uppercase font-semibold tracking-wider border border-[#DEB92D] cursor-pointer inline-flex items-center justify-center gap-2"
+              >
+                <Gem className="w-4 h-4 text-[#DEB92D]" />
+                <span>{activeStoneImageUrl ? "Change Stone" : "Browse Stone Catalog"}</span>
+              </button>
+
+              {activeStoneImageUrl && (
+                <button
+                  type="button"
+                  onClick={() => setBookmatchModalOpen(true)}
+                  className="w-full bg-white hover:bg-[#35121E] hover:text-white text-[#35121E] py-2 text-[11px] font-montserrat uppercase font-semibold border border-[#E3DED7] cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>Bookmatch Options</span>
+                </button>
+              )}
+
+              {compatibility?.advisory && (
+                <div
+                  className={`p-2 text-[10px] font-poppins border ${
+                    compatibility.recommended
+                      ? "bg-amber-50 border-amber-200 text-amber-900"
+                      : "bg-rose-50 border-rose-200 text-rose-900"
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{lbl}</span>
+                  {compatibility.advisory}
+                </div>
+              )}
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setWizardStep("surface")}
+                  className="px-4 py-2 text-[11px] font-montserrat uppercase bg-white border border-[#E3DED7] cursor-pointer hover:border-[#DEB92D] inline-flex items-center gap-1"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back</span>
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => void handleGenerateImage()}
+                  disabled={!anySurfaceHasStone || isRendering}
+                  className="flex-1 bg-[#DEB92D] text-[#35121E] py-2.5 text-[12px] font-montserrat uppercase font-bold tracking-wider border border-[#DEB92D] disabled:opacity-40 cursor-pointer inline-flex items-center justify-center gap-2 hover:bg-[#c5a328]"
+                >
+                  <Play className="w-4 h-4" />
+                  <span>{isRendering ? "Generating..." : "Generate Image"}</span>
+                </button>
+              </div>
             </div>
+          )}
 
-            {editTool === "wand" && (
+          {/* ── STEP: RESULT ── */}
+          {wizardStep === "result" && (
+            <div className="space-y-4">
               <div>
-                <div className="flex justify-between text-[10px] text-[#585858] mb-1">
-                  <span>Smart Wand Tolerance</span>
-                  <span>{wandTolerance}</span>
-                </div>
-                <input
-                  type="range"
-                  min={12}
-                  max={75}
-                  value={wandTolerance}
-                  onChange={(e) => setWandTolerance(Number(e.target.value))}
-                  className="w-full accent-[#5A1D2F]"
-                />
+                <h3 className="font-marcellus text-lg text-[#252525] mb-1">
+                  Your Visualization
+                </h3>
+                <p className="text-[11px] text-[#585858] font-poppins leading-relaxed">
+                  Your stone has been applied. Fine-tune the layout, finish, or compare with the original. Download or share when ready.
+                </p>
               </div>
-            )}
 
-            {(editTool === "brush" || editTool === "eraser") && (
-              <div>
-                <div className="flex justify-between text-[10px] text-[#585858] mb-1">
-                  <span>Brush Radius</span>
-                  <span>{brushRadius}px</span>
+              {/* Selected stone mini-card */}
+              {activeStoneImageUrl && (
+                <div className="flex gap-3 items-center bg-[#F8F5F0] border border-[#DEB92D]/50 p-2.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={activeStoneImageUrl}
+                    alt={activeStoneName}
+                    className="w-14 h-12 object-cover border border-[#E3DED7] shrink-0"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <strong className="font-marcellus text-sm text-[#252525] block truncate">
+                      {activeStoneName}
+                    </strong>
+                    <span className="text-[10px] font-poppins text-[#585858]">
+                      {activeSurface?.label} · {activeSurface?.finish.finish}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWizardStep("stone");
+                      setCatalogDrawerOpen(true);
+                    }}
+                    className="text-[10px] text-[#5A1D2F] font-montserrat uppercase font-semibold underline cursor-pointer whitespace-nowrap"
+                  >
+                    Change
+                  </button>
                 </div>
-                <input
-                  type="range"
-                  min={6}
-                  max={48}
-                  value={brushRadius}
-                  onChange={(e) => setBrushRadius(Number(e.target.value))}
-                  className="w-full accent-[#5A1D2F]"
-                />
-              </div>
-            )}
+              )}
 
-            {editTool === "polygon" && polygonDraft.length > 0 && (
+              {/* Surface list (compact) */}
+              <div className="space-y-1">
+                {project.surfaces.map((s) => {
+                  const isActive = s.id === activeSurface?.id;
+                  const stoneName = s.stoneSlug
+                    ? (findCatalogStoneBySlug(s.stoneSlug)?.name || "Custom Material")
+                    : "No stone";
+                  return (
+                    <div
+                      key={s.id}
+                      onClick={() => setActiveSurfaceId(s.id)}
+                      className={`p-2 border cursor-pointer flex items-center justify-between ${
+                        isActive ? "border-[#DEB92D] bg-[#F8F5F0]" : "border-[#E3DED7] hover:border-[#DEB92D]/60"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <span className="text-[11px] font-montserrat font-semibold truncate block">{s.label}</span>
+                        <span className="text-[9px] text-[#585858] truncate block">{stoneName}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveSurfaceId(s.id);
+                          setWizardStep("stone");
+                          setCatalogDrawerOpen(true);
+                        }}
+                        className="text-[9px] text-[#5A1D2F] font-montserrat uppercase font-semibold cursor-pointer"
+                      >
+                        {s.stoneSlug ? "Change" : "Add Stone"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Fine-tune controls */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setLayoutModalOpen(true)}
+                  className="py-2 px-2 text-[10px] font-montserrat uppercase bg-[#F8F5F0] hover:border-[#DEB92D] border border-[#E3DED7] inline-flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <LayoutGrid className="w-3.5 h-3.5 text-[#5A1D2F]" />
+                  <span>Layout</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFinishModalOpen(true)}
+                  className="py-2 px-2 text-[10px] font-montserrat uppercase bg-[#F8F5F0] hover:border-[#DEB92D] border border-[#E3DED7] inline-flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Sun className="w-3.5 h-3.5 text-[#5A1D2F]" />
+                  <span>Finish</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBookmatchModalOpen(true)}
+                  disabled={!activeStoneImageUrl}
+                  className="py-2 px-2 text-[10px] font-montserrat uppercase bg-[#F8F5F0] hover:border-[#DEB92D] border border-[#E3DED7] disabled:opacity-40 inline-flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Layers className="w-3.5 h-3.5 text-[#5A1D2F]" />
+                  <span>Bookmatch</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCompareMode((c) => !c);
+                    void trackVisualizerEvent("comparison_used");
+                  }}
+                  className={`py-2 px-2 text-[10px] font-montserrat uppercase border inline-flex items-center justify-center gap-1 cursor-pointer ${
+                    compareMode
+                      ? "bg-[#DEB92D] text-[#35121E] border-[#DEB92D] font-semibold"
+                      : "bg-[#F8F5F0] border-[#E3DED7]"
+                  }`}
+                >
+                  <Columns className="w-3.5 h-3.5" />
+                  <span>Compare</span>
+                </button>
+              </div>
+
+              {/* Rotation + Scale */}
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={completePolygonSelection}
-                  disabled={polygonDraft.length < 3}
-                  className="flex-1 bg-[#5A1D2F] text-white py-1.5 text-[10px] font-montserrat uppercase border border-[#DEB92D] cursor-pointer"
+                  onClick={() =>
+                    activeSurface &&
+                    commitSurfaces((prev) =>
+                      prev.map((s) =>
+                        s.id === activeSurface.id
+                          ? { ...s, layout: { ...s.layout, rotationDeg: (s.layout.rotationDeg + 45) % 360 } }
+                          : s
+                      )
+                    )
+                  }
+                  className="flex-1 py-2 text-[10px] font-montserrat uppercase bg-[#F8F5F0] hover:border-[#DEB92D] border border-[#E3DED7] inline-flex items-center justify-center gap-1 cursor-pointer"
                 >
-                  Apply Polygon ({polygonDraft.length} pts)
+                  <Sliders className="w-3.5 h-3.5 text-[#5A1D2F]" />
+                  <span>Rotate ({activeSurface?.layout.rotationDeg || 0}°)</span>
+                </button>
+                <div className="inline-flex items-center border border-[#E3DED7] bg-[#F8F5F0]">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      activeSurface &&
+                      commitSurfaces((prev) =>
+                        prev.map((s) =>
+                          s.id === activeSurface.id
+                            ? { ...s, layout: { ...s.layout, scale: Math.max(0.4, Number((s.layout.scale - 0.15).toFixed(2))) } }
+                            : s
+                        )
+                      )
+                    }
+                    className="px-2 py-1.5 hover:bg-white cursor-pointer"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="px-1.5 text-[9px] font-montserrat">
+                    {activeSurface?.layout.scale.toFixed(1)}×
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      activeSurface &&
+                      commitSurfaces((prev) =>
+                        prev.map((s) =>
+                          s.id === activeSurface.id
+                            ? { ...s, layout: { ...s.layout, scale: Math.min(2.4, Number((s.layout.scale + 0.15).toFixed(2))) } }
+                            : s
+                        )
+                      )
+                    }
+                    className="px-2 py-1.5 hover:bg-white cursor-pointer"
+                  >
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Regenerate */}
+              <button
+                type="button"
+                onClick={() => void handleGenerateImage()}
+                disabled={!anySurfaceHasStone || isRendering}
+                className="w-full bg-[#DEB92D] text-[#35121E] py-2.5 text-[12px] font-montserrat uppercase font-bold tracking-wider border border-[#DEB92D] disabled:opacity-40 cursor-pointer inline-flex items-center justify-center gap-2 hover:bg-[#c5a328]"
+              >
+                <Play className="w-4 h-4" />
+                <span>{isRendering ? "Re-generating..." : "Re-generate Image"}</span>
+              </button>
+
+              {/* CTA Buttons */}
+              <div className="pt-3 border-t border-[#E3DED7] space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setEstimateModalOpen(true)}
+                  className="w-full bg-[#5A1D2F] hover:bg-[#35121E] text-white py-2.5 text-[11px] font-montserrat uppercase tracking-wider font-semibold border border-[#DEB92D] cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <Calculator className="w-3.5 h-3.5 text-[#DEB92D]" />
+                  <span>Get Estimate</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPolygonDraft([])}
-                  className="px-2.5 py-1.5 text-[10px] border border-[#E3DED7]"
+                  onClick={() => {
+                    setEnquiryType("quotation");
+                    setEnquiryModalOpen(true);
+                  }}
+                  className="w-full bg-white hover:bg-[#F8F5F0] text-[#35121E] py-2.5 text-[11px] font-montserrat uppercase tracking-wider font-semibold border border-[#DEB92D]/70 cursor-pointer inline-flex items-center justify-center gap-2"
                 >
-                  Clear
+                  <span>Enquire About Stone</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEnquiryType("private-viewing");
+                    setEnquiryModalOpen(true);
+                  }}
+                  className="w-full bg-white hover:bg-[#F8F5F0] text-[#35121E] py-2 text-[11px] font-montserrat uppercase tracking-wider font-semibold border border-[#E3DED7] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-[#5A1D2F]" />
+                  <span>Book Private Viewing</span>
                 </button>
               </div>
-            )}
 
-            <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
-                onClick={() => handleMorphActiveMask("dilate")}
-                className="py-1.5 text-[10px] font-montserrat border border-[#E3DED7] bg-white hover:border-[#DEB92D] cursor-pointer"
+                onClick={() => setWizardStep("space")}
+                className="w-full text-center text-[10px] font-montserrat text-[#585858] hover:text-[#5A1D2F] py-2 cursor-pointer inline-flex items-center justify-center gap-1"
               >
-                Expand +
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMorphActiveMask("erode")}
-                className="py-1.5 text-[10px] font-montserrat border border-[#E3DED7] bg-white hover:border-[#DEB92D] cursor-pointer"
-              >
-                Shrink −
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!activeSurface) return;
-                  if (activeSurface.polygon.length >= 3 && maskDimsRef.current.width > 0) {
-                    masksRef.current.set(
-                      activeSurface.id,
-                      rasterizePolygonMask(
-                        activeSurface.polygon,
-                        maskDimsRef.current.width,
-                        maskDimsRef.current.height,
-                        activeSurface.excludePolygons
-                      )
-                    );
-                  } else {
-                    masksRef.current.delete(activeSurface.id);
-                  }
-                  void executeRenderPipeline(project.surfaces);
-                }}
-                className="py-1.5 text-[10px] font-montserrat border border-[#E3DED7] bg-white hover:border-[#DEB92D] cursor-pointer"
-              >
-                Reset Mask
+                <RotateCcw className="w-3 h-3" />
+                <span>Start New Visualization</span>
               </button>
             </div>
-          </div>
-
-          {/* 5. Commercial CTAs */}
-          <div className="pt-3 border-t border-[#E3DED7] space-y-2">
-            <button
-              type="button"
-              onClick={() => {
-                setEnquiryType("quotation");
-                setEnquiryModalOpen(true);
-              }}
-              className="w-full bg-[#5A1D2F] hover:bg-[#35121E] text-white py-2.5 text-[11px] font-montserrat uppercase tracking-wider font-semibold border border-[#DEB92D] cursor-pointer"
-            >
-              Enquire About Stone
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setEnquiryType("private-viewing");
-                setEnquiryModalOpen(true);
-              }}
-              className="w-full bg-white hover:bg-[#F8F5F0] text-[#35121E] py-2 text-[11px] font-montserrat uppercase tracking-wider font-semibold border border-[#DEB92D]/70 inline-flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Calendar className="w-3.5 h-3.5 text-[#5A1D2F]" />
-              <span>Book Private Viewing</span>
-            </button>
-          </div>
+          )}
         </aside>
 
-        {/* CENTER PHOTOGRAPHY-FIRST VISUALIZATION CANVAS */}
+        {/* CENTER — VISUALIZATION CANVAS */}
         <main className="flex-1 bg-[#140A0E] relative flex flex-col items-center justify-center overflow-hidden p-2 sm:p-4 min-h-[420px]">
-          {segmentationBanner && (
+          {surfaceNotice && (
             <div className="mb-2 bg-[#35121E]/95 text-white border border-[#DEB92D]/60 px-3.5 py-2 text-[11px] font-poppins flex items-center justify-between gap-3 max-w-2xl w-full z-20">
-              <span>{segmentationBanner}</span>
+              <span>{surfaceNotice}</span>
               <button
                 type="button"
-                onClick={() => setSegmentationBanner(null)}
+                onClick={() => setSurfaceNotice(null)}
+                aria-label="Dismiss notice"
                 className="text-[#DEB92D] shrink-0 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
@@ -1478,7 +1565,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           )}
 
           <div className="relative flex-1 w-full flex items-center justify-center overflow-auto">
-            {compareMode ? (
+            {compareMode && hasGenerated ? (
               <div className="w-full max-w-4xl">
                 <BeforeAfterSlider
                   originalUrl={project.spaceImageUrl}
@@ -1494,98 +1581,54 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               >
                 <canvas
                   ref={mainCanvasRef}
-                  onPointerDown={handleCanvasPointerDown}
-                  onPointerMove={handleCanvasPointerMove}
-                  onPointerUp={handleCanvasPointerUp}
-                  onPointerLeave={handleCanvasPointerUp}
-                  className={`max-h-[65vh] lg:max-h-[73vh] w-auto max-w-full block border border-[#DEB92D]/40 shadow-2xl ${
-                    editTool === "wand" || editTool === "polygon"
-                      ? "cursor-crosshair"
-                      : editTool === "brush" || editTool === "eraser"
-                      ? "cursor-cell"
-                      : "cursor-pointer"
-                  }`}
+                  onClick={handleCanvasClick}
+                  className="max-h-[65vh] lg:max-h-[73vh] w-auto max-w-full block border border-[#DEB92D]/40 shadow-2xl cursor-pointer"
                 />
 
-                {/* Polygon Draft Points Overlay */}
-                {editTool === "polygon" && polygonDraft.length > 0 && (
-                  <svg
-                    viewBox="0 0 100 100"
-                    preserveAspectRatio="none"
-                    className="absolute inset-0 w-full h-full pointer-events-none"
-                  >
-                    <polygon
-                      points={polygonDraft.map((p) => `${p.x * 100},${p.y * 100}`).join(" ")}
-                      fill="rgba(222,185,45,0.28)"
-                      stroke="#DEB92D"
-                      strokeWidth="0.6"
-                    />
-                  </svg>
-                )}
-
-                {/* 4-Point Perspective Quad Calibration Handles */}
-                {editTool === "quad" && activeSurface && (
-                  <div className="absolute inset-0">
-                    {activeSurface.quad.map((pt, qIdx) => (
-                      <button
-                        key={qIdx}
-                        type="button"
-                        aria-label={`Perspective Corner ${qIdx + 1}`}
-                        onPointerDown={() => setDraggingQuadIdx(qIdx)}
-                        onPointerMove={(ev) => {
-                          if (draggingQuadIdx !== qIdx) return;
-                          const box = ev.currentTarget.parentElement?.getBoundingClientRect();
-                          if (!box) return;
-                          const nx = Math.max(0, Math.min(1, (ev.clientX - box.left) / box.width));
-                          const ny = Math.max(0, Math.min(1, (ev.clientY - box.top) / box.height));
-                          commitSurfaces(
-                            (prev) =>
-                              prev.map((s) => {
-                                if (s.id !== activeSurface.id) return s;
-                                const nextQuad: PerspectiveQuad = [...s.quad] as PerspectiveQuad;
-                                nextQuad[qIdx] = { x: nx, y: ny };
-                                return { ...s, quad: nextQuad };
-                              }),
-                            false
-                          );
-                        }}
-                        onPointerUp={() => setDraggingQuadIdx(null)}
-                        className="absolute w-5 h-5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#35121E] border-2 border-[#DEB92D] text-[#DEB92D] text-[9px] font-bold flex items-center justify-center shadow cursor-move"
-                        style={{ left: `${pt.x * 100}%`, top: `${pt.y * 100}%` }}
-                      >
-                        {qIdx + 1}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {/* Subtle Interactive Surface Hotspots in Select Mode */}
-                {editTool === "select" &&
-                  project.surfaces.map((s) => {
-                    const cx = (s.quad[0].x + s.quad[2].x) / 2;
-                    const cy = (s.quad[0].y + s.quad[2].y) / 2;
-                    const isSelected = s.id === activeSurface?.id;
-                    return (
-                      <button
-                        key={`hs-${s.id}`}
-                        type="button"
-                        onClick={() => setActiveSurfaceId(s.id)}
-                        className={`hidden sm:inline-flex items-center gap-1.5 -translate-x-1/2 -translate-y-1/2 absolute px-2.5 py-1 text-[10px] font-montserrat uppercase tracking-wider border backdrop-blur-sm transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-[#35121E]/90 text-[#DEB92D] border-[#DEB92D] shadow-lg"
-                            : "bg-black/55 text-white/90 border-white/30 hover:border-[#DEB92D]"
-                        }`}
-                        style={{ left: `${cx * 100}%`, top: `${cy * 100}%` }}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            isSelected ? "bg-[#DEB92D]" : "bg-white"
-                          }`}
-                        />
-                        <span>{s.label}</span>
-                      </button>
-                    );
-                  })}
+                {/* Surface Indicators — Nirwana-style circular checkmarks on detected surfaces */}
+                {project.surfaces.map((s) => {
+                  const cx = (s.quad[0].x + s.quad[2].x) / 2;
+                  const cy = (s.quad[0].y + s.quad[2].y) / 2;
+                  const isSelected = s.id === activeSurface?.id;
+                  const hasStone = Boolean(s.stoneSlug);
+                  return (
+                    <button
+                      key={`indicator-${s.id}`}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveSurfaceId(s.id);
+                        if (wizardStep === "surface" || wizardStep === "result") {
+                          // Keep on current step
+                        }
+                      }}
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 transition-all cursor-pointer ${
+                        isSelected
+                          ? "z-30"
+                          : "z-20"
+                      }`}
+                      style={{ left: `${cx * 100}%`, top: `${cy * 100}%` }}
+                    >
+                      {/* Circle indicator */}
+                      <div className={`flex items-center gap-1.5 px-2.5 py-1.5 backdrop-blur-sm border ${
+                        isSelected
+                          ? "bg-[#35121E]/95 text-[#DEB92D] border-[#DEB92D] shadow-xl"
+                          : hasStone
+                          ? "bg-[#DEB92D]/90 text-[#35121E] border-[#DEB92D]"
+                          : "bg-black/60 text-white/95 border-white/40 hover:border-[#DEB92D]"
+                      }`}>
+                        {hasStone ? (
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        ) : (
+                          <MousePointerClick className="w-3.5 h-3.5" />
+                        )}
+                        <span className="text-[10px] font-montserrat uppercase tracking-wider font-semibold whitespace-nowrap hidden sm:inline">
+                          {s.label}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
 
                 {isRendering && (
                   <div className="absolute top-3 right-3 bg-[#35121E]/90 text-[#DEB92D] px-3 py-1 text-[10px] font-montserrat uppercase tracking-widest border border-[#DEB92D]/50">
@@ -1596,7 +1639,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
             )}
           </div>
 
-          {/* Floating Canvas Zoom & Fullscreen Controls */}
+          {/* Floating Canvas Zoom Controls */}
           <div className="absolute bottom-3 right-3 flex items-center gap-1 bg-[#35121E]/90 border border-[#DEB92D]/40 px-2 py-1 text-white z-20">
             <button
               type="button"
@@ -1628,163 +1671,74 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               )}
             </button>
           </div>
+
+          {/* GENERATE IMAGE — sticky bottom CTA on mobile */}
+          {wizardStep !== "result" && (
+            <div className="lg:hidden absolute bottom-14 left-0 right-0 px-3 pb-2 z-30">
+              <button
+                type="button"
+                onClick={() => void handleGenerateImage()}
+                disabled={!anySurfaceHasStone || isRendering}
+                className="w-full bg-[#DEB92D] text-[#35121E] py-3 text-[13px] font-montserrat uppercase font-bold tracking-wider border border-[#DEB92D] disabled:opacity-40 cursor-pointer inline-flex items-center justify-center gap-2 shadow-2xl hover:bg-[#c5a328]"
+              >
+                <Play className="w-4 h-4" />
+                <span>{isRendering ? "Generating..." : "Generate Image"}</span>
+              </button>
+            </div>
+          )}
         </main>
       </div>
 
-      {/* BOTTOM MATERIAL EDITING TOOLBAR */}
-      <footer className="bg-white border-t border-[#E3DED7] px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 overflow-x-auto scrollbar-hide shrink-0">
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => setMobileSheetOpen(true)}
-            className="lg:hidden px-3 py-1.5 text-[11px] font-montserrat uppercase font-semibold bg-[#5A1D2F] text-white border border-[#DEB92D] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-          >
-            <Menu className="w-3.5 h-3.5 text-[#DEB92D]" />
-            <span>Stones &amp; Surfaces</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setLayoutModalOpen(true)}
-            disabled={!activeSurface}
-            className="px-3 py-1.5 text-[11px] font-montserrat uppercase font-semibold bg-[#F8F5F0] hover:border-[#DEB92D] border border-[#E3DED7] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-          >
-            <LayoutGrid className="w-3.5 h-3.5 text-[#5A1D2F]" />
-            <span>Layout: {activeSurface?.layout.pattern || "Full"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              activeSurface &&
-              commitSurfaces((prev) =>
-                prev.map((s) =>
-                  s.id === activeSurface.id
-                    ? {
-                        ...s,
-                        layout: {
-                          ...s.layout,
-                          rotationDeg: (s.layout.rotationDeg + 45) % 360,
-                        },
-                      }
-                    : s
-                )
-              )
-            }
-            className="px-3 py-1.5 text-[11px] font-montserrat uppercase bg-[#F8F5F0] hover:border-[#DEB92D] border border-[#E3DED7] inline-flex items-center gap-1 shrink-0 cursor-pointer"
-          >
-            <Sliders className="w-3.5 h-3.5 text-[#5A1D2F]" />
-            <span>Rotate ({activeSurface?.layout.rotationDeg || 0}°)</span>
-          </button>
-
-          <div className="inline-flex items-center border border-[#E3DED7] bg-[#F8F5F0] shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                activeSurface &&
-                commitSurfaces((prev) =>
-                  prev.map((s) =>
-                    s.id === activeSurface.id
-                      ? {
-                          ...s,
-                          layout: {
-                            ...s.layout,
-                            scale: Math.max(0.4, Number((s.layout.scale - 0.15).toFixed(2))),
-                          },
-                        }
-                      : s
-                  )
-                )
-              }
-              aria-label="Decrease stone scale"
-              className="px-2 py-1.5 hover:bg-white cursor-pointer"
-            >
-              <ChevronDown className="w-3.5 h-3.5" />
-            </button>
-            <span className="px-2 text-[10px] font-montserrat uppercase">
-              Scale {activeSurface?.layout.scale.toFixed(1) || "1.0"}×
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                activeSurface &&
-                commitSurfaces((prev) =>
-                  prev.map((s) =>
-                    s.id === activeSurface.id
-                      ? {
-                          ...s,
-                          layout: {
-                            ...s.layout,
-                            scale: Math.min(2.4, Number((s.layout.scale + 0.15).toFixed(2))),
-                          },
-                        }
-                      : s
-                  )
-                )
-              }
-              aria-label="Increase stone scale"
-              className="px-2 py-1.5 hover:bg-white cursor-pointer"
-            >
-              <ChevronUp className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setBookmatchModalOpen(true)}
-            className={`px-3 py-1.5 text-[11px] font-montserrat uppercase font-semibold border inline-flex items-center gap-1.5 shrink-0 cursor-pointer ${
-              activeSurface?.bookmatch.enabled
-                ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D]"
-                : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7]"
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Bookmatch {activeSurface?.bookmatch.enabled ? "ON" : "OFF"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFinishModalOpen(true)}
-            className="px-3 py-1.5 text-[11px] font-montserrat uppercase bg-[#F8F5F0] hover:border-[#DEB92D] border border-[#E3DED7] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-          >
-            <Sun className="w-3.5 h-3.5 text-[#5A1D2F]" />
-            <span>
-              {activeSurface?.finish.finish || "Polished"} ({activeSurface?.finish.brightness || 0})
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setAssistantOpen(true)}
-            className="px-3 py-1.5 text-[11px] font-montserrat uppercase font-semibold bg-[#DEB92D]/25 hover:bg-[#DEB92D]/40 text-[#35121E] border border-[#DEB92D] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#5A1D2F]" />
-            <span>AI Tools</span>
-          </button>
-        </div>
-
+      {/* BOTTOM MOBILE TOOLBAR */}
+      <footer className="bg-white border-t border-[#E3DED7] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 overflow-x-auto scrollbar-hide shrink-0 lg:hidden">
         <button
           type="button"
-          onClick={() =>
-            activeSurface &&
-            commitSurfaces((prev) =>
-              prev.map((s) =>
-                s.id === activeSurface.id
-                  ? {
-                      ...s,
-                      layout: createDefaultLayoutConfig(activeStone),
-                      finish: createDefaultFinishConfig(activeStone),
-                      bookmatch: createDefaultBookmatchConfig(activeStone),
-                    }
-                  : s
-              )
-            )
-          }
-          className="px-3 py-1.5 text-[11px] font-montserrat text-[#585858] hover:text-[#5A1D2F] inline-flex items-center gap-1 shrink-0 cursor-pointer"
+          onClick={() => setMobileSheetOpen(true)}
+          className="px-3 py-1.5 text-[11px] font-montserrat uppercase font-semibold bg-[#5A1D2F] text-white border border-[#DEB92D] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset</span>
+          <Menu className="w-3.5 h-3.5 text-[#DEB92D]" />
+          <span>Controls</span>
         </button>
+
+        {hasGenerated && (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setWizardStep("stone");
+                setCatalogDrawerOpen(true);
+              }}
+              className="px-3 py-1.5 text-[11px] font-montserrat uppercase font-semibold bg-[#F8F5F0] border border-[#E3DED7] inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Gem className="w-3.5 h-3.5 text-[#5A1D2F]" />
+              <span>Stone</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCompareMode((c) => !c);
+                void trackVisualizerEvent("comparison_used");
+              }}
+              className={`px-3 py-1.5 text-[11px] font-montserrat uppercase border inline-flex items-center gap-1 cursor-pointer ${
+                compareMode
+                  ? "bg-[#DEB92D] text-[#35121E] border-[#DEB92D] font-semibold"
+                  : "bg-[#F8F5F0] border-[#E3DED7]"
+              }`}
+            >
+              <Columns className="w-3.5 h-3.5" />
+              <span>Compare</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setExportModalMode("export")}
+              className="px-3 py-1.5 text-[11px] font-montserrat uppercase bg-[#F8F5F0] border border-[#E3DED7] inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-[#5A1D2F]" />
+            </button>
+          </>
+        )}
       </footer>
 
       {/* QUICK SPACE LIBRARY PICKER MODAL */}

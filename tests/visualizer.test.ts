@@ -19,7 +19,13 @@ import {
   getApplicationCompatibility,
 } from "../lib/visualizer/catalogBridge";
 import { BOOKMATCH_VARIANTS } from "../lib/visualizer/cv/bookmatch";
-import { rasterizePolygonMask, computeQuadFromMask } from "../lib/visualizer/cv/segmentation";
+import {
+  rasterizePolygonMask,
+  computeQuadFromMask,
+  isSkyLikeRegion,
+  detectRoomSurfacePlanes,
+} from "../lib/visualizer/cv/segmentation";
+import { compositeSurfacePixels } from "../lib/visualizer/cv/rendering";
 import { runGroundedStoneAssistant } from "../lib/visualizer/ragAssistant";
 import { VISUALIZER_SPACES, SPACE_LIBRARY_CATEGORIES } from "../data/visualizerSpaces";
 
@@ -156,4 +162,106 @@ test("Grounded AI stone assistant returns verified catalog recommendations", () 
   assert.ok(res.answer.includes("INTIOSS"));
   assert.ok(res.verificationNotice.includes("request only"));
   assert.ok(res.groundedSourceCount >= 21);
+});
+
+test("True material replacement prevents marble-over-marble vein bleed-through", () => {
+  const w = 80;
+  const h = 80;
+  const orig = new Uint8ClampedArray(w * h * 4);
+  // Original floor has stark dark veins (20, 20, 20) alternating with light marble (220, 220, 220)
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = (y * w + x) * 4;
+      const isVein = (x + y) % 8 < 2;
+      const v = isVein ? 20 : 220;
+      orig[idx] = v;
+      orig[idx + 1] = v;
+      orig[idx + 2] = v;
+      orig[idx + 3] = 255;
+    }
+  }
+
+  // Mask covers center 40x40 region
+  const mask = new Uint8ClampedArray(w * h);
+  for (let y = 20; y < 60; y++) {
+    for (let x = 20; x < 60; x++) {
+      mask[y * w + x] = 255;
+    }
+  }
+
+  // New Stone B = uniform pure white Thassos (245, 245, 245)
+  const stoneB = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const idx = i * 4;
+    stoneB[idx] = 245;
+    stoneB[idx + 1] = 245;
+    stoneB[idx + 2] = 245;
+    stoneB[idx + 3] = 255;
+  }
+
+  const out = new Uint8ClampedArray(orig);
+  compositeSurfacePixels(
+    orig,
+    stoneB,
+    mask,
+    w,
+    h,
+    {
+      finish: "Polished",
+      brightness: 0,
+      reflectionIntensity: 35,
+      highlightStrength: 20,
+      roughness: 10,
+    },
+    out
+  );
+
+  // Inside mask, even where orig had a dark vein (20), output must be bright white (> 200), not dark vein bleed-through!
+  const veinPixelIdx = (30 * w + 34) * 4; // 30+34 = 64 -> 64 % 8 = 0 < 2 (was a dark vein in orig)
+  assert.ok(out[veinPixelIdx] > 200, `Expected no vein bleed-through, got R=${out[veinPixelIdx]}`);
+
+  // Outside mask, pixels must remain 100% identical to original
+  assert.equal(out[0], orig[0]);
+  assert.equal(out[1], orig[1]);
+  assert.equal(out[2], orig[2]);
+});
+
+test("Sky rejection prevents bright blue sky from being detected as an architectural wall", () => {
+  const w = 100;
+  const h = 100;
+  const data = new Uint8ClampedArray(w * h * 4);
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = (y * w + x) * 4;
+      if (y < 45) {
+        // Bright blue sky at top
+        data[idx] = 110;
+        data[idx + 1] = 175;
+        data[idx + 2] = 245;
+      } else if (y < 50) {
+        // Horizon edge barrier
+        data[idx] = 30;
+        data[idx + 1] = 30;
+        data[idx + 2] = 30;
+      } else {
+        // Neutral stone floor at bottom
+        data[idx] = 165;
+        data[idx + 1] = 158;
+        data[idx + 2] = 148;
+      }
+      data[idx + 3] = 255;
+    }
+  }
+
+  const fakeImageData = { width: w, height: h, data } as unknown as ImageData;
+  const skyMask = new Uint8ClampedArray(w * h);
+  for (let y = 0; y < 44; y++) {
+    for (let x = 0; x < w; x++) skyMask[y * w + x] = 255;
+  }
+  assert.equal(isSkyLikeRegion(fakeImageData, skyMask), true);
+
+  const { candidates } = detectRoomSurfacePlanes(fakeImageData, "Wall Cladding — Interior");
+  const skyWall = candidates.find((c) => /wall/i.test(c.surfaceType));
+  assert.equal(skyWall, undefined, "Sky region must not be detected as a wall");
 });

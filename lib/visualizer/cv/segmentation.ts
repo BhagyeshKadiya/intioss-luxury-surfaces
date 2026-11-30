@@ -373,50 +373,179 @@ export interface DetectedPlaneCandidate {
 }
 
 /**
+ * Detects whether a candidate mask in the upper portion of an image is likely sky
+ * (e.g. bright blue/cyan or uniform bright overcast touching the top edge) so sky is never labeled as wall.
+ */
+export function isSkyLikeRegion(
+  imageData: ImageData,
+  mask: Uint8ClampedArray
+): boolean {
+  const { width: w, height: h, data } = imageData;
+  let maskedCount = 0;
+  let skyPixelCount = 0;
+  let topEdgeCount = 0;
+  let ySum = 0;
+
+  const topLimit = Math.max(2, Math.round(h * 0.04));
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (mask[i] <= 127) continue;
+      maskedCount++;
+      ySum += y;
+      if (y < topLimit) topEdgeCount++;
+
+      const p = i * 4;
+      const r = data[p];
+      const g = data[p + 1];
+      const b = data[p + 2];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+      const isBlueSky = b > r * 1.07 && b >= g * 0.96 && lum > 130;
+      const isOvercastSky = lum > 218 && Math.abs(r - g) < 16 && Math.abs(g - b) < 18;
+      if (isBlueSky || isOvercastSky) {
+        skyPixelCount++;
+      }
+    }
+  }
+
+  if (maskedCount === 0) return false;
+  const avgNormY = ySum / maskedCount / h;
+  const skyRatio = skyPixelCount / maskedCount;
+  const touchesTop = topEdgeCount > w * 0.03;
+
+  return touchesTop && avgNormY < 0.42 && skyRatio > 0.45;
+}
+
+/**
  * Automatic CV Surface Plane Proposal for uploaded rooms.
- * Seeds from lower-center floor plane & mid-upper architectural wall plane using edge-aware region growing.
- * Never claims success when coverage is implausible; returns honest confidence scores.
+ * Application-aware seeding with sky rejection and honest confidence scores.
  */
 export function detectRoomSurfacePlanes(
-  imageData: ImageData
+  imageData: ImageData,
+  targetApplication?: VisualizerApplicationType
 ): { candidates: DetectedPlaneCandidate[]; overallConfidence: number } {
   const w = imageData.width;
   const h = imageData.height;
 
   const candidates: DetectedPlaneCandidate[] = [];
+  const wantsFloor =
+    !targetApplication ||
+    /floor|bathroom|staircase/i.test(targetApplication);
+  const wantsWall =
+    !targetApplication ||
+    /wall|cladding|facade|fireplace|backsplash|backlit|bathroom/i.test(targetApplication);
+  const wantsCounter =
+    Boolean(targetApplication && /counter|table|vanity|reception/i.test(targetApplication));
 
-  // Probe floor zone (bottom center)
-  const floorProbe = smartWandSegment(imageData, 0.5, 0.84, 38, 120);
-  if (floorProbe.coverageRatio >= 0.04 && floorProbe.coverageRatio <= 0.65) {
-    candidates.push({
-      id: `surf-auto-floor-${Date.now()}`,
-      label: "Detected Floor Plane",
-      surfaceType: "Floor",
-      application: "Flooring",
-      mask: floorProbe.mask,
-      quad: floorProbe.quad,
-      polygon: [...floorProbe.quad],
-      confidence: Number(Math.min(0.92, 0.45 + floorProbe.coverageRatio * 1.4).toFixed(2)),
-    });
+  if (wantsFloor) {
+    const floorSeeds: [number, number][] = [
+      [0.5, 0.84],
+      [0.35, 0.82],
+      [0.65, 0.82],
+    ];
+    let bestFloor: ReturnType<typeof smartWandSegment> | null = null;
+    for (const [sx, sy] of floorSeeds) {
+      const probe = smartWandSegment(imageData, sx, sy, 38, 120);
+      if (
+        probe.coverageRatio >= 0.04 &&
+        probe.coverageRatio <= 0.68 &&
+        !isSkyLikeRegion(imageData, probe.mask) &&
+        (!bestFloor || probe.coverageRatio > bestFloor.coverageRatio)
+      ) {
+        bestFloor = probe;
+      }
+    }
+    if (bestFloor) {
+      candidates.push({
+        id: `surf-auto-floor-${Date.now()}`,
+        label: "Detected Floor Plane",
+        surfaceType: "Floor",
+        application:
+          targetApplication && /floor|bathroom|staircase/i.test(targetApplication)
+            ? targetApplication
+            : "Flooring",
+        mask: bestFloor.mask,
+        quad: bestFloor.quad,
+        polygon: [...bestFloor.quad],
+        confidence: Number(Math.min(0.92, 0.45 + bestFloor.coverageRatio * 1.4).toFixed(2)),
+      });
+    }
   }
 
-  // Probe wall / feature plane (upper-middle right & left, pick stronger)
-  const wallProbeA = smartWandSegment(imageData, 0.35, 0.28, 34, 110);
-  const wallProbeB = smartWandSegment(imageData, 0.65, 0.28, 34, 110);
-  const bestWall = wallProbeA.coverageRatio >= wallProbeB.coverageRatio ? wallProbeA : wallProbeB;
+  if (wantsWall) {
+    // Seed at mid-height (0.42-0.48) rather than top (0.28) to avoid sky/ceiling
+    const wallSeeds: [number, number][] = [
+      [0.32, 0.45],
+      [0.68, 0.45],
+      [0.5, 0.38],
+    ];
+    let bestWall: ReturnType<typeof smartWandSegment> | null = null;
+    for (const [sx, sy] of wallSeeds) {
+      const probe = smartWandSegment(imageData, sx, sy, 34, 110);
+      if (
+        probe.coverageRatio >= 0.04 &&
+        probe.coverageRatio <= 0.65 &&
+        !isSkyLikeRegion(imageData, probe.mask) &&
+        (!bestWall || probe.coverageRatio > bestWall.coverageRatio)
+      ) {
+        bestWall = probe;
+      }
+    }
 
-  if (bestWall.coverageRatio >= 0.04 && bestWall.coverageRatio <= 0.72) {
-    candidates.push({
-      id: `surf-auto-wall-${Date.now() + 1}`,
-      label: "Detected Architectural Wall",
-      surfaceType: "Feature Wall",
-      application: "Wall Cladding — Interior",
-      mask: bestWall.mask,
-      quad: bestWall.quad,
-      polygon: [...bestWall.quad],
-      confidence: Number(Math.min(0.9, 0.45 + bestWall.coverageRatio * 1.3).toFixed(2)),
-    });
+    if (bestWall) {
+      candidates.push({
+        id: `surf-auto-wall-${Date.now() + 1}`,
+        label: "Detected Architectural Wall",
+        surfaceType: "Feature Wall",
+        application:
+          targetApplication && /wall|cladding|facade|fireplace|backsplash|backlit/i.test(targetApplication)
+            ? targetApplication
+            : "Wall Cladding — Interior",
+        mask: bestWall.mask,
+        quad: bestWall.quad,
+        polygon: [...bestWall.quad],
+        confidence: Number(Math.min(0.9, 0.45 + bestWall.coverageRatio * 1.3).toFixed(2)),
+      });
+    }
   }
+
+  if (wantsCounter) {
+    const counterSeeds: [number, number][] = [
+      [0.5, 0.58],
+      [0.4, 0.62],
+      [0.6, 0.62],
+    ];
+    let bestCounter: ReturnType<typeof smartWandSegment> | null = null;
+    for (const [sx, sy] of counterSeeds) {
+      const probe = smartWandSegment(imageData, sx, sy, 34, 115);
+      if (
+        probe.coverageRatio >= 0.03 &&
+        probe.coverageRatio <= 0.55 &&
+        !isSkyLikeRegion(imageData, probe.mask) &&
+        (!bestCounter || probe.coverageRatio > bestCounter.coverageRatio)
+      ) {
+        bestCounter = probe;
+      }
+    }
+    if (bestCounter) {
+      candidates.push({
+        id: `surf-auto-counter-${Date.now() + 2}`,
+        label: "Detected Countertop / Table",
+        surfaceType: "Kitchen Countertop",
+        application: targetApplication || "Kitchen Countertop",
+        mask: bestCounter.mask,
+        quad: bestCounter.quad,
+        polygon: [...bestCounter.quad],
+        confidence: Number(Math.min(0.9, 0.45 + bestCounter.coverageRatio * 1.4).toFixed(2)),
+      });
+    }
+  }
+
+  // Filter out unused variables warning if any
+  void w;
+  void h;
 
   const avgConf =
     candidates.length > 0

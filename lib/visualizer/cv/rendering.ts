@@ -261,9 +261,18 @@ export function drawPerspectiveQuad(
 }
 
 /**
- * Luminance-preserving scene relighting & architectural preservation compositing.
- * STRICT MATERIAL FIDELITY LOCK: preserves stone's true RGB hue, veins & tonal ratio while applying
- * the room's natural shadows, highlights & selected finish roughness. Never modifies unmasked pixels.
+ * TRUE MATERIAL REPLACEMENT compositing — replaces the original surface material completely
+ * within the mask, applying only broad illumination gradients (not per-pixel luminance).
+ * This prevents "marble overlapping marble" where old stone veins bleed through.
+ *
+ * Algorithm:
+ *  1. Compute a low-frequency illumination map using a box-averaged luminance over the masked
+ *     region. This captures broad shadows/highlights (window light, ambient occlusion) WITHOUT
+ *     capturing the original material's texture detail (veins, grain).
+ *  2. For fully masked pixels (mask=255): output = newStonePixel * broadLightFactor + finishDelta
+ *  3. For edge pixels (0 < mask < 255): alpha-blend between original and new material for
+ *     smooth antialiased edges.
+ *  4. Unmasked pixels (mask=0): completely untouched.
  */
 export function compositeSurfacePixels(
   origData: Uint8ClampedArray,
@@ -274,50 +283,96 @@ export function compositeSurfacePixels(
   finish: FinishConfig,
   outputData: Uint8ClampedArray
 ): void {
-  // Compute mean luminance of original masked area to normalize lighting ratio
-  let origLumSum = 0;
-  let maskedPixels = 0;
-  for (let i = 0; i < w * h; i++) {
+  const totalPixels = w * h;
+
+  // ── Step 1: Compute broad illumination map using box-blur of original luminance ──
+  // We only need the low-frequency component (broad light/shadow gradients), NOT the
+  // per-pixel luminance that would preserve original stone veins.
+  const BLUR_RADIUS = Math.max(12, Math.round(Math.min(w, h) * 0.04)); // ~4% of image dimension
+  const lumMap = new Float32Array(totalPixels);
+  let globalLumSum = 0;
+  let maskedCount = 0;
+
+  // Calculate per-pixel luminance
+  for (let i = 0; i < totalPixels; i++) {
+    const idx = i * 4;
+    lumMap[i] = 0.299 * origData[idx] + 0.587 * origData[idx + 1] + 0.114 * origData[idx + 2];
     if (mask[i] > 127) {
-      const idx = i * 4;
-      origLumSum +=
-        0.299 * origData[idx] + 0.587 * origData[idx + 1] + 0.114 * origData[idx + 2];
-      maskedPixels++;
+      globalLumSum += lumMap[i];
+      maskedCount++;
     }
   }
-  const meanOrigLum = maskedPixels > 0 ? Math.max(40, origLumSum / maskedPixels) : 140;
+  const meanLum = maskedCount > 0 ? Math.max(40, globalLumSum / maskedCount) : 140;
 
-  // Finish lighting multipliers (conservative so stone colors stay true to quarry asset)
-  const brightnessDelta = (finish.brightness || 0) * 6.5; // -5..+5 -> -32..+32
+  // Fast separable box-blur for broad illumination (horizontal then vertical)
+  const blurredLum = new Float32Array(totalPixels);
+  const tempLum = new Float32Array(totalPixels);
+
+  // Horizontal pass
+  for (let y = 0; y < h; y++) {
+    let runSum = 0;
+    let runCount = 0;
+    // Initialize window
+    for (let x = 0; x < Math.min(BLUR_RADIUS, w); x++) {
+      runSum += lumMap[y * w + x];
+      runCount++;
+    }
+    for (let x = 0; x < w; x++) {
+      // Expand right
+      const addX = x + BLUR_RADIUS;
+      if (addX < w) { runSum += lumMap[y * w + addX]; runCount++; }
+      // Contract left
+      const remX = x - BLUR_RADIUS - 1;
+      if (remX >= 0) { runSum -= lumMap[y * w + remX]; runCount--; }
+      tempLum[y * w + x] = runSum / Math.max(1, runCount);
+    }
+  }
+
+  // Vertical pass
+  for (let x = 0; x < w; x++) {
+    let runSum = 0;
+    let runCount = 0;
+    for (let y = 0; y < Math.min(BLUR_RADIUS, h); y++) {
+      runSum += tempLum[y * w + x];
+      runCount++;
+    }
+    for (let y = 0; y < h; y++) {
+      const addY = y + BLUR_RADIUS;
+      if (addY < h) { runSum += tempLum[addY * w + x]; runCount++; }
+      const remY = y - BLUR_RADIUS - 1;
+      if (remY >= 0) { runSum -= tempLum[remY * w + x]; runCount--; }
+      blurredLum[y * w + x] = runSum / Math.max(1, runCount);
+    }
+  }
+
+  // ── Step 2: Finish adjustments ──
+  const brightnessDelta = (finish.brightness || 0) * 6.5;
   const isHighGloss = finish.finish === "Polished" || finish.finish === "Gloss";
   const specularBoost = isHighGloss
-    ? (finish.reflectionIntensity / 100) * 0.18
-    : (finish.highlightStrength / 100) * 0.06;
+    ? (finish.reflectionIntensity / 100) * 0.14
+    : (finish.highlightStrength / 100) * 0.05;
   const matteSoften =
     finish.finish === "Matte" || finish.finish === "Honed" || finish.finish === "Leathered"
       ? 0.96
       : 1.0;
 
-  for (let i = 0; i < w * h; i++) {
+  // ── Step 3: Per-pixel compositing ──
+  for (let i = 0; i < totalPixels; i++) {
     const m = mask[i];
     if (m === 0) continue;
 
     const idx = i * 4;
     if (warpedStoneData[idx + 3] < 10) continue;
-    const alpha = m / 255;
 
-    const or = origData[idx];
-    const og = origData[idx + 1];
-    const ob = origData[idx + 2];
-    const oLum = 0.299 * or + 0.587 * og + 0.114 * ob;
+    // Broad illumination factor from blurred luminance (NOT original per-pixel luminance)
+    const broadLum = blurredLum[i];
+    const relLight = broadLum / meanLum;
+    const lightFactor = Math.max(0.42, Math.min(1.42, 0.25 + 0.75 * relLight)) * matteSoften;
 
-    // Clamped architectural shadow/light multiplier keeps deep shadows and soft light gradients
-    const relLightRaw = oLum / meanOrigLum;
-    const lightFactor = Math.max(0.45, Math.min(1.38, 0.28 + 0.72 * relLightRaw)) * matteSoften;
+    // Specular highlight for very bright areas (windows, light reflections)
+    const highlightMix = broadLum > 210 ? ((broadLum - 210) / 45) * specularBoost * 255 : 0;
 
-    // Subtle specular reflection from room bright highlights onto polished marble
-    const highlightMix = oLum > 205 ? ((oLum - 205) / 50) * specularBoost * 255 : 0;
-
+    // New stone material pixel with lighting applied
     const sr = warpedStoneData[idx];
     const sg = warpedStoneData[idx + 1];
     const sb = warpedStoneData[idx + 2];
@@ -325,6 +380,12 @@ export function compositeSurfacePixels(
     const rr = Math.min(255, Math.max(0, sr * lightFactor + brightnessDelta + highlightMix));
     const rg = Math.min(255, Math.max(0, sg * lightFactor + brightnessDelta + highlightMix));
     const rb = Math.min(255, Math.max(0, sb * lightFactor + brightnessDelta + highlightMix));
+
+    // Alpha blend: fully masked pixels get complete replacement, edges get smooth blend
+    const alpha = m / 255;
+    const or = origData[idx];
+    const og = origData[idx + 1];
+    const ob = origData[idx + 2];
 
     outputData[idx] = Math.round(or * (1 - alpha) + rr * alpha);
     outputData[idx + 1] = Math.round(og * (1 - alpha) + rg * alpha);
