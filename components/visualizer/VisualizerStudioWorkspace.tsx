@@ -749,12 +749,18 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     void trackVisualizerEvent("visualization_completed");
   };
 
-  // Re-render when surfaces change (only when already generated)
+  // Re-render when surfaces change or when exiting Compare mode
   useEffect(() => {
+    if (compareMode) return;
     if (hasGenerated && origImageDataRef.current) {
       void executeRenderPipeline(project.surfaces);
+    } else if (origImageDataRef.current && mainCanvasRef.current) {
+      const { width: w, height: h } = origImageDataRef.current;
+      mainCanvasRef.current.width = w;
+      mainCanvasRef.current.height = h;
+      mainCanvasRef.current.getContext("2d")?.putImageData(origImageDataRef.current, 0, 0);
     }
-  }, [project.surfaces, hasGenerated, executeRenderPipeline]);
+  }, [project.surfaces, hasGenerated, compareMode, executeRenderPipeline]);
 
   // Download Exports
   const triggerDownload = (url: string, filename: string) => {
