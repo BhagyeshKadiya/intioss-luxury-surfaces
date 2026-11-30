@@ -350,10 +350,66 @@ export function computeQuadFromMask(mask: Uint8ClampedArray, w: number, h: numbe
 }
 
 /**
+ * Downsamples an ImageData to maxDim on its longest side for ultra-fast CV segmentation (~20ms),
+ * and upsamples a binary mask back to (dstW, dstH) with 1px boundary feathering.
+ */
+function downsampleImageData(imageData: ImageData, maxDim = 320): ImageData {
+  const { width: w, height: h, data } = imageData;
+  if (Math.max(w, h) <= maxDim) return imageData;
+  const scale = maxDim / Math.max(w, h);
+  const dw = Math.max(16, Math.round(w * scale));
+  const dh = Math.max(16, Math.round(h * scale));
+  const out = new Uint8ClampedArray(dw * dh * 4);
+  for (let y = 0; y < dh; y++) {
+    const sy = Math.min(h - 1, Math.floor((y / dh) * h));
+    for (let x = 0; x < dw; x++) {
+      const sx = Math.min(w - 1, Math.floor((x / dw) * w));
+      const si = (sy * w + sx) * 4;
+      const di = (y * dw + x) * 4;
+      out[di] = data[si];
+      out[di + 1] = data[si + 1];
+      out[di + 2] = data[si + 2];
+      out[di + 3] = 255;
+    }
+  }
+  return { width: dw, height: dh, data: out } as ImageData;
+}
+
+function upsampleMask(
+  srcMask: Uint8ClampedArray,
+  sw: number,
+  sh: number,
+  dw: number,
+  dh: number
+): Uint8ClampedArray {
+  if (sw === dw && sh === dh) return srcMask;
+  const out = new Uint8ClampedArray(dw * dh);
+  for (let y = 0; y < dh; y++) {
+    const fy = (y / dh) * (sh - 1);
+    const y0 = Math.floor(fy);
+    const y1 = Math.min(sh - 1, y0 + 1);
+    const wy = fy - y0;
+    for (let x = 0; x < dw; x++) {
+      const fx = (x / dw) * (sw - 1);
+      const x0 = Math.floor(fx);
+      const x1 = Math.min(sw - 1, x0 + 1);
+      const wx = fx - x0;
+      const v =
+        srcMask[y0 * sw + x0] * (1 - wx) * (1 - wy) +
+        srcMask[y0 * sw + x1] * wx * (1 - wy) +
+        srcMask[y1 * sw + x0] * (1 - wx) * wy +
+        srcMask[y1 * sw + x1] * wx * wy;
+      // Keep interior crisp (255) and only feather transitions
+      out[y * dw + x] = v >= 200 ? 255 : v <= 55 ? 0 : Math.round(v);
+    }
+  }
+  return out;
+}
+
+/**
  * Texture-Invariant Edge-Aware Surface Segmentation.
- * Smooths internal marble veins & tile joints before edge/region growing,
- * then closes vein gaps and fills enclosed vein/reflection holes so floors
- * and walls segment as continuous physical planes.
+ * Runs at <= 320px working resolution for <20ms responsiveness, smooths internal marble veins
+ * before edge/region growing, closes vein gaps, fills enclosed holes, and upsamples cleanly.
  */
 export function smartWandSegment(
   imageData: ImageData,
@@ -362,11 +418,14 @@ export function smartWandSegment(
   colorTolerance = 42,
   edgeBarrier = 115
 ): { mask: Uint8ClampedArray; quad: PerspectiveQuad; coverageRatio: number } {
-  const { width: w, height: h, data } = imageData;
+  const { width: origW, height: origH } = imageData;
+  const work = downsampleImageData(imageData, 320);
+  const { width: w, height: h, data } = work;
+
   const sx = Math.min(w - 1, Math.max(0, Math.round(normX * w)));
   const sy = Math.min(h - 1, Math.max(0, Math.round(normY * h)));
 
-  const blurRadius = Math.max(2, Math.round(Math.min(w, h) * 0.01));
+  const blurRadius = Math.max(2, Math.round(Math.min(w, h) * 0.012));
   const smoothed = boxBlurRGBA(data, w, h, blurRadius);
   const edges = computeSobelMagnitude(smoothed, w, h);
   const mask = new Uint8ClampedArray(w * h);
@@ -442,18 +501,20 @@ export function smartWandSegment(
   }
 
   // Bridge vein gaps and fill enclosed vein/reflection holes
-  const closeRadius = Math.max(1, Math.round(Math.min(w, h) * 0.006));
+  const closeRadius = Math.max(1, Math.round(Math.min(w, h) * 0.008));
   const closed = morphCloseMask(mask, w, h, closeRadius);
-  const cleaned = fillEnclosedHoles(closed, w, h, 0.025);
+  const cleanedWork = fillEnclosedHoles(closed, w, h, 0.025);
 
   let finalCount = 0;
-  for (let i = 0; i < cleaned.length; i++) {
-    if (cleaned[i] > 127) finalCount++;
+  for (let i = 0; i < cleanedWork.length; i++) {
+    if (cleanedWork[i] > 127) finalCount++;
   }
 
+  const fullMask = upsampleMask(cleanedWork, w, h, origW, origH);
+
   return {
-    mask: cleaned,
-    quad: computeQuadFromMask(cleaned, w, h),
+    mask: fullMask,
+    quad: computeQuadFromMask(cleanedWork, w, h),
     coverageRatio: finalCount / (w * h),
   };
 }
@@ -595,8 +656,11 @@ export function detectRoomSurfacePlanes(
   imageData: ImageData,
   targetApplication?: VisualizerApplicationType
 ): { candidates: DetectedPlaneCandidate[]; overallConfidence: number } {
-  const w = imageData.width;
-  const h = imageData.height;
+  const origW = imageData.width;
+  const origH = imageData.height;
+  const work = downsampleImageData(imageData, 320);
+  const w = work.width;
+  const h = work.height;
 
   const candidates: DetectedPlaneCandidate[] = [];
   const wantsFloor =
@@ -609,8 +673,7 @@ export function detectRoomSurfacePlanes(
     Boolean(targetApplication && /counter|table|vanity|reception/i.test(targetApplication));
 
   if (wantsFloor) {
-    // Multi-seed horizontal sweep across the floor plane so veined marble floors
-    // or furniture-divided floor regions are captured as ONE continuous floor mask.
+    // Multi-seed horizontal sweep across the floor plane at 320px resolution (~20ms total)
     const floorSeeds: [number, number][] = [
       [0.5, 0.84],
       [0.32, 0.82],
@@ -623,11 +686,11 @@ export function detectRoomSurfacePlanes(
     let hasAnyFloor = false;
 
     for (const [sx, sy] of floorSeeds) {
-      const probe = smartWandSegment(imageData, sx, sy, 46, 125);
+      const probe = smartWandSegment(work, sx, sy, 46, 125);
       if (
         probe.coverageRatio >= 0.03 &&
         probe.coverageRatio <= 0.72 &&
-        !isSkyLikeRegion(imageData, probe.mask)
+        !isSkyLikeRegion(work, probe.mask)
       ) {
         hasAnyFloor = true;
         for (let i = 0; i < unionMask.length; i++) {
@@ -637,15 +700,15 @@ export function detectRoomSurfacePlanes(
     }
 
     if (hasAnyFloor) {
-      const closeR = Math.max(2, Math.round(Math.min(w, h) * 0.008));
+      const closeR = Math.max(2, Math.round(Math.min(w, h) * 0.01));
       const closed = morphCloseMask(unionMask, w, h, closeR);
-      const finalFloorMask = fillEnclosedHoles(closed, w, h, 0.035);
+      const finalFloorWork = fillEnclosedHoles(closed, w, h, 0.035);
 
       let floorPixels = 0;
       let minFloorY = h;
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
-          if (finalFloorMask[y * w + x] > 127) {
+          if (finalFloorWork[y * w + x] > 127) {
             floorPixels++;
             if (y < minFloorY) minFloorY = y;
           }
@@ -653,7 +716,6 @@ export function detectRoomSurfacePlanes(
       }
       const totalCoverage = floorPixels / (w * h);
       const topY = Math.max(0.38, Math.min(0.75, minFloorY / h));
-      // Full-plane perspective quad so tiles cover the entire floor smoothly
       const floorQuad: PerspectiveQuad = [
         { x: 0.16, y: topY },
         { x: 0.84, y: topY },
@@ -670,7 +732,7 @@ export function detectRoomSurfacePlanes(
             targetApplication && /floor|bathroom|staircase/i.test(targetApplication)
               ? targetApplication
               : "Flooring",
-          mask: finalFloorMask,
+          mask: upsampleMask(finalFloorWork, w, h, origW, origH),
           quad: floorQuad,
           polygon: [...floorQuad],
           confidence: Number(Math.min(0.95, 0.5 + totalCoverage * 1.3).toFixed(2)),

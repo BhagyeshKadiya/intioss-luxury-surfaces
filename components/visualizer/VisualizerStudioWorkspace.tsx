@@ -615,6 +615,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
       updatedAt: new Date().toISOString(),
     }));
     setActiveSurfaceId(blankSurfaceId);
+    setRenderedDataUrl(imageDataUrl);
     setWizardStep("application");
     setHasGenerated(false);
     void trackVisualizerEvent(source === "qr" ? "qr_upload_completed" : "space_uploaded");
@@ -654,6 +655,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
       updatedAt: new Date().toISOString(),
     }));
     setActiveSurfaceId(nextSurfaces[0]?.id || "");
+    setRenderedDataUrl(sp.imageUrl);
     setSpacePickerOpen(false);
     setWizardStep("surface");
     setHasGenerated(false);
@@ -743,6 +745,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
   // GENERATE IMAGE — the main customer action
   const handleGenerateImage = async () => {
     if (!anySurfaceHasStone) return;
+    setSurfaceNotice(null);
     setHasGenerated(true);
     setWizardStep("result");
     await executeRenderPipeline(project.surfaces);
