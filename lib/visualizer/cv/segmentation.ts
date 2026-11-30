@@ -673,28 +673,44 @@ export function detectRoomSurfacePlanes(
     Boolean(targetApplication && /counter|table|vanity|reception/i.test(targetApplication));
 
   if (wantsFloor) {
-    // Multi-seed horizontal sweep across the floor plane at 320px resolution (~20ms total)
+    // Multi-seed horizontal sweep strictly in the lower floor zone (y >= 0.80)
     const floorSeeds: [number, number][] = [
-      [0.5, 0.84],
-      [0.32, 0.82],
-      [0.68, 0.82],
-      [0.2, 0.88],
-      [0.8, 0.88],
-      [0.5, 0.68],
+      [0.5, 0.86],
+      [0.32, 0.84],
+      [0.68, 0.84],
+      [0.2, 0.89],
+      [0.8, 0.89],
     ];
     const unionMask = new Uint8ClampedArray(w * h);
     let hasAnyFloor = false;
+    const minFloorRowLimit = Math.round(h * 0.46);
 
     for (const [sx, sy] of floorSeeds) {
-      const probe = smartWandSegment(work, sx, sy, 46, 125);
+      const probe = smartWandSegment(work, sx, sy, 44, 125);
       if (
         probe.coverageRatio >= 0.03 &&
-        probe.coverageRatio <= 0.72 &&
+        probe.coverageRatio <= 0.65 &&
         !isSkyLikeRegion(work, probe.mask)
       ) {
+        // Reject probes that leak high into walls/ceiling (more than 15% above horizon)
+        let aboveHorizon = 0;
+        let totalOn = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (probe.mask[y * w + x] > 127) {
+              totalOn++;
+              if (y < minFloorRowLimit) aboveHorizon++;
+            }
+          }
+        }
+        if (totalOn > 0 && aboveHorizon / totalOn > 0.15) continue;
+
         hasAnyFloor = true;
-        for (let i = 0; i < unionMask.length; i++) {
-          if (probe.mask[i] > 127) unionMask[i] = 255;
+        for (let y = minFloorRowLimit; y < h; y++) {
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            if (probe.mask[rowOff + x] > 127) unionMask[rowOff + x] = 255;
+          }
         }
       }
     }
