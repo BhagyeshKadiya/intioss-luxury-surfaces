@@ -1796,14 +1796,14 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           aria-modal="true"
           aria-label="Choose Architectural Space"
         >
-          <div className="bg-[#F8F5F0] border border-[#DEB92D] max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-            <div className="bg-[#35121E] text-white px-5 py-3.5 flex items-center justify-between">
+          <div data-lenis-prevent className="bg-[#F8F5F0] border border-[#DEB92D] max-w-4xl w-full max-h-[85dvh] flex flex-col overflow-hidden">
+            <div className="bg-[#35121E] text-white px-5 py-3.5 flex items-center justify-between shrink-0">
               <h3 className="font-marcellus text-lg">Choose Space from Architectural Library</h3>
               <button type="button" onClick={() => setSpacePickerOpen(false)} className="cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div data-lenis-prevent className="p-4 flex-1 min-h-0 overflow-y-auto overscroll-contain grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {VISUALIZER_SPACES.map((sp) => (
                 <button
                   key={sp.id}

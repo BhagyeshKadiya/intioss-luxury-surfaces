@@ -20,6 +20,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       gestureOrientation: "vertical",
       smoothWheel: true,
       wheelMultiplier: 0.95,
+      prevent: (node) =>
+        Boolean(
+          node.closest('[role="dialog"], [data-lenis-prevent], .overflow-y-auto, aside')
+        ),
     });
 
     lenisRef.current = lenis;

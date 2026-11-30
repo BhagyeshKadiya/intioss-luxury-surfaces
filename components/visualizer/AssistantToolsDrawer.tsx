@@ -88,7 +88,7 @@ export function AssistantToolsDrawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+        <div data-lenis-prevent className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-5 text-xs">
           {/* Quick AI Design Actions */}
           <div className="bg-white border border-[#E3DED7] p-4 space-y-2.5">
             <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#5A1D2F] font-semibold block">

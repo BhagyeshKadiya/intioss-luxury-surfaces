@@ -88,13 +88,14 @@ export function ShareDesignModal({
 
   return (
     <div
+      data-lenis-prevent
       className="fixed inset-0 z-[94] bg-black/70 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Share Visualization Design"
     >
-      <div className="bg-[#F8F5F0] border border-[#DEB92D]/60 w-full max-w-lg shadow-2xl overflow-hidden">
-        <div className="bg-[#35121E] text-white px-5 py-4 flex items-center justify-between border-b border-[#DEB92D]/40">
+      <div className="bg-[#F8F5F0] border border-[#DEB92D]/60 w-full max-w-lg max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="bg-[#35121E] text-white px-5 py-4 flex items-center justify-between border-b border-[#DEB92D]/40 shrink-0">
           <div className="flex items-center gap-2">
             <Share2 className="w-4 h-4 text-[#DEB92D]" />
             <h2 className="font-marcellus text-lg">Share Visualization</h2>
@@ -104,7 +105,7 @@ export function ShareDesignModal({
           </button>
         </div>
 
-        <div className="p-5 space-y-4 text-xs">
+        <div data-lenis-prevent className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-4 text-xs">
           <p className="font-poppins text-[#585858]">
             Private visualizations are excluded from search engines (`noindex`) and accessible only via signed share tokens that you can revoke anytime.
           </p>
@@ -231,13 +232,14 @@ export function ExportVersionsModal({
 
   return (
     <div
+      data-lenis-prevent
       className="fixed inset-0 z-[94] bg-black/70 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label={mode === "export" ? "Download and Export Visualization" : "Project Version History"}
     >
-      <div className="bg-[#F8F5F0] border border-[#DEB92D]/60 w-full max-w-lg shadow-2xl overflow-hidden">
-        <div className="bg-[#35121E] text-white px-5 py-4 flex items-center justify-between border-b border-[#DEB92D]/40">
+      <div className="bg-[#F8F5F0] border border-[#DEB92D]/60 w-full max-w-lg max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="bg-[#35121E] text-white px-5 py-4 flex items-center justify-between border-b border-[#DEB92D]/40 shrink-0">
           <div className="flex items-center gap-2">
             {mode === "export" ? (
               <Download className="w-4 h-4 text-[#DEB92D]" />
@@ -253,7 +255,7 @@ export function ExportVersionsModal({
           </button>
         </div>
 
-        <div className="p-5 space-y-3 text-xs">
+        <div data-lenis-prevent className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 space-y-3 text-xs">
           {mode === "export" ? (
             <>
               <button

@@ -299,7 +299,7 @@ export function StoneCatalogDrawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+        <div data-lenis-prevent className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-5">
           {(tab === "collection" || tab === "favorites" || tab === "recent") && (
             <>
               {/* Search, Filter Toggle, Sort & Unit Switcher */}

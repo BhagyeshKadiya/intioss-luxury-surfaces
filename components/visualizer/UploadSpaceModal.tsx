@@ -279,14 +279,15 @@ export function UploadSpaceModal({
 
   return (
     <div
-      className="fixed inset-0 z-[92] bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+      data-lenis-prevent
+      className="fixed inset-0 z-[92] bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label="Upload Your Architectural Space"
     >
-      <div className="bg-[#F8F5F0] border border-[#DEB92D]/60 w-full max-w-3xl shadow-2xl overflow-hidden my-auto">
+      <div className="bg-[#F8F5F0] border border-[#DEB92D]/60 w-full max-w-3xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="bg-[#35121E] text-white px-5 py-4 flex items-center justify-between border-b border-[#DEB92D]/40">
+        <div className="bg-[#35121E] text-white px-5 py-4 flex items-center justify-between border-b border-[#DEB92D]/40 shrink-0">
           <div>
             <span className="text-[10px] font-montserrat uppercase tracking-[0.22em] text-[#DEB92D] block">
               INTIOSS AI Visualizer Studio
@@ -306,7 +307,7 @@ export function UploadSpaceModal({
         </div>
 
         {/* Mode Tabs */}
-        <div className="flex border-b border-[#E3DED7] bg-white">
+        <div className="flex border-b border-[#E3DED7] bg-white shrink-0">
           <button
             type="button"
             onClick={() => setTab("upload")}
@@ -333,7 +334,10 @@ export function UploadSpaceModal({
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
+        <div
+          data-lenis-prevent
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-5"
+        >
           {errorMsg && (
             <div className="bg-rose-50 border border-rose-300 text-rose-900 px-4 py-3 text-xs font-poppins flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
@@ -427,12 +431,12 @@ export function UploadSpaceModal({
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="relative bg-[#140A0E] border border-[#E3DED7] flex items-center justify-center max-h-[340px] overflow-hidden p-2">
+                  <div className="relative bg-[#140A0E] border border-[#E3DED7] flex items-center justify-center max-h-[260px] sm:max-h-[290px] overflow-hidden p-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={previewUrl}
                       alt="Uploaded room preview"
-                      className="max-h-[320px] w-auto object-contain transition-transform"
+                      className="max-h-[240px] sm:max-h-[270px] w-auto object-contain transition-transform"
                       style={{ transform: `rotate(${rotationDeg}deg)` }}
                     />
                   </div>
@@ -477,17 +481,6 @@ export function UploadSpaceModal({
                       className="text-xs font-montserrat text-[#5A1D2F] underline cursor-pointer"
                     >
                       Replace Photograph
-                    </button>
-                  </div>
-
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={applyTransformAndConfirm}
-                      className="bg-[#5A1D2F] hover:bg-[#35121E] text-white px-6 py-3 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold border border-[#DEB92D] inline-flex items-center gap-2 cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-[#DEB92D]" />
-                      <span>Proceed to Surface Detection</span>
                     </button>
                   </div>
                 </div>
@@ -589,6 +582,22 @@ export function UploadSpaceModal({
             </div>
           )}
         </div>
+
+        {tab === "upload" && previewUrl && (
+          <div className="bg-white border-t border-[#E3DED7] px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
+            <span className="text-[11px] font-poppins text-[#585858] truncate">
+              Ready: {fileName}
+            </span>
+            <button
+              type="button"
+              onClick={applyTransformAndConfirm}
+              className="bg-[#5A1D2F] hover:bg-[#35121E] text-white px-5 py-2.5 text-xs font-montserrat uppercase tracking-[0.16em] font-semibold border border-[#DEB92D] inline-flex items-center gap-2 shrink-0 cursor-pointer"
+            >
+              <CheckCircle2 className="w-4 h-4 text-[#DEB92D]" />
+              <span>Proceed to Surface Detection</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

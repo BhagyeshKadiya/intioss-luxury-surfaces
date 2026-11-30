@@ -56,15 +56,15 @@ export function LayoutEditorDrawer({
       aria-modal="true"
       aria-label="Layout and Pattern Editor"
     >
-      <div className="bg-white border border-[#DEB92D]/60 w-full max-w-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-        <div className="bg-[#35121E] text-white px-5 py-3.5 flex items-center justify-between border-b border-[#DEB92D]/40">
+      <div className="bg-white border border-[#DEB92D]/60 w-full max-w-2xl shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+        <div className="bg-[#35121E] text-white px-5 py-3.5 flex items-center justify-between border-b border-[#DEB92D]/40 shrink-0">
           <h3 className="font-marcellus text-lg">Layout &amp; Pattern Editor</h3>
           <button type="button" onClick={onClose} className="p-1 text-white/80 hover:text-[#DEB92D] cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 overflow-y-auto space-y-5 text-xs">
+        <div data-lenis-prevent className="p-5 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-5 text-xs">
           <div>
             <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block mb-2">
               Layout Pattern
@@ -255,8 +255,8 @@ export function FinishEditorDrawer({
       aria-modal="true"
       aria-label="Stone Finish and Brightness Editor"
     >
-      <div className="bg-white border border-[#DEB92D]/60 w-full max-w-xl shadow-2xl overflow-hidden">
-        <div className="bg-[#35121E] text-white px-5 py-3.5 flex items-center justify-between border-b border-[#DEB92D]/40">
+      <div className="bg-white border border-[#DEB92D]/60 w-full max-w-xl max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="bg-[#35121E] text-white px-5 py-3.5 flex items-center justify-between border-b border-[#DEB92D]/40 shrink-0">
           <div>
             <h3 className="font-marcellus text-lg">Stone Finish &amp; Scene Lighting</h3>
             <span className="text-[10px] font-montserrat text-[#DEB92D] uppercase tracking-wider">
@@ -268,7 +268,7 @@ export function FinishEditorDrawer({
           </button>
         </div>
 
-        <div className="p-5 space-y-5 text-xs">
+        <div data-lenis-prevent className="p-5 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-5 text-xs">
           <div>
             <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block mb-2">
               Finish Surface Simulation

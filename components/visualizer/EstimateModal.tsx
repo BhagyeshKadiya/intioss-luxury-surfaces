@@ -70,13 +70,14 @@ export function EstimateModal({
 
   return (
     <div
-      className="fixed inset-0 z-[93] bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+      data-lenis-prevent
+      className="fixed inset-0 z-[93] bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label="Material Estimation Calculator"
     >
-      <div className="bg-[#F8F5F0] border border-[#DEB92D]/60 w-full max-w-3xl shadow-2xl overflow-hidden my-auto">
-        <div className="bg-[#35121E] text-white px-5 py-4 flex items-center justify-between border-b border-[#DEB92D]/40">
+      <div className="bg-[#F8F5F0] border border-[#DEB92D]/60 w-full max-w-3xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="bg-[#35121E] text-white px-5 py-4 flex items-center justify-between border-b border-[#DEB92D]/40 shrink-0">
           <div className="flex items-center gap-2.5">
             <Calculator className="w-5 h-5 text-[#DEB92D]" />
             <div>
@@ -91,7 +92,7 @@ export function EstimateModal({
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 text-xs">
+        <div data-lenis-prevent className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 text-xs">
           {/* Inputs */}
           <div className="md:col-span-6 space-y-3 bg-white border border-[#E3DED7] p-4">
             <div className="flex items-center justify-between border-b border-[#E3DED7] pb-2">

@@ -57,13 +57,14 @@ export function BookmatchModal({
 
   return (
     <div
-      className="fixed inset-0 z-[92] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+      data-lenis-prevent
+      className="fixed inset-0 z-[92] bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label="INTIOSS Bookmatch Studio"
     >
-      <div className="bg-[#F8F5F0] border border-[#DEB92D]/60 w-full max-w-5xl shadow-2xl overflow-hidden my-auto">
-        <div className="bg-[#35121E] text-white px-5 py-4 flex items-center justify-between border-b border-[#DEB92D]/40">
+      <div className="bg-[#F8F5F0] border border-[#DEB92D]/60 w-full max-w-5xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="bg-[#35121E] text-white px-5 py-4 flex items-center justify-between border-b border-[#DEB92D]/40 shrink-0">
           <div>
             <span className="text-[10px] font-montserrat uppercase tracking-[0.22em] text-[#DEB92D] block">
               Bookmatch Studio · Simulated Symmetry Preview
@@ -82,7 +83,7 @@ export function BookmatchModal({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12">
+        <div data-lenis-prevent className="flex-1 min-h-0 overflow-y-auto overscroll-contain grid grid-cols-1 lg:grid-cols-12">
           {/* Left Panel: 2-Slab vs 4-Slab + Controls */}
           <div className="lg:col-span-4 bg-white border-r border-[#E3DED7] p-4 space-y-4">
             <div>
