@@ -28,14 +28,23 @@ export const metadata: Metadata = {
     "Quality Marble",
   ],
   authors: [{ name: "INTIOSS Luxury Surfaces" }],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "INTIOSS – Luxury Surfaces",
     description:
-      "Rare marble and architectural stone across Mumbai, Silvassa, and Kishangarh.",
+      "Rare Italian marble, exotic quartzite, semi-precious gemstones, and architectural surfaces across Mumbai, Silvassa, Kishangarh, and pan-India.",
     url: "https://intioss.com",
     siteName: "INTIOSS Luxury Surfaces",
     locale: "en_IN",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "INTIOSS – Luxury Surfaces",
+    description:
+      "Curators of rare imported marble, exotic quartzite, semi-precious gemstones, and bespoke architectural stone surfaces in India.",
   },
   robots: {
     index: true,
@@ -49,11 +58,15 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "HomeAndConstructionBusiness",
+  "@id": "https://intioss.com/#organization",
   name: "INTIOSS Luxury Surfaces",
   description: SITE_CONFIG.description,
   url: "https://intioss.com",
+  logo: "https://intioss.com/brand-logo.png",
+  image: "https://intioss.com/brand-logo.png",
   telephone: SITE_CONFIG.phoneDisplay,
   email: SITE_CONFIG.email,
+  sameAs: Object.values(SITE_CONFIG.socials),
   parentOrganization: {
     "@type": "Organization",
     name: "Gandhi Civil Décor",
@@ -65,12 +78,20 @@ const jsonLd = {
   },
   address: {
     "@type": "PostalAddress",
-    streetAddress: SITE_CONFIG.locations[0].address,
     addressLocality: "Mumbai",
     addressRegion: "Maharashtra",
     addressCountry: "IN",
   },
-  areaServed: ["Mumbai", "Silvassa", "Kishangarh"],
+  areaServed: [
+    "Mumbai",
+    "Silvassa",
+    "Kishangarh",
+    "Delhi NCR",
+    "Bengaluru",
+    "Hyderabad",
+    "Ahmedabad",
+    "Surat",
+  ],
 };
 
 export default function RootLayout({

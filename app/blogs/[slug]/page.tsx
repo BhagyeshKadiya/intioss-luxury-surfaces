@@ -23,10 +23,23 @@ export async function generateMetadata({
   return {
     title: `${post.title} | INTIOSS Journals`,
     description: post.excerpt,
+    alternates: {
+      canonical: `/blogs/${post.slug}`,
+    },
     openGraph: {
       title: post.title,
       description: post.excerpt,
-      images: [{ url: post.coverImage }],
+      url: `https://intioss.com/blogs/${post.slug}`,
+      type: "article",
+      publishedTime: post.publishDate,
+      authors: [post.author],
+      images: [{ url: post.coverImage, alt: post.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+      images: [post.coverImage],
     },
   };
 }
@@ -39,8 +52,39 @@ export default function BlogPostDetailPage({
   const post = BLOG_POSTS.find((p) => p.slug === params.slug);
   if (!post) notFound();
 
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `https://intioss.com/blogs/${post.slug}#article`,
+    headline: post.title,
+    description: post.excerpt,
+    image: `https://intioss.com${post.coverImage}`,
+    datePublished: post.publishDate,
+    author: {
+      "@type": "Organization",
+      name: post.author || "INTIOSS Architectural Advisory",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "INTIOSS Luxury Surfaces",
+      url: "https://intioss.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://intioss.com/brand-logo.png",
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://intioss.com/blogs/${post.slug}`,
+    },
+  };
+
   return (
     <article className="min-h-screen bg-ivory text-maroon pt-24 sm:pt-28 pb-32 relative overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back Link */}
         <Link

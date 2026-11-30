@@ -12,6 +12,8 @@ interface ProductAeoGeoSectionProps {
 export function ProductAeoGeoSection({ product }: ProductAeoGeoSectionProps) {
   const faqs = product.faqs || [];
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const materialLabel = product.subCategory || product.category || "Natural Stone";
+  const isQuartzite = materialLabel.toLowerCase().includes("quartz");
 
   const toggleFaq = (idx: number) => {
     setOpenIndex((prev) => (prev === idx ? null : idx));
@@ -45,7 +47,9 @@ export function ProductAeoGeoSection({ product }: ProductAeoGeoSectionProps) {
               Comparative Performance Benchmark
             </span>
             <h3 className="font-marcellus text-lg sm:text-xl text-white">
-              {product.name} vs. Traditional Italian Marble
+              {isQuartzite
+                ? `${product.name} vs. Traditional Italian Marble`
+                : `${product.name} vs. Engineered Artificial Stone`}
             </h3>
           </div>
           <span className="text-[11px] font-montserrat text-stone-300 sm:text-right">
@@ -59,54 +63,72 @@ export function ProductAeoGeoSection({ product }: ProductAeoGeoSectionProps) {
               <tr className="border-b border-gold/20 bg-ivory/60 font-montserrat text-[11px] uppercase tracking-wider text-maroon">
                 <th className="py-3.5 px-4 sm:px-6 font-semibold">Performance Metric</th>
                 <th className="py-3.5 px-4 sm:px-6 font-semibold text-maroon bg-gold/10 border-x border-gold/30">
-                  {product.name} (Quartzite)
+                  {product.name} ({materialLabel})
                 </th>
                 <th className="py-3.5 px-4 sm:px-6 font-semibold text-stone-500">
-                  Traditional Calacatta / Carrara Marble
+                  {isQuartzite
+                    ? "Traditional Calacatta / Carrara Marble"
+                    : "Engineered Quartz / Composite Stone"}
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gold/15 font-poppins text-stone-700">
-              {/* Row 1: Hardness */}
+              {/* Row 1: Hardness / Authenticity */}
               <tr>
                 <td className="py-3 px-4 sm:px-6 font-montserrat font-medium text-maroon">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-gold shrink-0" />
-                    <span>Mohs Scratch Hardness</span>
+                    <span>{isQuartzite ? "Mohs Scratch Hardness" : "Geological Authenticity & Depth"}</span>
                   </div>
                 </td>
                 <td className="py-3 px-4 sm:px-6 bg-gold/5 border-x border-gold/20 font-medium text-maroon">
                   <div className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span><strong>7 / 10</strong> (Superior to Granite; knife scratch immune)</span>
+                    {isQuartzite ? (
+                      <span><strong>7 / 10</strong> (Superior to Granite; knife scratch immune)</span>
+                    ) : (
+                      <span><strong>100% Natural Quarry</strong> (One-of-a-kind crystalline translucency)</span>
+                    )}
                   </div>
                 </td>
                 <td className="py-3 px-4 sm:px-6 text-stone-500">
                   <div className="flex items-center gap-1.5">
                     <XCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                    <span><strong>3 - 4 / 10</strong> (Vulnerable to everyday cutlery abrasion)</span>
+                    {isQuartzite ? (
+                      <span><strong>3 - 4 / 10</strong> (Vulnerable to everyday cutlery abrasion)</span>
+                    ) : (
+                      <span><strong>Synthetic Resin Print</strong> (Repetitive pattern; lacks depth)</span>
+                    )}
                   </div>
                 </td>
               </tr>
 
-              {/* Row 2: Acid Etching */}
+              {/* Row 2: Acid / UV */}
               <tr>
                 <td className="py-3 px-4 sm:px-6 font-montserrat font-medium text-maroon">
                   <div className="flex items-center gap-2">
                     <Droplets className="w-4 h-4 text-gold shrink-0" />
-                    <span>Acid & Citrus Etch Resistance</span>
+                    <span>{isQuartzite ? "Acid & Citrus Etch Resistance" : "UV Stability & Zero Resin Yellowing"}</span>
                   </div>
                 </td>
                 <td className="py-3 px-4 sm:px-6 bg-gold/5 border-x border-gold/20 font-medium text-maroon">
                   <div className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span><strong>100% Acid Immune</strong> (Zero calcite reaction to lemon, vinegar, turmeric)</span>
+                    {isQuartzite ? (
+                      <span><strong>100% Acid Immune</strong> (Zero calcite reaction to lemon, vinegar, turmeric)</span>
+                    ) : (
+                      <span><strong>Zero Synthetic Resins</strong> (Never yellows under sunlit windows)</span>
+                    )}
                   </div>
                 </td>
                 <td className="py-3 px-4 sm:px-6 text-stone-500">
                   <div className="flex items-center gap-1.5">
                     <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                    <span><strong>Acid Reactive</strong> (Immediate calcite dulling & surface etching)</span>
+                    {isQuartzite ? (
+                      <span><strong>Acid Reactive</strong> (Immediate calcite dulling & surface etching)</span>
+                    ) : (
+                      <span><strong>UV Sensitive</strong> (Polyester resins amber and fade in sunlight)</span>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -122,13 +144,21 @@ export function ProductAeoGeoSection({ product }: ProductAeoGeoSectionProps) {
                 <td className="py-3 px-4 sm:px-6 bg-gold/5 border-x border-gold/20 font-medium text-maroon">
                   <div className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span><strong>Up to 260°C (500°F)</strong> (Direct hot pan safe; no resin melting)</span>
+                    {isQuartzite ? (
+                      <span><strong>Up to 260°C (500°F)</strong> (Direct hot pan safe; no resin melting)</span>
+                    ) : (
+                      <span><strong>Fireplace & Hearth Safe</strong> (100% natural stone; zero scorch resins)</span>
+                    )}
                   </div>
                 </td>
                 <td className="py-3 px-4 sm:px-6 text-stone-500">
                   <div className="flex items-center gap-1.5">
                     <XCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                    <span><strong>Moderate (150°C)</strong> (Risk of thermal discoloration and micro-cracking)</span>
+                    {isQuartzite ? (
+                      <span><strong>Moderate (150°C)</strong> (Risk of thermal discoloration and micro-cracking)</span>
+                    ) : (
+                      <span><strong>Resin Scorching (&gt;120°C)</strong> (Permanent burn marks from hot pans/hearths)</span>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -138,19 +168,27 @@ export function ProductAeoGeoSection({ product }: ProductAeoGeoSectionProps) {
                 <td className="py-3 px-4 sm:px-6 font-montserrat font-medium text-maroon">
                   <div className="flex items-center gap-2">
                     <Droplets className="w-4 h-4 text-gold shrink-0" />
-                    <span>Water Absorption Rate</span>
+                    <span>{isQuartzite ? "Water Absorption Rate" : "Refinishing & Longevity"}</span>
                   </div>
                 </td>
                 <td className="py-3 px-4 sm:px-6 bg-gold/5 border-x border-gold/20 font-medium text-maroon">
                   <div className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span><strong>&lt; 0.2%</strong> (Impermeable crystalline density)</span>
+                    {isQuartzite ? (
+                      <span><strong>&lt; 0.2%</strong> (Impermeable crystalline density)</span>
+                    ) : (
+                      <span><strong>50+ Year Heirloom Life</strong> (Re-honable &amp; re-polishable in situ)</span>
+                    )}
                   </div>
                 </td>
                 <td className="py-3 px-4 sm:px-6 text-stone-500">
                   <div className="flex items-center gap-1.5">
                     <XCircle className="w-3.5 h-3.5 text-stone-500 shrink-0" />
-                    <span><strong>0.5% - 2.0%</strong> (Porous; susceptible to moisture darkening)</span>
+                    {isQuartzite ? (
+                      <span><strong>0.5% - 2.0%</strong> (Porous; susceptible to moisture darkening)</span>
+                    ) : (
+                      <span><strong>Disposable Surface</strong> (Cannot be diamond-honed like natural marble)</span>
+                    )}
                   </div>
                 </td>
               </tr>

@@ -30,29 +30,40 @@ export async function generateMetadata({
     product.description ||
     `${product.name} is an exotic luxury stone curated by INTIOSS Luxury Surfaces.`;
 
+  const metaDescription =
+    cleanDesc.length > 155
+      ? `${cleanDesc.slice(0, 152).replace(/\s+\S*$/, "")}...`
+      : cleanDesc;
+
+  const materialLabel = product.subCategory || product.category;
+  const isQuartzite = materialLabel.toLowerCase().includes("quartz");
+
   return {
-    title: `${product.name} | Exotic Natural Quartzite Slabs | INTIOSS Luxury Surfaces`,
-    description: `${cleanDesc.slice(0, 155)}... Bookmatched 20mm monolithic slabs for luxury kitchen islands, bathrooms, and feature walls.`,
+    title: `${product.name} | Exotic Natural ${materialLabel} Slabs`,
+    description: metaDescription,
+    alternates: {
+      canonical: `/products/${product.slug}`,
+    },
     keywords: [
       product.name,
       `${product.name} India`,
-      `${product.name} quartzite vs marble`,
-      "exotic quartzite countertops",
-      "luxury kitchen island stone",
-      "bookmatched quartzite slabs Mumbai",
+      `${product.name} ${materialLabel}`,
+      isQuartzite ? `${product.name} quartzite vs marble` : `${product.name} Italian marble`,
+      `luxury ${materialLabel.toLowerCase()} slabs Mumbai`,
       "INTIOSS luxury surfaces",
-      "natural stone slabs 20mm",
+      "bookmatched natural stone slabs 20mm",
     ],
     openGraph: {
       title: `${product.name} | INTIOSS Luxury Surfaces`,
-      description: `${product.name} – Monolithic ${product.subCategory || product.category} slabs for bespoke architectural living spaces.`,
+      description: `${product.name} – Monolithic ${materialLabel} slabs for bespoke architectural living spaces.`,
+      url: `https://intioss.com/products/${product.slug}`,
       images: [{ url: product.primaryImage, width: 1536, height: 1024, alt: product.name }],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
       title: `${product.name} | INTIOSS Luxury Surfaces`,
-      description: `Explore ${product.name} – High-density exotic stone for bespoke architectural living spaces.`,
+      description: metaDescription,
       images: [product.primaryImage],
     },
   };
@@ -82,6 +93,9 @@ export default function ProductDetailPage({
   const countryOfOrigin =
     product.specs.countryOfOrigin || product.specs.quarryLocation || product.origin || "Exotic Quarry Import";
 
+  const materialLabel = product.subCategory || product.category;
+  const isQuartzite = materialLabel.toLowerCase().includes("quartz");
+
   // Comprehensive AEO / GEO / SEO Knowledge Graph (Schema.org)
   const productSchema = {
     "@type": "Product",
@@ -90,7 +104,9 @@ export default function ProductDetailPage({
     image: product.primaryImage,
     description: product.description,
     category: product.category,
-    material: "Exotic Quartzite Natural Stone",
+    material: isQuartzite
+      ? "Exotic Quartzite Natural Stone"
+      : `Imported Natural ${materialLabel}`,
     color: product.colorFamily,
     brand: {
       "@type": "Brand",
@@ -100,7 +116,6 @@ export default function ProductDetailPage({
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
-      price: "0",
       priceSpecification: {
         "@type": "PriceSpecification",
         priceCurrency: "INR",
@@ -127,17 +142,23 @@ export default function ProductDetailPage({
       {
         "@type": "PropertyValue",
         name: "Mohs Hardness",
-        value: "7 (Superior scratch resistance compared to marble)",
+        value: isQuartzite
+          ? "7 (Superior scratch resistance compared to marble)"
+          : "3.5 - 4 (Natural architectural marble; penetrating sealer recommended)",
       },
       {
         "@type": "PropertyValue",
         name: "Water Absorption",
-        value: "<0.2% (Impermeable crystalline matrix)",
+        value: isQuartzite
+          ? "<0.2% (Impermeable crystalline matrix)"
+          : "0.5% - 1.5% (Natural calcitic stone; sealed for moisture protection)",
       },
       {
         "@type": "PropertyValue",
         name: "Heat Resistance",
-        value: "Up to 260°C / 500°F",
+        value: isQuartzite
+          ? "Up to 260°C / 500°F"
+          : "Up to 150°C (Use trivets for direct hot cookware)",
       },
       {
         "@type": "PropertyValue",
@@ -145,6 +166,17 @@ export default function ProductDetailPage({
         value: product.veining,
       },
     ],
+  };
+
+  const webPageSchema = {
+    "@type": "WebPage",
+    "@id": `https://intioss.com/products/${product.slug}#webpage`,
+    url: `https://intioss.com/products/${product.slug}`,
+    name: `${product.name} | Exotic Natural ${materialLabel} Slabs`,
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["h1", "#architectural-faq"],
+    },
   };
 
   const faqSchema = product.faqs && product.faqs.length > 0 ? {
@@ -192,7 +224,12 @@ export default function ProductDetailPage({
 
   const jsonLdGraph = {
     "@context": "https://schema.org",
-    "@graph": [productSchema, breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])],
+    "@graph": [
+      webPageSchema,
+      productSchema,
+      breadcrumbSchema,
+      ...(faqSchema ? [faqSchema] : []),
+    ],
   };
 
   const isOrderBasis = [
