@@ -1,4 +1,4 @@
-import { jsPDF } from "jspdf";
+import { jsPDF, GState } from "jspdf";
 import { StoneProduct } from "@/lib/types";
 import { SITE_CONFIG } from "@/lib/config";
 
@@ -240,8 +240,7 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
 
     // Diagonal Page Security Watermark
     doc.saveGraphicsState();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const gState = new (doc as any).GState({ opacity: 0.065 });
+    const gState = new GState({ opacity: 0.065 });
     doc.setGState(gState);
     doc.setTextColor(...MAROON);
     doc.setFont("helvetica", "bold");
