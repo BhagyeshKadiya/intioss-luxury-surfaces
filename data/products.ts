@@ -1362,5 +1362,89 @@ export const PRODUCTS: StoneProduct[] = [
     ],
     pairsWithSlugs: ["patagonia", "light-grey-quartzite", "paunazo-quartzite"],
   },
+  {
+    id: "p-vatican-grey",
+    slug: "vatican-grey",
+    name: "Vatican Grey",
+    category: "Natural Stones",
+    subCategory: "Quartzite",
+    colorFamily: "Multi",
+    origin: "Exotic Quarry",
+    finishes: ["Polished", "Honed", "Leathered"],
+    applications: [
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Table Top",
+      "Kitchen Countertop",
+    ],
+    thicknesses: ["20mm"],
+    veining: "Bookmatch-ready",
+    priceTier: "tier_3",
+    availability: "Available on request",
+    primaryImage: "/images/stones/vatican-grey/vatican-grey-slab.png",
+    veinCloseUpImage: "/images/stones/vatican-grey/vatican-grey-cladding-interior.png",
+    galleryImages: [
+      "/images/stones/vatican-grey/vatican-grey-slab.png",
+      "/images/stones/vatican-grey/vatican-grey-kitchen-countertop.png",
+      "/images/stones/vatican-grey/vatican-grey-bathroom.png",
+      "/images/stones/vatican-grey/vatican-grey-table-top.png",
+      "/images/stones/vatican-grey/vatican-grey-cladding-interior.png",
+    ],
+    description:
+      "Vatican Grey Quartzite is an extraordinary multicolor natural stone uniting stormy slate-grey and oceanic teal mineral strata with crisp glacial-white quartz fields and bold copper-amber iron-oxide veining. Milled in monumental 127\" x 81\" (323 x 206 cm) 20mm bookmatch-ready slabs, it brings painterly architectural depth to luxury spaces while delivering genuine metamorphic quartzite performance—Mohs 7 hardness, acid resistance, and <0.2% water absorption—for waterfall kitchen islands, bookmatched walk-in shower enclosures, double-height reception walls, and sculptural oval coffee or dining table tops.",
+    bestSuitedFor: [
+      "Mitered Waterfall Kitchen Islands & Statement Culinary Countertops",
+      "Bookmatched Hotel Reception Backdrops & Double-Height Interior Walls",
+      "Bookmatched Walk-In Shower Enclosures & Luxury Spa Bathrooms",
+      "Sculptural Oval Coffee Tables, Dining Tops & Bespoke Furniture",
+    ],
+    specs: {
+      countryOfOrigin: "Exotic Quarry",
+      density: "~2,650 kg/m³ (Mohs 7.0 · <0.2% Water Absorption)",
+      dimensions: "127\" x 81\" (323 x 206 cm) · 20mm Thickness",
+      quarryLocation: "Exotic Quartzite Quarry · Bookmatch Lot HX-23179",
+      recommendedCare:
+        "Genuine metamorphic quartzite (Mohs 7) impervious to everyday kitchen acids, coffee, and heat up to 260°C. Wipe daily with warm water and pH-neutral stone cleaner; apply a penetrating fluoropolymer sealer periodically.",
+    },
+    faqs: [
+      {
+        question: "What makes Vatican Grey Quartzite unique for luxury kitchens and feature walls?",
+        shortAnswer: "Vatican Grey combines slate-grey, teal-blue, white quartz, and copper-amber veining with Mohs 7 quartzite durability.",
+        answer:
+          "Vatican Grey stands apart for its rare multicolor mineral composition—flowing slate-grey and oceanic blue-grey waves intersected by crisp white quartz pockets and warm copper-gold accents. Unlike calcitic grey marble (Mohs 3), it scores Mohs 7 on the hardness scale and resists etching from lemon, vinegar, and cookware heat up to 260°C.",
+      },
+      {
+        question: "What are the exact slab dimensions and thickness of Vatican Grey (Lot HX-23179)?",
+        shortAnswer: "Extra-large jumbo slabs measure 127\" x 81\" (323 x 206 cm) at a calibrated 20mm thickness.",
+        answer:
+          "Lot HX-23179 Vatican Grey slabs measure 127 inches in length by 81 inches in height (323 cm × 206 cm) at a calibrated 20mm thickness, providing towering height for bookmatched lobby walls and expansive seamless surfaces for mitered waterfall kitchen islands.",
+      },
+      {
+        question: "Can Vatican Grey slabs be bookmatched for walk-in showers and reception walls?",
+        shortAnswer: "Yes. Sequential slabs from Lot HX-23179 are precision-sequenced for dramatic mirror-image bookmatching.",
+        answer:
+          "Sequential slabs of Vatican Grey are diamond-sawn and polished in sequence so the diagonal slate-grey waves and copper-amber mineral veins form dramatic chevron and V-matched architectural compositions across walk-in showers and reception walls.",
+      },
+      {
+        question: "Is Vatican Grey Quartzite suitable for wet bathroom floors and steam showers?",
+        shortAnswer: "Yes. With <0.2% water absorption (ASTM C97), it excels in wet walk-in showers and spa bathrooms.",
+        answer:
+          "With ASTM C97 water absorption below 0.2%, Vatican Grey Quartzite resists moisture ingress, soap residue, and steam humidity—making it ideal for continuous shower walls, recessed illuminated niches, and vanity countertops. Honed or leathered finishes are available for wet floor traction.",
+      },
+      {
+        question: "Which cabinetry, metals, and tones pair best with Vatican Grey Quartzite?",
+        shortAnswer: "Brushed brass, matte olive or charcoal cabinetry, cognac leather, and warm oak or travertine.",
+        answer:
+          "Vatican Grey's warm copper-amber veins bridge effortlessly with brushed brass fixtures, cognac leather seating, deep forest-olive or matte charcoal cabinetry, and warm neutral boucle or oak finishes.",
+      },
+      {
+        question: "Where can architects and homeowners inspect Vatican Grey slabs in India?",
+        shortAnswer: "Inspect full 127\" x 81\" slabs at INTIOSS stockyards in Kishangarh, Mumbai, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, and Surat.",
+        answer:
+          "Full-size 127\" x 81\" Vatican Grey Quartzite slabs (Lot HX-23179) are available for private inspection across INTIOSS experience centers in Kishangarh, Mumbai, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, and Surat with pan-India 48-hour dispatch.",
+      },
+    ],
+    pairsWithSlugs: ["patagonia", "tiffany-green", "light-grey-quartzite"],
+  },
 ];
 
