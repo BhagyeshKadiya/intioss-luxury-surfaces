@@ -117,7 +117,7 @@ export default function RootLayout({
           <Navbar />
 
           {/* Page contents */}
-          <main className="relative z-10">{children}</main>
+          <main className="relative">{children}</main>
 
           {/* Global persistent WhatsApp button */}
           <WhatsAppButton />

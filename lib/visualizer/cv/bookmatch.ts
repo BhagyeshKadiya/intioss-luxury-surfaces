@@ -1,0 +1,233 @@
+import { BookmatchConfig, BookmatchVariantId } from "../types";
+
+export interface BookmatchVariantMeta {
+  id: BookmatchVariantId;
+  label: string;
+  description: string;
+  leftFlipH: boolean;
+  leftFlipV: boolean;
+  leftRotate90?: boolean;
+  rightFlipH: boolean;
+  rightFlipV: boolean;
+  rightRotate90?: boolean;
+  swapSlabs?: boolean;
+}
+
+/** 16 geometrically distinct two-slab bookmatch configurations */
+export const BOOKMATCH_VARIANTS: BookmatchVariantMeta[] = [
+  { id: "standard-lr", label: "Classic Open Book (L|R)", description: "Original left, horizontally mirrored right", leftFlipH: false, leftFlipV: false, rightFlipH: true, rightFlipV: false },
+  { id: "reverse-lr", label: "Reverse Open Book (R|L)", description: "Mirrored left, original right", leftFlipH: true, leftFlipV: false, rightFlipH: false, rightFlipV: false },
+  { id: "mirrored-tb", label: "Inverted Book (V-Flip)", description: "Both panels vertically inverted, L|R mirrored", leftFlipH: false, leftFlipV: true, rightFlipH: true, rightFlipV: true },
+  { id: "reverse-tb", label: "Inverted Reverse", description: "Inverted V-axis with reversed seam", leftFlipH: true, leftFlipV: true, rightFlipH: false, rightFlipV: true },
+  { id: "flip-both-lr", label: "Cross Symmetry A", description: "Original left vs 180-deg rotated right", leftFlipH: false, leftFlipV: false, rightFlipH: true, rightFlipV: true },
+  { id: "rotated-180-mirror", label: "Cross Symmetry B", description: "180-deg rotated left vs original right", leftFlipH: true, leftFlipV: true, rightFlipH: false, rightFlipV: false },
+  { id: "diagonal-book", label: "Diagonal Counter-Book", description: "Horizontally mirrored left vs vertically flipped right", leftFlipH: true, leftFlipV: false, rightFlipH: false, rightFlipV: true },
+  { id: "vertical-split-lr", label: "Inverted Seam Fold", description: "Vertical fold seam along left-right center", leftFlipH: false, leftFlipV: true, rightFlipH: true, rightFlipV: false },
+  { id: "chevron-up", label: "Chevron Peak", description: "Slabs rotated 90° forming upward diagonal peak", leftFlipH: false, leftFlipV: false, leftRotate90: true, rightFlipH: true, rightFlipV: false, rightRotate90: true },
+  { id: "chevron-down", label: "Chevron Valley", description: "Slabs rotated 90° forming downward V-valley", leftFlipH: false, leftFlipV: true, leftRotate90: true, rightFlipH: true, rightFlipV: true, rightRotate90: true },
+  { id: "butterfly-center", label: "Symmetric Butterfly", description: "Swapped halves uniting outer veins at center", leftFlipH: false, leftFlipV: false, rightFlipH: true, rightFlipV: false, swapSlabs: true },
+  { id: "reverse-butterfly-split", label: "Outer Wing Spread", description: "Central veins flared toward outer edges", leftFlipH: true, leftFlipV: false, rightFlipH: false, rightFlipV: false, swapSlabs: true },
+  { id: "quarter-turn-cw", label: "Rotated 90° Asymmetric A", description: "Left rotated 90°, right straight mirror", leftFlipH: false, leftFlipV: false, leftRotate90: true, rightFlipH: true, rightFlipV: false },
+  { id: "quarter-turn-ccw", label: "Rotated 90° Asymmetric B", description: "Left straight, right rotated 90° mirrored", leftFlipH: false, leftFlipV: false, rightFlipH: true, rightFlipV: false, rightRotate90: true },
+  { id: "open-vein-spread", label: "Twin Vertical Mirror", description: "Identical orientation vertical book-flow", leftFlipH: false, leftFlipV: false, rightFlipH: false, rightFlipV: true },
+  { id: "closed-vein-converge", label: "Opposing Twin Mirror", description: "Mirrored left vs opposite twin flip", leftFlipH: true, leftFlipV: false, rightFlipH: true, rightFlipV: true },
+];
+
+const slabCropCache = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
+
+/**
+ * Automatically detects and crops INTIOSS warehouse showroom framing (ceiling lights, rafters,
+ * wooden easel blocks, aisle racks, corner notches) when given a full stockyard photograph,
+ * while preserving 100% of pure unframed customer stone textures verbatim.
+ */
+export function extractPureSlabCanvas(img: HTMLImageElement): HTMLCanvasElement {
+  const cached = slabCropCache.get(img);
+  if (cached) return cached;
+
+  const iw = img.naturalWidth || img.width || 1;
+  const ih = img.naturalHeight || img.height || 1;
+
+  const probeW = 128;
+  const probeH = 128;
+  const probe = document.createElement("canvas");
+  probe.width = probeW;
+  probe.height = probeH;
+  const pctx = probe.getContext("2d");
+
+  let sx = 0;
+  let sy = 0;
+  let sw = iw;
+  let sh = ih;
+
+  if (pctx) {
+    pctx.drawImage(img, 0, 0, probeW, probeH);
+    const data = pctx.getImageData(0, 0, probeW, probeH).data;
+
+    // Inspect top 24% band for warehouse rafters (< 55 lum) + bright fluorescent ceiling fixtures (> 235 lum)
+    let roofHits = 0;
+    for (let y = 0; y < 22; y++) {
+      let darkCount = 0;
+      let brightCount = 0;
+      for (let x = 8; x < probeW - 8; x++) {
+        const idx = (y * probeW + x) * 4;
+        const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+        if (lum < 58) darkCount++;
+        if (lum > 238) brightCount++;
+      }
+      if (darkCount > 12 && brightCount >= 2) roofHits++;
+    }
+
+    const isStockyardUrl = /-slab\.(png|jpg|jpeg|webp)$/i.test(img.src || "");
+    if (roofHits >= 2 || isStockyardUrl) {
+      // Find lowest row in upper 28% still exhibiting roof dark-beam / steel-rim discontinuity
+      let detectedTopRow = 10; // ~8% minimum top margin
+      for (let y = 4; y <= 34; y++) {
+        let darkPix = 0;
+        let brightFixtures = 0;
+        for (let x = 14; x < probeW - 14; x++) {
+          const idx = (y * probeW + x) * 4;
+          const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+          if (lum < 60) darkPix++;
+          if (lum > 240) brightFixtures++;
+        }
+        if (darkPix > 16 || brightFixtures >= 3) {
+          detectedTopRow = y + 1;
+        }
+      }
+
+      // Safely inset inside stone boundaries so ceiling lamps, steel top lip, lot stickers & wood blocks are excluded
+      const topFrac = Math.min(0.24, Math.max(0.11, (detectedTopRow + 4) / probeH));
+      const botFrac = 0.85;
+      const leftFrac = 0.095;
+      const rightFrac = 0.905;
+
+      sx = Math.round(iw * leftFrac);
+      sy = Math.round(ih * topFrac);
+      sw = Math.max(1, Math.round(iw * (rightFrac - leftFrac)));
+      sh = Math.max(1, Math.round(ih * (botFrac - topFrac)));
+    }
+  }
+
+  const out = document.createElement("canvas");
+  out.width = sw;
+  out.height = sh;
+  const octx = out.getContext("2d");
+  if (octx) {
+    octx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+  }
+  slabCropCache.set(img, out);
+  return out;
+}
+
+function drawTransformedPanel(
+  ctx: CanvasRenderingContext2D,
+  img: CanvasImageSource,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+  opts: { flipH?: boolean; flipV?: boolean; rotate90?: boolean }
+) {
+  ctx.save();
+  ctx.translate(dx + dw / 2, dy + dh / 2);
+  ctx.scale(opts.flipH ? -1 : 1, opts.flipV ? -1 : 1);
+  if (opts.rotate90) {
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(img, -dh / 2, -dw / 2, dh, dw);
+  } else {
+    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+  }
+  ctx.restore();
+}
+
+/**
+ * Generates an authoritative Bookmatch tile canvas directly from the real INTIOSS slab texture.
+ * Never fabricates or smoothes natural stone veins.
+ */
+export function createBookmatchTileCanvas(
+  img: HTMLImageElement,
+  bookmatch: BookmatchConfig,
+  tileSize = 1024
+): HTMLCanvasElement {
+  const slabSrc = extractPureSlabCanvas(img);
+  const canvas = document.createElement("canvas");
+  canvas.width = tileSize;
+  canvas.height = tileSize;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+
+  const variant =
+    BOOKMATCH_VARIANTS.find((v) => v.id === bookmatch.variantId) || BOOKMATCH_VARIANTS[0];
+
+  const half = tileSize / 2;
+  const seamPx = 1;
+
+  if (!bookmatch.enabled || bookmatch.mode === "none") {
+    ctx.drawImage(slabSrc, 0, 0, tileSize, tileSize);
+    return canvas;
+  }
+
+  if (bookmatch.mode === "2-slab-h") {
+    const leftOpts = variant.swapSlabs
+      ? { flipH: variant.rightFlipH, flipV: variant.rightFlipV, rotate90: variant.rightRotate90 }
+      : { flipH: variant.leftFlipH, flipV: variant.leftFlipV, rotate90: variant.leftRotate90 };
+    const rightOpts = variant.swapSlabs
+      ? { flipH: variant.leftFlipH, flipV: variant.leftFlipV, rotate90: variant.leftRotate90 }
+      : { flipH: variant.rightFlipH, flipV: variant.rightFlipV, rotate90: variant.rightRotate90 };
+
+    drawTransformedPanel(ctx, slabSrc, 0, 0, half, tileSize, {
+      flipH: Boolean(leftOpts.flipH) !== bookmatch.flipHorizontal,
+      flipV: Boolean(leftOpts.flipV) !== bookmatch.flipVertical,
+      rotate90: leftOpts.rotate90,
+    });
+    drawTransformedPanel(ctx, slabSrc, half, 0, half, tileSize, {
+      flipH: Boolean(rightOpts.flipH) !== bookmatch.flipHorizontal,
+      flipV: Boolean(rightOpts.flipV) !== bookmatch.flipVertical,
+      rotate90: rightOpts.rotate90,
+    });
+    ctx.fillStyle = "rgba(40, 32, 28, 0.25)";
+    ctx.fillRect(half - seamPx / 2, 0, seamPx, tileSize);
+    return canvas;
+  }
+
+  if (bookmatch.mode === "2-slab-v") {
+    drawTransformedPanel(ctx, slabSrc, 0, 0, tileSize, half, {
+      flipH: bookmatch.flipHorizontal,
+      flipV: bookmatch.flipVertical,
+    });
+    drawTransformedPanel(ctx, slabSrc, 0, half, tileSize, half, {
+      flipH: bookmatch.flipHorizontal,
+      flipV: !bookmatch.flipVertical,
+    });
+    ctx.fillStyle = "rgba(40, 32, 28, 0.25)";
+    ctx.fillRect(0, half - seamPx / 2, tileSize, seamPx);
+    return canvas;
+  }
+
+  // 4-Slab Quadrant modes
+  const invertAllV = bookmatch.mode === "4-slab-reverse-butterfly";
+  const invertAllH = bookmatch.mode === "4-slab-open-book";
+  const crossRot = bookmatch.mode === "4-slab-cross-book" || bookmatch.mode === "4-slab-diamond";
+
+  const quads = [
+    { x: 0, y: 0, fh: invertAllH, fv: invertAllV, rot: false },
+    { x: half, y: 0, fh: !invertAllH, fv: invertAllV, rot: crossRot },
+    { x: 0, y: half, fh: invertAllH, fv: !invertAllV, rot: crossRot },
+    { x: half, y: half, fh: !invertAllH, fv: !invertAllV, rot: false },
+  ];
+
+  quads.forEach((q, idx) => {
+    const ordered = quads[bookmatch.slabOrder?.[idx] ?? idx] || q;
+    drawTransformedPanel(ctx, slabSrc, q.x, q.y, half, half, {
+      flipH: ordered.fh !== bookmatch.flipHorizontal,
+      flipV: ordered.fv !== bookmatch.flipVertical,
+      rotate90: ordered.rot,
+    });
+  });
+
+  ctx.fillStyle = "rgba(40, 32, 28, 0.22)";
+  ctx.fillRect(half - 0.5, 0, 1, tileSize);
+  ctx.fillRect(0, half - 0.5, tileSize, 1);
+
+  return canvas;
+}

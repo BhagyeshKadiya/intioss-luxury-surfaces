@@ -2,6 +2,7 @@
 
 import React, { useState, Suspense } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PRODUCTS } from "@/data/products";
 import { getProductWhatsAppUrl } from "@/lib/config";
@@ -300,7 +301,14 @@ function BookMatchContent() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={`/ai-visualizer/studio/new?stone=${selectedStone.slug}`}
+              className="inline-flex items-center gap-2 bg-white hover:bg-maroon-deep text-maroon-deep hover:text-ivory px-5 py-3.5 font-montserrat text-xs uppercase tracking-[0.2em] font-semibold border border-maroon transition-colors"
+            >
+              <Sparkles className="w-4 h-4 text-gold" />
+              <span>Apply in AI Visualizer</span>
+            </Link>
             <a
               href={getProductWhatsAppUrl(`bookmatched ${selectedStone.name} (${matchMode})`)}
               target="_blank"

@@ -8,11 +8,12 @@ import { getWhatsAppUrl } from "@/lib/config";
 export function WhatsAppButton() {
   const pathname = usePathname();
 
-  // Hide the global floating button on the product detail page 
-  // to prevent overlapping with the sticky Enquire Bar
+  // Hide the global floating button on the product detail page and AI Studio workspace
+  // to prevent overlapping with sticky bars or studio canvas zoom controls
   const isProductDetailPage = pathname.startsWith("/products/") && pathname !== "/products";
-  
-  if (isProductDetailPage) {
+  const isVisualizerStudio = pathname.startsWith("/ai-visualizer/studio");
+
+  if (isProductDetailPage || isVisualizerStudio) {
     return null;
   }
 

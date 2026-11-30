@@ -31,6 +31,11 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
     lastScrollY.current = latest;
   });
 
+  // Hide global dock inside the interactive studio workspace so bottom material controls remain unobstructed
+  if (pathname.startsWith("/ai-visualizer/studio")) {
+    return null;
+  }
+
   const navTabs = [
     {
       id: "home",
@@ -47,11 +52,11 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
       isActive: pathname.startsWith("/products"),
     },
     {
-      id: "book-match",
+      id: "ai-visualizer",
       label: "Visualizer",
-      href: "/book-match",
+      href: "/ai-visualizer",
       icon: Sparkles,
-      isActive: pathname === "/book-match",
+      isActive: pathname.startsWith("/ai-visualizer"),
     },
     {
       id: "consult",

@@ -1,0 +1,28 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": ".tmp-test",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "jsx": "react-jsx",
+    "incremental": false,
+    "isolatedModules": false
+  },
+  "include": [
+    "lib/visualizer/types.ts",
+    "lib/visualizer/units.ts",
+    "lib/visualizer/security.ts",
+    "lib/visualizer/catalogBridge.ts",
+    "lib/visualizer/ragAssistant.ts",
+    "lib/visualizer/providers/index.ts",
+    "lib/visualizer/cv/bookmatch.ts",
+    "lib/visualizer/cv/segmentation.ts",
+    "lib/visualizer/serverStore.ts",
+    "data/products.ts",
+    "data/faqs.ts",
+    "data/visualizerSpaces.ts",
+    "lib/types.ts",
+    "tests/visualizer.test.ts"
+  ]
+}
