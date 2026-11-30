@@ -7,9 +7,25 @@ export async function POST(request: Request) {
     if (contentType.includes("multipart/form-data")) {
       const form = await request.formData();
       const file = form.get("file");
+      const declaredSizeRaw = form.get("declaredSize");
+      const declaredSize = declaredSizeRaw ? Number(declaredSizeRaw) : undefined;
       if (!(file instanceof File)) {
         return NextResponse.json(
           { valid: false, error: "No image file provided." },
+          { status: 400 }
+        );
+      }
+      if (
+        declaredSize !== undefined &&
+        (!Number.isFinite(declaredSize) ||
+          declaredSize <= 0 ||
+          declaredSize > Number(process.env.VISUALIZER_MAX_UPLOAD_MB || "25") * 1024 * 1024)
+      ) {
+        return NextResponse.json(
+          {
+            valid: false,
+            error: `File exceeds maximum allowed limit of ${process.env.VISUALIZER_MAX_UPLOAD_MB || "25"} MB.`,
+          },
           { status: 400 }
         );
       }
@@ -21,7 +37,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         valid: true,
         mimeType: check.mimeType,
-        bytes: arr.byteLength,
+        bytes: declaredSize ?? arr.byteLength,
         name: file.name,
       });
     }

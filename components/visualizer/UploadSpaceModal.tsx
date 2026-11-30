@@ -159,7 +159,9 @@ export function UploadSpaceModal({
     try {
       abortRef.current = new AbortController();
       const form = new FormData();
-      form.append("file", file);
+      // Only send the leading header bytes + declared file size to verify signature quickly without hitting serverless payload ceilings
+      form.append("file", file.slice(0, 64), file.name);
+      form.append("declaredSize", String(file.size));
       setUploadProgress(40);
 
       const valRes = await fetch("/api/visualizer/uploads/validate", {
