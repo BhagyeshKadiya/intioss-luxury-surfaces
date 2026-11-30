@@ -1698,5 +1698,89 @@ export const PRODUCTS: StoneProduct[] = [
     ],
     pairsWithSlugs: ["rhine-green", "vatican-grey", "light-grey-quartzite"],
   },
+  {
+    id: "p-amazon-green",
+    slug: "amazon-green",
+    name: "Amazon Green",
+    category: "Natural Stones",
+    subCategory: "Quartzite",
+    colorFamily: "Multi",
+    origin: "Brazil",
+    finishes: ["Polished", "Honed", "Leathered"],
+    applications: [
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Table Top",
+      "Kitchen Countertop",
+    ],
+    thicknesses: ["20mm"],
+    veining: "Veined",
+    priceTier: "tier_3",
+    availability: "Available on request",
+    primaryImage: "/images/stones/amazon-green/amazon-green-slab.png",
+    veinCloseUpImage: "/images/stones/amazon-green/amazon-green-cladding-interior.png",
+    galleryImages: [
+      "/images/stones/amazon-green/amazon-green-slab.png",
+      "/images/stones/amazon-green/amazon-green-kitchen-countertop.png",
+      "/images/stones/amazon-green/amazon-green-bathroom.png",
+      "/images/stones/amazon-green/amazon-green-table-top.png",
+      "/images/stones/amazon-green/amazon-green-cladding-interior.png",
+    ],
+    description:
+      "Amazon Green Quartzite is a rich, earth-meets-canopy multicolor natural stone uniting pewter-grey quartz bands, deep espresso-umber mineral strata, lush rainforest-emerald pockets, and luminous copper-gold fracture veining. Milled in 117\" x 75\" (297 x 191 cm) 20mm slabs, it pairs dramatic organic contrast with genuine Brazilian quartzite durability—Mohs 7 hardness, acid resistance, and <0.2% water absorption—engineered for warm oak kitchen islands, vaulted spa steam rooms, double-height staircase feature walls, and sculptural round foyer or dining table tops.",
+    bestSuitedFor: [
+      "Warm Oak Kitchen Islands & Architectural Culinary Countertops",
+      "Double-Height Staircase Feature Walls & Illuminated Niche Cladding",
+      "Vaulted Luxury Spa Steam Bathrooms, Wet Zones & Hammam Benches",
+      "Round Foyer Centerpiece Tables, Dining Tops & Bespoke Furniture",
+    ],
+    specs: {
+      countryOfOrigin: "Brazil",
+      density: "~2,655 kg/m³ (Mohs 7.0 · <0.2% Water Absorption)",
+      dimensions: "117\" x 75\" (297 x 191 cm) · 20mm Thickness",
+      quarryLocation: "Exotic Brazilian Quartzite Quarry · Lot 30544",
+      recommendedCare:
+        "True metamorphic quartzite (Mohs 7) resistant to everyday kitchen acids, coffee, and heat up to 260°C. Wipe daily with warm water and pH-neutral stone cleaner; apply a penetrating fluoropolymer sealer periodically.",
+    },
+    faqs: [
+      {
+        question: "What makes Amazon Green Quartzite better than green marble for kitchens?",
+        shortAnswer: "Amazon Green scores Mohs 7 hardness, resisting acid etching, scratches, and 260°C heat—unlike softer green marble.",
+        answer:
+          "Classic green marbles are calcitic or serpentine stones (Mohs 3–4) prone to etching and scratching under kitchen use. Amazon Green is a genuine Brazilian metamorphic quartzite scoring 7 on the Mohs scale, resisting lemon juice, vinegar, spices, knife marks, and cookware heat up to 260°C.",
+      },
+      {
+        question: "What are the exact slab dimensions and thickness of Amazon Green (Lot 30544)?",
+        shortAnswer: "Monolithic slabs measure 117\" x 75\" (297 x 191 cm) at a calibrated 20mm thickness.",
+        answer:
+          "Lot 30544 Amazon Green slabs measure 117 inches in length by 75 inches in height (297 cm × 191 cm) at a calibrated 20mm thickness—ideal for spacious kitchen islands, round foyer tables, and full-height staircase feature walls.",
+      },
+      {
+        question: "Is Amazon Green Quartzite suitable for steam showers, hammams, and wet bathrooms?",
+        shortAnswer: "Yes. With <0.2% water absorption (ASTM C97), it excels in steam rooms, vaulted showers, and spa benches.",
+        answer:
+          "With ASTM C97 water absorption below 0.2%, Amazon Green Quartzite withstands continuous steam humidity, vaulted hammam ceilings, and wet bathroom floors without staining or moisture damage. Honed or leathered finishes are available for wet floor grip.",
+      },
+      {
+        question: "How does Amazon Green look on double-height interior wall cladding?",
+        shortAnswer: "Its sweeping diagonal grey, umber, emerald, and gold veins create dramatic architectural movement.",
+        answer:
+          "Amazon Green's layered diagonal strata flow naturally across large-format slabs, turning double-height staircase walls and illuminated art niches into bespoke geological artwork.",
+      },
+      {
+        question: "Which woods and metals pair best with Amazon Green Quartzite?",
+        shortAnswer: "Natural white oak, dark walnut, fluted timber pedestals, brushed brass, and antique bronze.",
+        answer:
+          "Amazon Green's copper-gold veining and warm umber-emerald tones pair naturally with white oak cabinetry, walnut joinery, limestone floors, and brushed brass or bronze hardware.",
+      },
+      {
+        question: "Where can architects and homeowners inspect Amazon Green slabs in India?",
+        shortAnswer: "Inspect full 117\" x 75\" slabs at INTIOSS stockyards in Kishangarh, Mumbai, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, and Surat.",
+        answer:
+          "Full-size 117\" x 75\" Amazon Green Quartzite slabs (Lot 30544) are available for private inspection across INTIOSS experience centers in Kishangarh, Mumbai, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, and Surat with pan-India 48-hour dispatch.",
+      },
+    ],
+    pairsWithSlugs: ["rhine-green", "ocean-waves", "tiffany-green"],
+  },
 ];
 
