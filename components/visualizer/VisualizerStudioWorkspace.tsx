@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import Link from "next/link";
+import React, { useEffect, useRef, useCallback, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Undo2,
@@ -59,20 +58,10 @@ import {
 } from "@/lib/visualizer/cv/rendering";
 import { createBookmatchTileCanvas } from "@/lib/visualizer/cv/bookmatch";
 import { exportVisualizerProjectPdf } from "@/lib/visualizer/pdfExport";
-import {
-  getCustomStones,
-  getFavoriteStoneSlugs,
-  getOrCreateOwnerToken,
-  getRecentStoneSlugs,
-  loadLocalProjects,
-  pushRecentStoneSlug,
-  saveCustomStone,
-  saveLocalProject,
-  toggleFavoriteStoneSlug,
-} from "@/lib/visualizer/clientStorage";
+import { saveLocalProject } from "@/lib/visualizer/clientStorage";
 import { trackVisualizerEvent } from "@/lib/visualizer/analytics";
+import { useVisualizerStore, WizardStep } from "@/lib/visualizer/store";
 import {
-  CustomStoneAsset,
   VisualizerApplicationType,
   VisualizerProject,
   VisualizerSurface,
@@ -106,14 +95,6 @@ const APPLICATIONS: VisualizerApplicationType[] = [
   "Backlit Wall Panels",
 ];
 
-/* ─── Customer-facing wizard step ─── */
-type WizardStep =
-  | "space"       // 1. Upload / Choose Space
-  | "application" // 2. Select Application
-  | "surface"     // 3. Select Surface(s) on Image
-  | "stone"       // 4. Choose INTIOSS Marble
-  | "result";     // 5. View Result (with layout/finish/compare/download)
-
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -133,74 +114,84 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
 
   const catalog = useMemo(() => getExtendedCatalog(), []);
 
-  // Core Project State
-  const [project, setProject] = useState<VisualizerProject>(() => {
-    const ownerToken = getOrCreateOwnerToken();
-    const existing =
-      projectId !== "new"
-        ? loadLocalProjects().find((p) => p.id === projectId)
-        : undefined;
+  // Zustand store selectors & actions
+  const {
+    project,
+    activeSurfaceId,
+    undoStack,
+    redoStack,
+    wizardStep,
+    hasGenerated,
+    surfaceFilter,
+    surfaceNotice,
+    renderedDataUrl,
+    isRendering,
+    renderError,
+    compareMode,
+    zoom,
+    isFullscreen,
+    favoriteSlugs,
+    recentSlugs,
+    customStones,
+    uploadModalOpen,
+    uploadInitialTab,
+    spacePickerOpen,
+    catalogDrawerOpen,
+    bookmatchModalOpen,
+    layoutModalOpen,
+    finishModalOpen,
+    estimateModalOpen,
+    enquiryModalOpen,
+    enquiryType,
+    assistantOpen,
+    exportModalMode,
+    shareModalOpen,
+    mobileSheetOpen,
+    saveFeedback,
+    initProject,
+    hydrateClientPrefs,
+    setActiveSurfaceId,
+    commitSurfaces,
+    undo,
+    redo,
+    setApplication,
+    applyStoneToActiveSurface,
+    clearActiveSurfaceStone,
+    toggleSurfaceVisibility,
+    selectLibrarySpace,
+    setUploadedSpace,
+    setDetectedSurfaces,
+    saveVersionSnapshot,
+    restoreVersion,
+    setEstimate,
+    toggleFavorite,
+    saveCustomStoneAsset,
+    setWizardStep,
+    setHasGenerated,
+    setSurfaceFilter,
+    setSurfaceNotice,
+    setRenderedDataUrl,
+    setIsRendering,
+    setRenderError,
+    setCompareMode,
+    setZoom,
+    setIsFullscreen,
+    setUploadModal,
+    setSpacePickerOpen,
+    setCatalogDrawerOpen,
+    setBookmatchModalOpen,
+    setLayoutModalOpen,
+    setFinishModalOpen,
+    setEstimateModalOpen,
+    setEnquiryModal,
+    setAssistantOpen,
+    setExportModalMode,
+    setShareModalOpen,
+    setMobileSheetOpen,
+    setSaveFeedback,
+  } = useVisualizerStore();
 
-    if (existing) return existing;
-
-    const chosenSpace =
-      VISUALIZER_SPACES.find((s) => s.slug === initialSpaceSlug || s.id === initialSpaceSlug) ||
-      VISUALIZER_SPACES[0];
-    const defaultStone =
-      findCatalogStoneBySlug(initialStoneSlug) ||
-      findCatalogStoneBySlug("patagonia") ||
-      catalog[0];
-
-    const surfaces: VisualizerSurface[] = chosenSpace.predefinedSurfaces.map((ps, idx) => {
-      const app = initialApplication || ps.application;
-      return {
-        id: ps.id,
-        label: ps.label,
-        surfaceType: ps.surfaceType,
-        application: app,
-        polygon: ps.polygon,
-        excludePolygons: ps.excludePolygons,
-        quad: ps.quad,
-        stoneSlug: null, // Don't auto-assign — user must choose
-        visible: true,
-        bookmatch: createDefaultBookmatchConfig(defaultStone),
-        layout: createDefaultLayoutConfig(defaultStone, app),
-        finish: createDefaultFinishConfig(defaultStone),
-        detectedBy: "predefined",
-        confidence: 0.96,
-      };
-    });
-
-    return {
-      id: projectId === "new" ? `proj-${Date.now()}` : projectId,
-      ownerToken,
-      name: `${chosenSpace.name}`,
-      spaceId: chosenSpace.id,
-      spaceImageUrl: chosenSpace.imageUrl,
-      isCustomUpload: false,
-      application: initialApplication || chosenSpace.recommendedApplication,
-      surfaces,
-      versions: [],
-      favorite: false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-  });
-
-  // Wizard step (simplified flow)
-  const [wizardStep, setWizardStep] = useState<WizardStep>(
-    initialUploadTab === "upload" || initialUploadTab === "qr" ? "space" : "surface"
-  );
-  const [hasGenerated, setHasGenerated] = useState(false);
-
-  // Active surface + undo/redo stack
-  const [activeSurfaceId, setActiveSurfaceId] = useState<string>(
-    project.surfaces[0]?.id || ""
-  );
-  const [undoStack, setUndoStack] = useState<VisualizerSurface[][]>([]);
-  const [redoStack, setRedoStack] = useState<VisualizerSurface[][]>([]);
-
-  // Runtime masks kept cleanly out of global JSON state: surfaceId -> Uint8ClampedArray
+  // Heavy binary pixel buffers kept cleanly in refs outside Zustand
   const masksRef = useRef<Map<string, Uint8ClampedArray>>(new Map());
   const maskDimsRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
   const origImageDataRef = useRef<ImageData | null>(null);
@@ -208,61 +199,32 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
   const stoneImgCacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
   const renderSeqRef = useRef(0);
 
-  // Canvas & Viewport State
   const mainCanvasRef = useRef<HTMLCanvasElement>(null);
   const workspaceStageRef = useRef<HTMLDivElement>(null);
-  const [renderedDataUrl, setRenderedDataUrl] = useState<string>(project.spaceImageUrl);
-  const [isRendering, setIsRendering] = useState(false);
-  const [renderError, setRenderError] = useState<string | null>(null);
-  const [compareMode, setCompareMode] = useState(false);
-  const [zoom, setZoom] = useState(1);
-  const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Catalog, Favorites, Custom Stones
-  const [favoriteSlugs, setFavoriteSlugs] = useState<string[]>([]);
-  const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
-  const [customStones, setCustomStones] = useState<CustomStoneAsset[]>([]);
-
-  // Panels & Modals
-  const [uploadModalOpen, setUploadModalOpen] = useState(
-    initialUploadTab === "upload" || initialUploadTab === "qr"
-  );
-  const [uploadInitialTab, setUploadInitialTab] = useState<"upload" | "qr">(
-    initialUploadTab === "qr" ? "qr" : "upload"
-  );
-  const [spacePickerOpen, setSpacePickerOpen] = useState(false);
-  const [catalogDrawerOpen, setCatalogDrawerOpen] = useState(false);
-  const [bookmatchModalOpen, setBookmatchModalOpen] = useState(false);
-  const [layoutModalOpen, setLayoutModalOpen] = useState(false);
-  const [finishModalOpen, setFinishModalOpen] = useState(false);
-  const [estimateModalOpen, setEstimateModalOpen] = useState(false);
-  const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
-  const [enquiryType, setEnquiryType] = useState<"quotation" | "private-viewing" | "stone-specialist">("quotation");
-  const [assistantOpen, setAssistantOpen] = useState(false);
-  const [exportModalMode, setExportModalMode] = useState<"export" | "versions" | null>(null);
-  const [shareModalOpen, setShareModalOpen] = useState(false);
-  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
-  const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
-  const [surfaceNotice, setSurfaceNotice] = useState<string | null>(null);
-  const [surfaceFilter, setSurfaceFilter] = useState<"all" | "walls" | "floor">("all");
-
+  // Initialize project & client preferences on mount
   useEffect(() => {
-    setFavoriteSlugs(getFavoriteStoneSlugs());
-    setRecentSlugs(getRecentStoneSlugs());
-    setCustomStones(getCustomStones());
+    masksRef.current.clear();
+    initProject({
+      projectId,
+      initialStoneSlug,
+      initialSpaceSlug,
+      initialUploadTab,
+      initialApplication,
+    });
+    hydrateClientPrefs();
     void trackVisualizerEvent("visualizer_opened", {
       stoneSlug: initialStoneSlug || undefined,
-      spaceId: project.spaceId || undefined,
+      spaceId: initialSpaceSlug || undefined,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [projectId]);
 
   const activeSurface =
     project.surfaces.find((s) => s.id === activeSurfaceId) || project.surfaces[0];
 
   const activeStone = useMemo(() => {
-    if (!activeSurface?.stoneSlug) return undefined;
-    if (activeSurface.stoneSlug.startsWith("custom:")) {
+    if (!activeSurface?.stoneSlug || activeSurface.stoneSlug.startsWith("custom:")) {
       return undefined;
     }
     return findCatalogStoneBySlug(activeSurface.stoneSlug);
@@ -281,149 +243,13 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
 
   const compatibility = useMemo(() => {
     if (!activeStone) return null;
-    return getApplicationCompatibility(activeStone, activeSurface?.application || project.application);
+    return getApplicationCompatibility(
+      activeStone,
+      activeSurface?.application || project.application
+    );
   }, [activeStone, activeSurface?.application, project.application]);
 
-  // Check if any surface has a stone assigned
   const anySurfaceHasStone = project.surfaces.some((s) => s.stoneSlug);
-
-  // Immutable surface updater with undo stack
-  const commitSurfaces = useCallback(
-    (updater: (prev: VisualizerSurface[]) => VisualizerSurface[], pushHistory = true) => {
-      setProject((prev) => {
-        if (pushHistory) {
-          setUndoStack((u) => [prev.surfaces, ...u].slice(0, 25));
-          setRedoStack([]);
-        }
-        const nextSurfaces = updater(prev.surfaces);
-        return {
-          ...prev,
-          surfaces: nextSurfaces,
-          updatedAt: new Date().toISOString(),
-        };
-      });
-    },
-    []
-  );
-
-  const handleUndo = () => {
-    if (undoStack.length === 0) return;
-    const [latest, ...rest] = undoStack;
-    setRedoStack((r) => [project.surfaces, ...r]);
-    setUndoStack(rest);
-    setProject((prev) => ({ ...prev, surfaces: latest, updatedAt: new Date().toISOString() }));
-  };
-
-  const handleRedo = () => {
-    if (redoStack.length === 0) return;
-    const [latest, ...rest] = redoStack;
-    setUndoStack((u) => [project.surfaces, ...u]);
-    setRedoStack(rest);
-    setProject((prev) => ({ ...prev, surfaces: latest, updatedAt: new Date().toISOString() }));
-  };
-
-  // Load Space Image into Offscreen Reference & Rasterize Predefined Polygons
-  useEffect(() => {
-    let cancelled = false;
-    setRenderError(null);
-
-    (async () => {
-      try {
-        const img = await loadImage(project.spaceImageUrl);
-        if (cancelled) return;
-
-        const maxDim = 1280;
-        const scale = Math.max(img.width, img.height) > maxDim ? maxDim / Math.max(img.width, img.height) : 1;
-        const w = Math.max(1, Math.round(img.width * scale));
-        const h = Math.max(1, Math.round(img.height * scale));
-
-        const off = document.createElement("canvas");
-        off.width = w;
-        off.height = h;
-        const ctx = off.getContext("2d");
-        if (!ctx) return;
-        ctx.drawImage(img, 0, 0, w, h);
-
-        origCanvasRef.current = off;
-        const origData = ctx.getImageData(0, 0, w, h);
-        origImageDataRef.current = origData;
-        maskDimsRef.current = { width: w, height: h };
-
-        // Always draw original photo onto the visible canvas immediately
-        const mainCanvas = mainCanvasRef.current;
-        if (mainCanvas) {
-          mainCanvas.width = w;
-          mainCanvas.height = h;
-          mainCanvas.getContext("2d")?.putImageData(origData, 0, 0);
-        }
-
-        if (project.isCustomUpload) {
-          // Run automatic application-aware surface detection on custom upload
-          const { candidates, overallConfidence } = detectRoomSurfacePlanes(
-            origData,
-            project.application
-          );
-          if (candidates.length > 0 && overallConfidence >= 0.35) {
-            const defaultStone = catalog[0];
-            const detectedSurfaces: VisualizerSurface[] = candidates.map((c) => {
-              masksRef.current.set(c.id, c.mask);
-              return {
-                id: c.id,
-                label: c.label,
-                surfaceType: c.surfaceType,
-                application: c.application,
-                polygon: c.polygon,
-                quad: c.quad,
-                hasCustomRasterMask: true,
-                stoneSlug: null,
-                visible: true,
-                bookmatch: createDefaultBookmatchConfig(defaultStone),
-                layout: createDefaultLayoutConfig(defaultStone, c.application),
-                finish: createDefaultFinishConfig(defaultStone),
-                detectedBy: "ai-plane",
-                confidence: c.confidence,
-              };
-            });
-            setProject((prev) => ({ ...prev, surfaces: detectedSurfaces }));
-            setActiveSurfaceId(detectedSurfaces[0].id);
-            setSurfaceNotice(
-              `Detected ${detectedSurfaces.length} surface${detectedSurfaces.length > 1 ? "s" : ""} automatically. Select a surface on the image to choose a stone.`
-            );
-            void trackVisualizerEvent("surface_detected");
-          } else {
-            setSurfaceNotice(
-              "We couldn't identify a suitable surface automatically. Tap directly on the floor, wall, or countertop in your photo to select it."
-            );
-          }
-        } else {
-          // Ensure every predefined surface has a crisp raster mask initialized
-          project.surfaces.forEach((surf) => {
-            if (!masksRef.current.has(surf.id) && surf.polygon.length >= 3) {
-              masksRef.current.set(
-                surf.id,
-                rasterizePolygonMask(surf.polygon, w, h, surf.excludePolygons)
-              );
-            }
-          });
-          setSurfaceNotice(null);
-        }
-
-        // Only render stone overlay if surfaces already have stones assigned
-        if (project.surfaces.some((s) => s.stoneSlug)) {
-          await executeRenderPipeline(project.surfaces);
-        }
-      } catch {
-        if (!cancelled) {
-          setRenderError("Could not load space photograph. Please try replacing the image.");
-        }
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project.spaceImageUrl]);
 
   // Deterministic Material-Fidelity Perspective Rendering Pipeline
   const executeRenderPipeline = useCallback(
@@ -449,7 +275,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         for (const surf of surfacesToRender) {
           if (!surf.visible || !surf.stoneSlug) continue;
 
-          // Resolve mask
           let mask = masksRef.current.get(surf.id);
           if (!mask && surf.polygon.length >= 3) {
             mask = rasterizePolygonMask(surf.polygon, w, h, surf.excludePolygons);
@@ -457,7 +282,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           }
           if (!mask) continue;
 
-          // Resolve stone image
           let stoneSrc = "";
           if (surf.stoneSlug.startsWith("custom:")) {
             const cid = surf.stoneSlug.replace("custom:", "");
@@ -470,7 +294,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           let stoneImg = stoneImgCacheRef.current.get(stoneSrc);
           if (!stoneImg) {
             stoneImg = await loadImage(stoneSrc);
-            if (seq !== renderSeqRef.current) return; // Cancel stale async frame
+            if (seq !== renderSeqRef.current) return;
             stoneImgCacheRef.current.set(stoneSrc, stoneImg);
           }
 
@@ -491,10 +315,8 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
 
         const outCtx = canvas.getContext("2d");
         outCtx?.putImageData(outData, 0, 0);
-        const compositeUrl = canvas.toDataURL("image/jpeg", 0.9);
-        setRenderedDataUrl(compositeUrl);
+        setRenderedDataUrl(canvas.toDataURL("image/jpeg", 0.9));
 
-        // Record telemetry job non-blockingly
         const primarySlug = surfacesToRender.find((s) => s.stoneSlug)?.stoneSlug;
         if (primarySlug && !primarySlug.startsWith("custom:")) {
           void fetch("/api/visualizer/analytics", {
@@ -528,10 +350,132 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         }
       }
     },
-    [customStones, project.id, project.application, activeSurface?.surfaceType]
+    [
+      customStones,
+      project.id,
+      project.application,
+      activeSurface?.surfaceType,
+      setIsRendering,
+      setRenderError,
+      setRenderedDataUrl,
+    ]
   );
 
-  // Debounced autosave to guest storage + server API
+  // Load Space Image into Offscreen Reference & Rasterize / Auto-Detect Masks
+  useEffect(() => {
+    let cancelled = false;
+    setRenderError(null);
+
+    (async () => {
+      try {
+        const img = await loadImage(project.spaceImageUrl);
+        if (cancelled) return;
+
+        const maxDim = 1280;
+        const scale =
+          Math.max(img.width, img.height) > maxDim
+            ? maxDim / Math.max(img.width, img.height)
+            : 1;
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+
+        const off = document.createElement("canvas");
+        off.width = w;
+        off.height = h;
+        const ctx = off.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, w, h);
+
+        origCanvasRef.current = off;
+        const origData = ctx.getImageData(0, 0, w, h);
+        origImageDataRef.current = origData;
+        maskDimsRef.current = { width: w, height: h };
+
+        const mainCanvas = mainCanvasRef.current;
+        if (mainCanvas) {
+          mainCanvas.width = w;
+          mainCanvas.height = h;
+          mainCanvas.getContext("2d")?.putImageData(origData, 0, 0);
+        }
+
+        if (project.isCustomUpload) {
+          const { candidates, overallConfidence } = detectRoomSurfacePlanes(
+            origData,
+            project.application
+          );
+          if (candidates.length > 0 && overallConfidence >= 0.35) {
+            const defaultStone = catalog[0];
+            const detectedSurfaces: VisualizerSurface[] = candidates.map((c) => {
+              masksRef.current.set(c.id, c.mask);
+              return {
+                id: c.id,
+                label: c.label,
+                surfaceType: c.surfaceType,
+                application: c.application,
+                polygon: c.polygon,
+                quad: c.quad,
+                hasCustomRasterMask: true,
+                stoneSlug: null,
+                visible: true,
+                bookmatch: createDefaultBookmatchConfig(defaultStone),
+                layout: createDefaultLayoutConfig(defaultStone, c.application),
+                finish: createDefaultFinishConfig(defaultStone),
+                detectedBy: "ai-plane",
+                confidence: c.confidence,
+              };
+            });
+            setDetectedSurfaces(
+              detectedSurfaces,
+              `Detected ${detectedSurfaces.length} surface${detectedSurfaces.length > 1 ? "s" : ""} automatically. Select a surface on the image to choose a stone.`
+            );
+            void trackVisualizerEvent("surface_detected");
+          } else {
+            setSurfaceNotice(
+              "We couldn't identify a suitable surface automatically. Tap directly on the floor, wall, or countertop in your photo to select it."
+            );
+          }
+        } else {
+          project.surfaces.forEach((surf) => {
+            if (!masksRef.current.has(surf.id) && surf.polygon.length >= 3) {
+              masksRef.current.set(
+                surf.id,
+                rasterizePolygonMask(surf.polygon, w, h, surf.excludePolygons)
+              );
+            }
+          });
+          setSurfaceNotice(null);
+        }
+
+        if (project.surfaces.some((s) => s.stoneSlug)) {
+          await executeRenderPipeline(project.surfaces);
+        }
+      } catch {
+        if (!cancelled) {
+          setRenderError("Could not load space photograph. Please try replacing the image.");
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project.spaceImageUrl]);
+
+  // Re-render when surfaces change or when exiting Compare mode
+  useEffect(() => {
+    if (compareMode) return;
+    if (hasGenerated && origImageDataRef.current) {
+      void executeRenderPipeline(project.surfaces);
+    } else if (origImageDataRef.current && mainCanvasRef.current) {
+      const { width: w, height: h } = origImageDataRef.current;
+      mainCanvasRef.current.width = w;
+      mainCanvasRef.current.height = h;
+      mainCanvasRef.current.getContext("2d")?.putImageData(origImageDataRef.current, 0, 0);
+    }
+  }, [project.surfaces, hasGenerated, compareMode, executeRenderPipeline]);
+
+  // Debounced autosave
   useEffect(() => {
     const timer = setTimeout(() => {
       const updatedProj: VisualizerProject = {
@@ -571,7 +515,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     });
   };
 
-  // Handle Uploaded / QR / Camera Space
   const handleSpaceUploaded = ({
     imageDataUrl,
     fileName,
@@ -582,87 +525,16 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     source: "upload" | "camera" | "qr";
   }) => {
     masksRef.current.clear();
-    const blankSurfaceId = `surf-upload-${Date.now()}`;
-    const chosenStone = activeStone || catalog[0];
-
-    const starterSurface: VisualizerSurface = {
-      id: blankSurfaceId,
-      label: "Detected Surface",
-      surfaceType: "Floor",
-      application: project.application,
-      polygon: [],
-      quad: [
-        { x: 0.15, y: 0.55 },
-        { x: 0.85, y: 0.55 },
-        { x: 0.98, y: 0.98 },
-        { x: 0.02, y: 0.98 },
-      ],
-      stoneSlug: null, // Don't auto-assign
-      visible: true,
-      bookmatch: createDefaultBookmatchConfig(chosenStone),
-      layout: createDefaultLayoutConfig(chosenStone),
-      finish: createDefaultFinishConfig(chosenStone),
-      detectedBy: "smart-wand",
-    };
-
-    setProject((prev) => ({
-      ...prev,
-      name: fileName.replace(/\.[^.]+$/, "") || "Custom Space Project",
-      spaceId: null,
-      spaceImageUrl: imageDataUrl,
-      isCustomUpload: true,
-      surfaces: [starterSurface],
-      updatedAt: new Date().toISOString(),
-    }));
-    setActiveSurfaceId(blankSurfaceId);
-    setRenderedDataUrl(imageDataUrl);
-    setWizardStep("application");
-    setHasGenerated(false);
+    setUploadedSpace({ imageDataUrl, fileName });
     void trackVisualizerEvent(source === "qr" ? "qr_upload_completed" : "space_uploaded");
   };
 
-  // Switch to Curated Space Library Item
   const handleSelectLibrarySpace = (spaceId: string) => {
-    const sp = VISUALIZER_SPACES.find((s) => s.id === spaceId);
-    if (!sp) return;
     masksRef.current.clear();
-    const currentStone = activeStone || catalog[0];
-    const nextSurfaces: VisualizerSurface[] = sp.predefinedSurfaces.map((ps) => ({
-      id: ps.id,
-      label: ps.label,
-      surfaceType: ps.surfaceType,
-      application: ps.application,
-      polygon: ps.polygon,
-      excludePolygons: ps.excludePolygons,
-      quad: ps.quad,
-      stoneSlug: null, // Don't auto-assign
-      visible: true,
-      bookmatch: createDefaultBookmatchConfig(currentStone),
-      layout: createDefaultLayoutConfig(currentStone, ps.application),
-      finish: createDefaultFinishConfig(currentStone),
-      detectedBy: "predefined",
-      confidence: 0.96,
-    }));
-
-    setProject((prev) => ({
-      ...prev,
-      name: sp.name,
-      spaceId: sp.id,
-      spaceImageUrl: sp.imageUrl,
-      isCustomUpload: false,
-      application: sp.recommendedApplication,
-      surfaces: nextSurfaces,
-      updatedAt: new Date().toISOString(),
-    }));
-    setActiveSurfaceId(nextSurfaces[0]?.id || "");
-    setRenderedDataUrl(sp.imageUrl);
-    setSpacePickerOpen(false);
-    setWizardStep("surface");
-    setHasGenerated(false);
-    void trackVisualizerEvent("library_space_selected", { spaceId: sp.id });
+    selectLibrarySpace(spaceId);
+    void trackVisualizerEvent("library_space_selected", { spaceId });
   };
 
-  // Handle clicking on canvas to select surface
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const pt = {
@@ -673,31 +545,26 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     if (!orig) return;
     const { width: w, height: h } = orig;
 
-    // If in surface step and this is a custom upload without proper masks, use smart wand
-    if (wizardStep === "surface" && project.isCustomUpload) {
-      const activeSurf = project.surfaces.find((s) => s.id === activeSurfaceId) || project.surfaces[0];
-      if (activeSurf) {
-        const { mask, quad, coverageRatio } = smartWandSegment(orig, pt.x, pt.y, 34, 115);
-        masksRef.current.set(activeSurf.id, mask);
-        commitSurfaces((prev) =>
-          prev.map((s) =>
-            s.id === activeSurf.id
-              ? {
-                  ...s,
-                  quad,
-                  hasCustomRasterMask: true,
-                  detectedBy: "smart-wand",
-                  confidence: Number(Math.min(0.95, 0.5 + coverageRatio).toFixed(2)),
-                }
-              : s
-          )
-        );
-        void trackVisualizerEvent("surface_selected");
-        return;
-      }
+    if (wizardStep === "surface" && project.isCustomUpload && activeSurface) {
+      const { mask, quad, coverageRatio } = smartWandSegment(orig, pt.x, pt.y, 42, 115);
+      masksRef.current.set(activeSurface.id, mask);
+      commitSurfaces((prev) =>
+        prev.map((s) =>
+          s.id === activeSurface.id
+            ? {
+                ...s,
+                quad,
+                hasCustomRasterMask: true,
+                detectedBy: "smart-wand",
+                confidence: Number(Math.min(0.95, 0.5 + coverageRatio).toFixed(2)),
+              }
+            : s
+        )
+      );
+      void trackVisualizerEvent("surface_selected");
+      return;
     }
 
-    // Hit-test masks to select clicked surface
     for (const s of project.surfaces) {
       const m = masksRef.current.get(s.id);
       if (m) {
@@ -711,38 +578,16 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     }
   };
 
-  const handleApplyStoneToActiveSurface = (slug: string, customStoneId?: string) => {
-    const stoneObj = findCatalogStoneBySlug(slug);
-    const customObj = customStoneId ? customStones.find((c) => c.id === customStoneId) : undefined;
-    if (!activeSurface) return;
-
-    if (!customStoneId) {
-      setRecentSlugs(pushRecentStoneSlug(slug));
+  const handleApplyStone = (slug: string, customStoneId?: string) => {
+    applyStoneToActiveSurface(slug, customStoneId);
+    if (!customStoneId && activeSurface) {
       void trackVisualizerEvent("stone_selected", {
         stoneSlug: slug,
         application: activeSurface.application,
       });
     }
-
-    commitSurfaces((prev) =>
-      prev.map((s) => {
-        if (s.id !== activeSurface.id) return s;
-        return {
-          ...s,
-          stoneSlug: slug,
-          customStoneId: customStoneId || null,
-          visible: true,
-          layout: {
-            ...s.layout,
-            slabWidthMm: customObj?.widthMm || stoneObj?.widthMm || s.layout.slabWidthMm,
-            slabHeightMm: customObj?.heightMm || stoneObj?.heightMm || s.layout.slabHeightMm,
-          },
-        };
-      })
-    );
   };
 
-  // GENERATE IMAGE — the main customer action
   const handleGenerateImage = async () => {
     if (!anySurfaceHasStone) return;
     setSurfaceNotice(null);
@@ -752,20 +597,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     void trackVisualizerEvent("visualization_completed");
   };
 
-  // Re-render when surfaces change or when exiting Compare mode
-  useEffect(() => {
-    if (compareMode) return;
-    if (hasGenerated && origImageDataRef.current) {
-      void executeRenderPipeline(project.surfaces);
-    } else if (origImageDataRef.current && mainCanvasRef.current) {
-      const { width: w, height: h } = origImageDataRef.current;
-      mainCanvasRef.current.width = w;
-      mainCanvasRef.current.height = h;
-      mainCanvasRef.current.getContext("2d")?.putImageData(origImageDataRef.current, 0, 0);
-    }
-  }, [project.surfaces, hasGenerated, compareMode, executeRenderPipeline]);
-
-  // Download Exports
   const triggerDownload = (url: string, filename: string) => {
     const a = document.createElement("a");
     a.href = url;
@@ -800,13 +631,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     triggerDownload(bm.toDataURL("image/jpeg", 0.9), `${project.id}-bookmatch.jpg`);
   };
 
-  const surfaceCompareQuery = useMemo(() => {
-    const s = encodeURIComponent(project.spaceId || VISUALIZER_SPACES[0].id);
-    const st = encodeURIComponent(activeStone?.slug || "patagonia");
-    return `/ai-visualizer/compare?space=${s}&stone=${st}`;
-  }, [project.spaceId, activeStone?.slug]);
-
-  /* ─── WIZARD STEP INDICATORS ─── */
   const steps: { key: WizardStep; label: string; icon: React.ReactNode }[] = [
     { key: "space", label: "Space", icon: <ImageIcon className="w-3.5 h-3.5" /> },
     { key: "application", label: "Use Case", icon: <Layers className="w-3.5 h-3.5" /> },
@@ -816,6 +640,16 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
   ];
 
   const stepIdx = steps.findIndex((s) => s.key === wizardStep);
+
+  const filteredSurfaces = project.surfaces.filter((s) => {
+    if (surfaceFilter === "walls") {
+      return /wall|cladding|facade|fireplace|backsplash/i.test(s.surfaceType);
+    }
+    if (surfaceFilter === "floor") {
+      return /floor/i.test(s.surfaceType);
+    }
+    return true;
+  });
 
   return (
     <div
@@ -838,11 +672,10 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           </div>
         </div>
 
-        {/* Top Action Buttons */}
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
           <button
             type="button"
-            onClick={handleUndo}
+            onClick={undo}
             disabled={undoStack.length === 0}
             aria-label="Undo"
             className="p-1.5 bg-white/10 disabled:opacity-40 border border-white/20 cursor-pointer"
@@ -851,7 +684,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           </button>
           <button
             type="button"
-            onClick={handleRedo}
+            onClick={redo}
             disabled={redoStack.length === 0}
             aria-label="Redo"
             className="p-1.5 bg-white/10 disabled:opacity-40 border border-white/20 cursor-pointer"
@@ -911,7 +744,11 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
             return (
               <React.Fragment key={step.key}>
                 {i > 0 && (
-                  <div className={`hidden sm:block w-8 md:w-12 h-px ${isDone ? "bg-[#DEB92D]" : "bg-[#E3DED7]"}`} />
+                  <div
+                    className={`hidden sm:block w-8 md:w-12 h-px ${
+                      isDone ? "bg-[#DEB92D]" : "bg-[#E3DED7]"
+                    }`}
+                  />
                 )}
                 <button
                   type="button"
@@ -927,11 +764,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                       : "bg-[#F8F5F0] text-[#999] border-[#E3DED7]"
                   }`}
                 >
-                  {isDone ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#DEB92D]" />
-                  ) : (
-                    step.icon
-                  )}
+                  {isDone ? <CheckCircle2 className="w-3.5 h-3.5 text-[#DEB92D]" /> : step.icon}
                   <span className="hidden sm:inline">{step.label}</span>
                   <span className="sm:hidden">{i + 1}</span>
                 </button>
@@ -943,13 +776,10 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
 
       {/* MAIN CONTENT AREA */}
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 relative">
-
         {/* LEFT SIDEBAR */}
         <aside
           className={`${
-            mobileSheetOpen
-              ? "fixed inset-x-0 bottom-14 top-20 z-[55] block"
-              : "hidden lg:block"
+            mobileSheetOpen ? "fixed inset-x-0 bottom-14 top-20 z-[55] block" : "hidden lg:block"
           } w-full lg:w-[320px] bg-white border-r border-[#E3DED7] overflow-y-auto shrink-0 p-4 space-y-4 text-xs`}
         >
           <div className="flex items-center justify-between lg:hidden pb-2 border-b border-[#E3DED7]">
@@ -974,10 +804,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setUploadInitialTab("upload");
-                  setUploadModalOpen(true);
-                }}
+                onClick={() => setUploadModal(true, "upload")}
                 className="w-full bg-[#DEB92D] text-[#35121E] py-3 text-[12px] font-montserrat uppercase font-bold tracking-wider inline-flex items-center justify-center gap-2 border border-[#DEB92D] cursor-pointer hover:bg-[#c5a328]"
               >
                 <Upload className="w-4 h-4" />
@@ -1008,9 +835,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           {wizardStep === "application" && (
             <div className="space-y-4">
               <div>
-                <h3 className="font-marcellus text-lg text-[#252525] mb-1">
-                  Select Application
-                </h3>
+                <h3 className="font-marcellus text-lg text-[#252525] mb-1">Select Application</h3>
                 <p className="text-[11px] text-[#585858] font-poppins leading-relaxed">
                   What surface type would you like to visualize? This helps us detect the right surfaces.
                 </p>
@@ -1022,12 +847,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                     <button
                       key={app}
                       type="button"
-                      onClick={() => {
-                        setProject((prev) => ({ ...prev, application: app }));
-                        commitSurfaces((prev) =>
-                          prev.map((s) => ({ ...s, application: app })), false
-                        );
-                      }}
+                      onClick={() => setApplication(app)}
                       className={`py-2.5 px-2 text-[10px] font-montserrat uppercase tracking-wider border text-center cursor-pointer transition-all ${
                         isSelected
                           ? "bg-[#5A1D2F] text-white border-[#DEB92D] font-semibold"
@@ -1077,9 +897,8 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                             confidence: c.confidence,
                           };
                         });
-                        setProject((prev) => ({ ...prev, surfaces: detectedSurfaces }));
-                        setActiveSurfaceId(detectedSurfaces[0].id);
-                        setSurfaceNotice(
+                        setDetectedSurfaces(
+                          detectedSurfaces,
                           `Detected ${detectedSurfaces.length} surface${detectedSurfaces.length > 1 ? "s" : ""} for ${project.application}. Click any surface to choose a stone.`
                         );
                       } else {
@@ -1103,9 +922,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           {wizardStep === "surface" && (
             <div className="space-y-4">
               <div>
-                <h3 className="font-marcellus text-lg text-[#252525] mb-1">
-                  Select Surfaces
-                </h3>
+                <h3 className="font-marcellus text-lg text-[#252525] mb-1">Select Surfaces</h3>
                 <p className="text-[11px] text-[#585858] font-poppins leading-relaxed">
                   {project.isCustomUpload
                     ? "Click on the surface in your photo where you want to apply stone. The system will automatically detect the area."
@@ -1113,7 +930,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                 </p>
               </div>
 
-              {/* Walls / Floor / Both Filter */}
               <div className="grid grid-cols-3 gap-1">
                 {(
                   [
@@ -1137,19 +953,8 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                 ))}
               </div>
 
-              {/* Surface list */}
               <div className="space-y-1.5">
-                {project.surfaces
-                  .filter((s) => {
-                    if (surfaceFilter === "walls") {
-                      return /wall|cladding|facade|fireplace|backsplash/i.test(s.surfaceType);
-                    }
-                    if (surfaceFilter === "floor") {
-                      return /floor/i.test(s.surfaceType);
-                    }
-                    return true;
-                  })
-                  .map((s) => {
+                {filteredSurfaces.map((s) => {
                   const isActive = s.id === activeSurface?.id;
                   const stoneName = s.stoneSlug?.startsWith("custom:")
                     ? customStones.find((c) => c.id === s.stoneSlug?.replace("custom:", ""))?.name
@@ -1174,18 +979,21 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <div
+                        className="flex items-center gap-1 shrink-0"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <button
                           type="button"
                           aria-label="Toggle visibility"
-                          onClick={() =>
-                            commitSurfaces((prev) =>
-                              prev.map((x) => (x.id === s.id ? { ...x, visible: !x.visible } : x))
-                            )
-                          }
+                          onClick={() => toggleSurfaceVisibility(s.id)}
                           className="p-1 text-[#585858] hover:text-[#5A1D2F] cursor-pointer"
                         >
-                          {s.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                          {s.visible ? (
+                            <Eye className="w-3.5 h-3.5" />
+                          ) : (
+                            <EyeOff className="w-3.5 h-3.5" />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -1226,11 +1034,11 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                   Choose INTIOSS Stone
                 </h3>
                 <p className="text-[11px] text-[#585858] font-poppins leading-relaxed">
-                  Select the stone for <strong>{activeSurface?.label || "the selected surface"}</strong>. Browse our premium collection of natural stones.
+                  Select the stone for{" "}
+                  <strong>{activeSurface?.label || "the selected surface"}</strong>. Browse our premium collection of natural stones.
                 </p>
               </div>
 
-              {/* Selected stone card */}
               {activeStoneImageUrl ? (
                 <div className="border border-[#DEB92D]/60 bg-[#F8F5F0] p-3">
                   <div className="flex gap-3 items-center">
@@ -1270,14 +1078,23 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               </button>
 
               {activeStoneImageUrl && (
-                <button
-                  type="button"
-                  onClick={() => setBookmatchModalOpen(true)}
-                  className="w-full bg-white hover:bg-[#35121E] hover:text-white text-[#35121E] py-2 text-[11px] font-montserrat uppercase font-semibold border border-[#E3DED7] cursor-pointer inline-flex items-center justify-center gap-2"
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>Bookmatch Options</span>
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBookmatchModalOpen(true)}
+                    className="bg-white hover:bg-[#35121E] hover:text-white text-[#35121E] py-2 text-[10px] font-montserrat uppercase font-semibold border border-[#E3DED7] cursor-pointer inline-flex items-center justify-center gap-1"
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Bookmatch</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearActiveSurfaceStone}
+                    className="bg-white hover:bg-rose-50 text-rose-700 py-2 text-[10px] font-montserrat uppercase font-semibold border border-[#E3DED7] cursor-pointer"
+                  >
+                    Clear Stone
+                  </button>
+                </div>
               )}
 
               {compatibility?.advisory && (
@@ -1326,7 +1143,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                 </p>
               </div>
 
-              {/* Selected stone mini-card */}
               {activeStoneImageUrl && (
                 <div className="flex gap-3 items-center bg-[#F8F5F0] border border-[#DEB92D]/50 p-2.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1356,24 +1172,29 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                 </div>
               )}
 
-              {/* Surface list (compact) */}
               <div className="space-y-1">
                 {project.surfaces.map((s) => {
                   const isActive = s.id === activeSurface?.id;
                   const stoneName = s.stoneSlug
-                    ? (findCatalogStoneBySlug(s.stoneSlug)?.name || "Custom Material")
+                    ? findCatalogStoneBySlug(s.stoneSlug)?.name || "Custom Material"
                     : "No stone";
                   return (
                     <div
                       key={s.id}
                       onClick={() => setActiveSurfaceId(s.id)}
                       className={`p-2 border cursor-pointer flex items-center justify-between ${
-                        isActive ? "border-[#DEB92D] bg-[#F8F5F0]" : "border-[#E3DED7] hover:border-[#DEB92D]/60"
+                        isActive
+                          ? "border-[#DEB92D] bg-[#F8F5F0]"
+                          : "border-[#E3DED7] hover:border-[#DEB92D]/60"
                       }`}
                     >
                       <div className="min-w-0">
-                        <span className="text-[11px] font-montserrat font-semibold truncate block">{s.label}</span>
-                        <span className="text-[9px] text-[#585858] truncate block">{stoneName}</span>
+                        <span className="text-[11px] font-montserrat font-semibold truncate block">
+                          {s.label}
+                        </span>
+                        <span className="text-[9px] text-[#585858] truncate block">
+                          {stoneName}
+                        </span>
                       </div>
                       <button
                         type="button"
@@ -1392,7 +1213,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                 })}
               </div>
 
-              {/* Fine-tune controls */}
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -1436,7 +1256,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                 </button>
               </div>
 
-              {/* Rotation + Scale */}
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -1445,7 +1264,13 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                     commitSurfaces((prev) =>
                       prev.map((s) =>
                         s.id === activeSurface.id
-                          ? { ...s, layout: { ...s.layout, rotationDeg: (s.layout.rotationDeg + 45) % 360 } }
+                          ? {
+                              ...s,
+                              layout: {
+                                ...s.layout,
+                                rotationDeg: (s.layout.rotationDeg + 45) % 360,
+                              },
+                            }
                           : s
                       )
                     )
@@ -1463,7 +1288,13 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                       commitSurfaces((prev) =>
                         prev.map((s) =>
                           s.id === activeSurface.id
-                            ? { ...s, layout: { ...s.layout, scale: Math.max(0.4, Number((s.layout.scale - 0.15).toFixed(2))) } }
+                            ? {
+                                ...s,
+                                layout: {
+                                  ...s.layout,
+                                  scale: Math.max(0.4, Number((s.layout.scale - 0.15).toFixed(2))),
+                                },
+                              }
                             : s
                         )
                       )
@@ -1482,7 +1313,13 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                       commitSurfaces((prev) =>
                         prev.map((s) =>
                           s.id === activeSurface.id
-                            ? { ...s, layout: { ...s.layout, scale: Math.min(2.4, Number((s.layout.scale + 0.15).toFixed(2))) } }
+                            ? {
+                                ...s,
+                                layout: {
+                                  ...s.layout,
+                                  scale: Math.min(2.4, Number((s.layout.scale + 0.15).toFixed(2))),
+                                },
+                              }
                             : s
                         )
                       )
@@ -1494,7 +1331,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                 </div>
               </div>
 
-              {/* Regenerate */}
               <button
                 type="button"
                 onClick={() => void handleGenerateImage()}
@@ -1505,7 +1341,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                 <span>{isRendering ? "Re-generating..." : "Re-generate Image"}</span>
               </button>
 
-              {/* CTA Buttons */}
               <div className="pt-3 border-t border-[#E3DED7] space-y-2">
                 <button
                   type="button"
@@ -1517,20 +1352,14 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setEnquiryType("quotation");
-                    setEnquiryModalOpen(true);
-                  }}
+                  onClick={() => setEnquiryModal(true, "quotation")}
                   className="w-full bg-white hover:bg-[#F8F5F0] text-[#35121E] py-2.5 text-[11px] font-montserrat uppercase tracking-wider font-semibold border border-[#DEB92D]/70 cursor-pointer inline-flex items-center justify-center gap-2"
                 >
                   <span>Enquire About Stone</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setEnquiryType("private-viewing");
-                    setEnquiryModalOpen(true);
-                  }}
+                  onClick={() => setEnquiryModal(true, "private-viewing")}
                   className="w-full bg-white hover:bg-[#F8F5F0] text-[#35121E] py-2 text-[11px] font-montserrat uppercase tracking-wider font-semibold border border-[#E3DED7] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Calendar className="w-3.5 h-3.5 text-[#5A1D2F]" />
@@ -1594,59 +1423,49 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
                   className="max-h-[65vh] lg:max-h-[73vh] w-auto max-w-full block border border-[#DEB92D]/40 shadow-2xl cursor-pointer"
                 />
 
-                {/* Surface Indicators — shown ONLY during surface selection stage, never on final generated image */}
+                {/* Surface Indicators — shown ONLY during surface selection stage */}
                 {wizardStep === "surface" &&
-                  project.surfaces
-                    .filter((s) => {
-                      if (surfaceFilter === "walls") {
-                        return /wall|cladding|facade|fireplace|backsplash/i.test(s.surfaceType);
-                      }
-                      if (surfaceFilter === "floor") {
-                        return /floor/i.test(s.surfaceType);
-                      }
-                      return true;
-                    })
-                    .map((s) => {
-                      const rawCx = (s.quad[0].x + s.quad[2].x) / 2;
-                      const rawCy = (s.quad[0].y + s.quad[2].y) / 2;
-                      const cx = Math.max(0.12, Math.min(0.88, rawCx));
-                      const cy = Math.max(0.12, Math.min(0.88, rawCy));
-                      const isSelected = s.id === activeSurface?.id;
-                      const hasStone = Boolean(s.stoneSlug);
-                      return (
-                        <button
-                          key={`indicator-${s.id}`}
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveSurfaceId(s.id);
-                          }}
-                          className={`absolute -translate-x-1/2 -translate-y-1/2 transition-all cursor-pointer ${
-                            isSelected ? "z-30" : "z-20"
+                  filteredSurfaces.map((s) => {
+                    const rawCx = (s.quad[0].x + s.quad[2].x) / 2;
+                    const rawCy = (s.quad[0].y + s.quad[2].y) / 2;
+                    const cx = Math.max(0.12, Math.min(0.88, rawCx));
+                    const cy = Math.max(0.12, Math.min(0.88, rawCy));
+                    const isSelected = s.id === activeSurface?.id;
+                    const hasStone = Boolean(s.stoneSlug);
+                    return (
+                      <button
+                        key={`indicator-${s.id}`}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveSurfaceId(s.id);
+                        }}
+                        className={`absolute -translate-x-1/2 -translate-y-1/2 transition-all cursor-pointer ${
+                          isSelected ? "z-30" : "z-20"
+                        }`}
+                        style={{ left: `${cx * 100}%`, top: `${cy * 100}%` }}
+                      >
+                        <div
+                          className={`flex items-center gap-1.5 px-2.5 py-1.5 backdrop-blur-sm border ${
+                            isSelected
+                              ? "bg-[#35121E]/95 text-[#DEB92D] border-[#DEB92D] shadow-xl"
+                              : hasStone
+                              ? "bg-[#DEB92D]/90 text-[#35121E] border-[#DEB92D]"
+                              : "bg-black/60 text-white/95 border-white/40 hover:border-[#DEB92D]"
                           }`}
-                          style={{ left: `${cx * 100}%`, top: `${cy * 100}%` }}
                         >
-                          <div
-                            className={`flex items-center gap-1.5 px-2.5 py-1.5 backdrop-blur-sm border ${
-                              isSelected
-                                ? "bg-[#35121E]/95 text-[#DEB92D] border-[#DEB92D] shadow-xl"
-                                : hasStone
-                                ? "bg-[#DEB92D]/90 text-[#35121E] border-[#DEB92D]"
-                                : "bg-black/60 text-white/95 border-white/40 hover:border-[#DEB92D]"
-                            }`}
-                          >
-                            {hasStone ? (
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                            ) : (
-                              <MousePointerClick className="w-3.5 h-3.5" />
-                            )}
-                            <span className="text-[10px] font-montserrat uppercase tracking-wider font-semibold whitespace-nowrap hidden sm:inline">
-                              {s.label}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
+                          {hasStone ? (
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          ) : (
+                            <MousePointerClick className="w-3.5 h-3.5" />
+                          )}
+                          <span className="text-[10px] font-montserrat uppercase tracking-wider font-semibold whitespace-nowrap hidden sm:inline">
+                            {s.label}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
 
                 {isRendering && (
                   <div className="absolute top-3 right-3 bg-[#35121E]/90 text-[#DEB92D] px-3 py-1 text-[10px] font-montserrat uppercase tracking-widest border border-[#DEB92D]/50">
@@ -1657,7 +1476,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
             )}
           </div>
 
-          {/* Floating Canvas Zoom Controls */}
           <div className="absolute bottom-3 right-3 flex items-center gap-1 bg-[#35121E]/90 border border-[#DEB92D]/40 px-2 py-1 text-white z-20">
             <button
               type="button"
@@ -1690,7 +1508,6 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
             </button>
           </div>
 
-          {/* GENERATE IMAGE — sticky bottom CTA on mobile */}
           {wizardStep !== "result" && (
             <div className="lg:hidden absolute bottom-14 left-0 right-0 px-3 pb-2 z-30">
               <button
@@ -1767,14 +1584,24 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           aria-modal="true"
           aria-label="Choose Architectural Space"
         >
-          <div data-lenis-prevent className="bg-[#F8F5F0] border border-[#DEB92D] max-w-4xl w-full max-h-[85dvh] flex flex-col overflow-hidden">
+          <div
+            data-lenis-prevent
+            className="bg-[#F8F5F0] border border-[#DEB92D] max-w-4xl w-full max-h-[85dvh] flex flex-col overflow-hidden"
+          >
             <div className="bg-[#35121E] text-white px-5 py-3.5 flex items-center justify-between shrink-0">
               <h3 className="font-marcellus text-lg">Choose Space from Architectural Library</h3>
-              <button type="button" onClick={() => setSpacePickerOpen(false)} className="cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setSpacePickerOpen(false)}
+                className="cursor-pointer"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div data-lenis-prevent className="p-4 flex-1 min-h-0 overflow-y-auto overscroll-contain grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div
+              data-lenis-prevent
+              className="p-4 flex-1 min-h-0 overflow-y-auto overscroll-contain grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            >
               {VISUALIZER_SPACES.map((sp) => (
                 <button
                   key={sp.id}
@@ -1802,7 +1629,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         isOpen={uploadModalOpen}
         initialTab={uploadInitialTab}
         projectId={project.id}
-        onClose={() => setUploadModalOpen(false)}
+        onClose={() => setUploadModal(false)}
         onConfirmSpace={handleSpaceUploaded}
       />
 
@@ -1814,9 +1641,9 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         recentSlugs={recentSlugs}
         customStones={customStones}
         onClose={() => setCatalogDrawerOpen(false)}
-        onSelectStone={handleApplyStoneToActiveSurface}
-        onToggleFavorite={(slug) => setFavoriteSlugs(toggleFavoriteStoneSlug(slug))}
-        onSaveCustomStone={(asset) => setCustomStones(saveCustomStone(asset))}
+        onSelectStone={handleApplyStone}
+        onToggleFavorite={toggleFavorite}
+        onSaveCustomStone={saveCustomStoneAsset}
       />
 
       {activeSurface && (
@@ -1857,7 +1684,10 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               commitSurfaces((prev) =>
                 prev.map((s) =>
                   s.id === activeSurface.id
-                    ? { ...s, layout: createDefaultLayoutConfig(activeStone, activeSurface.application) }
+                    ? {
+                        ...s,
+                        layout: createDefaultLayoutConfig(activeStone, activeSurface.application),
+                      }
                     : s
                 )
               )
@@ -1892,12 +1722,11 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         stone={activeStone}
         bookmatchActive={Boolean(activeSurface?.bookmatch.enabled)}
         layoutPattern={activeSurface?.layout.pattern || "full-slab"}
-        onSaveEstimate={(est) => setProject((p) => ({ ...p, estimate: est }))}
+        onSaveEstimate={setEstimate}
         onRequestQuotation={(est) => {
-          setProject((p) => ({ ...p, estimate: est }));
+          setEstimate(est);
           setEstimateModalOpen(false);
-          setEnquiryType("quotation");
-          setEnquiryModalOpen(true);
+          setEnquiryModal(true, "quotation");
         }}
         onClose={() => setEstimateModalOpen(false)}
       />
@@ -1911,19 +1740,18 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         application={activeSurface?.application || project.application}
         thumbnailDataUrl={renderedDataUrl}
         estimate={project.estimate}
-        onClose={() => setEnquiryModalOpen(false)}
+        onClose={() => setEnquiryModal(false)}
       />
 
       <AssistantToolsDrawer
         isOpen={assistantOpen}
         application={activeSurface?.application || project.application}
         currentStoneName={activeStone?.name}
-        onApplyStone={(slug) => handleApplyStoneToActiveSurface(slug)}
+        onApplyStone={(slug) => handleApplyStone(slug)}
         onOpenBookmatch={() => setBookmatchModalOpen(true)}
         onEnquireStone={(slug) => {
-          handleApplyStoneToActiveSurface(slug);
-          setEnquiryType("stone-specialist");
-          setEnquiryModalOpen(true);
+          handleApplyStone(slug);
+          setEnquiryModal(true, "stone-specialist");
         }}
         onClose={() => setAssistantOpen(false)}
       />
@@ -1939,8 +1767,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           .filter((s) => s.stoneSlug)
           .map((s) => ({
             label: s.label,
-            stoneName:
-              findCatalogStoneBySlug(s.stoneSlug)?.name || "Customer Material",
+            stoneName: findCatalogStoneBySlug(s.stoneSlug)?.name || "Customer Material",
             stoneSlug: s.stoneSlug || "",
             finish: s.finish.finish,
             layout: s.layout.pattern,
@@ -1974,27 +1801,8 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
             estimate: project.estimate,
           })
         }
-        onSaveSnapshot={(label) => {
-          setProject((prev) => ({
-            ...prev,
-            versions: [
-              {
-                id: `ver-${Date.now()}`,
-                label,
-                createdAt: new Date().toISOString(),
-                surfaces: prev.surfaces,
-                thumbnailDataUrl: renderedDataUrl,
-              },
-              ...prev.versions,
-            ],
-          }));
-        }}
-        onRestoreVersion={(vid) => {
-          const found = project.versions.find((v) => v.id === vid);
-          if (found) {
-            commitSurfaces(() => found.surfaces);
-          }
-        }}
+        onSaveSnapshot={saveVersionSnapshot}
+        onRestoreVersion={restoreVersion}
         onClose={() => setExportModalMode(null)}
       />
     </div>

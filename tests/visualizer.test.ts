@@ -26,6 +26,7 @@ import {
   detectRoomSurfacePlanes,
 } from "../lib/visualizer/cv/segmentation";
 import { compositeSurfacePixels } from "../lib/visualizer/cv/rendering";
+import { useVisualizerStore } from "../lib/visualizer/store";
 import { runGroundedStoneAssistant } from "../lib/visualizer/ragAssistant";
 import { VISUALIZER_SPACES, SPACE_LIBRARY_CATEGORIES } from "../data/visualizerSpaces";
 
@@ -362,4 +363,35 @@ test("Mandatory Regression Tests A-E, G, I: deterministic material replacement, 
       assert.equal(outDirect[idx + 2], orig[idx + 2]);
     }
   }
+});
+
+test("Zustand visualizer store enforces unassigned start, one-surface-one-material, and undo/redo", () => {
+  const store = useVisualizerStore.getState();
+  store.initProject({ projectId: "new" });
+
+  let state = useVisualizerStore.getState();
+  assert.equal(state.wizardStep, "surface");
+  assert.equal(state.hasGenerated, false);
+  assert.equal(state.project.surfaces[0].stoneSlug, null);
+
+  // Apply Golden Statuario, then replace with Thassos White
+  store.applyStoneToActiveSurface("golden-statuario-marble");
+  state = useVisualizerStore.getState();
+  assert.equal(state.project.surfaces[0].stoneSlug, "golden-statuario-marble");
+  assert.equal(state.undoStack.length, 1);
+
+  store.applyStoneToActiveSurface("thassos-white-marble");
+  state = useVisualizerStore.getState();
+  assert.equal(state.project.surfaces[0].stoneSlug, "thassos-white-marble");
+  assert.equal(state.undoStack.length, 2);
+
+  // Undo reverts cleanly to Golden Statuario, Redo restores Thassos White
+  store.undo();
+  assert.equal(useVisualizerStore.getState().project.surfaces[0].stoneSlug, "golden-statuario-marble");
+  store.redo();
+  assert.equal(useVisualizerStore.getState().project.surfaces[0].stoneSlug, "thassos-white-marble");
+
+  // Clear stone
+  store.clearActiveSurfaceStone();
+  assert.equal(useVisualizerStore.getState().project.surfaces[0].stoneSlug, null);
 });
