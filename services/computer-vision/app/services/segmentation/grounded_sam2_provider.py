@@ -28,9 +28,11 @@ from app.schemas.surfaces import (
     EngineMetadata,
     ImageBounds,
     NormalizedPoint,
+    Phase04GeometryInputContract,
     SurfaceDetectionResponse,
     SurfaceDiagnostics,
 )
+from app.services.segmentation.scene_context import classify_scene_context
 from app.services.segmentation.mask_utils import (
     BoundedDetectionCache,
     CachedDetectionResult,
@@ -269,8 +271,15 @@ class GroundedSam2SegmentationProvider:
                     negativePointsCount=art.negative_points_count,
                     selectionPoint=NormalizedPoint(x=sx, y=sy),
                     protectedRegionsSubtracted=art.protected_regions_subtracted,
+                    acceptanceStatus=art.acceptance_status,  # type: ignore[arg-type]
+                    rejectionReason=art.rejection_reason,
+                    sceneContextValid=art.scene_context_valid,
+                    completenessIndicator=art.completeness_indicator,
                 )
             )
+
+        accepted_ids = [s.surfaceId for s in surfaces if s.acceptanceStatus == "accepted"]
+        p04_contract = Phase04GeometryInputContract(acceptedSurfaceIds=accepted_ids)
 
         diagnostics = None
         if include_diagnostics:
@@ -306,6 +315,8 @@ class GroundedSam2SegmentationProvider:
             customerMessage=cached.customer_message,
             processingTimeMs=elapsed_ms,
             stageTimingsMs=cached.stage_timings_ms,
+            sceneContext=cached.scene_context,
+            phase04GeometryContract=p04_contract,
             diagnostics=diagnostics,
         )
 
@@ -501,10 +512,56 @@ class GroundedSam2SegmentationProvider:
                         customer_message="We couldn't reliably identify the selected surface. Please try another photograph or choose a different application.",
                         stage_timings_ms=stage_timings,
                         expires_at=time.time() + settings.cache_ttl_seconds,
+                        scene_context="unsupported_or_ambiguous",
                     )
                     self._cache.put(cache_key, empty_payload)
                     return self._materialize_response(
                         cached=empty_payload,
+                        request_id=request_id,
+                        project_id=project_id,
+                        image_id=image_id,
+                        image_version=image_version,
+                        cache_hit=False,
+                        elapsed_ms=int((time.perf_counter() - t0) * 1000),
+                        include_diagnostics=include_diagnostics,
+                        detector_boxes=detector_box_logs,
+                    )
+
+                # Phase 03.1 Architectural Scene-Context Validation
+                det_taxonomies = [map_raw_label_to_taxonomy(str(lbl)) for lbl in labels]
+                scene_ctx = classify_scene_context(
+                    detected_taxonomies=det_taxonomies,
+                    raw_labels=[str(lbl) for lbl in labels],
+                    scores=[float(s) for s in scores],
+                    use_case=norm_use_case,
+                )
+                if enable_refinement and not scene_ctx.is_valid_for_use_case:
+                    self._inference_tested = True
+                    rejected_payload = CachedDetectionResult(
+                        status="no_surface_detected",
+                        use_case=norm_use_case,
+                        width=orig_w,
+                        height=orig_h,
+                        provider=settings.segmentation_provider,
+                        detector_model=settings.detector_model_id,
+                        segmentation_model=settings.segmentation_model_id,
+                        device=settings.segmentation_device,
+                        model_version="2.1-hiera-tiny",
+                        license="Apache-2.0",
+                        surfaces=[],
+                        protected_mask_png_base64=None,
+                        warnings=[scene_ctx.rejection_reason or "INVALID_SCENE_CONTEXT"],
+                        customer_message=(
+                            f"This photograph appears to be '{scene_ctx.context.replace('_', ' ')}' "
+                            f"and does not match the selected '{norm_use_case}' application."
+                        ),
+                        stage_timings_ms=stage_timings,
+                        expires_at=time.time() + settings.cache_ttl_seconds,
+                        scene_context=scene_ctx.context,
+                    )
+                    self._cache.put(cache_key, rejected_payload)
+                    return self._materialize_response(
+                        cached=rejected_payload,
                         request_id=request_id,
                         project_id=project_id,
                         image_id=image_id,
@@ -638,6 +695,7 @@ class GroundedSam2SegmentationProvider:
                                 tuple(item["box"]),
                                 protected_mask=protected_infer,
                                 image_gray=infer_gray,
+                                complementary_masks=[c[0] for c in item["cands"]],
                                 max_points=6,
                             )
                             neg_pts = sample_negative_points(
@@ -751,6 +809,25 @@ class GroundedSam2SegmentationProvider:
                     png_b64 = encode_mask_png_base64(orig_mask)
                     png_bytes = base64.b64decode(png_b64)
 
+                    det_c = round(item["det_conf"], 4)
+                    q_s = round(item["quality_score"], 4)
+                    comp_ind = round(min(1.0, area_ratio / 0.35), 4)
+                    if det_c < rule.min_confidence_accept:
+                        acc_status = "rejected"
+                        rej_reason = "LOW_DETECTOR_CONFIDENCE"
+                    elif q_s < rule.min_quality_score_accept or (
+                        rule.enable_transparent_glass_check
+                        and detect_transparent_glass_uncertainty(orig_mask, glass_orig)
+                    ):
+                        acc_status = "needs_review"
+                        rej_reason = "LOW_QUALITY_OR_TRANSPARENT_GLASS"
+                    else:
+                        acc_status = "accepted"
+                        rej_reason = None
+
+                    if acc_status == "rejected":
+                        continue
+
                     surface_artifacts.append(
                         CachedSurfaceArtifact(
                             surface_id=f"surf-{item['surface_type']}-{s_idx + 1}",
@@ -761,21 +838,25 @@ class GroundedSam2SegmentationProvider:
                             area_pixels=area_px,
                             area_ratio=round(area_ratio, 4),
                             detection_method=(
-                                "grounding-dino-tiny+sam2.1-hiera-tiny+multipoint-p03"
+                                "grounding-dino-tiny+sam2.1-hiera-tiny+multipoint-p03.1"
                                 if enable_refinement
                                 else "grounding-dino-tiny+sam2.1-hiera-tiny"
                             ),
                             model_id=f"{settings.detector_model_id}+{settings.segmentation_model_id}",
                             model_version="2.1-hiera-tiny",
-                            confidence=round(item["det_conf"], 4),
+                            confidence=det_c,
                             sam_iou=round(item["sam_iou"], 4),
-                            heuristic_quality_score=round(item["quality_score"], 4),
+                            heuristic_quality_score=q_s,
                             refinement_rounds=item["refinement_rounds"],
                             refinement_status=item["refinement_status"],
                             positive_points_count=item["pos_count"],
                             negative_points_count=item["neg_count"],
                             selection_point=(sel_x, sel_y),
                             protected_regions_subtracted=sorted(protected_labels_found),
+                            acceptance_status=acc_status,
+                            rejection_reason=rej_reason,
+                            scene_context_valid=scene_ctx.is_valid_for_use_case,
+                            completeness_indicator=comp_ind,
                         )
                     )
 
@@ -836,6 +917,7 @@ class GroundedSam2SegmentationProvider:
                     positive_points=diag_pos_norm,
                     negative_points=diag_neg_norm,
                     transparent_glass_overlap=transparent_glass_overlap,
+                    scene_context=scene_ctx.context,
                 )
                 self._cache.put(cache_key, cached_payload)
 

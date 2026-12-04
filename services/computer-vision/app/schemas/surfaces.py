@@ -72,6 +72,21 @@ class DetectedSurfaceContract(BaseModel):
     negativePointsCount: int = Field(default=0, ge=0)
     selectionPoint: NormalizedPoint
     protectedRegionsSubtracted: list[str] = Field(default_factory=list)
+    acceptanceStatus: Literal["accepted", "needs_review", "rejected"] = "accepted"
+    rejectionReason: str | None = None
+    sceneContextValid: bool = True
+    completenessIndicator: float = Field(default=1.0, ge=0.0, le=1.0)
+
+
+class Phase04GeometryInputContract(BaseModel):
+    """Phase 04 depth/plane geometry interface contract (not implemented in Phase 03.1)."""
+
+    contractVersion: str = "p04-input-v1"
+    coordinateSystem: str = "normalized_top_left_origin"
+    orientationNormalized: bool = True
+    acceptedSurfaceIds: list[str] = Field(default_factory=list)
+    depthModelTarget: str = "depth-anything-v2-small"
+    geometryStatus: str = "ready_for_phase04_prototype"
 
 
 class SurfaceDetectionResponse(BaseModel):
@@ -95,4 +110,6 @@ class SurfaceDetectionResponse(BaseModel):
     customerMessage: str | None = None
     processingTimeMs: int = Field(..., ge=0)
     stageTimingsMs: dict[str, int] = Field(default_factory=dict)
+    sceneContext: str = "unknown"
+    phase04GeometryContract: Phase04GeometryInputContract | None = None
     diagnostics: SurfaceDiagnostics | None = None

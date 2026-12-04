@@ -88,16 +88,21 @@ def sample_positive_points(
     target_box: tuple[float, float, float, float],
     protected_mask: np.ndarray | None = None,
     image_gray: np.ndarray | None = None,
+    complementary_masks: list[np.ndarray] | None = None,
     max_points: int = 6,
     min_dist: float = 28.0,
 ) -> list[tuple[int, int]]:
     """
     Generates spatially and tonally diverse positive prompt points strictly inside
-    confident, non-protected regions of the candidate surface.
-    Never places points on protected objects or within 8px of image edges.
+    confident, non-protected regions of the candidate surface (and optional complementary
+    SAM candidate regions). Never places points on protected objects or image borders.
     """
     h, w = candidate_mask.shape[:2]
     safe = (candidate_mask > 0).astype(np.uint8)
+    if complementary_masks:
+        for cm in complementary_masks:
+            if cm is not None and cm.shape == safe.shape:
+                safe = np.logical_or(safe > 0, cm > 0).astype(np.uint8)
     if protected_mask is not None and protected_mask.shape == safe.shape:
         safe = np.logical_and(safe > 0, protected_mask == 0).astype(np.uint8)
 
@@ -332,8 +337,9 @@ def resolve_duplicate_surfaces(
     iou_threshold: float = 0.55,
 ) -> list[dict]:
     """
-    Resolves overlapping detections of the same semantic surfaceType and enforces
-    exclusive pixel ownership across all returned surfaces.
+    Resolves overlapping detections of the same semantic surfaceType without letting
+    a small high-scoring fragment suppress a larger valid architectural candidate.
+    Enforces exclusive pixel ownership across all returned surfaces.
     """
     if not candidates:
         return []
@@ -348,7 +354,7 @@ def resolve_duplicate_surfaces(
             continue
 
         merged_or_suppressed = False
-        for existing in kept:
+        for idx, existing in enumerate(kept):
             if existing["surface_type"] != cand["surface_type"]:
                 continue
             e_mask = existing["mask"] > 0
@@ -359,7 +365,12 @@ def resolve_duplicate_surfaces(
             containment = inter / max(1, min(c_area, e_area))
 
             if iou >= iou_threshold or containment >= 0.70:
-                # Same surface detected twice: suppress redundant duplicate
+                # Never let a small fragment suppress a larger valid candidate of comparable quality
+                if c_area > e_area * 1.30 and cand["quality_score"] >= existing["quality_score"] - 0.15:
+                    merged_mask = np.logical_or(e_mask, c_mask).astype(np.uint8) * 255
+                    updated = dict(cand)
+                    updated["mask"] = merged_mask
+                    kept[idx] = updated
                 merged_or_suppressed = True
                 break
 
@@ -459,6 +470,10 @@ class CachedSurfaceArtifact:
     negative_points_count: int
     selection_point: tuple[float, float]
     protected_regions_subtracted: list[str]
+    acceptance_status: str = "accepted"
+    rejection_reason: str | None = None
+    scene_context_valid: bool = True
+    completeness_indicator: float = 1.0
 
 
 @dataclass
@@ -482,6 +497,7 @@ class CachedDetectionResult:
     positive_points: list[tuple[float, float]] = field(default_factory=list)
     negative_points: list[tuple[float, float]] = field(default_factory=list)
     transparent_glass_overlap: bool = False
+    scene_context: str = "unknown"
 
 
 class BoundedDetectionCache:

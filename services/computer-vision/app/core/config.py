@@ -29,10 +29,10 @@ class Settings:
     max_refinement_rounds: int = int(os.getenv("CV_MAX_REFINEMENT_ROUNDS", "2"))
     detector_threshold: float = float(os.getenv("CV_DETECTOR_THRESHOLD", "0.24"))
     detector_text_threshold: float = float(os.getenv("CV_DETECTOR_TEXT_THRESHOLD", "0.22"))
-    prompt_config_version: str = "p03-v1"
+    prompt_config_version: str = "p03.1-v2"
     preprocessing_version: str = "p03-lanczos-1024"
-    refinement_version: str = "p03-multipoint-v1"
-    postprocessing_version: str = "p03-edge-v1"
+    refinement_version: str = "p03.1-multipoint-v2"
+    postprocessing_version: str = "p03.1-edge-v2"
     allowed_origins: list[str] = field(
         default_factory=lambda: [
             o.strip()

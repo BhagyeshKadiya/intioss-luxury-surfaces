@@ -24,6 +24,9 @@ interface AiSurface {
   refinementStatus?: string;
   positivePointsCount?: number;
   negativePointsCount?: number;
+  acceptanceStatus?: string;
+  rejectionReason?: string | null;
+  sceneContextValid?: boolean;
   selectionPoint: NormalizedPt;
   protectedRegionsSubtracted: string[];
 }
@@ -45,6 +48,7 @@ interface AiDetectionResult {
   customerMessage?: string | null;
   processingTimeMs?: number;
   stageTimingsMs?: Record<string, number>;
+  sceneContext?: string;
   diagnostics?: {
     positivePoints: NormalizedPt[];
     negativePoints: NormalizedPt[];
@@ -70,6 +74,7 @@ export default function SurfaceDetectionLabPage() {
   const [imageUrl, setImageUrl] = useState<string>(VISUALIZER_SPACES[0].imageUrl);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [useCase, setUseCase] = useState<string>("flooring");
+  const [requestedTypes, setRequestedTypes] = useState<string>("");
   const [enableRefinement, setEnableRefinement] = useState<boolean>(true);
   const [loading, setLoading] = useState(false);
   const [aiResult, setAiResult] = useState<AiDetectionResult | null>(null);
@@ -188,6 +193,9 @@ export default function SurfaceDetectionLabPage() {
       form.append("imageId", `img-${seq}`);
       form.append("imageVersion", String(seq));
       form.append("useCase", useCase);
+      if (requestedTypes) {
+        form.append("requestedSurfaceTypes", requestedTypes);
+      }
       form.append("forceAi", "true");
       form.append("includeDiagnostics", "true");
       form.append("enableRefinement", enableRefinement ? "true" : "false");
@@ -244,6 +252,23 @@ export default function SurfaceDetectionLabPage() {
                   {u}
                 </option>
               ))}
+            </select>
+
+            <select
+              aria-label="Requested surface type"
+              value={requestedTypes}
+              onChange={(e) => {
+                invalidateInFlightRequests();
+                setRequestedTypes(e.target.value);
+                setAiResult(null);
+              }}
+              className="bg-[#35121E] border border-[#DEB92D]/50 px-3 py-2 text-xs font-montserrat"
+            >
+              <option value="">All surfaces (auto)</option>
+              <option value="floor">floor only</option>
+              <option value="wall">wall only</option>
+              <option value="vanity">vanity only</option>
+              <option value="exterior_wall">exterior_wall only</option>
             </select>
 
             <button
@@ -373,7 +398,7 @@ export default function SurfaceDetectionLabPage() {
                       </span>
                     </div>
                     <div className="text-[10px] font-mono text-white/65">
-                      refinement: {s.refinementStatus} (rounds={s.refinementRounds ?? 0}, +{s.positivePointsCount ?? 0}/-{s.negativePointsCount ?? 0} pts)
+                      status: {s.acceptanceStatus ?? "accepted"} · scene: {aiResult.sceneContext ?? "unknown"} · {s.refinementStatus} (+{s.positivePointsCount ?? 0}/-{s.negativePointsCount ?? 0} pts)
                     </div>
                     <div className="relative">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
