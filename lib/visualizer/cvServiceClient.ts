@@ -1,0 +1,146 @@
+/**
+ * Server-only client for the independent Python FastAPI Computer Vision service.
+ * Never import this module into Client Components; secrets remain strictly server-side.
+ */
+
+export interface CvServiceConfig {
+  serviceUrl: string;
+  apiKey: string;
+  timeoutMs: number;
+  activeEngine: "legacy" | "python-cv";
+}
+
+export function getCvServiceConfig(): CvServiceConfig {
+  const rawUrl = (process.env.CV_SERVICE_URL || "http://127.0.0.1:8000").trim();
+  const serviceUrl = rawUrl.replace(/\/+$/, "");
+  const apiKey = (process.env.CV_SERVICE_API_KEY || "").trim();
+  const parsedTimeout = Number(process.env.CV_SERVICE_TIMEOUT_MS || "15000");
+  const timeoutMs = Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 15000;
+  const activeEngine = process.env.VISUALIZER_ENGINE === "python-cv" ? "python-cv" : "legacy";
+
+  return { serviceUrl, apiKey, timeoutMs, activeEngine };
+}
+
+export interface EngineHealthReport {
+  status: "ok" | "degraded" | "unavailable";
+  activeEngine: "legacy" | "python-cv";
+  cvServiceReachable: boolean;
+  errorCode?: string;
+  message?: string;
+  health?: {
+    status: string;
+    service: string;
+    version: string;
+    environment: string;
+  };
+  readiness?: {
+    status: string;
+    dependencies: Record<string, boolean>;
+  };
+  capabilities?: Record<string, boolean>;
+}
+
+async function fetchJsonWithTimeout<T>(
+  url: string,
+  timeoutMs: number,
+  headers?: Record<string, string>
+): Promise<T> {
+  const res = await fetch(url, {
+    method: "GET",
+    headers,
+    cache: "no-store",
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP_${res.status}`);
+  }
+  return (await res.json()) as T;
+}
+
+export async function checkCvEngineHealth(): Promise<EngineHealthReport> {
+  const cfg = getCvServiceConfig();
+
+  try {
+    const [health, readiness, caps] = await Promise.all([
+      fetchJsonWithTimeout<EngineHealthReport["health"]>(`${cfg.serviceUrl}/health`, cfg.timeoutMs),
+      fetchJsonWithTimeout<EngineHealthReport["readiness"]>(`${cfg.serviceUrl}/ready`, cfg.timeoutMs),
+      fetchJsonWithTimeout<{ capabilities: Record<string, boolean> }>(
+        `${cfg.serviceUrl}/v1/capabilities`,
+        cfg.timeoutMs
+      ),
+    ]);
+
+    return {
+      status: readiness?.status === "ready" ? "ok" : "degraded",
+      activeEngine: cfg.activeEngine,
+      cvServiceReachable: true,
+      health,
+      readiness,
+      capabilities: caps?.capabilities,
+    };
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    return {
+      status: "unavailable",
+      activeEngine: cfg.activeEngine,
+      cvServiceReachable: false,
+      errorCode: isTimeout ? "REQUEST_TIMEOUT" : "SERVICE_UNAVAILABLE",
+      message: isTimeout
+        ? "Computer vision service timed out."
+        : "Computer vision service is currently unreachable.",
+    };
+  }
+}
+
+export async function analyzeImageWithCvService(
+  fileBlob: Blob,
+  fileName: string
+): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const cfg = getCvServiceConfig();
+  if (!cfg.apiKey) {
+    return {
+      ok: false,
+      status: 401,
+      data: {
+        status: "error",
+        error: {
+          code: "UNAUTHORIZED_REQUEST",
+          message: "Server CV_SERVICE_API_KEY is not configured.",
+        },
+      },
+    };
+  }
+
+  const form = new FormData();
+  form.append("file", fileBlob, fileName);
+
+  try {
+    const res = await fetch(`${cfg.serviceUrl}/v1/images/analyze`, {
+      method: "POST",
+      headers: {
+        "X-API-Key": cfg.apiKey,
+      },
+      body: form,
+      signal: AbortSignal.timeout(cfg.timeoutMs),
+    });
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    return {
+      ok: false,
+      status: isTimeout ? 504 : 503,
+      data: {
+        status: "error",
+        error: {
+          code: isTimeout ? "REQUEST_TIMEOUT" : "SERVICE_UNAVAILABLE",
+          message: isTimeout
+            ? "Computer vision analysis request timed out."
+            : "Computer vision service is unavailable.",
+        },
+      },
+    };
+  }
+}
