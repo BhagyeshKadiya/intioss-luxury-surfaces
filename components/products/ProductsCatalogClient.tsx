@@ -14,8 +14,9 @@ import { MoodboardDrawer } from "@/components/products/MoodboardDrawer";
 import { BespokeOrderForm } from "@/components/products/BespokeOrderForm";
 import { getWhatsAppUrl } from "@/lib/config";
 import { motion, AnimatePresence } from "motion/react";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, Search, X } from "lucide-react";
 import { CATEGORY_TYPES_MAP } from "@/data/categoryTypes";
+import { filterCatalogProducts } from "@/lib/products/filterUtils";
 
 const ORDER_BASIS_CATEGORIES = [
   "Exclusive Table Tops — Stone",
@@ -126,91 +127,23 @@ function ProductsContent() {
   // Fuse.js search index
   const fuse = useMemo(() => {
     return new Fuse(PRODUCTS, {
-      keys: ["name", "origin", "category", "subCategory", "colorFamily", "description", "veining"],
+      keys: [
+        { name: "name", weight: 2 },
+        { name: "subCategory", weight: 1.5 },
+        { name: "colorFamily", weight: 1.3 },
+        { name: "origin", weight: 1.2 },
+        { name: "applications", weight: 1.2 },
+        { name: "veining", weight: 1 },
+        { name: "category", weight: 1 },
+        { name: "description", weight: 0.5 },
+      ],
       threshold: 0.35,
     });
   }, []);
 
-  // Filtered & Sorted products
+  // Filtered & Sorted products using shared accurate filter helpers
   const filteredProducts = useMemo(() => {
-    let list = PRODUCTS;
-
-    if (searchQuery.trim()) {
-      list = fuse.search(searchQuery).map((res) => res.item);
-    }
-
-    if (filterState.category.length > 0) {
-      list = list.filter(
-        (p) =>
-          filterState.category.includes(p.category) ||
-          (p.subCategory && filterState.category.includes(p.subCategory))
-      );
-    }
-
-    if (filterState.subCategory.length > 0) {
-      list = list.filter((p) =>
-        filterState.subCategory.some((sub) => {
-          const s = sub.toLowerCase().replace(/[\s-]/g, "");
-          const prodSub = (p.subCategory || "").toLowerCase().replace(/[\s-]/g, "");
-          const prodName = p.name.toLowerCase().replace(/[\s-]/g, "");
-          const prodDesc = (p.description || "").toLowerCase().replace(/[\s-]/g, "");
-          return (
-            prodSub.includes(s) ||
-            s.includes(prodSub) ||
-            prodName.includes(s) ||
-            prodDesc.includes(s)
-          );
-        })
-      );
-    }
-
-    if (filterState.colorFamily.length > 0) {
-      list = list.filter((p) =>
-        filterState.colorFamily.some((c) => {
-          const query = c.toLowerCase();
-          const prodColor = (p.colorFamily || "").toLowerCase();
-          if (prodColor === query || prodColor.includes(query) || query.includes(prodColor)) {
-            return true;
-          }
-          if (
-            (query.includes("black") || query.includes("white")) &&
-            p.description?.toLowerCase().includes("black and white")
-          ) {
-            return true;
-          }
-          if (p.description?.toLowerCase().includes(query) || p.name.toLowerCase().includes(query)) {
-            return true;
-          }
-          return false;
-        })
-      );
-    }
-
-    if (filterState.origin.length > 0) {
-      list = list.filter((p) =>
-        filterState.origin.some((o) => p.origin.toLowerCase().includes(o.toLowerCase()))
-      );
-    }
-
-    if (filterState.finishes.length > 0) {
-      list = list.filter((p) => p.finishes.some((f) => filterState.finishes.includes(f)));
-    }
-
-    if (filterState.applications.length > 0) {
-      list = list.filter((p) =>
-        p.applications.some((a) =>
-          filterState.applications.some(
-            (filterApp) =>
-              filterApp.toLowerCase().includes(a.toLowerCase()) ||
-              a.toLowerCase().includes(filterApp.toLowerCase())
-          )
-        )
-      );
-    }
-
-    if (filterState.veining.length > 0) {
-      list = list.filter((p) => filterState.veining.includes(p.veining));
-    }
+    const list = filterCatalogProducts(PRODUCTS, filterState, searchQuery, fuse);
 
     return [...list].sort((a, b) => {
       if (sortBy === "name-asc") return a.name.localeCompare(b.name);
@@ -266,24 +199,43 @@ function ProductsContent() {
   }, [filterState, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-ivory text-maroon pt-24 sm:pt-28 pb-20 relative">
-      {/* Breadcrumb Header */}
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mb-5">
-        <div className="flex items-center justify-between border-b border-gold/30 pb-3">
-          <div className="flex items-center gap-2 text-[11px] font-raleway uppercase tracking-[0.25em] text-stone-600 font-medium">
+    <div className="min-h-screen bg-ivory text-maroon pt-[72px] sm:pt-[84px] pb-16 relative">
+      {/* Compact Top Bar: Breadcrumb (Left) + Catalog Search Bar (Right, replacing title) */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mb-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-gold/30 pb-2.5">
+          <div className="flex items-center gap-2 text-[11px] font-raleway uppercase tracking-[0.22em] text-stone-600 font-medium">
             <Link href="/" className="hover:text-gold-dark transition-colors">
               Home
             </Link>
             <span>/</span>
             <span className="text-gold-dark font-semibold">Surface Catalog</span>
           </div>
-          <span className="font-marcellus text-sm sm:text-base text-maroon-deep hidden sm:inline">
-            INTIOSS Luxury Surfaces
-          </span>
+
+          <div className="relative w-full sm:w-80 md:w-96">
+            <Search className="w-4 h-4 text-gold-dark absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search stone, color, origin, or use case..."
+              aria-label="Search stone catalog"
+              className="w-full h-9 bg-white border border-gold/45 hover:border-gold pl-10 pr-9 text-xs font-montserrat text-maroon-deep placeholder:text-stone-400 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/25 transition-all rounded-full shadow-2xs"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-maroon-deep cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* L-SHAPE HORIZONTAL TOP BAR: Color Palette + Search (Row 1), Category + Sub-Category + Application (Row 2) */}
+      {/* L-SHAPE COMPACT TOP BAR: Single-Line Color Palette + Category + Sub-Category */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-40">
         <TopLFilterBar
           filterState={filterState}
@@ -304,7 +256,7 @@ function ProductsContent() {
       </div>
 
       {/* L-SHAPE LOWER BODY: Left Vertical Sidebar (Finish, Origin, Pattern) + Right Product Grid */}
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-10 relative z-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-4 sm:mt-5 relative z-10">
         <div className="flex flex-col lg:flex-row items-start gap-6 lg:gap-8">
           {/* Left Arm of L: Finish, Origin, Pattern Multi-Selectors */}
           <SideLFilterRail

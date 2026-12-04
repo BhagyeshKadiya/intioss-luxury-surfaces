@@ -27,6 +27,8 @@ import {
 } from "../lib/visualizer/cv/segmentation";
 import { compositeSurfacePixels } from "../lib/visualizer/cv/rendering";
 import { useVisualizerStore } from "../lib/visualizer/store";
+import { PRODUCTS } from "../data/products";
+import { filterCatalogProducts, matchesColorFilter } from "../lib/products/filterUtils";
 import { runGroundedStoneAssistant } from "../lib/visualizer/ragAssistant";
 import { VISUALIZER_SPACES, SPACE_LIBRARY_CATEGORIES } from "../data/visualizerSpaces";
 
@@ -394,4 +396,37 @@ test("Zustand visualizer store enforces unassigned start, one-surface-one-materi
   // Clear stone
   store.clearActiveSurfaceStone();
   assert.equal(useVisualizerStore.getState().project.surfaces[0].stoneSlug, null);
+});
+
+test("Product catalog color filter & search match accurately without description false positives", () => {
+  const emptyFilter = {
+    category: [],
+    subCategory: [],
+    colorFamily: [],
+    origin: [],
+    finishes: [],
+    applications: [],
+    thicknesses: [],
+    veining: [],
+    priceTier: [],
+    availability: [],
+  };
+
+  // White filter should ONLY match White stones (not Green/Multi stones that mention "white" in description)
+  const whiteStones = filterCatalogProducts(PRODUCTS, { ...emptyFilter, colorFamily: ["White"] }, "");
+  assert.ok(whiteStones.length > 0);
+  assert.ok(whiteStones.every((p) => matchesColorFilter(p, "White")));
+  assert.ok(!whiteStones.some((p) => p.slug === "amazon-green"));
+
+  // Gold-Yellow filter should match Golden Statuario & Gold stones
+  const goldStones = filterCatalogProducts(PRODUCTS, { ...emptyFilter, colorFamily: ["Gold-Yellow"] }, "");
+  assert.ok(goldStones.some((p) => p.slug === "golden-statuario-marble"));
+
+  // Green filter should match Amazon Green
+  const greenStones = filterCatalogProducts(PRODUCTS, { ...emptyFilter, colorFamily: ["Green"] }, "");
+  assert.ok(greenStones.some((p) => p.slug === "amazon-green"));
+
+  // Search bar finds Ocean Waves & Thassos accurately
+  const oceanRes = filterCatalogProducts(PRODUCTS, emptyFilter, "Ocean Waves");
+  assert.ok(oceanRes.some((p) => p.name.toLowerCase().includes("ocean waves")));
 });

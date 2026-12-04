@@ -12,13 +12,18 @@ import {
   Wrench,
   Globe,
   SlidersHorizontal,
-  Search,
   X,
   Grid3X3,
   LayoutGrid,
 } from "lucide-react";
 import { StoneProduct } from "@/lib/types";
 import { CATEGORY_TYPES_MAP } from "@/data/categoryTypes";
+import {
+  matchesApplicationFilter,
+  matchesCategoryFilter,
+  matchesColorFilter,
+  matchesSubCategoryFilter,
+} from "@/lib/products/filterUtils";
 import { FilterState, APPLICATION_OPTIONS } from "./ProductFilters";
 
 export const PRIMARY_PRODUCTS = [
@@ -251,12 +256,7 @@ export function TopLFilterBar({
       (CATEGORY_TYPES_MAP[cat] || []).forEach((sub) => {
         if (!seen.has(sub)) {
           seen.add(sub);
-          const s = sub.toLowerCase().replace(/[\s-]/g, "");
-          const count = allProducts.filter((p) => {
-            const pSub = (p.subCategory || "").toLowerCase().replace(/[\s-]/g, "");
-            const pName = p.name.toLowerCase().replace(/[\s-]/g, "");
-            return pSub.includes(s) || s.includes(pSub) || pName.includes(s);
-          }).length;
+          const count = allProducts.filter((p) => matchesSubCategoryFilter(p, sub)).length;
           list.push({ name: sub, count });
         }
       });
@@ -295,23 +295,7 @@ export function TopLFilterBar({
   const colorCounts = useMemo(() => {
     const map = new Map<string, number>();
     dynamicColorOptions.forEach((opt) => {
-      const query = opt.name.toLowerCase();
-      const count = allProducts.filter((p) => {
-        const prodColor = (p.colorFamily || "").toLowerCase();
-        if (prodColor === query || prodColor.includes(query) || query.includes(prodColor)) {
-          return true;
-        }
-        if (
-          (query.includes("black") || query.includes("white")) &&
-          p.description?.toLowerCase().includes("black and white")
-        ) {
-          return true;
-        }
-        if (p.description?.toLowerCase().includes(query) || p.name.toLowerCase().includes(query)) {
-          return true;
-        }
-        return false;
-      }).length;
+      const count = allProducts.filter((p) => matchesColorFilter(p, opt.name)).length;
       map.set(opt.name, count);
     });
     return map;
@@ -320,158 +304,115 @@ export function TopLFilterBar({
   const categoryCounts = useMemo(() => {
     const map = new Map<string, number>();
     PRIMARY_PRODUCTS.forEach((prod) => {
-      const count = allProducts.filter(
-        (p) => p.category === prod.id || (p.subCategory && p.subCategory === prod.id)
-      ).length;
+      const count = allProducts.filter((p) => matchesCategoryFilter(p, prod.id)).length;
       map.set(prod.id, count);
     });
     return map;
   }, [allProducts]);
 
   return (
-    <div className="bg-white border border-gold/50 rounded-3xl p-4 sm:p-6 shadow-[0_14px_44px_rgba(48,12,22,0.08)] relative z-40">
-      {/* ROW 1: Color Selection Palette (Left) + Search Filter (Right, Same Row & Aligned) */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-gold/25">
-        {/* All Colors Palette */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-2 h-4">
-            <span className="text-[10px] font-montserrat uppercase tracking-[0.22em] text-gold-dark font-bold">
-              Color Palette
+    <div className="bg-white border border-gold/50 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-[0_10px_32px_rgba(48,12,22,0.07)] relative z-40">
+      {/* ROW 1: Single-Line Horizontal Scrollable Color Palette */}
+      <div className="pb-2 border-b border-gold/20 flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="text-[10px] font-montserrat uppercase tracking-[0.18em] text-gold-dark font-bold">
+            Color
+          </span>
+          {filterState.colorFamily.length > 0 && (
+            <span className="text-[9px] font-mono bg-maroon-deep text-gold px-1.5 py-0.5 rounded-full font-bold">
+              {filterState.colorFamily.length}
             </span>
-            {filterState.colorFamily.length > 0 && (
-              <span className="text-[10px] font-mono bg-maroon-deep text-gold px-2 py-0.5 rounded-full font-bold">
-                {filterState.colorFamily.length} selected
-              </span>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 min-h-[38px]">
-            {/* All Colors Pill */}
-            <button
-              type="button"
-              onClick={() => onFilterChange({ ...filterState, colorFamily: [] })}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-montserrat leading-none transition-all cursor-pointer ${
-                filterState.colorFamily.length === 0
-                  ? "bg-maroon-deep text-ivory border-gold shadow-sm font-semibold"
-                  : "bg-[#FAF7F2] hover:bg-white text-stone-700 border-gold/30 hover:border-gold"
-              }`}
-            >
-              <span>All Colors</span>
-              <span
-                className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                  filterState.colorFamily.length === 0
-                    ? "bg-gold/20 text-gold font-bold"
-                    : "bg-stone-200/70 text-stone-500"
-                }`}
-              >
-                {allProducts.length}
-              </span>
-            </button>
-
-            {dynamicColorOptions.map((swatch) => {
-              const selected = filterState.colorFamily.includes(swatch.name);
-              const count = colorCounts.get(swatch.name) ?? 0;
-              return (
-                <button
-                  key={swatch.name}
-                  type="button"
-                  onClick={() => toggleArrayFilter("colorFamily", swatch.name)}
-                  title={swatch.label}
-                  className={`group inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1.5 rounded-full border text-[11px] font-montserrat leading-none transition-all cursor-pointer ${
-                    selected
-                      ? "bg-maroon-deep text-ivory border-gold shadow-sm font-semibold scale-[1.03]"
-                      : "bg-[#FAF7F2] hover:bg-white text-stone-700 border-gold/30 hover:border-gold"
-                  }`}
-                >
-                  <span
-                    className="w-3.5 h-3.5 rounded-full border shrink-0 flex items-center justify-center shadow-2xs"
-                    style={{
-                      background: swatch.bg,
-                      borderColor: selected ? "#DDB62B" : swatch.border,
-                    }}
-                  >
-                    {selected && (
-                      <Check
-                        className={`w-2.5 h-2.5 stroke-[3] ${
-                          swatch.name === "White" || swatch.name === "Beige"
-                            ? "text-maroon-deep"
-                            : "text-white"
-                        }`}
-                      />
-                    )}
-                  </span>
-                  <span>{swatch.label}</span>
-                  <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                      selected
-                        ? "bg-gold/20 text-gold font-bold"
-                        : "bg-stone-200/70 text-stone-500"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          )}
         </div>
 
-        {/* Same Row: Search Input */}
-        <div className="w-full lg:w-72 xl:w-84 shrink-0">
-          <label className="flex items-center text-[10px] font-montserrat uppercase tracking-[0.22em] text-stone-500 font-semibold mb-2 h-4">
-            Search Catalog
-          </label>
-          <div className="relative h-[38px]">
-            <Search className="w-4 h-4 text-gold-dark absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search stone, origin, type, or vein..."
-              className="w-full h-full bg-[#FAF7F2] border border-gold/45 hover:border-gold focus:bg-white pl-10 pr-9 text-xs font-montserrat text-maroon-deep placeholder:text-stone-400 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/25 transition-all rounded-full shadow-2xs"
-            />
-            {searchQuery && (
+        <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto scrollbar-hide whitespace-nowrap py-0.5">
+          <button
+            type="button"
+            onClick={() => onFilterChange({ ...filterState, colorFamily: [] })}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-montserrat leading-none shrink-0 transition-all cursor-pointer ${
+              filterState.colorFamily.length === 0
+                ? "bg-maroon-deep text-ivory border-gold shadow-xs font-semibold"
+                : "bg-[#FAF7F2] hover:bg-white text-stone-700 border-gold/30 hover:border-gold"
+            }`}
+          >
+            <span>All</span>
+            <span
+              className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
+                filterState.colorFamily.length === 0
+                  ? "bg-gold/20 text-gold font-bold"
+                  : "bg-stone-200/70 text-stone-500"
+              }`}
+            >
+              {allProducts.length}
+            </span>
+          </button>
+
+          {dynamicColorOptions.map((swatch) => {
+            const selected = filterState.colorFamily.includes(swatch.name);
+            const count = colorCounts.get(swatch.name) ?? 0;
+            return (
               <button
+                key={swatch.name}
                 type="button"
-                onClick={() => onSearchChange("")}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-maroon-deep cursor-pointer"
+                onClick={() => toggleArrayFilter("colorFamily", swatch.name)}
+                title={swatch.label}
+                className={`group inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full border text-[11px] font-montserrat leading-none shrink-0 transition-all cursor-pointer ${
+                  selected
+                    ? "bg-maroon-deep text-ivory border-gold shadow-xs font-semibold"
+                    : "bg-[#FAF7F2] hover:bg-white text-stone-700 border-gold/30 hover:border-gold"
+                }`}
               >
-                <X className="w-3.5 h-3.5" />
+                <span
+                  className="w-3 h-3 rounded-full border shrink-0 flex items-center justify-center shadow-2xs"
+                  style={{
+                    background: swatch.bg,
+                    borderColor: selected ? "#DDB62B" : swatch.border,
+                  }}
+                >
+                  {selected && (
+                    <Check
+                      className={`w-2 h-2 stroke-[3] ${
+                        swatch.name === "White" || swatch.name === "Beige"
+                          ? "text-maroon-deep"
+                          : "text-white"
+                      }`}
+                    />
+                  )}
+                </span>
+                <span>{swatch.label}</span>
+                <span
+                  className={`text-[10px] font-mono px-1 py-0.5 rounded-full ${
+                    selected ? "bg-gold/20 text-gold font-bold" : "bg-stone-200/70 text-stone-500"
+                  }`}
+                >
+                  {count}
+                </span>
               </button>
-            )}
-          </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* ROW 2: ALL PRODUCT CATEGORIES ON ONE SINGLE LINE (MULTI-SELECT) */}
-      <div className="py-3.5 border-b border-gold/25">
-        <div className="flex items-center gap-2 mb-2">
-          <Layers className="w-3.5 h-3.5 text-gold-dark" />
-          <span className="text-[10px] font-montserrat uppercase tracking-[0.22em] text-gold-dark font-bold">
-            Product Category
+      {/* ROW 2: Single-Line Product Category */}
+      <div className="py-2 border-b border-gold/20 flex items-center gap-2.5">
+        <div className="flex items-center gap-1 shrink-0">
+          <Layers className="w-3 h-3 text-gold-dark" />
+          <span className="text-[10px] font-montserrat uppercase tracking-[0.18em] text-gold-dark font-bold">
+            Category
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* All Products Toggle */}
+        <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto scrollbar-hide whitespace-nowrap py-0.5">
           <button
             type="button"
             onClick={() => onFilterChange({ ...filterState, category: [], subCategory: [] })}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-montserrat font-semibold border transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-montserrat font-semibold border shrink-0 transition-all cursor-pointer ${
               isAllCategories
                 ? "bg-maroon-deep text-ivory border-gold shadow-xs"
                 : "bg-[#FAF7F2] text-stone-700 border-gold/35 hover:border-gold hover:text-maroon-deep"
             }`}
           >
-            <span
-              className={`w-3.5 h-3.5 rounded-[4px] flex items-center justify-center border shrink-0 ${
-                isAllCategories ? "bg-gold border-gold text-maroon-deep" : "bg-white border-stone-300"
-              }`}
-            >
-              {isAllCategories && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-            </span>
-            <span>All Products</span>
+            <span>All</span>
             <span
               className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
                 isAllCategories
@@ -491,25 +432,16 @@ export function TopLFilterBar({
                 key={prod.id}
                 type="button"
                 onClick={() => handleCategoryToggle(prod.id)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-montserrat font-semibold border transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-montserrat font-semibold border shrink-0 transition-all cursor-pointer ${
                   selected
                     ? "bg-maroon-deep text-ivory border-gold shadow-xs"
                     : "bg-[#FAF7F2] text-stone-700 border-gold/35 hover:border-gold hover:text-maroon-deep"
                 }`}
               >
-                <span
-                  className={`w-3.5 h-3.5 rounded-[4px] flex items-center justify-center border shrink-0 ${
-                    selected ? "bg-gold border-gold text-maroon-deep" : "bg-white border-stone-300"
-                  }`}
-                >
-                  {selected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                </span>
-                <span>{prod.name}</span>
+                <span>{prod.shortName}</span>
                 <span
                   className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                    selected
-                      ? "bg-gold/20 text-gold font-bold"
-                      : "bg-stone-200/70 text-stone-500"
+                    selected ? "bg-gold/20 text-gold font-bold" : "bg-stone-200/70 text-stone-500"
                   }`}
                 >
                   {count}
@@ -520,32 +452,16 @@ export function TopLFilterBar({
         </div>
       </div>
 
-      {/* ROW 3: SUB-CATEGORY MULTI-SELECT (OPEN INLINE BASED ON SELECTED PRODUCT CATEGORIES) */}
-      <div className="py-3.5 border-b border-gold/25">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-gold-dark" />
-            <span className="text-[10px] font-montserrat uppercase tracking-[0.22em] text-gold-dark font-bold">
-              Sub-Category
-            </span>
-            <span className="text-[10px] font-montserrat text-stone-500">
-              {filterState.category.length > 0
-                ? `(${filterState.category.map((c) => c.replace(" — Stone", "")).join(", ")})`
-                : "(All Varieties)"}
-            </span>
-          </div>
-          {filterState.subCategory.length > 0 && (
-            <button
-              type="button"
-              onClick={() => onFilterChange({ ...filterState, subCategory: [] })}
-              className="text-[11px] font-montserrat text-gold-dark hover:text-maroon-deep underline cursor-pointer"
-            >
-              Clear Sub-Categories
-            </button>
-          )}
+      {/* ROW 3: Single-Line Sub-Category */}
+      <div className="py-2 border-b border-gold/20 flex items-center gap-2.5">
+        <div className="flex items-center gap-1 shrink-0">
+          <Sparkles className="w-3 h-3 text-gold-dark" />
+          <span className="text-[10px] font-montserrat uppercase tracking-[0.18em] text-gold-dark font-bold">
+            Type
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto scrollbar-hide whitespace-nowrap py-0.5">
           {visibleSubCategories.map(({ name: sub, count }) => {
             const selected = filterState.subCategory.includes(sub);
             return (
@@ -553,24 +469,15 @@ export function TopLFilterBar({
                 key={sub}
                 type="button"
                 onClick={() => toggleArrayFilter("subCategory", sub)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-montserrat border transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-montserrat border shrink-0 transition-all cursor-pointer ${
                   selected
                     ? "bg-gold text-maroon-deep border-maroon-deep/30 font-bold shadow-2xs"
                     : "bg-white text-stone-700 border-gold/35 hover:border-gold hover:bg-[#FAF7F2] hover:text-maroon-deep font-medium"
                 }`}
               >
-                <span
-                  className={`w-3.5 h-3.5 rounded-[3px] flex items-center justify-center border shrink-0 ${
-                    selected
-                      ? "bg-maroon-deep border-maroon-deep text-gold"
-                      : "bg-white border-stone-300"
-                  }`}
-                >
-                  {selected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                </span>
                 <span>{sub}</span>
                 <span
-                  className={`text-[10px] font-mono px-1.5 rounded-full ${
+                  className={`text-[10px] font-mono px-1 rounded-full ${
                     selected ? "bg-maroon-deep/15 text-maroon-deep" : "bg-stone-100 text-stone-500"
                   }`}
                 >
@@ -582,8 +489,8 @@ export function TopLFilterBar({
         </div>
       </div>
 
-      {/* ROW 4: Results Count, Reset, Active Pills, Sort & Density */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3.5 text-xs font-montserrat">
+      {/* ROW 4: Results Count, Reset, Sort & Density */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 text-xs font-montserrat">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-stone-600 font-medium">
             Showing <strong className="text-maroon-deep font-bold">{totalResults}</strong> of{" "}
@@ -817,13 +724,7 @@ export function SideLFilterRail({
         </div>
         <div className="space-y-0.5">
           {APPLICATION_OPTIONS.map((app) => {
-            const count = allProducts.filter((p) =>
-              p.applications.some(
-                (a) =>
-                  a.toLowerCase().includes(app.toLowerCase()) ||
-                  app.toLowerCase().includes(a.toLowerCase())
-              )
-            ).length;
+            const count = allProducts.filter((p) => matchesApplicationFilter(p, app)).length;
             return (
               <SideTickItem
                 key={app}
