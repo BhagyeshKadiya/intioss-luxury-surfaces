@@ -1,7 +1,11 @@
-"""Phase 02+ typed material rendering contracts (not executed in Phase 01)."""
+"""Phase 06 typed contracts for precision opaque stone rendering."""
+
+from __future__ import annotations
 
 from typing import Literal
 from pydantic import BaseModel, Field
+
+from .surfaces import ImageBounds
 
 
 class MaterialRenderingRequest(BaseModel):
@@ -20,3 +24,73 @@ class MaterialRenderingResponse(BaseModel):
     requestId: str
     status: Literal["completed", "not_implemented"]
     outputAssetId: str | None = None
+
+
+class RenderValidationReport(BaseModel):
+    renderId: str
+    renderStatus: Literal["completed", "needs_review", "rejected"]
+    effectivePixelCount: int = Field(..., ge=0)
+    projectedPixelCount: int = Field(..., ge=0)
+    invalidProjectionPixels: int = Field(..., ge=0)
+    coverageRatio: float = Field(..., ge=0.0, le=1.0)
+    outsideMaskLeakagePixels: int = Field(..., ge=0)
+    protectedLeakagePixels: int = Field(..., ge=0)
+    sourceTextureValid: bool
+    outputWidth: int = Field(..., ge=0)
+    outputHeight: int = Field(..., ge=0)
+    alphaOpaqueVerified: bool
+    warnings: list[str] = Field(default_factory=list)
+    rejectionReasons: list[str] = Field(default_factory=list)
+
+
+class RenderTimingBreakdown(BaseModel):
+    maskValidationMs: int = Field(0, ge=0)
+    geometryValidationMs: int = Field(0, ge=0)
+    textureLoadMs: int = Field(0, ge=0)
+    uvMappingMs: int = Field(0, ge=0)
+    textureSamplingMs: int = Field(0, ge=0)
+    compositingMs: int = Field(0, ge=0)
+    validationMs: int = Field(0, ge=0)
+    encodingMs: int = Field(0, ge=0)
+    totalMs: int = Field(0, ge=0)
+
+
+class RenderGenerateResponse(BaseModel):
+    renderId: str
+    requestId: str
+    projectId: str
+    originalImageId: str
+    imageVersion: int = 1
+    surfaceId: str
+    surfaceType: str
+    stoneId: str
+    textureId: str
+    textureVersion: int = 1
+    geometryId: str
+    geometryVersion: int = 1
+    renderStatus: Literal["completed", "needs_review", "rejected"]
+    outputAssetId: str | None = None
+    outputDimensions: ImageBounds
+    rendererVersion: str = "p06-unlit-v1"
+    lightingMode: Literal["unlit_opaque_replacement"] = "unlit_opaque_replacement"
+    maskProvenance: str = "accepted_automatic"
+    geometryProvenance: str = "depth_anything_v2_ransac"
+    samplingMethod: str = "bicubic_mip"
+    layout: Literal["continuous", "repeated_slab", "grid"] = "repeated_slab"
+    rotationDegrees: float = 0.0
+    scaleFactor: float = 1.0
+    bookmatch: Literal["off", "two_slab", "four_slab"] = "off"
+    coverageRatio: float = Field(..., ge=0.0, le=1.0)
+    protectedLeakagePixels: int = Field(..., ge=0)
+    outsideMaskLeakagePixels: int = Field(..., ge=0)
+    invalidProjectionPixels: int = Field(..., ge=0)
+    cacheHit: bool = False
+    processingTimeMs: int = Field(..., ge=0)
+    warnings: list[str] = Field(default_factory=list)
+    rejectionReasons: list[str] = Field(default_factory=list)
+    validationReport: RenderValidationReport
+    timing: RenderTimingBreakdown
+    renderedPngBase64: str | None = None
+    hardMaskPngBase64: str | None = None
+    warpedTexturePngBase64: str | None = None
+    effectiveMaskPngBase64: str | None = None

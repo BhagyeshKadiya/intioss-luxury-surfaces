@@ -43,7 +43,7 @@ async def readiness_check() -> ReadinessResponse:
             depthEstimationConfigured=dep_ready,
             perspectiveGeometryImplemented=True,
             diagnosticGridImplemented=True,
-            materialRenderingImplemented=False,
+            materialRenderingImplemented=True,
             segmentation=SegmentationReadiness(
                 packagesInstalled=seg.packages_installed,
                 commerciallyApproved=seg.commercially_approved,

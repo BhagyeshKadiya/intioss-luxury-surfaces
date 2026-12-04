@@ -32,6 +32,11 @@ from app.schemas.texture import (
     TextureValidationReport,
 )
 from app.services.segmentation.mask_utils import encode_mask_png_base64
+from app.services.texture.catalog_registry import (
+    is_authorized_catalog_stone,
+    load_persisted_catalog_texture,
+    persist_catalog_texture,
+)
 from app.services.texture.color_management import load_color_managed_rgb
 from app.services.texture.slab_detection import detect_stone_slab
 from app.services.texture.slab_geometry import (
@@ -39,6 +44,7 @@ from app.services.texture.slab_geometry import (
     extract_clean_interior_crop,
     generate_bookmatch_image,
     rectify_slab_perspective,
+    warp_validity_mask_to_texture,
 )
 from app.services.texture.texture_validation import validate_prepared_texture
 
@@ -162,10 +168,15 @@ class TexturePreparationService:
         include_diagnostics: bool = True,
     ) -> PreparedTextureContract:
         t0 = time.perf_counter()
+        effective_public = bool(
+            is_public_catalog and is_authorized_catalog_stone(stone_id, source_asset_id)
+        )
         img_hash = hashlib.sha256(raw_bytes).hexdigest()
         cache_key = (
-            f"{img_hash}:{stone_id}:{settings.detector_model_id}:{settings.segmentation_model_id}:"
-            f"{slab_width_mm}:{slab_height_mm}:{max_edge}:p05-tex-v1"
+            f"{img_hash}:{stone_id}:{source_asset_id}:{effective_public}:"
+            f"{settings.detector_model_id}:{settings.segmentation_model_id}:"
+            f"{slab_width_mm}:{slab_height_mm}:{slab_thickness_mm}:{max_edge}:"
+            f"{include_diagnostics}:p06-tex-v2"
         )
 
         cached = self._cache.get(cache_key)
@@ -182,7 +193,7 @@ class TexturePreparationService:
                     "diagnostics": tpl.diagnostics if include_diagnostics else None,
                 }
             )
-            self._store.put(project_id, is_public_catalog, mat, prep_rgb)
+            self._store.put(project_id, effective_public, mat, prep_rgb)
             return mat
 
         rgb_img, color_space, has_alpha = load_color_managed_rgb(raw_bytes)
@@ -236,7 +247,7 @@ class TexturePreparationService:
                 createdAt=now_iso,
                 processingTimeMs=int((time.perf_counter() - t0) * 1000),
             )
-            self._store.put(project_id, is_public_catalog, contract, None)
+            self._store.put(project_id, effective_public, contract, None)
             self._cache.put(cache_key, contract, None)
             return contract
 
@@ -249,10 +260,14 @@ class TexturePreparationService:
             corners_px = np.array([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], dtype=np.float64)
             corners_valid = False
 
-        rect_rgb, _, (out_w, out_h), aspect, dims_verified = rectify_slab_perspective(
+        rect_rgb, H_src_to_rect, (out_w, out_h), aspect, dims_verified = rectify_slab_perspective(
             rgb_arr, corners_px, slab_width_mm, slab_height_mm, max_edge=max_edge
         )
+        warped_valid_mask, invalid_warped_ratio = warp_validity_mask_to_texture(
+            det.slab_mask, H_src_to_rect, out_w, out_h
+        )
         interior_rgb, crop_box = extract_clean_interior_crop(rgb_arr, det.slab_mask)
+        clean_interior_ok = interior_rgb is not None
 
         val_report = validate_prepared_texture(
             texture_id=tex_id,
@@ -263,8 +278,12 @@ class TexturePreparationService:
             has_alpha=has_alpha,
             slab_mask=det.slab_mask,
             stand_bg_mask=det.stand_bg_mask,
-            source_crop_rgb=interior_rgb,
+            source_rgb=rgb_arr,
             prepared_rgb=rect_rgb,
+            H_src_to_rect=H_src_to_rect,
+            warped_valid_mask=warped_valid_mask,
+            invalid_warped_ratio=invalid_warped_ratio,
+            clean_interior_ok=clean_interior_ok,
         )
 
         slab_corners = [
@@ -287,7 +306,7 @@ class TexturePreparationService:
                 detectedBoxPngBase64=_encode_rgb_b64(box_vis),
                 slabMaskPngBase64=encode_mask_png_base64(det.slab_mask),
                 detectedCornersPngBase64=_encode_rgb_b64(corner_vis),
-                interiorCropPngBase64=_encode_rgb_b64(interior_rgb),
+                interiorCropPngBase64=_encode_rgb_b64(interior_rgb) if interior_rgb is not None else None,
             )
 
         tex_asset_id = f"texasset-{uuid.uuid4().hex[:12]}"
@@ -315,7 +334,7 @@ class TexturePreparationService:
             colorSpace=color_space,
             alphaStatus="transparent_defects" if has_alpha else "opaque_rgb",
             textureType="full_slab_texture" if corners_valid else "clean_interior_texture",
-            cropProvenance=f"crop_box_{crop_box}",
+            cropProvenance=f"crop_box_{crop_box}" if clean_interior_ok else "no_clean_interior_crop",
             geometryProvenance=quad_prov,
             materialValidationStatus=val_report.materialValidationStatus,
             validationReport=val_report,
@@ -324,13 +343,28 @@ class TexturePreparationService:
             cacheHit=False,
             processingTimeMs=int((time.perf_counter() - t0) * 1000),
             preparedTexturePngBase64=_encode_rgb_b64(rect_rgb),
-            interiorTexturePngBase64=_encode_rgb_b64(interior_rgb),
+            interiorTexturePngBase64=_encode_rgb_b64(interior_rgb) if interior_rgb is not None else None,
             diagnostics=diag_previews,
         )
 
-        self._store.put(project_id, is_public_catalog, contract, rect_rgb)
+        self._store.put(project_id, effective_public, contract, rect_rgb)
         self._cache.put(cache_key, contract, rect_rgb)
+        if effective_public and val_report.materialValidationStatus in ("accepted", "needs_review"):
+            persist_catalog_texture(contract, rect_rgb)
         return contract
+
+    def get_texture_with_rgb(
+        self, texture_id: str | None, project_id: str, stone_id: str | None = None
+    ) -> tuple[PreparedTextureContract, np.ndarray] | None:
+        if texture_id:
+            entry = self._store.get(texture_id, project_id)
+            if entry is not None and entry.prepared_rgb is not None:
+                return (entry.contract, entry.prepared_rgb)
+        if stone_id and is_authorized_catalog_stone(stone_id):
+            persisted = load_persisted_catalog_texture(stone_id)
+            if persisted is not None:
+                return persisted
+        return None
 
     def get_texture(self, texture_id: str, project_id: str) -> PreparedTextureContract:
         entry = self._store.get(texture_id, project_id)

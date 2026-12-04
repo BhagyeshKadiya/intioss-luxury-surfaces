@@ -102,7 +102,7 @@ def test_geometry_security_ownership_version_and_capabilities(monkeypatch) -> No
     caps = client.get("/v1/capabilities").json()["capabilities"]
     assert caps["depthEstimation"] is True
     assert caps["perspectiveEstimation"] is True
-    assert caps["materialRendering"] is False
+    assert caps["materialRendering"] is True
 
     # Unauthenticated depth/geometry rejected
     assert client.post("/v1/depth/estimate").status_code == 401

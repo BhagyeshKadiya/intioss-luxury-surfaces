@@ -26,7 +26,7 @@ def test_readiness_endpoint_reports_honest_phase_02_status():
     assert deps["semanticSegmentationConfigured"] is True
     assert deps["depthEstimationConfigured"] is True
     assert deps["perspectiveGeometryImplemented"] is True
-    assert deps["materialRenderingImplemented"] is False
+    assert deps["materialRenderingImplemented"] is True
 
 
 def test_capabilities_endpoint():
@@ -38,5 +38,5 @@ def test_capabilities_endpoint():
     assert caps["maskRefinement"] is True
     assert caps["depthEstimation"] is True
     assert caps["perspectiveEstimation"] is True
-    assert caps["materialRendering"] is False
+    assert caps["materialRendering"] is True
     assert caps["aiImageEditing"] is False

@@ -20,7 +20,7 @@ async def get_capabilities() -> CapabilitiesResponse:
             maskRefinement=True,
             depthEstimation=dep.packages_installed and dep.commercially_approved,
             perspectiveEstimation=True,
-            materialRendering=False,
+            materialRendering=True,
             aiImageEditing=False,
         ),
     )

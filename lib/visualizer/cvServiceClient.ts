@@ -11,6 +11,7 @@ export interface CvServiceConfig {
   activeEngine: "legacy" | "python-cv";
   detectionProvider: "legacy" | "python-cv";
   geometryProvider: "legacy" | "python-cv";
+  precisionRenderingEnabled: boolean;
 }
 
 export function getCvServiceConfig(): CvServiceConfig {
@@ -27,6 +28,8 @@ export function getCvServiceConfig(): CvServiceConfig {
     process.env.VISUALIZER_DETECTION_PROVIDER === "python-cv" ? "python-cv" : "legacy";
   const geometryProvider =
     process.env.VISUALIZER_GEOMETRY_PROVIDER === "python-cv" ? "python-cv" : "legacy";
+  const precisionRenderingEnabled =
+    process.env.VISUALIZER_PRECISION_RENDERING_ENABLED === "true";
 
   return {
     serviceUrl,
@@ -36,6 +39,7 @@ export function getCvServiceConfig(): CvServiceConfig {
     activeEngine,
     detectionProvider,
     geometryProvider,
+    precisionRenderingEnabled,
   };
 }
 
@@ -462,6 +466,120 @@ export async function previewBookmatchWithCvService(params: {
           message: isTimeout
             ? "Bookmatch preview timed out."
             : "Computer vision texture service is unavailable.",
+        },
+      },
+    };
+  }
+}
+
+export async function generatePrecisionRenderWithCvService(params: {
+  fileBlob: Blob;
+  fileName: string;
+  targetMaskBlob: Blob;
+  protectedMaskBlob?: Blob | null;
+  projectId: string;
+  originalImageId: string;
+  imageVersion: number;
+  surfaceId: string;
+  surfaceType: string;
+  stoneId: string;
+  textureId?: string;
+  textureVersion?: number;
+  geometryId: string;
+  geometryVersion: number;
+  homographyPlaneToImageJson: string;
+  homographyImageToPlaneJson: string;
+  maskProvenance?: string;
+  geometryProvenance?: string;
+  orientationConsistencyStatus?: string;
+  layout?: string;
+  rotationDegrees?: number;
+  scaleFactor?: number;
+  bookmatch?: string;
+  samplingMode?: string;
+  outputMaxEdge?: number;
+  includeDiagnostics?: boolean;
+  signal?: AbortSignal;
+}): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const cfg = getCvServiceConfig();
+  if (!cfg.apiKey) {
+    return {
+      ok: false,
+      status: 401,
+      data: {
+        status: "error",
+        error: {
+          code: "UNAUTHORIZED_REQUEST",
+          message: "Server CV_SERVICE_API_KEY is not configured.",
+        },
+      },
+    };
+  }
+
+  const form = new FormData();
+  form.append("file", params.fileBlob, params.fileName);
+  form.append("targetMaskFile", params.targetMaskBlob, "target-mask.png");
+  if (params.protectedMaskBlob) {
+    form.append("protectedMaskFile", params.protectedMaskBlob, "protected-mask.png");
+  }
+  form.append("projectId", params.projectId);
+  form.append("originalImageId", params.originalImageId);
+  form.append("imageVersion", String(params.imageVersion));
+  form.append("surfaceId", params.surfaceId);
+  form.append("surfaceType", params.surfaceType);
+  form.append("stoneId", params.stoneId);
+  if (params.textureId) form.append("textureId", params.textureId);
+  form.append("textureVersion", String(params.textureVersion ?? 1));
+  form.append("geometryId", params.geometryId);
+  form.append("geometryVersion", String(params.geometryVersion));
+  form.append("homographyPlaneToImageJson", params.homographyPlaneToImageJson);
+  form.append("homographyImageToPlaneJson", params.homographyImageToPlaneJson);
+  if (params.maskProvenance) form.append("maskProvenance", params.maskProvenance);
+  if (params.geometryProvenance) form.append("geometryProvenance", params.geometryProvenance);
+  if (params.orientationConsistencyStatus) {
+    form.append("orientationConsistencyStatus", params.orientationConsistencyStatus);
+  }
+  if (params.layout) form.append("layout", params.layout);
+  if (typeof params.rotationDegrees === "number") {
+    form.append("rotationDegrees", String(params.rotationDegrees));
+  }
+  if (typeof params.scaleFactor === "number") {
+    form.append("scaleFactor", String(params.scaleFactor));
+  }
+  if (params.bookmatch) form.append("bookmatch", params.bookmatch);
+  if (params.samplingMode) form.append("samplingMode", params.samplingMode);
+  if (typeof params.outputMaxEdge === "number") {
+    form.append("outputMaxEdge", String(params.outputMaxEdge));
+  }
+  if (params.includeDiagnostics) form.append("includeDiagnostics", "true");
+
+  const timeoutSignal = AbortSignal.timeout(cfg.segmentationTimeoutMs);
+  const combinedSignal = params.signal
+    ? AbortSignal.any([timeoutSignal, params.signal])
+    : timeoutSignal;
+
+  try {
+    const res = await fetch(`${cfg.serviceUrl}/v1/renderings/generate`, {
+      method: "POST",
+      headers: { "X-API-Key": cfg.apiKey },
+      body: form,
+      signal: combinedSignal,
+    });
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    return {
+      ok: false,
+      status: isTimeout ? 504 : 503,
+      data: {
+        status: "error",
+        error: {
+          code: isTimeout ? "REQUEST_TIMEOUT" : "SERVICE_UNAVAILABLE",
+          message: isTimeout
+            ? "Precision rendering timed out."
+            : "Computer vision rendering service is unavailable.",
         },
       },
     };
