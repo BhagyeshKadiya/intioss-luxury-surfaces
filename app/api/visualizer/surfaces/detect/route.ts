@@ -39,6 +39,7 @@ export async function POST(request: Request) {
       }
 
       const fileName = file instanceof File ? file.name : "upload.jpg";
+      const isDev = process.env.NODE_ENV !== "production";
       const result = await detectSurfacesWithCvService({
         fileBlob: file,
         fileName,
@@ -50,6 +51,9 @@ export async function POST(request: Request) {
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean),
+        includeDiagnostics: isDev && form.get("includeDiagnostics") === "true",
+        enableRefinement: isDev ? form.get("enableRefinement") !== "false" : true,
+        signal: request.signal,
       });
 
       return NextResponse.json(result.data, { status: result.status });

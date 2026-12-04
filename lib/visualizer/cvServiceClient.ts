@@ -160,6 +160,9 @@ export async function detectSurfacesWithCvService(params: {
   imageVersion: number;
   useCase: string;
   requestedSurfaceTypes?: string[];
+  includeDiagnostics?: boolean;
+  enableRefinement?: boolean;
+  signal?: AbortSignal;
 }): Promise<{ ok: boolean; status: number; data: unknown }> {
   const cfg = getCvServiceConfig();
   if (!cfg.apiKey) {
@@ -185,6 +188,17 @@ export async function detectSurfacesWithCvService(params: {
   if (params.requestedSurfaceTypes && params.requestedSurfaceTypes.length > 0) {
     form.append("requestedSurfaceTypes", params.requestedSurfaceTypes.join(","));
   }
+  if (params.includeDiagnostics) {
+    form.append("includeDiagnostics", "true");
+  }
+  if (params.enableRefinement === false) {
+    form.append("enableRefinement", "false");
+  }
+
+  const timeoutSignal = AbortSignal.timeout(cfg.segmentationTimeoutMs);
+  const combinedSignal = params.signal
+    ? AbortSignal.any([timeoutSignal, params.signal])
+    : timeoutSignal;
 
   try {
     const res = await fetch(`${cfg.serviceUrl}/v1/surfaces/detect`, {
@@ -193,7 +207,7 @@ export async function detectSurfacesWithCvService(params: {
         "X-API-Key": cfg.apiKey,
       },
       body: form,
-      signal: AbortSignal.timeout(cfg.segmentationTimeoutMs),
+      signal: combinedSignal,
     });
     const data = await res.json();
     return { ok: res.ok, status: res.status, data };

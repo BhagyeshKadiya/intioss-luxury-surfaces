@@ -1,4 +1,4 @@
-"""Phase 02 typed surface detection contracts."""
+"""Phase 02/03 typed surface detection contracts."""
 
 from typing import Literal
 from pydantic import BaseModel, Field
@@ -31,6 +31,17 @@ class ImageBounds(BaseModel):
     height: int = Field(..., gt=0)
 
 
+class SurfaceDiagnostics(BaseModel):
+    """Development-only internal diagnostic details (never exposed to customers)."""
+
+    positivePoints: list[NormalizedPoint] = Field(default_factory=list)
+    negativePoints: list[NormalizedPoint] = Field(default_factory=list)
+    detectorBoxes: list[dict[str, float | str]] = Field(default_factory=list)
+    initialMaskPngBase64: str | None = None
+    refinedMaskPngBase64: str | None = None
+    transparentGlassOverlap: bool = False
+
+
 class SurfaceDetectionRequest(BaseModel):
     projectId: str
     imageId: str
@@ -53,13 +64,25 @@ class DetectedSurfaceContract(BaseModel):
     modelId: str
     modelVersion: str
     confidence: float = Field(..., ge=0.0, le=1.0)
+    samIou: float | None = Field(default=None, ge=0.0, le=1.0)
+    heuristicQualityScore: float | None = Field(default=None, ge=0.0, le=1.0)
+    refinementRounds: int = Field(default=0, ge=0)
+    refinementStatus: str = "initial"
+    positivePointsCount: int = Field(default=0, ge=0)
+    negativePointsCount: int = Field(default=0, ge=0)
     selectionPoint: NormalizedPoint
     protectedRegionsSubtracted: list[str] = Field(default_factory=list)
 
 
 class SurfaceDetectionResponse(BaseModel):
     requestId: str
-    status: Literal["completed", "no_surface_detected"]
+    status: Literal[
+        "completed",
+        "needs_review",
+        "low_confidence",
+        "no_surface_detected",
+        "failed",
+    ]
     projectId: str
     imageId: str
     imageVersion: int
@@ -71,3 +94,5 @@ class SurfaceDetectionResponse(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     customerMessage: str | None = None
     processingTimeMs: int = Field(..., ge=0)
+    stageTimingsMs: dict[str, int] = Field(default_factory=dict)
+    diagnostics: SurfaceDiagnostics | None = None

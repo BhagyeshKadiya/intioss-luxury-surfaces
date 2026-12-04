@@ -23,6 +23,16 @@ class Settings:
     segmentation_device: str = os.getenv("CV_SEGMENTATION_DEVICE", "cpu")
     segmentation_cache_dir: str = os.getenv("CV_SEGMENTATION_CACHE_DIR", "")
     cpu_threads: int = int(os.getenv("CV_CPU_THREADS", "4"))
+    # Phase 03 Bounded Cache & Refinement Configuration
+    cache_max_entries: int = int(os.getenv("CV_CACHE_MAX_ENTRIES", "32"))
+    cache_ttl_seconds: int = int(os.getenv("CV_CACHE_TTL_SECONDS", "1800"))
+    max_refinement_rounds: int = int(os.getenv("CV_MAX_REFINEMENT_ROUNDS", "2"))
+    detector_threshold: float = float(os.getenv("CV_DETECTOR_THRESHOLD", "0.24"))
+    detector_text_threshold: float = float(os.getenv("CV_DETECTOR_TEXT_THRESHOLD", "0.22"))
+    prompt_config_version: str = "p03-v1"
+    preprocessing_version: str = "p03-lanczos-1024"
+    refinement_version: str = "p03-multipoint-v1"
+    postprocessing_version: str = "p03-edge-v1"
     allowed_origins: list[str] = field(
         default_factory=lambda: [
             o.strip()
@@ -54,6 +64,11 @@ def get_settings() -> Settings:
         segmentation_device=os.getenv("CV_SEGMENTATION_DEVICE", "cpu"),
         segmentation_cache_dir=os.getenv("CV_SEGMENTATION_CACHE_DIR", ""),
         cpu_threads=int(os.getenv("CV_CPU_THREADS", "4")),
+        cache_max_entries=int(os.getenv("CV_CACHE_MAX_ENTRIES", "32")),
+        cache_ttl_seconds=int(os.getenv("CV_CACHE_TTL_SECONDS", "1800")),
+        max_refinement_rounds=int(os.getenv("CV_MAX_REFINEMENT_ROUNDS", "2")),
+        detector_threshold=float(os.getenv("CV_DETECTOR_THRESHOLD", "0.24")),
+        detector_text_threshold=float(os.getenv("CV_DETECTOR_TEXT_THRESHOLD", "0.22")),
         allowed_origins=[
             o.strip()
             for o in os.getenv(

@@ -39,10 +39,15 @@ RAW_TO_TAXONOMY: dict[str, str] = {
     "patio floor": "floor",
     "marble floor": "floor",
     "tile floor": "floor",
+    "tiled floor": "floor",
+    "bathroom floor": "floor",
+    "shower floor": "floor",
     "wall": "wall",
     "interior wall": "wall",
     "accent wall": "wall",
     "feature wall": "wall",
+    "bedroom wall": "wall",
+    "bathroom wall": "wall",
     "exterior wall": "exterior_wall",
     "facade": "exterior_wall",
     "ceiling": "ceiling",
@@ -73,9 +78,11 @@ RAW_TO_TAXONOMY: dict[str, str] = {
     "cabinet": "cabinet",
     "wardrobe": "cabinet",
     "bed": "bed",
+    "nightstand": "cabinet",
     "person": "person",
     "plant": "plant",
     "potted plant": "plant",
+    "curtain": "fixture",
     "tree": "tree",
     "foliage": "tree",
     "railing": "railing",
@@ -90,6 +97,8 @@ RAW_TO_TAXONOMY: dict[str, str] = {
     "lamp": "fixture",
     "fire pit": "fixture",
     "sink": "fixture",
+    "toilet": "fixture",
+    "bathtub": "fixture",
     "mirror": "fixture",
 }
 
@@ -111,6 +120,10 @@ class ApplicationFilterRule:
     protected_classes: tuple[str, ...]
     detector_prompts: tuple[str, ...]
     min_area_ratio: float = 0.015
+    min_confidence_accept: float = 0.25
+    min_quality_score_accept: float = 0.42
+    allow_disconnected_components: bool = True
+    enable_transparent_glass_check: bool = False
     production_focus: bool = True
 
 
@@ -180,17 +193,22 @@ APPLICATION_RULES: dict[str, ApplicationFilterRule] = {
         ),
         detector_prompts=(
             "wall",
+            "feature wall",
+            "bed",
+            "sofa",
             "window",
             "door",
-            "glass",
             "floor",
             "ceiling",
-            "sofa",
             "cabinet",
+            "lamp",
+            "curtain",
             "potted plant",
-            "mirror",
         ),
         min_area_ratio=0.02,
+        min_confidence_accept=0.25,
+        min_quality_score_accept=0.40,
+        allow_disconnected_components=True,
         production_focus=True,
     ),
     "exterior-flooring": ApplicationFilterRule(
@@ -233,10 +251,26 @@ APPLICATION_RULES: dict[str, ApplicationFilterRule] = {
     "bathroom": ApplicationFilterRule(
         use_case_id="bathroom",
         allowed_targets=("floor", "wall", "vanity"),
-        protected_classes=("mirror", "fixture", "glass", "window", "door", "plant", "person"),
-        detector_prompts=("floor", "wall", "vanity", "mirror", "sink", "glass", "window"),
-        min_area_ratio=0.015,
-        production_focus=False,
+        protected_classes=("mirror", "fixture", "glass", "window", "door", "plant", "person", "rug", "cabinet"),
+        detector_prompts=(
+            "bathroom floor",
+            "tiled floor",
+            "shower floor",
+            "wall",
+            "vanity",
+            "bathtub",
+            "toilet",
+            "sink",
+            "mirror",
+            "glass",
+            "rug",
+        ),
+        min_area_ratio=0.008,
+        min_confidence_accept=0.22,
+        min_quality_score_accept=0.38,
+        allow_disconnected_components=True,
+        enable_transparent_glass_check=True,
+        production_focus=True,
     ),
     "wall-cladding-exterior": ApplicationFilterRule(
         use_case_id="wall-cladding-exterior",

@@ -74,6 +74,8 @@ async def detect_surfaces(
     imageVersion: int = Form(default=1),
     useCase: str = Form(default="flooring"),
     requestedSurfaceTypes: str = Form(default=""),
+    includeDiagnostics: bool = Form(default=False),
+    enableRefinement: bool = Form(default=True),
     _auth: str = Depends(verify_api_key),
 ) -> SurfaceDetectionResponse:
     settings = get_settings()
@@ -100,4 +102,6 @@ async def detect_surfaces(
         image_version=imageVersion,
         use_case=useCase,
         requested_surface_types=req_types,
+        enable_refinement=enableRefinement,
+        include_diagnostics=includeDiagnostics and settings.environment != "production",
     )

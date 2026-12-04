@@ -1,9 +1,14 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { VISUALIZER_SPACES } from "@/data/visualizerSpaces";
 import { detectRoomSurfacePlanes } from "@/lib/visualizer/cv/segmentation";
 import { Upload, Cpu, Layers, AlertTriangle, CheckCircle2 } from "lucide-react";
+
+interface NormalizedPt {
+  x: number;
+  y: number;
+}
 
 interface AiSurface {
   surfaceId: string;
@@ -13,7 +18,13 @@ interface AiSurface {
   areaPixels: number;
   areaRatio: number;
   confidence: number;
-  selectionPoint: { x: number; y: number };
+  samIou?: number | null;
+  heuristicQualityScore?: number | null;
+  refinementRounds?: number;
+  refinementStatus?: string;
+  positivePointsCount?: number;
+  negativePointsCount?: number;
+  selectionPoint: NormalizedPt;
   protectedRegionsSubtracted: string[];
 }
 
@@ -30,8 +41,18 @@ interface AiDetectionResult {
   image?: { width: number; height: number };
   surfaces?: AiSurface[];
   protectedMaskPngBase64?: string | null;
+  warnings?: string[];
   customerMessage?: string | null;
   processingTimeMs?: number;
+  stageTimingsMs?: Record<string, number>;
+  diagnostics?: {
+    positivePoints: NormalizedPt[];
+    negativePoints: NormalizedPt[];
+    detectorBoxes: Array<{ label: string; taxonomy: string; score: number }>;
+    initialMaskPngBase64?: string | null;
+    refinedMaskPngBase64?: string | null;
+    transparentGlassOverlap?: boolean;
+  } | null;
   error?: { code: string; message: string };
 }
 
@@ -49,11 +70,38 @@ export default function SurfaceDetectionLabPage() {
   const [imageUrl, setImageUrl] = useState<string>(VISUALIZER_SPACES[0].imageUrl);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [useCase, setUseCase] = useState<string>("flooring");
+  const [enableRefinement, setEnableRefinement] = useState<boolean>(true);
   const [loading, setLoading] = useState(false);
   const [aiResult, setAiResult] = useState<AiDetectionResult | null>(null);
   const [legacyPreviewUrl, setLegacyPreviewUrl] = useState<string | null>(null);
   const [legacyMs, setLegacyMs] = useState<number>(0);
+
   const requestSeqRef = useRef(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const objectUrlRef = useRef<string | null>(null);
+
+  const revokeObjectUrl = () => {
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+      revokeObjectUrl();
+    };
+  }, []);
+
+  const invalidateInFlightRequests = () => {
+    ++requestSeqRef.current;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setLoading(false);
+  };
 
   const isProd = process.env.NODE_ENV === "production";
   if (isProd) {
@@ -70,7 +118,7 @@ export default function SurfaceDetectionLabPage() {
     );
   }
 
-  const runLegacyHeuristic = async (srcUrl: string) => {
+  const runLegacyHeuristic = async (srcUrl: string, seq: number) => {
     const t0 = performance.now();
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -79,6 +127,7 @@ export default function SurfaceDetectionLabPage() {
       img.onerror = () => reject();
       img.src = srcUrl;
     });
+    if (seq !== requestSeqRef.current) return;
 
     const w = Math.min(640, img.width);
     const h = Math.round((img.height / img.width) * w);
@@ -90,8 +139,8 @@ export default function SurfaceDetectionLabPage() {
     ctx.drawImage(img, 0, 0, w, h);
     const data = ctx.getImageData(0, 0, w, h);
     const { candidates } = detectRoomSurfacePlanes(data);
+    if (seq !== requestSeqRef.current) return;
 
-    // Paint overlay
     const overlay = ctx.getImageData(0, 0, w, h);
     candidates.forEach((c, idx) => {
       const color = idx === 0 ? [222, 185, 45] : [90, 29, 47];
@@ -110,12 +159,17 @@ export default function SurfaceDetectionLabPage() {
   };
 
   const handleRunDetection = async () => {
-    const seq = ++requestSeqRef.current;
+    invalidateInFlightRequests();
+    const seq = requestSeqRef.current;
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setLoading(true);
     setAiResult(null);
 
     try {
-      await runLegacyHeuristic(imageUrl);
+      await runLegacyHeuristic(imageUrl, seq);
+      if (seq !== requestSeqRef.current) return;
 
       let blob: Blob;
       let name = "space.jpg";
@@ -123,9 +177,10 @@ export default function SurfaceDetectionLabPage() {
         blob = imageFile;
         name = imageFile.name;
       } else {
-        const resp = await fetch(imageUrl);
+        const resp = await fetch(imageUrl, { signal: controller.signal });
         blob = await resp.blob();
       }
+      if (seq !== requestSeqRef.current) return;
 
       const form = new FormData();
       form.append("file", blob, name);
@@ -134,15 +189,21 @@ export default function SurfaceDetectionLabPage() {
       form.append("imageVersion", String(seq));
       form.append("useCase", useCase);
       form.append("forceAi", "true");
+      form.append("includeDiagnostics", "true");
+      form.append("enableRefinement", enableRefinement ? "true" : "false");
 
       const res = await fetch("/api/visualizer/surfaces/detect", {
         method: "POST",
         body: form,
+        signal: controller.signal,
       });
       const json = (await res.json()) as AiDetectionResult;
-      if (seq !== requestSeqRef.current) return; // Ignore stale response
+      if (seq !== requestSeqRef.current) return;
       setAiResult(json);
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return;
+      }
       if (seq === requestSeqRef.current) {
         setAiResult({
           status: "error",
@@ -150,7 +211,9 @@ export default function SurfaceDetectionLabPage() {
         });
       }
     } finally {
-      if (seq === requestSeqRef.current) setLoading(false);
+      if (seq === requestSeqRef.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -160,7 +223,7 @@ export default function SurfaceDetectionLabPage() {
         <div className="border-b border-[#DEB92D]/40 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="text-[10px] font-montserrat uppercase tracking-[0.22em] text-[#DEB92D]">
-              Development-Only Diagnostic Lab · Phase 02
+              Development-Only Diagnostic Lab · Phase 03 Multi-Point Refinement
             </span>
             <h1 className="font-marcellus text-2xl">
               AI Semantic Surface Detection vs. Legacy Heuristic
@@ -169,7 +232,11 @@ export default function SurfaceDetectionLabPage() {
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={useCase}
-              onChange={(e) => setUseCase(e.target.value)}
+              onChange={(e) => {
+                invalidateInFlightRequests();
+                setUseCase(e.target.value);
+                setAiResult(null);
+              }}
               className="bg-[#35121E] border border-[#DEB92D]/50 px-3 py-2 text-xs font-montserrat"
             >
               {USE_CASES.map((u) => (
@@ -178,6 +245,22 @@ export default function SurfaceDetectionLabPage() {
                 </option>
               ))}
             </select>
+
+            <button
+              type="button"
+              onClick={() => {
+                invalidateInFlightRequests();
+                setEnableRefinement((prev) => !prev);
+                setAiResult(null);
+              }}
+              className={`px-3 py-2 text-xs font-montserrat border cursor-pointer ${
+                enableRefinement
+                  ? "bg-emerald-950/70 border-emerald-400 text-emerald-200"
+                  : "bg-amber-950/70 border-amber-400 text-amber-200"
+              }`}
+            >
+              {enableRefinement ? "Mode: Phase 03 Refined" : "Mode: Phase 02 Baseline"}
+            </button>
 
             <label className="px-3 py-2 text-xs font-montserrat uppercase bg-white/10 border border-white/25 cursor-pointer inline-flex items-center gap-1.5">
               <Upload className="w-3.5 h-3.5 text-[#DEB92D]" />
@@ -189,9 +272,12 @@ export default function SurfaceDetectionLabPage() {
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   if (f) {
-                    ++requestSeqRef.current; // Invalidate in-flight requests
+                    invalidateInFlightRequests();
+                    revokeObjectUrl();
+                    const nextUrl = URL.createObjectURL(f);
+                    objectUrlRef.current = nextUrl;
                     setImageFile(f);
-                    setImageUrl(URL.createObjectURL(f));
+                    setImageUrl(nextUrl);
                     setAiResult(null);
                     setLegacyPreviewUrl(null);
                   }
@@ -202,8 +288,7 @@ export default function SurfaceDetectionLabPage() {
             <button
               type="button"
               onClick={() => void handleRunDetection()}
-              disabled={loading}
-              className="px-4 py-2 text-xs font-montserrat uppercase font-bold bg-[#DEB92D] text-[#35121E] disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-montserrat uppercase font-bold bg-[#DEB92D] text-[#35121E] cursor-pointer inline-flex items-center gap-1.5"
             >
               <Cpu className="w-3.5 h-3.5" />
               <span>{loading ? "Running Inference..." : "Run Detection"}</span>
@@ -218,7 +303,8 @@ export default function SurfaceDetectionLabPage() {
               key={sp.id}
               type="button"
               onClick={() => {
-                ++requestSeqRef.current;
+                invalidateInFlightRequests();
+                revokeObjectUrl();
                 setImageFile(null);
                 setImageUrl(sp.imageUrl);
                 setAiResult(null);
@@ -261,7 +347,7 @@ export default function SurfaceDetectionLabPage() {
 
           <div className="bg-black/40 border border-[#DEB92D]/50 p-3 space-y-2">
             <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#DEB92D] block">
-              3. AI Semantic Mask ({aiResult?.processingTimeMs ?? 0} ms)
+              3. AI Semantic Mask ({aiResult?.processingTimeMs ?? 0} ms · status: {aiResult?.status ?? "idle"})
             </span>
             {aiResult?.error && (
               <div className="p-3 bg-rose-950/80 border border-rose-400 text-xs">
@@ -283,8 +369,11 @@ export default function SurfaceDetectionLabPage() {
                         {s.surfaceType} ({s.rawLabel})
                       </span>
                       <span>
-                        conf {(s.confidence * 100).toFixed(0)}% · area {(s.areaRatio * 100).toFixed(1)}%
+                        conf {(s.confidence * 100).toFixed(0)}% · q {((s.heuristicQualityScore ?? 0) * 100).toFixed(0)}% · area {(s.areaRatio * 100).toFixed(1)}%
                       </span>
+                    </div>
+                    <div className="text-[10px] font-mono text-white/65">
+                      refinement: {s.refinementStatus} (rounds={s.refinementRounds ?? 0}, +{s.positivePointsCount ?? 0}/-{s.negativePointsCount ?? 0} pts)
                     </div>
                     <div className="relative">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -293,6 +382,22 @@ export default function SurfaceDetectionLabPage() {
                         alt={s.surfaceType}
                         className="w-full h-auto border border-white/20"
                       />
+                      {aiResult.diagnostics?.positivePoints.map((pt, idx) => (
+                        <span
+                          key={`pos-${idx}`}
+                          className="absolute w-2.5 h-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400 border border-black"
+                          style={{ left: `${pt.x * 100}%`, top: `${pt.y * 100}%` }}
+                          title={`Positive point (${pt.x}, ${pt.y})`}
+                        />
+                      ))}
+                      {aiResult.diagnostics?.negativePoints.map((pt, idx) => (
+                        <span
+                          key={`neg-${idx}`}
+                          className="absolute w-2.5 h-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-500 border border-white"
+                          style={{ left: `${pt.x * 100}%`, top: `${pt.y * 100}%` }}
+                          title={`Negative point (${pt.x}, ${pt.y})`}
+                        />
+                      ))}
                       <span
                         className="absolute w-3.5 h-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#DEB92D] border-2 border-[#35121E]"
                         style={{
@@ -309,20 +414,39 @@ export default function SurfaceDetectionLabPage() {
           </div>
         </div>
 
-        {/* Engine & Protected Mask Diagnostics */}
+        {/* Engine, Stage Timings & Protected Mask Diagnostics */}
         {aiResult?.engine && (
-          <div className="bg-[#35121E]/60 border border-[#DEB92D]/35 p-4 text-xs font-mono grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-[#35121E]/60 border border-[#DEB92D]/35 p-4 text-xs font-mono grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1">
               <div className="text-[#DEB92D] font-semibold inline-flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5" />
-                <span>Model Metadata</span>
+                <span>Model & Cache Metadata</span>
               </div>
               <div>Provider: {aiResult.engine.provider}</div>
               <div>Detector: {aiResult.engine.detectorModel}</div>
               <div>Segmentation: {aiResult.engine.segmentationModel}</div>
               <div>Device: {aiResult.engine.device} | License: {aiResult.engine.license}</div>
               <div>Cache Hit: {String(aiResult.engine.cacheHit)}</div>
+              {aiResult.warnings && aiResult.warnings.length > 0 && (
+                <div className="text-amber-300">Warnings: {aiResult.warnings.join(", ")}</div>
+              )}
+              {aiResult.stageTimingsMs && (
+                <div className="text-white/75 pt-1">
+                  Timings (ms): {Object.entries(aiResult.stageTimingsMs).map(([k, v]) => `${k}=${v}`).join(" · ")}
+                </div>
+              )}
             </div>
+            {aiResult.diagnostics?.initialMaskPngBase64 && (
+              <div>
+                <span className="text-[#DEB92D] block mb-1">Phase 02 Initial Candidate Mask</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`data:image/png;base64,${aiResult.diagnostics.initialMaskPngBase64}`}
+                  alt="Initial SAM mask"
+                  className="max-h-40 border border-white/20"
+                />
+              </div>
+            )}
             {aiResult.protectedMaskPngBase64 && (
               <div>
                 <span className="text-[#DEB92D] block mb-1">Protected Foreground Exclusion Mask</span>
