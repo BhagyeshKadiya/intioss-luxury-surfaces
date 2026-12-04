@@ -7,7 +7,9 @@ export interface CvServiceConfig {
   serviceUrl: string;
   apiKey: string;
   timeoutMs: number;
+  segmentationTimeoutMs: number;
   activeEngine: "legacy" | "python-cv";
+  detectionProvider: "legacy" | "python-cv";
 }
 
 export function getCvServiceConfig(): CvServiceConfig {
@@ -16,9 +18,14 @@ export function getCvServiceConfig(): CvServiceConfig {
   const apiKey = (process.env.CV_SERVICE_API_KEY || "").trim();
   const parsedTimeout = Number(process.env.CV_SERVICE_TIMEOUT_MS || "15000");
   const timeoutMs = Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 15000;
+  const parsedSegTimeout = Number(process.env.CV_SEGMENTATION_TIMEOUT_MS || "60000");
+  const segmentationTimeoutMs =
+    Number.isFinite(parsedSegTimeout) && parsedSegTimeout > 0 ? parsedSegTimeout : 60000;
   const activeEngine = process.env.VISUALIZER_ENGINE === "python-cv" ? "python-cv" : "legacy";
+  const detectionProvider =
+    process.env.VISUALIZER_DETECTION_PROVIDER === "python-cv" ? "python-cv" : "legacy";
 
-  return { serviceUrl, apiKey, timeoutMs, activeEngine };
+  return { serviceUrl, apiKey, timeoutMs, segmentationTimeoutMs, activeEngine, detectionProvider };
 }
 
 export interface EngineHealthReport {
@@ -138,6 +145,70 @@ export async function analyzeImageWithCvService(
           code: isTimeout ? "REQUEST_TIMEOUT" : "SERVICE_UNAVAILABLE",
           message: isTimeout
             ? "Computer vision analysis request timed out."
+            : "Computer vision service is unavailable.",
+        },
+      },
+    };
+  }
+}
+
+export async function detectSurfacesWithCvService(params: {
+  fileBlob: Blob;
+  fileName: string;
+  projectId: string;
+  imageId: string;
+  imageVersion: number;
+  useCase: string;
+  requestedSurfaceTypes?: string[];
+}): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const cfg = getCvServiceConfig();
+  if (!cfg.apiKey) {
+    return {
+      ok: false,
+      status: 401,
+      data: {
+        status: "error",
+        error: {
+          code: "UNAUTHORIZED_REQUEST",
+          message: "Server CV_SERVICE_API_KEY is not configured.",
+        },
+      },
+    };
+  }
+
+  const form = new FormData();
+  form.append("file", params.fileBlob, params.fileName);
+  form.append("projectId", params.projectId);
+  form.append("imageId", params.imageId);
+  form.append("imageVersion", String(params.imageVersion));
+  form.append("useCase", params.useCase);
+  if (params.requestedSurfaceTypes && params.requestedSurfaceTypes.length > 0) {
+    form.append("requestedSurfaceTypes", params.requestedSurfaceTypes.join(","));
+  }
+
+  try {
+    const res = await fetch(`${cfg.serviceUrl}/v1/surfaces/detect`, {
+      method: "POST",
+      headers: {
+        "X-API-Key": cfg.apiKey,
+      },
+      body: form,
+      signal: AbortSignal.timeout(cfg.segmentationTimeoutMs),
+    });
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    return {
+      ok: false,
+      status: isTimeout ? 504 : 503,
+      data: {
+        status: "error",
+        error: {
+          code: isTimeout ? "REQUEST_TIMEOUT" : "SERVICE_UNAVAILABLE",
+          message: isTimeout
+            ? "Semantic surface detection timed out."
             : "Computer vision service is unavailable.",
         },
       },

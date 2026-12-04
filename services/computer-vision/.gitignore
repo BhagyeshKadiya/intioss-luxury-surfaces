@@ -7,3 +7,10 @@ __pycache__/
 .env.local
 tmp/
 *.log
+models/
+.hf_cache/
+diagnostics/
+*.safetensors
+*.pt
+*.pth
+*.onnx

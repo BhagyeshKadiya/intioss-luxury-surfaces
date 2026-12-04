@@ -9,12 +9,24 @@ class HealthResponse(BaseModel):
     environment: str
 
 
+class SegmentationReadiness(BaseModel):
+    packagesInstalled: bool
+    commerciallyApproved: bool
+    weightsCached: bool
+    modelInitialized: bool
+    inferenceTested: bool
+    detectorModel: str
+    segmentationModel: str
+    device: str
+
+
 class ReadinessDependencies(BaseModel):
     serviceRunning: bool
     imagePreprocessingReady: bool
     semanticSegmentationConfigured: bool
     depthEstimationConfigured: bool
     materialRenderingImplemented: bool
+    segmentation: SegmentationReadiness | None = None
 
 
 class ReadinessResponse(BaseModel):

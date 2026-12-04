@@ -45,7 +45,7 @@ def test_analyze_valid_jpeg_preserves_aspect_ratio_and_resizes_preview():
     assert body["processing"]["previewWidth"] == 1536
     assert body["processing"]["previewHeight"] == 768
     assert body["processing"]["originalPreserved"] is True
-    assert body["capabilities"]["semanticSegmentation"] is False
+    assert body["capabilities"]["semanticSegmentation"] is True
     assert body["capabilities"]["depthEstimation"] is False
 
 
@@ -111,17 +111,12 @@ def test_analyze_rejects_oversized_upload(monkeypatch):
     assert res.json()["error"]["code"] == "IMAGE_TOO_LARGE"
 
 
-def test_surfaces_detect_returns_explicit_not_implemented():
+def test_surfaces_detect_rejects_corrupt_image():
     res = client.post(
         "/v1/surfaces/detect",
         headers={"X-API-Key": TEST_KEY},
-        json={
-            "projectId": "proj-1",
-            "imageId": "img-1",
-            "useCase": "flooring",
-            "requestedSurfaceTypes": ["floor"],
-            "imageVersion": 1,
-        },
+        files={"file": ("bad.jpg", b"\xff\xd8\xff\xe0corrupted", "image/jpeg")},
+        data={"projectId": "proj-1", "imageId": "img-1", "useCase": "flooring"},
     )
-    assert res.status_code == 501
-    assert res.json()["error"]["code"] == "CAPABILITY_NOT_IMPLEMENTED"
+    assert res.status_code == 400
+    assert res.json()["error"]["code"] == "IMAGE_DECODE_FAILED"

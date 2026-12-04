@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, File, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from ..core.config import get_settings
 from ..core.errors import CVServiceError, ErrorCode
 from ..core.logging import configure_logging
@@ -9,9 +9,9 @@ from ..schemas.images import (
     ImageMetadata,
     ProcessingMetadata,
 )
-from ..schemas.surfaces import SurfaceDetectionRequest, SurfaceDetectionResponse
+from ..schemas.surfaces import SurfaceDetectionResponse
 from ..services.image_preprocessing import analyze_and_preprocess_image
-from ..services.interfaces import UnimplementedSegmentationProvider
+from ..services.segmentation.grounded_sam2_provider import segmentation_provider
 
 router = APIRouter(prefix="/v1", tags=["images"])
 logger = configure_logging()
@@ -26,7 +26,6 @@ async def analyze_image(
     settings = get_settings()
     request_id = getattr(request.state, "request_id", "unknown")
 
-    # Read up to max_upload_bytes + 1 to enforce size limit before full buffering
     raw_bytes = await file.read(settings.max_upload_bytes + 1)
     if len(raw_bytes) > settings.max_upload_bytes:
         raise CVServiceError(
@@ -36,6 +35,7 @@ async def analyze_image(
         )
 
     result = analyze_and_preprocess_image(raw_bytes, settings)
+    seg_status = segmentation_provider.get_status(settings)
     logger.info(
         f"Analyzed image {result.width}x{result.height} ({result.format_name})",
         extra={"request_id": request_id},
@@ -59,16 +59,45 @@ async def analyze_image(
             originalPreserved=result.original_preserved,
         ),
         capabilities=AnalysisCapabilities(
-            semanticSegmentation=False,
+            semanticSegmentation=seg_status.packages_installed and seg_status.commercially_approved,
             depthEstimation=False,
         ),
     )
 
 
 @router.post("/surfaces/detect", response_model=SurfaceDetectionResponse)
-async def detect_surfaces_stub(
-    payload: SurfaceDetectionRequest,
+async def detect_surfaces(
+    request: Request,
+    file: UploadFile = File(...),
+    projectId: str = Form(default="default-project"),
+    imageId: str = Form(default="uploaded-image"),
+    imageVersion: int = Form(default=1),
+    useCase: str = Form(default="flooring"),
+    requestedSurfaceTypes: str = Form(default=""),
     _auth: str = Depends(verify_api_key),
 ) -> SurfaceDetectionResponse:
-    provider = UnimplementedSegmentationProvider()
-    return provider.detect_surfaces(payload)
+    settings = get_settings()
+    request_id = getattr(request.state, "request_id", "unknown")
+
+    raw_bytes = await file.read(settings.max_upload_bytes + 1)
+    if len(raw_bytes) > settings.max_upload_bytes:
+        raise CVServiceError(
+            ErrorCode.IMAGE_TOO_LARGE,
+            f"Image exceeds maximum allowed upload size ({settings.max_upload_bytes // (1024 * 1024)} MB).",
+            status_code=413,
+        )
+
+    # Run Phase 01 validation & decompression bomb / magic byte checks first
+    analyze_and_preprocess_image(raw_bytes, settings)
+
+    req_types = [t.strip() for t in requestedSurfaceTypes.split(",") if t.strip()] or None
+    return segmentation_provider.detect_surfaces(
+        raw_bytes=raw_bytes,
+        settings=settings,
+        request_id=request_id,
+        project_id=projectId,
+        image_id=imageId,
+        image_version=imageVersion,
+        use_case=useCase,
+        requested_surface_types=req_types,
+    )
