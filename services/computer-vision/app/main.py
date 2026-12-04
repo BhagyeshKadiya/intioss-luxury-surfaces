@@ -3,7 +3,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import capabilities, health, images
+from .api import capabilities, geometry, health, images
 from .core.config import get_settings
 from .core.errors import CVServiceError, ErrorCode
 from .core.logging import configure_logging
@@ -77,6 +77,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(capabilities.router)
     app.include_router(images.router)
+    app.include_router(geometry.router)
     return app
 
 

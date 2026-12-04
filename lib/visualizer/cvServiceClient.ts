@@ -10,6 +10,7 @@ export interface CvServiceConfig {
   segmentationTimeoutMs: number;
   activeEngine: "legacy" | "python-cv";
   detectionProvider: "legacy" | "python-cv";
+  geometryProvider: "legacy" | "python-cv";
 }
 
 export function getCvServiceConfig(): CvServiceConfig {
@@ -24,8 +25,18 @@ export function getCvServiceConfig(): CvServiceConfig {
   const activeEngine = process.env.VISUALIZER_ENGINE === "python-cv" ? "python-cv" : "legacy";
   const detectionProvider =
     process.env.VISUALIZER_DETECTION_PROVIDER === "python-cv" ? "python-cv" : "legacy";
+  const geometryProvider =
+    process.env.VISUALIZER_GEOMETRY_PROVIDER === "python-cv" ? "python-cv" : "legacy";
 
-  return { serviceUrl, apiKey, timeoutMs, segmentationTimeoutMs, activeEngine, detectionProvider };
+  return {
+    serviceUrl,
+    apiKey,
+    timeoutMs,
+    segmentationTimeoutMs,
+    activeEngine,
+    detectionProvider,
+    geometryProvider,
+  };
 }
 
 export interface EngineHealthReport {
@@ -224,6 +235,88 @@ export async function detectSurfacesWithCvService(params: {
           message: isTimeout
             ? "Semantic surface detection timed out."
             : "Computer vision service is unavailable.",
+        },
+      },
+    };
+  }
+}
+
+export async function estimateGeometryWithCvService(params: {
+  fileBlob: Blob;
+  fileName: string;
+  targetMaskBlob?: Blob | null;
+  protectedMaskBlob?: Blob | null;
+  projectId: string;
+  imageId: string;
+  imageVersion: number;
+  surfaceId: string;
+  surfaceType: string;
+  maskAssetId?: string;
+  maskVersion?: string;
+  maskProvenance?: string;
+  includeDiagnostics?: boolean;
+  signal?: AbortSignal;
+}): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const cfg = getCvServiceConfig();
+  if (!cfg.apiKey) {
+    return {
+      ok: false,
+      status: 401,
+      data: {
+        status: "error",
+        error: {
+          code: "UNAUTHORIZED_REQUEST",
+          message: "Server CV_SERVICE_API_KEY is not configured.",
+        },
+      },
+    };
+  }
+
+  const form = new FormData();
+  form.append("file", params.fileBlob, params.fileName);
+  if (params.targetMaskBlob) {
+    form.append("targetMaskFile", params.targetMaskBlob, "target-mask.png");
+  }
+  if (params.protectedMaskBlob) {
+    form.append("protectedMaskFile", params.protectedMaskBlob, "protected-mask.png");
+  }
+  form.append("projectId", params.projectId);
+  form.append("imageId", params.imageId);
+  form.append("imageVersion", String(params.imageVersion));
+  form.append("surfaceId", params.surfaceId);
+  form.append("surfaceType", params.surfaceType);
+  if (params.maskAssetId) form.append("maskAssetId", params.maskAssetId);
+  if (params.maskVersion) form.append("maskVersion", params.maskVersion);
+  if (params.maskProvenance) form.append("maskProvenance", params.maskProvenance);
+  if (params.includeDiagnostics) form.append("includeDiagnostics", "true");
+
+  const timeoutSignal = AbortSignal.timeout(cfg.segmentationTimeoutMs);
+  const combinedSignal = params.signal
+    ? AbortSignal.any([timeoutSignal, params.signal])
+    : timeoutSignal;
+
+  try {
+    const res = await fetch(`${cfg.serviceUrl}/v1/geometry/estimate`, {
+      method: "POST",
+      headers: { "X-API-Key": cfg.apiKey },
+      body: form,
+      signal: combinedSignal,
+    });
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    return {
+      ok: false,
+      status: isTimeout ? 504 : 503,
+      data: {
+        status: "error",
+        error: {
+          code: isTimeout ? "REQUEST_TIMEOUT" : "SERVICE_UNAVAILABLE",
+          message: isTimeout
+            ? "Depth & geometry estimation timed out."
+            : "Computer vision geometry service is unavailable.",
         },
       },
     };

@@ -1,11 +1,13 @@
 from fastapi import APIRouter
 from ..core.config import get_settings
 from ..schemas.images import (
+    DepthReadiness,
     HealthResponse,
     ReadinessDependencies,
     ReadinessResponse,
     SegmentationReadiness,
 )
+from ..services.depth.depth_anything_provider import depth_provider
 from ..services.segmentation.grounded_sam2_provider import segmentation_provider
 
 router = APIRouter(tags=["health"])
@@ -27,6 +29,8 @@ async def readiness_check() -> ReadinessResponse:
     settings = get_settings()
     seg = segmentation_provider.get_status(settings)
     seg_ready = seg.packages_installed and seg.commercially_approved
+    dep = depth_provider.get_model_info(settings)
+    dep_ready = dep.packages_installed and dep.commercially_approved
 
     return ReadinessResponse(
         status="partial",
@@ -36,7 +40,9 @@ async def readiness_check() -> ReadinessResponse:
             serviceRunning=True,
             imagePreprocessingReady=True,
             semanticSegmentationConfigured=seg_ready,
-            depthEstimationConfigured=False,
+            depthEstimationConfigured=dep_ready,
+            perspectiveGeometryImplemented=True,
+            diagnosticGridImplemented=True,
             materialRenderingImplemented=False,
             segmentation=SegmentationReadiness(
                 packagesInstalled=seg.packages_installed,
@@ -47,6 +53,15 @@ async def readiness_check() -> ReadinessResponse:
                 detectorModel=seg.detector_model_id,
                 segmentationModel=seg.segmentation_model_id,
                 device=seg.device,
+            ),
+            depth=DepthReadiness(
+                packagesInstalled=dep.packages_installed,
+                commerciallyApproved=dep.commercially_approved,
+                modelInitialized=dep.model_initialized,
+                inferenceTested=dep.inference_tested,
+                modelId=dep.model_id,
+                modelRevision=dep.model_revision,
+                device=dep.device,
             ),
         ),
     )

@@ -11,6 +11,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Grounding DINO Tiny** | `IDEA-Research/grounding-dino-tiny` | Apache-2.0 | Apache-2.0 (Open-vocabulary grounded detection) | **Permitted** (with Apache-2.0 notice) | **APPROVED (Detector)** |
 | **SAM 2.1 Hiera Tiny** | `facebook/sam2.1-hiera-tiny` | Apache-2.0 | Apache-2.0 (SA-V / SA-1B permissive release) | **Permitted** (with Apache-2.0 notice) | **APPROVED (Mask Generator)** |
+| **Depth Anything V2 Small** | `depth-anything/Depth-Anything-V2-Small-hf` | Apache-2.0 | Apache-2.0 (HF rev `5426e4f0f36572d16453bbda7a8389317b1bef99`, safetensors) | **Permitted** (with Apache-2.0 notice) | **APPROVED (Phase 04 Depth Estimator)** |
 | **SegFormer (ADE20K)** | `nvidia/segformer-b0-finetuned-ade-512-512` | NVIDIA Source Code License-NC | Non-Commercial + ADE20K image restrictions | **Prohibited** for commercial production | **BLOCKED** |
 | **Mask2Former (ADE20K)** | `facebook/mask2former-swin-tiny-ade-semantic` | MIT | Tagged `other` on HF; trained on ADE20K (non-commercial raw images) | Unresolved / ADE20K commercial restriction | **BLOCKED** |
 | **OneFormer (ADE20K)** | `shi-labs/oneformer_ade20k_swin_tiny` | MIT | Trained on ADE20K (non-commercial raw images) | Unresolved / ADE20K commercial restriction | **BLOCKED** |

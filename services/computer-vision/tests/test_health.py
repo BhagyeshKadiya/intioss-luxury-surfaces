@@ -24,7 +24,8 @@ def test_readiness_endpoint_reports_honest_phase_02_status():
     assert deps["serviceRunning"] is True
     assert deps["imagePreprocessingReady"] is True
     assert deps["semanticSegmentationConfigured"] is True
-    assert deps["depthEstimationConfigured"] is False
+    assert deps["depthEstimationConfigured"] is True
+    assert deps["perspectiveGeometryImplemented"] is True
     assert deps["materialRenderingImplemented"] is False
 
 
@@ -34,8 +35,8 @@ def test_capabilities_endpoint():
     caps = res.json()["capabilities"]
     assert caps["imagePreprocessing"] is True
     assert caps["semanticSegmentation"] is True
-    assert caps["maskRefinement"] is False
-    assert caps["depthEstimation"] is False
-    assert caps["perspectiveEstimation"] is False
+    assert caps["maskRefinement"] is True
+    assert caps["depthEstimation"] is True
+    assert caps["perspectiveEstimation"] is True
     assert caps["materialRendering"] is False
     assert caps["aiImageEditing"] is False

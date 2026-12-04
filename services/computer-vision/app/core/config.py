@@ -33,6 +33,12 @@ class Settings:
     preprocessing_version: str = "p03-lanczos-1024"
     refinement_version: str = "p03.1-multipoint-v2"
     postprocessing_version: str = "p03.1-edge-v2"
+    # Phase 04 Depth Estimation & Geometry Configuration
+    depth_model_id: str = os.getenv("CV_DEPTH_MODEL_ID", "depth-anything/Depth-Anything-V2-Small-hf")
+    depth_device: str = os.getenv("CV_DEPTH_DEVICE", "cpu")
+    depth_input_max_edge: int = int(os.getenv("CV_DEPTH_MAX_EDGE", "768"))
+    depth_version: str = "p04-dav2-small-v1"
+    geometry_version: str = "p04-plane-homography-v1"
     allowed_origins: list[str] = field(
         default_factory=lambda: [
             o.strip()
@@ -69,6 +75,9 @@ def get_settings() -> Settings:
         max_refinement_rounds=int(os.getenv("CV_MAX_REFINEMENT_ROUNDS", "2")),
         detector_threshold=float(os.getenv("CV_DETECTOR_THRESHOLD", "0.24")),
         detector_text_threshold=float(os.getenv("CV_DETECTOR_TEXT_THRESHOLD", "0.22")),
+        depth_model_id=os.getenv("CV_DEPTH_MODEL_ID", "depth-anything/Depth-Anything-V2-Small-hf"),
+        depth_device=os.getenv("CV_DEPTH_DEVICE", "cpu"),
+        depth_input_max_edge=int(os.getenv("CV_DEPTH_MAX_EDGE", "768")),
         allowed_origins=[
             o.strip()
             for o in os.getenv(

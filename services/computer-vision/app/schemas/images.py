@@ -20,13 +20,26 @@ class SegmentationReadiness(BaseModel):
     device: str
 
 
+class DepthReadiness(BaseModel):
+    packagesInstalled: bool
+    commerciallyApproved: bool
+    modelInitialized: bool
+    inferenceTested: bool
+    modelId: str
+    modelRevision: str
+    device: str
+
+
 class ReadinessDependencies(BaseModel):
     serviceRunning: bool
     imagePreprocessingReady: bool
     semanticSegmentationConfigured: bool
     depthEstimationConfigured: bool
+    perspectiveGeometryImplemented: bool = False
+    diagnosticGridImplemented: bool = False
     materialRenderingImplemented: bool
     segmentation: SegmentationReadiness | None = None
+    depth: DepthReadiness | None = None
 
 
 class ReadinessResponse(BaseModel):
