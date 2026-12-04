@@ -54,6 +54,8 @@ class PlaneEstimate(BaseModel):
     horizonYNormalized: float | None = None
     axisU: list[float] = Field(default_factory=list)
     axisV: list[float] = Field(default_factory=list)
+    lineEvidenceUsed: bool = False
+    orientationConsistencyStatus: str = "unverified"
     units: Literal["arbitrary_plane_units"] = "arbitrary_plane_units"
 
 
@@ -82,6 +84,8 @@ class ProjectionDomain(BaseModel):
 class GeometryQualityIndicators(BaseModel):
     homographyConditionNumber: float | None = None
     roundTripErrorPx: float | None = None
+    roundTripMaxErrorPx: float | None = None
+    roundTripP95ErrorPx: float | None = None
     fullMaskCoverageRatio: float = Field(..., ge=0.0, le=1.0)
     protectedLeakagePixels: int = Field(default=0, ge=0)
     outsideMaskLeakagePixels: int = Field(default=0, ge=0)

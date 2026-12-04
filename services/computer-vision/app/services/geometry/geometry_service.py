@@ -319,12 +319,12 @@ class GeometryService:
             planeFitMetrics=eval_res.plane_fit_metrics,
             vanishingPoints=eval_res.vanishing_points,
             homographyPlaneToImage=(
-                [[round(float(v), 6) for v in row] for row in eval_res.h_plane_to_image.tolist()]
+                [[float(v) for v in row] for row in eval_res.h_plane_to_image.tolist()]
                 if eval_res.h_plane_to_image is not None
                 else None
             ),
             homographyImageToPlane=(
-                [[round(float(v), 6) for v in row] for row in eval_res.h_image_to_plane.tolist()]
+                [[float(v) for v in row] for row in eval_res.h_image_to_plane.tolist()]
                 if eval_res.h_image_to_plane is not None
                 else None
             ),

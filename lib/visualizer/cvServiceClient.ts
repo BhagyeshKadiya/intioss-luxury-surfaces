@@ -322,3 +322,148 @@ export async function estimateGeometryWithCvService(params: {
     };
   }
 }
+
+export async function prepareStoneTextureWithCvService(params: {
+  fileBlob: Blob;
+  fileName: string;
+  projectId: string;
+  stoneId: string;
+  sourceAssetId: string;
+  isPublicCatalog?: boolean;
+  slabWidthMm?: number | null;
+  slabHeightMm?: number | null;
+  slabThicknessMm?: number | null;
+  maxEdge?: number;
+  includeDiagnostics?: boolean;
+  signal?: AbortSignal;
+}): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const cfg = getCvServiceConfig();
+  if (!cfg.apiKey) {
+    return {
+      ok: false,
+      status: 401,
+      data: {
+        status: "error",
+        error: {
+          code: "UNAUTHORIZED_REQUEST",
+          message: "Server CV_SERVICE_API_KEY is not configured.",
+        },
+      },
+    };
+  }
+
+  const form = new FormData();
+  form.append("file", params.fileBlob, params.fileName);
+  form.append("projectId", params.projectId);
+  form.append("stoneId", params.stoneId);
+  form.append("sourceAssetId", params.sourceAssetId);
+  form.append("isPublicCatalog", params.isPublicCatalog === false ? "false" : "true");
+  if (typeof params.slabWidthMm === "number" && Number.isFinite(params.slabWidthMm)) {
+    form.append("slabWidthMm", String(params.slabWidthMm));
+  }
+  if (typeof params.slabHeightMm === "number" && Number.isFinite(params.slabHeightMm)) {
+    form.append("slabHeightMm", String(params.slabHeightMm));
+  }
+  if (typeof params.slabThicknessMm === "number" && Number.isFinite(params.slabThicknessMm)) {
+    form.append("slabThicknessMm", String(params.slabThicknessMm));
+  }
+  if (typeof params.maxEdge === "number" && Number.isFinite(params.maxEdge)) {
+    form.append("maxEdge", String(params.maxEdge));
+  }
+  if (params.includeDiagnostics !== false) {
+    form.append("includeDiagnostics", "true");
+  }
+
+  const timeoutSignal = AbortSignal.timeout(cfg.segmentationTimeoutMs);
+  const combinedSignal = params.signal
+    ? AbortSignal.any([timeoutSignal, params.signal])
+    : timeoutSignal;
+
+  try {
+    const res = await fetch(`${cfg.serviceUrl}/v1/textures/prepare`, {
+      method: "POST",
+      headers: { "X-API-Key": cfg.apiKey },
+      body: form,
+      signal: combinedSignal,
+    });
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    return {
+      ok: false,
+      status: isTimeout ? 504 : 503,
+      data: {
+        status: "error",
+        error: {
+          code: isTimeout ? "REQUEST_TIMEOUT" : "SERVICE_UNAVAILABLE",
+          message: isTimeout
+            ? "Stone texture preparation timed out."
+            : "Computer vision texture service is unavailable.",
+        },
+      },
+    };
+  }
+}
+
+export async function previewBookmatchWithCvService(params: {
+  textureId: string;
+  projectId: string;
+  arrangement: "original" | "horizontal_mirror" | "vertical_mirror" | "two_slab" | "four_slab";
+  signal?: AbortSignal;
+}): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const cfg = getCvServiceConfig();
+  if (!cfg.apiKey) {
+    return {
+      ok: false,
+      status: 401,
+      data: {
+        status: "error",
+        error: {
+          code: "UNAUTHORIZED_REQUEST",
+          message: "Server CV_SERVICE_API_KEY is not configured.",
+        },
+      },
+    };
+  }
+
+  const form = new FormData();
+  form.append("projectId", params.projectId);
+  form.append("arrangement", params.arrangement);
+
+  const timeoutSignal = AbortSignal.timeout(cfg.segmentationTimeoutMs);
+  const combinedSignal = params.signal
+    ? AbortSignal.any([timeoutSignal, params.signal])
+    : timeoutSignal;
+
+  try {
+    const res = await fetch(
+      `${cfg.serviceUrl}/v1/textures/${encodeURIComponent(params.textureId)}/bookmatch-preview`,
+      {
+        method: "POST",
+        headers: { "X-API-Key": cfg.apiKey },
+        body: form,
+        signal: combinedSignal,
+      }
+    );
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    return {
+      ok: false,
+      status: isTimeout ? 504 : 503,
+      data: {
+        status: "error",
+        error: {
+          code: isTimeout ? "REQUEST_TIMEOUT" : "SERVICE_UNAVAILABLE",
+          message: isTimeout
+            ? "Bookmatch preview timed out."
+            : "Computer vision texture service is unavailable.",
+        },
+      },
+    };
+  }
+}

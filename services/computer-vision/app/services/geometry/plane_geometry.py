@@ -427,7 +427,8 @@ def validate_homography_and_roundtrip(
         return (False, None, None, None)
     rx = reproj_h[:, 0] / w_i
     ry = reproj_h[:, 1] / w_i
-    rt_err = float(np.sqrt(np.mean((rx - pts_img[:, 0]) ** 2 + (ry - pts_img[:, 1]) ** 2)))
+    rt_errs = np.sqrt((rx - pts_img[:, 0]) ** 2 + (ry - pts_img[:, 1]) ** 2)
+    rt_err = float(np.sqrt(np.mean(rt_errs**2)))
     cond = float(np.linalg.cond(H_p2i))
 
     domain = ProjectionDomain(
@@ -487,11 +488,21 @@ def render_diagnostic_grid(
     tile_rgb[axis_u] = np.array([222, 185, 45], dtype=np.float32)
     tile_rgb[axis_v] = np.array([16, 185, 129], dtype=np.float32)
 
+    # Diagnostic-only 30% original-image blend (never reused for Phase 06/07 opaque replacement)
     orig_px = out[ys_v, xs_v].astype(np.float32)
     out[ys_v, xs_v] = np.clip(orig_px * 0.30 + tile_rgb * 0.70, 0, 255).astype(np.uint8)
 
+    # Measure actual pixel modifications against target & protected masks
+    modified = np.any(out != rgb_img, axis=2)
+    outside_leak = int(np.logical_and(modified, effective_mask == 0).sum())
+    prot_leak = (
+        int(np.logical_and(modified, protected_mask > 0).sum())
+        if protected_mask is not None and protected_mask.shape == effective_mask.shape
+        else 0
+    )
+
     cov_ratio = round(float(valid_proj.sum()) / max(1, eff_count), 4)
-    return (out, cov_ratio, 0, 0)
+    return (out, cov_ratio, prot_leak, outside_leak)
 
 
 def evaluate_floor_geometry(
@@ -618,6 +629,17 @@ def evaluate_floor_geometry(
         rgb_img, eff_mask, protected_mask, H_i2p, tile_scale=4.5
     )
 
+    # Check architectural vanishing-point consistency against depth horizon
+    orient_status = "depth_only_unverified"
+    finite_vps = [vp for vp in vps if not vp.atInfinity]
+    if finite_vps and hor_y is not None:
+        vp_y_mean = sum(vp.y for vp in finite_vps) / len(finite_vps)
+        if abs(vp_y_mean - hor_y) <= 0.35:
+            orient_status = "consistent_with_vp"
+        else:
+            orient_status = "vp_horizon_mismatch"
+            warnings.append("ORIENTATION_LINE_CONTRADICTION")
+
     h_score = round(
         min(
             1.0,
@@ -627,9 +649,10 @@ def evaluate_floor_geometry(
         ),
         4,
     )
-    if fit_metrics.inlierRatio < 0.60 or cov_ratio < 0.95:
+    if fit_metrics.inlierRatio < 0.60 or cov_ratio < 0.95 or orient_status == "vp_horizon_mismatch":
         status = "needs_review"
-        warnings.append("GEOMETRY_NEEDS_REVIEW")
+        if "GEOMETRY_NEEDS_REVIEW" not in warnings:
+            warnings.append("GEOMETRY_NEEDS_REVIEW")
     else:
         status = "completed"
 
@@ -638,6 +661,8 @@ def evaluate_floor_geometry(
         horizonYNormalized=hor_y,
         axisU=ax_u,
         axisV=ax_v,
+        lineEvidenceUsed=False,
+        orientationConsistencyStatus=orient_status,
     )
 
     return GeometryEvaluationResult(
