@@ -33,6 +33,8 @@ from app.schemas.texture import (
 )
 from app.services.segmentation.mask_utils import encode_mask_png_base64
 from app.services.texture.catalog_registry import (
+    CANONICAL_CATALOG_SLABS,
+    get_canonical_slab_path,
     is_authorized_catalog_stone,
     load_persisted_catalog_texture,
     persist_catalog_texture,
@@ -364,6 +366,30 @@ class TexturePreparationService:
             persisted = load_persisted_catalog_texture(stone_id)
             if persisted is not None:
                 return persisted
+            slab_path = get_canonical_slab_path(stone_id)
+            if slab_path is not None:
+                meta = CANONICAL_CATALOG_SLABS[stone_id]
+                from app.core.config import get_settings
+
+                c = self.prepare_texture(
+                    raw_bytes=slab_path.read_bytes(),
+                    settings=get_settings(),
+                    project_id="public-catalog",
+                    stone_id=stone_id,
+                    source_asset_id=f"catalog-{stone_id}",
+                    is_public_catalog=True,
+                    slab_width_mm=meta["widthMm"],
+                    slab_height_mm=meta["heightMm"],
+                    slab_thickness_mm=meta["thicknessMm"],
+                    max_edge=1024,
+                    include_diagnostics=False,
+                )
+                persisted2 = load_persisted_catalog_texture(stone_id)
+                if persisted2 is not None:
+                    return persisted2
+                entry2 = self._store.get(c.textureId, "public-catalog")
+                if entry2 is not None and entry2.prepared_rgb is not None:
+                    return (entry2.contract, entry2.prepared_rgb)
         return None
 
     def get_texture(self, texture_id: str, project_id: str) -> PreparedTextureContract:

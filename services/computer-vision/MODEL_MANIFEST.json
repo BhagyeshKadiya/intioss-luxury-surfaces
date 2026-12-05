@@ -1,0 +1,32 @@
+{
+  "manifestVersion": "1.0",
+  "phase": "08",
+  "models": [
+    {
+      "id": "IDEA-Research/grounding-dino-base",
+      "role": "zero_shot_object_detection",
+      "revision": "main",
+      "expectedFiles": ["config.json", "model.safetensors", "tokenizer.json"],
+      "approxSizeMb": 930
+    },
+    {
+      "id": "facebook/sam2.1-hiera-base-plus",
+      "role": "instance_mask_refinement",
+      "revision": "main",
+      "expectedFiles": ["config.json", "model.safetensors"],
+      "approxSizeMb": 325
+    },
+    {
+      "id": "depth-anything/Depth-Anything-V2-Small-hf",
+      "role": "monocular_depth_estimation",
+      "revision": "main",
+      "expectedFiles": ["config.json", "model.safetensors"],
+      "approxSizeMb": 99
+    }
+  ],
+  "offlineEnv": {
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "CV_SEGMENTATION_CACHE_DIR": "/app/.hf_cache"
+  }
+}

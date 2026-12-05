@@ -1,0 +1,38 @@
+# INTIOSS AI Visualizer — Production NVIDIA GPU Worker Dockerfile (Phase 08)
+# Target: RunPod Serverless GPU (CUDA 12.1 + PyTorch 2.x + Grounding DINO + SAM 2.1 + Depth Anything V2)
+
+FROM nvidia/cuda:12.1.1-cudnn8-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    CV_ENVIRONMENT=production \
+    CV_DEVICE=cuda \
+    HF_HOME=/app/.hf_cache \
+    HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    CV_SEGMENTATION_CACHE_DIR=/app/.hf_cache
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 python3.11-venv python3-pip \
+    libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
+    git curl ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements-gpu.txt /app/requirements-gpu.txt
+RUN python3.11 -m pip install --no-cache-dir --upgrade pip && \
+    python3.11 -m pip install --no-cache-dir -r /app/requirements-gpu.txt
+
+COPY app /app/app
+COPY assets /app/assets
+COPY runpod_handler.py /app/runpod_handler.py
+COPY MODEL_MANIFEST.json /app/MODEL_MANIFEST.json
+
+# Pre-baked HuggingFace model cache directory (populated during image build or mounted volume)
+RUN mkdir -p /app/.hf_cache /app/.asset_registry /app/.texture_registry
+
+EXPOSE 8000
+
+CMD ["python3.11", "-u", "/app/runpod_handler.py"]

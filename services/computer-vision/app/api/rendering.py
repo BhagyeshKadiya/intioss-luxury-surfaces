@@ -18,6 +18,7 @@ from app.services.image_preprocessing import analyze_and_preprocess_image
 from PIL import Image, ImageOps
 import io
 from app.services.rendering.precision_renderer import _decode_mask_bytes, rendering_service
+from app.services.trusted_assets import trusted_assets
 
 router = APIRouter(prefix="/v1/renderings", tags=["rendering"])
 
@@ -136,6 +137,90 @@ async def generate_precision_render(
         reflection_enabled=reflectionEnabled,
         disable_cache=disableCache,
         include_diagnostics=includeDiagnostics and settings.environment != "production",
+        request_id=req_id,
+    )
+
+
+@router.post("/trusted-generate", response_model=RenderGenerateResponse)
+async def generate_trusted_precision_render(
+    request: Request,
+    projectId: str = Form(...),
+    originalImageId: str = Form(...),
+    imageVersion: int = Form(default=1),
+    surfaceId: str = Form(...),
+    geometryId: str = Form(...),
+    geometryVersion: int = Form(default=1),
+    stoneId: str = Form(...),
+    textureId: str | None = Form(default=None),
+    textureVersion: int = Form(default=1),
+    layout: str = Form(default="repeated_slab"),
+    rotationDegrees: float = Form(default=0.0),
+    scaleFactor: float = Form(default=1.0),
+    bookmatch: str = Form(default="off"),
+    samplingMode: str = Form(default="bicubic_mip"),
+    outputMaxEdge: int = Form(default=1024),
+    lightingMode: str = Form(default="lit_precision_preview"),
+    finishProfile: str = Form(default="polished"),
+    contactShadowsEnabled: bool = Form(default=True),
+    aoEnabled: bool = Form(default=True),
+    reflectionEnabled: bool | None = Form(default=None),
+    _auth: str = Depends(verify_api_key),
+) -> RenderGenerateResponse:
+    """
+    Production-safe trusted rendering endpoint.
+    Resolves original photograph, target/protected masks, and float64 geometry
+    strictly from server-side TrustedAssetRegistry (never accepts raw browser masks/matrices).
+    """
+    settings = get_settings()
+    bundle = trusted_assets.resolve_bundle(
+        project_id=projectId,
+        original_image_id=originalImageId,
+        image_version=imageVersion,
+        surface_id=surfaceId,
+        geometry_id=geometryId,
+        geometry_version=geometryVersion,
+    )
+    if bundle is None:
+        raise CVServiceError(
+            ErrorCode.UNAUTHORIZED_REQUEST,
+            "Authorized scene assets not found, expired, or belong to a different project.",
+            status_code=404,
+        )
+
+    req_id = getattr(request.state, "request_id", None)
+    return await run_in_threadpool(
+        rendering_service.generate_render,
+        original_rgb=bundle.original_rgb,
+        original_hash=bundle.original_hash,
+        target_mask=bundle.target_mask,
+        protected_mask=bundle.protected_mask,
+        H_p2i=bundle.H_p2i,
+        H_i2p=bundle.H_i2p,
+        project_id=projectId,
+        original_image_id=originalImageId,
+        image_version=imageVersion,
+        surface_id=surfaceId,
+        surface_type=bundle.surface_type,
+        stone_id=stoneId,
+        texture_id=textureId,
+        texture_version=textureVersion,
+        geometry_id=geometryId,
+        geometry_version=geometryVersion,
+        mask_provenance=bundle.mask_provenance,
+        geometry_provenance=bundle.geometry_provenance,
+        orientation_consistency_status=bundle.orientation_consistency_status,
+        layout=layout,
+        rotation_deg=rotationDegrees,
+        scale_factor=scaleFactor,
+        bookmatch=bookmatch,
+        sampling_mode=samplingMode,
+        output_max_edge=max(256, min(2048, outputMaxEdge)),
+        lighting_mode=lightingMode,
+        finish_profile=finishProfile,
+        contact_shadows_enabled=contactShadowsEnabled,
+        ao_enabled=aoEnabled,
+        reflection_enabled=reflectionEnabled,
+        include_diagnostics=settings.environment != "production",
         request_id=req_id,
     )
 

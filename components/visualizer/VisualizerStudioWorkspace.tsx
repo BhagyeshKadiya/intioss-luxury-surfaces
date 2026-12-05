@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useCallback, useMemo } from "react";
+import React, { useEffect, useRef, useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Undo2,
@@ -198,9 +198,147 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
   const origCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const stoneImgCacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
   const renderSeqRef = useRef(0);
+  const renderAbortRef = useRef<AbortController | null>(null);
+  const precisionReadyKeyRef = useRef<string | null>(null);
+  const precisionAssetsRef = useRef<{
+    originalImageId: string;
+    imageVersion: number;
+    surfaceId: string;
+    geometryId: string;
+    geometryVersion: number;
+  } | null>(null);
+  const precisionAnalyzePromiseRef = useRef<Promise<boolean> | null>(null);
+
+  const [precisionFlooringEnabled, setPrecisionFlooringEnabled] = useState(false);
+  const [precisionEngineUnavailable, setPrecisionEngineUnavailable] = useState(false);
+  const [precisionAnalysisStageLabel, setPrecisionAnalysisStageLabel] = useState<string | null>(null);
 
   const mainCanvasRef = useRef<HTMLCanvasElement>(null);
   const workspaceStageRef = useRef<HTMLDivElement>(null);
+
+  // Query server engine health to determine if trusted precision flooring is active
+  useEffect(() => {
+    let active = true;
+    fetch("/api/visualizer/engine-health", { cache: "no-store" })
+      .then((res) => res.json().catch(() => null))
+      .then((data) => {
+        if (!active || !data) return;
+        setPrecisionFlooringEnabled(Boolean(data.precisionFlooringEnabled));
+        setPrecisionEngineUnavailable(
+          Boolean(
+            (data.stagingEnabled || data.activeEngine === "python-cv") &&
+              !data.cvServiceReachable
+          )
+        );
+      })
+      .catch(() => {
+        if (active) setPrecisionFlooringEnabled(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const ensurePrecisionFloorAnalyzed = useCallback(async (): Promise<boolean> => {
+    const spaceKey = `${project.id}:${project.spaceId || ""}:${project.spaceImageUrl.slice(0, 64)}`;
+    if (precisionReadyKeyRef.current === spaceKey) {
+      return true;
+    }
+    if (precisionAnalyzePromiseRef.current) {
+      return precisionAnalyzePromiseRef.current;
+    }
+
+    const stageLabelMap: Record<string, string> = {
+      uploading_space: "Uploading Space...",
+      identifying_floor: "Identifying Floor Surface...",
+      analyzing_perspective: "Analyzing Perspective & Depth...",
+      preparing_visualization: "Preparing Visualization...",
+      ready_for_stone_selection: "Floor Ready",
+    };
+
+    const run = (async () => {
+      try {
+        setPrecisionAnalysisStageLabel("Uploading Space...");
+        const payload = project.isCustomUpload
+          ? {
+              projectId: project.id,
+              imageDataUrl: project.spaceImageUrl,
+              fileName: project.name || "custom-space.jpg",
+            }
+          : {
+              projectId: project.id,
+              spaceId: project.spaceId || "space-salon-floor",
+            };
+
+        const submitRes = await fetch("/api/visualizer/jobs/analyze-space", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const submitData = await submitRes.json().catch(() => ({}));
+        if (!submitRes.ok || !submitData?.jobId) {
+          setRenderError(
+            submitData?.message ||
+              "Our visualization engine is temporarily unavailable. Please retry in a moment."
+          );
+          return false;
+        }
+
+        const jobId = String(submitData.jobId);
+        const deadline = Date.now() + 90000;
+        while (Date.now() < deadline) {
+          const pollRes = await fetch(
+            `/api/visualizer/jobs/${encodeURIComponent(jobId)}?projectId=${encodeURIComponent(project.id)}`
+          );
+          const job = await pollRes.json().catch(() => ({}));
+          if (!pollRes.ok) {
+            setRenderError(
+              job?.message ||
+                "We couldn't reliably identify a suitable floor in this photograph. Please try another image."
+            );
+            return false;
+          }
+          const stage = String(job.stage || "");
+          if (stageLabelMap[stage]) {
+            setPrecisionAnalysisStageLabel(stageLabelMap[stage]);
+          }
+          if (job.status === "completed") {
+            precisionReadyKeyRef.current = spaceKey;
+            precisionAssetsRef.current = {
+              originalImageId: String(job.result?.originalImageId || ""),
+              imageVersion: Number(job.result?.imageVersion || 1),
+              surfaceId: String(job.result?.surfaceId || "surf-floor-1"),
+              geometryId: String(job.result?.geometryId || "geom-1"),
+              geometryVersion: Number(job.result?.geometryVersion || 1),
+            };
+            setPrecisionAnalysisStageLabel(null);
+            return true;
+          }
+          if (job.status === "failed" || job.status === "cancelled") {
+            setRenderError(
+              job?.error ||
+                job?.message ||
+                "We couldn't reliably identify a suitable floor in this photograph. Please try another image."
+            );
+            return false;
+          }
+          await new Promise((r) => setTimeout(r, 400));
+        }
+
+        setRenderError("Floor analysis timed out. Please retry with your room photograph.");
+        return false;
+      } catch {
+        setRenderError("Our visualization engine is temporarily unavailable. Please retry in a moment.");
+        return false;
+      } finally {
+        setPrecisionAnalysisStageLabel(null);
+        precisionAnalyzePromiseRef.current = null;
+      }
+    })();
+
+    precisionAnalyzePromiseRef.current = run;
+    return run;
+  }, [project.id, project.spaceId, project.spaceImageUrl, project.isCustomUpload, project.name, setRenderError]);
 
   // Initialize project & client preferences on mount
   useEffect(() => {
@@ -259,9 +397,129 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
       if (!origData || !canvas) return;
 
       const seq = ++renderSeqRef.current;
+      if (renderAbortRef.current) {
+        renderAbortRef.current.abort();
+      }
+      const abortController = new AbortController();
+      renderAbortRef.current = abortController;
+
       const startTime = performance.now();
       setIsRendering(true);
       setRenderError(null);
+
+      if (precisionEngineUnavailable && project.application === "Flooring") {
+        setRenderError(
+          "Our visualization engine is temporarily unavailable. Please retry in a moment."
+        );
+        setIsRendering(false);
+        return;
+      }
+
+      // Trusted Python Precision Flooring Path (when enabled and application is Flooring)
+      const floorSurface =
+        surfacesToRender.find((s) => s.visible && s.stoneSlug && /floor/i.test(s.surfaceType)) ||
+        surfacesToRender.find((s) => s.visible && s.stoneSlug);
+
+      if (
+        precisionFlooringEnabled &&
+        project.application === "Flooring" &&
+        floorSurface?.stoneSlug &&
+        !floorSurface.stoneSlug.startsWith("custom:")
+      ) {
+        try {
+          const analyzed = await ensurePrecisionFloorAnalyzed();
+          if (!analyzed || seq !== renderSeqRef.current || abortController.signal.aborted) {
+            return;
+          }
+          const assets = precisionAssetsRef.current;
+          if (!assets?.originalImageId || !assets?.surfaceId || !assets?.geometryId) {
+            setRenderError("Floor geometry is not ready yet. Please retry.");
+            return;
+          }
+          setPrecisionAnalysisStageLabel("Rendering Natural Stone...");
+          const trustedRes = await fetch("/api/visualizer/renderings/trusted", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: abortController.signal,
+            body: JSON.stringify({
+              projectId: project.id,
+              originalImageId: assets.originalImageId,
+              imageVersion: assets.imageVersion,
+              surfaceId: assets.surfaceId,
+              geometryId: assets.geometryId,
+              geometryVersion: assets.geometryVersion,
+              stoneId: floorSurface.stoneSlug,
+              finishProfile: (floorSurface.finish?.finish || "polished").toLowerCase(),
+              rotationDegrees: floorSurface.layout?.rotationDeg || 0,
+              scaleFactor: floorSurface.layout?.scale || 1.0,
+              lightingMode: "lit_precision_preview",
+            }),
+          });
+          const trustedData = await trustedRes.json().catch(() => ({}));
+          if (seq !== renderSeqRef.current || abortController.signal.aborted) return;
+
+          const dataUrl: string =
+            trustedData?.renderedImageDataUrl ||
+            (trustedData?.renderedPngBase64
+              ? `data:image/png;base64,${trustedData.renderedPngBase64}`
+              : "");
+
+          if (!trustedRes.ok || !dataUrl) {
+            setRenderError(
+              trustedData?.error?.message ||
+                trustedData?.message ||
+                "Our visualization engine is temporarily unavailable. Please retry in a moment."
+            );
+            void trackVisualizerEvent("visualization_failed");
+            return;
+          }
+
+          const renderedImg = await loadImage(dataUrl);
+          if (seq !== renderSeqRef.current || abortController.signal.aborted) return;
+
+          canvas.width = renderedImg.width;
+          canvas.height = renderedImg.height;
+          canvas.getContext("2d")?.drawImage(renderedImg, 0, 0);
+          setRenderedDataUrl(dataUrl);
+
+          void fetch("/api/visualizer/analytics", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              event: "visualization_completed",
+              stoneSlug: floorSurface.stoneSlug,
+              application: project.application,
+              renderJob: {
+                id: `trusted-${Date.now()}`,
+                projectId: project.id,
+                stoneSlug: floorSurface.stoneSlug,
+                surfaceType: "Floor",
+                status: "completed",
+                provider: "INTIOSS Trusted Precision Engine",
+                durationMs: Math.round(performance.now() - startTime),
+                createdAt: new Date().toISOString(),
+              },
+            }),
+          }).catch(() => {});
+          return;
+        } catch (err) {
+          if (err instanceof DOMException && err.name === "AbortError") {
+            return;
+          }
+          if (seq === renderSeqRef.current) {
+            setRenderError(
+              "Our visualization engine is temporarily unavailable. Please retry in a moment."
+            );
+            void trackVisualizerEvent("visualization_failed");
+          }
+          return;
+        } finally {
+          setPrecisionAnalysisStageLabel(null);
+          if (seq === renderSeqRef.current) {
+            setIsRendering(false);
+          }
+        }
+      }
 
       const { width: w, height: h } = origData;
       if (canvas.width !== w || canvas.height !== h) {
@@ -355,6 +613,9 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
       project.id,
       project.application,
       activeSurface?.surfaceType,
+      precisionFlooringEnabled,
+      precisionEngineUnavailable,
+      ensurePrecisionFloorAnalyzed,
       setIsRendering,
       setRenderError,
       setRenderedDataUrl,
@@ -1392,6 +1653,13 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               >
                 <X className="w-3.5 h-3.5" />
               </button>
+            </div>
+          )}
+
+          {precisionAnalysisStageLabel && (
+            <div className="mb-2 bg-[#35121E]/95 text-[#DEB92D] border border-[#DEB92D]/70 px-3.5 py-2 text-xs font-montserrat uppercase tracking-wider flex items-center gap-2 z-20">
+              <span className="inline-block w-2 h-2 rounded-full bg-[#DEB92D] animate-pulse" />
+              <span>{precisionAnalysisStageLabel}</span>
             </div>
           )}
 

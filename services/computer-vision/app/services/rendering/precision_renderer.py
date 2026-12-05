@@ -33,6 +33,7 @@ from app.services.rendering.render_store import BoundedRenderCache, PrivateRende
 from app.services.rendering.render_validation import validate_render_output
 from app.services.rendering.texture_sampler import sample_stone_texture
 from app.services.segmentation.mask_utils import encode_mask_png_base64
+from app.services.texture.catalog_registry import is_authorized_catalog_stone
 from app.services.texture.texture_preparation import texture_service
 
 
@@ -174,12 +175,17 @@ class PrecisionRenderingService:
                 tex_hash = hashlib.sha256(tex_rgb.tobytes()).hexdigest()
                 slab_aspect = tex_contract.physicalSlabDimensions.aspectRatio
                 tex_valid = tex_contract.materialValidationStatus != "rejected"
-                has_baked_glare = "SOURCE_BAKED_SPECULAR_HIGHLIGHTS" in tex_contract.warnings
-                tex_visibility = "public" if stone_id in resolved_tex_id else "project"
+                all_tex_warns = set(tex_contract.warnings) | set(tex_contract.validationReport.warnings)
+                has_baked_glare = "SOURCE_BAKED_SPECULAR_HIGHLIGHTS" in all_tex_warns
+                tex_visibility = "public" if is_authorized_catalog_stone(stone_id) else "project"
                 if not tex_valid:
                     rejections.append("REJECTED_SOURCE_TEXTURE")
+                if has_baked_glare and "SOURCE_BAKED_SPECULAR_HIGHLIGHTS" not in warnings:
+                    warnings.append("SOURCE_BAKED_SPECULAR_HIGHLIGHTS")
                 if tex_contract.materialValidationStatus == "needs_review":
-                    warnings.extend(tex_contract.warnings)
+                    for w_item in tex_contract.warnings:
+                        if w_item not in warnings:
+                            warnings.append(w_item)
             else:
                 rejections.append("PREPARED_TEXTURE_NOT_FOUND_OR_UNAUTHORIZED")
         tex_ms = int((time.perf_counter() - t0) * 1000)
@@ -262,9 +268,16 @@ class PrecisionRenderingService:
                     "renderId": render_id,
                     "requestId": req_id,
                     "projectId": project_id,
+                    "originalImageId": original_image_id,
+                    "imageVersion": image_version,
+                    "surfaceId": surface_id,
+                    "geometryId": geometry_id,
+                    "geometryVersion": geometry_version,
+                    "textureVersion": texture_version,
                     "outputAssetId": f"rndout-{uuid.uuid4().hex[:12]}",
                     "illuminationAssetId": f"illum-{uuid.uuid4().hex[:10]}" if tpl.illuminationAssetId else None,
                     "contactShadowAssetId": f"cshad-{uuid.uuid4().hex[:10]}" if tpl.contactShadowAssetId else None,
+                    "validationReport": tpl.validationReport.model_copy(update={"renderId": render_id}),
                     "cacheHit": True,
                     "processingTimeMs": int((time.perf_counter() - t_total) * 1000),
                     "unlitBaselinePngBase64": tpl.unlitBaselinePngBase64 if include_diagnostics else None,

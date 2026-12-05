@@ -12,6 +12,7 @@ export interface CvServiceConfig {
   detectionProvider: "legacy" | "python-cv";
   geometryProvider: "legacy" | "python-cv";
   precisionRenderingEnabled: boolean;
+  stagingEnabled: boolean;
 }
 
 export function getCvServiceConfig(): CvServiceConfig {
@@ -30,6 +31,7 @@ export function getCvServiceConfig(): CvServiceConfig {
     process.env.VISUALIZER_GEOMETRY_PROVIDER === "python-cv" ? "python-cv" : "legacy";
   const precisionRenderingEnabled =
     process.env.VISUALIZER_PRECISION_RENDERING_ENABLED === "true";
+  const stagingEnabled = process.env.VISUALIZER_STAGING_ENABLED === "true";
 
   return {
     serviceUrl,
@@ -40,12 +42,15 @@ export function getCvServiceConfig(): CvServiceConfig {
     detectionProvider,
     geometryProvider,
     precisionRenderingEnabled,
+    stagingEnabled,
   };
 }
 
 export interface EngineHealthReport {
   status: "ok" | "degraded" | "unavailable";
   activeEngine: "legacy" | "python-cv";
+  stagingEnabled: boolean;
+  precisionFlooringEnabled: boolean;
   cvServiceReachable: boolean;
   errorCode?: string;
   message?: string;
@@ -92,9 +97,15 @@ export async function checkCvEngineHealth(): Promise<EngineHealthReport> {
       ),
     ]);
 
+    const precisionFlooringEnabled =
+      (cfg.activeEngine === "python-cv" || cfg.stagingEnabled) &&
+      (caps?.capabilities?.precision_rendering ?? true);
+
     return {
       status: readiness?.status === "ready" ? "ok" : "degraded",
       activeEngine: cfg.activeEngine,
+      stagingEnabled: cfg.stagingEnabled,
+      precisionFlooringEnabled,
       cvServiceReachable: true,
       health,
       readiness,
@@ -106,6 +117,8 @@ export async function checkCvEngineHealth(): Promise<EngineHealthReport> {
     return {
       status: "unavailable",
       activeEngine: cfg.activeEngine,
+      stagingEnabled: cfg.stagingEnabled,
+      precisionFlooringEnabled: false,
       cvServiceReachable: false,
       errorCode: isTimeout ? "REQUEST_TIMEOUT" : "SERVICE_UNAVAILABLE",
       message: isTimeout
@@ -598,6 +611,178 @@ export async function generatePrecisionRenderWithCvService(params: {
           message: isTimeout
             ? "Precision rendering timed out."
             : "Computer vision rendering service is unavailable.",
+        },
+      },
+    };
+  }
+}
+
+export async function submitAnalyzeSpaceJobWithCvService(params: {
+  fileBlob: Blob;
+  fileName: string;
+  projectId: string;
+  imageId: string;
+  imageVersion: number;
+  useCase: string;
+  signal?: AbortSignal;
+}): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const cfg = getCvServiceConfig();
+  if (!cfg.apiKey) {
+    return {
+      ok: false,
+      status: 401,
+      data: {
+        status: "error",
+        error: { code: "UNAUTHORIZED_REQUEST", message: "Server CV_SERVICE_API_KEY is missing." },
+      },
+    };
+  }
+  const form = new FormData();
+  form.append("file", params.fileBlob, params.fileName);
+  form.append("projectId", params.projectId);
+  form.append("imageId", params.imageId);
+  form.append("imageVersion", String(params.imageVersion));
+  form.append("useCase", params.useCase);
+
+  try {
+    const res = await fetch(`${cfg.serviceUrl}/v1/jobs/analyze-space`, {
+      method: "POST",
+      headers: { "X-API-Key": cfg.apiKey },
+      body: form,
+      signal: params.signal,
+    });
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    return {
+      ok: false,
+      status: 503,
+      data: {
+        status: "error",
+        error: { code: "SERVICE_UNAVAILABLE", message: "Computer vision service unavailable." },
+      },
+    };
+  }
+}
+
+export async function getJobStatusWithCvService(params: {
+  jobId: string;
+  projectId: string;
+}): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const cfg = getCvServiceConfig();
+  if (!cfg.apiKey) {
+    return { ok: false, status: 401, data: { status: "error" } };
+  }
+  try {
+    const res = await fetch(
+      `${cfg.serviceUrl}/v1/jobs/${encodeURIComponent(params.jobId)}?projectId=${encodeURIComponent(params.projectId)}`,
+      { headers: { "X-API-Key": cfg.apiKey } }
+    );
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    return {
+      ok: false,
+      status: 503,
+      data: { status: "error", error: { code: "SERVICE_UNAVAILABLE", message: "CV service offline." } },
+    };
+  }
+}
+
+export async function cancelJobWithCvService(params: {
+  jobId: string;
+  projectId: string;
+}): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const cfg = getCvServiceConfig();
+  if (!cfg.apiKey) return { ok: false, status: 401, data: { status: "error" } };
+  try {
+    const res = await fetch(
+      `${cfg.serviceUrl}/v1/jobs/${encodeURIComponent(params.jobId)}/cancel?projectId=${encodeURIComponent(params.projectId)}`,
+      { method: "POST", headers: { "X-API-Key": cfg.apiKey } }
+    );
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    return { ok: false, status: 503, data: { status: "error" } };
+  }
+}
+
+export async function generateTrustedRenderWithCvService(params: {
+  projectId: string;
+  originalImageId: string;
+  imageVersion: number;
+  surfaceId: string;
+  geometryId: string;
+  geometryVersion: number;
+  stoneId: string;
+  textureId?: string;
+  textureVersion?: number;
+  layout?: string;
+  rotationDegrees?: number;
+  scaleFactor?: number;
+  bookmatch?: string;
+  finishProfile?: string;
+  lightingMode?: string;
+  outputMaxEdge?: number;
+  signal?: AbortSignal;
+}): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const cfg = getCvServiceConfig();
+  if (!cfg.apiKey) {
+    return {
+      ok: false,
+      status: 401,
+      data: { status: "error", error: { code: "UNAUTHORIZED_REQUEST", message: "API key missing." } },
+    };
+  }
+  const form = new FormData();
+  form.append("projectId", params.projectId);
+  form.append("originalImageId", params.originalImageId);
+  form.append("imageVersion", String(params.imageVersion));
+  form.append("surfaceId", params.surfaceId);
+  form.append("geometryId", params.geometryId);
+  form.append("geometryVersion", String(params.geometryVersion));
+  form.append("stoneId", params.stoneId);
+  if (params.textureId) form.append("textureId", params.textureId);
+  form.append("textureVersion", String(params.textureVersion ?? 1));
+  if (params.layout) form.append("layout", params.layout);
+  if (typeof params.rotationDegrees === "number") {
+    form.append("rotationDegrees", String(params.rotationDegrees));
+  }
+  if (typeof params.scaleFactor === "number") {
+    form.append("scaleFactor", String(params.scaleFactor));
+  }
+  if (params.bookmatch) form.append("bookmatch", params.bookmatch);
+  if (params.finishProfile) form.append("finishProfile", params.finishProfile);
+  if (params.lightingMode) form.append("lightingMode", params.lightingMode);
+  if (typeof params.outputMaxEdge === "number") {
+    form.append("outputMaxEdge", String(params.outputMaxEdge));
+  }
+
+  const timeoutSignal = AbortSignal.timeout(cfg.segmentationTimeoutMs);
+  const combinedSignal = params.signal
+    ? AbortSignal.any([timeoutSignal, params.signal])
+    : timeoutSignal;
+
+  try {
+    const res = await fetch(`${cfg.serviceUrl}/v1/renderings/trusted-generate`, {
+      method: "POST",
+      headers: { "X-API-Key": cfg.apiKey },
+      body: form,
+      signal: combinedSignal,
+    });
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    return {
+      ok: false,
+      status: isTimeout ? 504 : 503,
+      data: {
+        status: "error",
+        error: {
+          code: isTimeout ? "REQUEST_TIMEOUT" : "SERVICE_UNAVAILABLE",
+          message: isTimeout ? "Trusted rendering timed out." : "CV rendering service unavailable.",
         },
       },
     };
