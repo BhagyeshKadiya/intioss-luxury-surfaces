@@ -192,6 +192,7 @@ APPLICATION_RULES: dict[str, ApplicationFilterRule] = {
             "door",
             "person",
             "fire pit",
+            "sky",
         ),
         min_area_ratio=0.02,
         production_focus=True,

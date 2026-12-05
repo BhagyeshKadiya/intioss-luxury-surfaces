@@ -650,32 +650,38 @@ class GroundedSam2SegmentationProvider:
                             }
                         )
 
-                # Exterior grass / lawn / landscaping protection guard (runs once per image)
+                # Semantic-gated exterior grass / lawn / landscaping protection guard
+                # Requires outdoor semantic cues (sky/tree/grass/exterior_wall/water) so indoor
+                # green marble, green tile, or green painted concrete floors are never excluded.
                 if rule.use_case_id in ("flooring", "exterior-flooring"):
-                    infer_rgb = np.array(infer_img, dtype=np.uint8)
-                    hsv = cv2.cvtColor(infer_rgb, cv2.COLOR_RGB2HSV)
-                    h_ch, s_ch, v_ch = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
-                    r_ch = infer_rgb[:, :, 0].astype(np.int16)
-                    g_ch = infer_rgb[:, :, 1].astype(np.int16)
-                    b_ch = infer_rgb[:, :, 2].astype(np.int16)
-                    green_veg = (
-                        (h_ch >= 28)
-                        & (h_ch <= 88)
-                        & (s_ch >= 45)
-                        & (v_ch >= 35)
-                        & ((g_ch - r_ch) >= 8)
-                        & ((g_ch - b_ch) >= 8)
-                    ).astype(np.uint8) * 255
-                    if int((green_veg > 0).sum()) >= int(0.005 * infer_h * infer_w):
-                        k_veg = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
-                        green_veg = cv2.morphologyEx(green_veg, cv2.MORPH_CLOSE, k_veg)
-                        green_veg = cv2.dilate(
-                            green_veg,
-                            cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)),
-                            iterations=1,
-                        )
-                        protected_infer = np.maximum(protected_infer, green_veg)
-                        protected_labels_found.add("grass")
+                    has_outdoor_semantics = bool(
+                        {"sky", "tree", "grass", "exterior_wall", "water"} & protected_labels_found
+                    )
+                    if has_outdoor_semantics:
+                        infer_rgb = np.array(infer_img, dtype=np.uint8)
+                        hsv = cv2.cvtColor(infer_rgb, cv2.COLOR_RGB2HSV)
+                        h_ch, s_ch, v_ch = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+                        r_ch = infer_rgb[:, :, 0].astype(np.int16)
+                        g_ch = infer_rgb[:, :, 1].astype(np.int16)
+                        b_ch = infer_rgb[:, :, 2].astype(np.int16)
+                        green_veg = (
+                            (h_ch >= 28)
+                            & (h_ch <= 88)
+                            & (s_ch >= 45)
+                            & (v_ch >= 35)
+                            & ((g_ch - r_ch) >= 8)
+                            & ((g_ch - b_ch) >= 8)
+                        ).astype(np.uint8) * 255
+                        if int((green_veg > 0).sum()) >= int(0.005 * infer_h * infer_w):
+                            k_veg = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+                            green_veg = cv2.morphologyEx(green_veg, cv2.MORPH_CLOSE, k_veg)
+                            green_veg = cv2.dilate(
+                                green_veg,
+                                cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)),
+                                iterations=1,
+                            )
+                            protected_infer = np.maximum(protected_infer, green_veg)
+                            protected_labels_found.add("grass")
 
                 # Stage 4: Multi-Candidate Evaluation & Adaptive Multi-Point Refinement
                 t_ref0 = time.perf_counter()

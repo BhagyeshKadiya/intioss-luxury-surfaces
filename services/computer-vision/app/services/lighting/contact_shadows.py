@@ -48,12 +48,14 @@ def estimate_contact_shadows(
     inv_contact = np.where(contact_edge, 0, 255).astype(np.uint8)
     dist = cv2.distanceTransform(inv_contact, cv2.DIST_L2, 5).astype(np.float32)
 
-    # Scale shadow spread proportionally to image height (~1.6% of H)
-    sigma = max(4.0, h * 0.016)
-    falloff = np.exp(-0.5 * (dist / sigma) ** 2)
+    # Two-tier contact shadow: crisp tight umbra at base + soft penumbra falloff
+    sigma_tight = max(2.0, h * 0.0045)
+    sigma_soft = max(6.0, h * 0.022)
+    falloff_tight = np.exp(-0.5 * (dist / sigma_tight) ** 2)
+    falloff_soft = np.exp(-0.5 * (dist / sigma_soft) ** 2)
+    falloff = 0.55 * falloff_tight + 0.45 * falloff_soft
 
-    # Slight directional bias opposite to light_direction_xy
-    max_dark = min(0.55, max(0.0, float(shadow_strength)) * 0.65)
+    max_dark = min(0.58, max(0.0, float(shadow_strength)) * 0.72)
     c_map = 1.0 - max_dark * falloff
     c_map = np.where(eff_u8 > 0, c_map, 1.0)
     return np.clip(c_map, 0.42, 1.0).astype(np.float32)

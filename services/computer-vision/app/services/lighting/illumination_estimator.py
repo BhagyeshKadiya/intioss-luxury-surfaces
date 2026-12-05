@@ -89,10 +89,22 @@ def estimate_diffuse_illumination(
     med_floor = max(0.05, float(np.median(floor_vals)))
     rel_field = field / med_floor
 
-    # Blend toward neutral 1.0 by illumination_strength and clamp conservatively
+    # Low-frequency directional cast-shadow residual (broad shadows only, never high-freq veins)
+    import cv2
+
+    raw_ratio = np.where(mask_b, lum / np.maximum(1e-3, field), 1.0).astype(np.float32)
+    k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    broad_ratio = cv2.morphologyEx(raw_ratio, cv2.MORPH_CLOSE, k_close)
+    sig = max(9.0, min(h, w) * 0.028)
+    broad_ratio = cv2.GaussianBlur(broad_ratio, (0, 0), sig)
+    broad_ratio = np.clip(broad_ratio, 0.72, 1.08)
+
+    combined_field = rel_field * broad_ratio
+
+    # Blend toward neutral 1.0 by illumination_strength and clamp to realistic architectural range
     strength = max(0.0, min(1.0, float(illumination_strength)))
-    rel_field = 1.0 + strength * (rel_field - 1.0)
-    rel_field = np.clip(rel_field, 0.78, 1.18).astype(np.float32)
+    combined_field = 1.0 + strength * (combined_field - 1.0)
+    rel_field = np.clip(combined_field, 0.62, 1.32).astype(np.float32)
 
     # Subtle ambient color temperature tint from upper non-floor architectural context
     upper_mask = ~mask_b

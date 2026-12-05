@@ -1,12 +1,11 @@
-# Phase 09 Readiness Assessment
+# Phase 09 Readiness & Controlled GPU Procurement Plan
 
-## Gate A (Local Engine Integration): PASS
-- Customer-facing `/ai-visualizer/studio/[projectId]` integrates async space analysis and trusted server-side precision flooring rendering behind `VISUALIZER_STAGING_ENABLED`.
-- Public production flags remain safely set to `legacy` / `false`.
-- All 60 Python tests, 14 Next.js unit tests, `tsc --noEmit`, `next lint`, clean `next build`, and responsive Playwright browser checks pass.
+## Local Software Readiness: APPROVED FOR PHASE 09 PREFLIGHT
+- **Lighting & Reflections**: Linear RGB illumination + cast-shadow residual + two-tier contact shadows + Schlick Fresnel specular reflections verified.
+- **Segmentation & Green-Floor Safety**: Driveway grass protection (`1.0` accuracy) and indoor green-marble non-exclusion both verified.
+- **All Automated Checks**: `69/69` pytest, `14/14` Next.js unit tests, `tsc --noEmit` (0 errors), `next lint` (0 errors), clean `next build` (68 routes), Playwright UI regression.
 
-## Gate B (Online Cloud Staging): BLOCKED (Awaiting Cloud Procurement Approval & Credentials)
-Once RunPod Serverless GPU, Supabase PostgreSQL/Storage, and protected Vercel Preview credentials are supplied:
-1. Run `supabase/migrations/20261205_phase08_visualizer.sql` against the Supabase project.
-2. Build and deploy `services/computer-vision/Dockerfile.gpu` with `MODEL_MANIFEST.json` weights to RunPod Serverless.
-3. Configure Vercel Preview environment variables (`VISUALIZER_STAGING_ENABLED=true`, `RUNPOD_*`, `SUPABASE_*`, `VISUALIZER_SESSION_SECRET`) and verify online staging end-to-end before Phase 09 multi-surface wall/countertop expansion.
+## Controlled GPU Trial Plan (Blocked Pending Explicit Authorization)
+1. Provision 1× RunPod Serverless GPU endpoint (`min_workers=0`, `max_workers=1`, 24 GB VRAM) with `MODEL_MANIFEST.json` weights pre-cached on a 5 GB Network Volume.
+2. Provision 1× Supabase project and apply `supabase/migrations/20261205_phase08_visualizer.sql` (including direct-to-private-storage signed upload URLs for >4.5 MB images).
+3. Deploy `feature/intioss-photorealistic-rendering-p082` to a **protected Vercel Preview URL** (`VISUALIZER_STAGING_ENABLED=true`) — keeping `main` / public production unchanged (`VISUALIZER_STAGING_ENABLED=false`).
