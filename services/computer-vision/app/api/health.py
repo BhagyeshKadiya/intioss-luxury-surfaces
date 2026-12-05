@@ -31,9 +31,17 @@ async def readiness_check() -> ReadinessResponse:
     seg_ready = seg.packages_installed and seg.commercially_approved
     dep = depth_provider.get_model_info(settings)
     dep_ready = dep.packages_installed and dep.commercially_approved
+    fully_ready = (
+        seg_ready
+        and dep_ready
+        and seg.model_initialized
+        and seg.inference_tested
+        and dep.model_initialized
+        and dep.inference_tested
+    )
 
     return ReadinessResponse(
-        status="partial",
+        status="ready" if fully_ready else "partial",
         service=settings.service_name,
         version=settings.service_version,
         dependencies=ReadinessDependencies(

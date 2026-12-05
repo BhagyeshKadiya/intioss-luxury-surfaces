@@ -212,6 +212,12 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
   const [precisionFlooringEnabled, setPrecisionFlooringEnabled] = useState(false);
   const [precisionEngineUnavailable, setPrecisionEngineUnavailable] = useState(false);
   const [precisionAnalysisStageLabel, setPrecisionAnalysisStageLabel] = useState<string | null>(null);
+  const engineHealthPromiseRef = useRef<Promise<{
+    precisionFlooringEnabled?: boolean;
+    stagingEnabled?: boolean;
+    activeEngine?: string;
+    cvServiceReachable?: boolean;
+  } | null> | null>(null);
 
   const mainCanvasRef = useRef<HTMLCanvasElement>(null);
   const workspaceStageRef = useRef<HTMLDivElement>(null);
@@ -219,10 +225,10 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
   // Query server engine health to determine if trusted precision flooring is active
   useEffect(() => {
     let active = true;
-    fetch("/api/visualizer/engine-health", { cache: "no-store" })
+    const p = fetch("/api/visualizer/engine-health", { cache: "no-store" })
       .then((res) => res.json().catch(() => null))
       .then((data) => {
-        if (!active || !data) return;
+        if (!active || !data) return data;
         setPrecisionFlooringEnabled(Boolean(data.precisionFlooringEnabled));
         setPrecisionEngineUnavailable(
           Boolean(
@@ -230,10 +236,13 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               !data.cvServiceReachable
           )
         );
+        return data;
       })
       .catch(() => {
         if (active) setPrecisionFlooringEnabled(false);
+        return null;
       });
+    engineHealthPromiseRef.current = p;
     return () => {
       active = false;
     };
@@ -407,7 +416,21 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
       setIsRendering(true);
       setRenderError(null);
 
-      if (precisionEngineUnavailable && project.application === "Flooring") {
+      let usePrecision = precisionFlooringEnabled;
+      let engineDown = precisionEngineUnavailable;
+      if (!usePrecision && !engineDown && engineHealthPromiseRef.current) {
+        const healthData = await engineHealthPromiseRef.current;
+        if (seq !== renderSeqRef.current || abortController.signal.aborted) return;
+        if (healthData) {
+          usePrecision = Boolean(healthData.precisionFlooringEnabled);
+          engineDown = Boolean(
+            (healthData.stagingEnabled || healthData.activeEngine === "python-cv") &&
+              !healthData.cvServiceReachable
+          );
+        }
+      }
+
+      if (engineDown && project.application === "Flooring") {
         setRenderError(
           "Our visualization engine is temporarily unavailable. Please retry in a moment."
         );
@@ -421,7 +444,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         surfacesToRender.find((s) => s.visible && s.stoneSlug);
 
       if (
-        precisionFlooringEnabled &&
+        usePrecision &&
         project.application === "Flooring" &&
         floorSurface?.stoneSlug &&
         !floorSurface.stoneSlug.startsWith("custom:")
