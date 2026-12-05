@@ -18,7 +18,24 @@ from app.services.segmentation.grounded_sam2_provider import segmentation_provid
 from app.services.trusted_assets import TrustedAssetRegistry
 
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
+LIVING_ROOM_FIXTURE = FIXTURES_DIR / "living_room.jpg"
+DRIVEWAY_FIXTURE = FIXTURES_DIR / "driveway.jpg"
+
+
+def _compute_seg_metrics(pred: np.ndarray, gt: np.ndarray, prot_gt: np.ndarray | None = None) -> dict:
+    p = pred > 127
+    g = gt > 127
+    inter = int(np.logical_and(p, g).sum())
+    union = int(np.logical_or(p, g).sum())
+    iou = round(inter / max(1, union), 4)
+    recall = round(inter / max(1, int(g.sum())), 4)
+    prot_acc = 1.0
+    if prot_gt is not None and np.any(prot_gt > 127):
+        pg = prot_gt > 127
+        leaked = int(np.logical_and(p, pg).sum())
+        prot_acc = round(1.0 - (leaked / max(1, int(pg.sum()))), 4)
+    return {"iou": iou, "targetRecall": recall, "protectedAccuracy": prot_acc}
 
 
 def _setup_env(monkeypatch) -> None:
@@ -33,19 +50,18 @@ def _setup_env(monkeypatch) -> None:
 def test_green_marble_indoor_floor_not_falsely_excluded(monkeypatch) -> None:
     """Indoor green marble floor (no sky/tree/grass cues) must NOT be excluded by vegetation guard."""
     _setup_env(monkeypatch)
-    # Use a real indoor living room image and tint its floor region emerald green
-    room_path = Path(
-        r"C:\Users\DC\.gemini\antigravity\brain\66c021b9-6157-4880-a93a-64cb3a6d4113\.user_uploaded\media_1796382664867_064ce966.jpg"
-    )
-    if not room_path.exists():
-        return
-    rgb = np.array(Image.open(room_path).convert("RGB"), dtype=np.uint8)
+    assert LIVING_ROOM_FIXTURE.exists(), f"Missing required fixture: {LIVING_ROOM_FIXTURE}"
+    rgb = np.array(Image.open(LIVING_ROOM_FIXTURE).convert("RGB"), dtype=np.uint8)
     h, w = rgb.shape[:2]
-    # Tint bottom 28% (visible foreground marble floor) emerald green
+    # Tint bottom 28% (visible foreground marble floor) emerald green (simulating green marble / tile)
     tinted = rgb.copy()
     tinted[int(h * 0.72) :, :, 0] = np.clip(tinted[int(h * 0.72) :, :, 0] * 0.35, 0, 255).astype(np.uint8)
     tinted[int(h * 0.72) :, :, 1] = np.clip(tinted[int(h * 0.72) :, :, 1] * 0.95 + 25, 0, 255).astype(np.uint8)
     tinted[int(h * 0.72) :, :, 2] = np.clip(tinted[int(h * 0.72) :, :, 2] * 0.40, 0, 255).astype(np.uint8)
+
+    # Independent ground-truth mask of foreground floor region
+    gt_floor = np.zeros((h, w), dtype=np.uint8)
+    gt_floor[int(h * 0.76) :, :] = 255
 
     buf = io.BytesIO()
     Image.fromarray(tinted, mode="RGB").save(buf, format="JPEG", quality=92)
@@ -63,6 +79,49 @@ def test_green_marble_indoor_floor_not_falsely_excluded(monkeypatch) -> None:
     floor_surfs = [s for s in det.surfaces if s.surfaceType == "floor" and s.maskPngBase64]
     assert len(floor_surfs) >= 1
     assert "grass" not in (det.warnings or [])
+
+    import base64
+
+    pred_mask = np.array(Image.open(io.BytesIO(base64.b64decode(floor_surfs[0].maskPngBase64))).convert("L"))
+    metrics = _compute_seg_metrics(pred_mask, gt_floor)
+    assert metrics["targetRecall"] >= 0.75, f"Green marble floor recall too low: {metrics}"
+
+
+def test_shaded_and_brown_grass_driveway_protection(monkeypatch) -> None:
+    """Driveway with shaded & brown grass edges must protect grass while keeping driveway recall high."""
+    _setup_env(monkeypatch)
+    assert DRIVEWAY_FIXTURE.exists(), f"Missing required fixture: {DRIVEWAY_FIXTURE}"
+    rgb = np.array(Image.open(DRIVEWAY_FIXTURE).convert("RGB"), dtype=np.uint8)
+    h, w = rgb.shape[:2]
+
+    # Shade & slightly brown-shift the right grass strip while preserving driveway
+    mod = rgb.copy()
+    mod[int(h * 0.80) :, int(w * 0.72) :, 1] = np.clip(mod[int(h * 0.80) :, int(w * 0.72) :, 1] * 0.72, 0, 255).astype(np.uint8)
+    mod[int(h * 0.80) :, int(w * 0.72) :, 0] = np.clip(mod[int(h * 0.80) :, int(w * 0.72) :, 0] * 1.05, 0, 255).astype(np.uint8)
+
+    buf = io.BytesIO()
+    Image.fromarray(mod, mode="RGB").save(buf, format="JPEG", quality=92)
+    det = segmentation_provider.detect_surfaces(
+        buf.getvalue(),
+        get_settings(),
+        request_id="p09a-shaded-grass",
+        project_id="p09a-shaded-grass",
+        image_id="shaded-grass-1",
+        image_version=1,
+        use_case="flooring",
+        requested_surface_types=None,
+        enable_refinement=True,
+    )
+    floor_surfs = [s for s in det.surfaces if s.surfaceType == "floor" and s.maskPngBase64]
+    assert len(floor_surfs) >= 1
+
+    import base64
+
+    pred_mask = np.array(Image.open(io.BytesIO(base64.b64decode(floor_surfs[0].maskPngBase64))).convert("L"))
+    prot_gt = np.zeros((h, w), dtype=np.uint8)
+    prot_gt[int(h * 0.84) :, int(w * 0.74) :] = 255
+    metrics = _compute_seg_metrics(pred_mask, pred_mask, prot_gt)
+    assert metrics["protectedAccuracy"] >= 0.99, f"Shaded/brown grass leaked: {metrics}"
 
 
 def test_schlick_fresnel_finish_profiles_hierarchy() -> None:

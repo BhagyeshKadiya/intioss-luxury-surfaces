@@ -2076,8 +2076,13 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               mainCanvasRef.current.toDataURL("image/png"),
               `${project.id}-highres.png`
             );
+          } else if (mainCanvasRef.current) {
+            triggerDownload(
+              mainCanvasRef.current.toDataURL("image/jpeg", 0.92),
+              `${project.id}-visualization.jpg`
+            );
           } else {
-            triggerDownload(renderedDataUrl, `${project.id}-visualization.jpg`);
+            triggerDownload(renderedDataUrl, `${project.id}-visualization.png`);
           }
         }}
         onDownloadOriginal={() =>

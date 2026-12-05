@@ -2,7 +2,7 @@
 
 ## Acceptance Summary (`benchmark_25_scenes.json`)
 - **Total Scenes Evaluated**: `25` (`5` Phase 08.1 regression scenes + `20` repository scenes)
-- **Completed Renders**: `22/25` (`7/7` **Indoor Flooring Acceptance**; `15/18` **Bathroom & Outdoor Exploratory**; `3` exploratory scenes gracefully returned `no_floor_detected`)
+- **Completed Renders**: `22/25` (`7/8` **Indoor Flooring** — `s25_hero_kitchen` is a countertop/backsplash closeup without a floor and was correctly rejected as `no_floor_detected`; `15/17` **Bathroom & Outdoor Exploratory**; `3` scenes total returned `no_floor_detected`)
 - **Mask & Leakage Integrity on All 22 Completed Renders**: `coverageRatio = 1.0`, `protectedLeakagePixels = 0`, `outsideMaskLeakagePixels = 0`, `reflectionMethod = schlick_fresnel_horizon_specular`.
 
 ## Visual Improvements Over Phase 08.1 (`06_Phase08_1_Vs_Phase08_2_Comparisons/`)

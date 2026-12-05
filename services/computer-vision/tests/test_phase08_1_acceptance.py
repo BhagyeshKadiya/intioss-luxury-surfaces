@@ -18,9 +18,7 @@ from app.services.texture.catalog_registry import CANONICAL_CATALOG_SLABS, get_c
 
 
 API_KEY = "phase08-1-test-key"
-DRIVEWAY_IMG = Path(
-    r"C:\Users\DC\.gemini\antigravity\brain\66c021b9-6157-4880-a93a-64cb3a6d4113\.user_uploaded\media_1796382664867_0959f7ff.jpg"
-)
+DRIVEWAY_IMG = Path(__file__).resolve().parent / "fixtures" / "driveway.jpg"
 
 
 def _setup_env(monkeypatch) -> None:

@@ -651,13 +651,21 @@ class GroundedSam2SegmentationProvider:
                         )
 
                 # Semantic-gated exterior grass / lawn / landscaping protection guard
-                # Requires outdoor semantic cues (sky/tree/grass/exterior_wall/water) so indoor
-                # green marble, green tile, or green painted concrete floors are never excluded.
+                # Only runs in genuine exterior contexts (never indoor rooms with window greenery)
+                # so indoor green marble, green tile, or green painted concrete floors are never excluded.
                 if rule.use_case_id in ("flooring", "exterior-flooring"):
+                    is_exterior_scene = scene_ctx.context in (
+                        "building_exterior",
+                        "open_terrace",
+                        "outdoor_architectural_space",
+                    )
+                    has_indoor_furniture = bool(
+                        {"rug", "bed"} & protected_labels_found
+                    )
                     has_outdoor_semantics = bool(
                         {"sky", "tree", "grass", "exterior_wall", "water"} & protected_labels_found
                     )
-                    if has_outdoor_semantics:
+                    if is_exterior_scene and not has_indoor_furniture and has_outdoor_semantics:
                         infer_rgb = np.array(infer_img, dtype=np.uint8)
                         hsv = cv2.cvtColor(infer_rgb, cv2.COLOR_RGB2HSV)
                         h_ch, s_ch, v_ch = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
@@ -665,11 +673,11 @@ class GroundedSam2SegmentationProvider:
                         g_ch = infer_rgb[:, :, 1].astype(np.int16)
                         b_ch = infer_rgb[:, :, 2].astype(np.int16)
                         green_veg = (
-                            (h_ch >= 28)
+                            (h_ch >= 22)
                             & (h_ch <= 88)
-                            & (s_ch >= 45)
-                            & (v_ch >= 35)
-                            & ((g_ch - r_ch) >= 8)
+                            & (s_ch >= 32)
+                            & (v_ch >= 28)
+                            & ((g_ch - r_ch) >= -4)
                             & ((g_ch - b_ch) >= 8)
                         ).astype(np.uint8) * 255
                         if int((green_veg > 0).sum()) >= int(0.005 * infer_h * infer_w):
