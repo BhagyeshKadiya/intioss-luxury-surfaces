@@ -47,9 +47,9 @@ def map_plane_to_texture_coords(
     tv = rv / tile_h_plane
 
     if layout == "continuous":
-        # Larger continuous slab span for monolithic look without mirroring
-        tu = tu * 0.55
-        tv = tv * 0.55
+        # Larger monolithic span preserving slab aspect ratio without stretching
+        tu = tu * 0.50
+        tv = tv * 0.50
 
     ix = np.floor(tu)
     iy = np.floor(tv)

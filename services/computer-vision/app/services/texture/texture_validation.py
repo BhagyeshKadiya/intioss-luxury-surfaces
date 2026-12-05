@@ -164,7 +164,7 @@ def validate_prepared_texture(
 
     has_glare, _ = detect_baked_in_reflections(prepared_rgb, warped_valid_mask)
     if has_glare:
-        warnings.append("BAKED_IN_LIGHT_REFLECTION_DETECTED")
+        warnings.append("SOURCE_BAKED_SPECULAR_HIGHLIGHTS")
 
     if rejections or source_asset_type in ("installed_architectural_photograph", "unsupported_asset"):
         status = "rejected"

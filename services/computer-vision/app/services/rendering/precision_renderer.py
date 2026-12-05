@@ -26,6 +26,7 @@ from app.schemas.rendering import (
 )
 from app.schemas.surfaces import ImageBounds
 from app.services.geometry.plane_geometry import validate_homography_and_roundtrip
+from app.services.lighting.lighting_engine import lighting_service
 from app.services.rendering.compositor import composite_opaque_material
 from app.services.rendering.material_layout import map_plane_to_texture_coords
 from app.services.rendering.render_store import BoundedRenderCache, PrivateRenderStore
@@ -88,6 +89,12 @@ class PrecisionRenderingService:
         include_diagnostics: bool = False,
         override_texture_rgb: np.ndarray | None = None,
         override_texture_aspect: float | None = None,
+        lighting_mode: str = "unlit_opaque_replacement",
+        finish_profile: str = "polished",
+        contact_shadows_enabled: bool = True,
+        ao_enabled: bool = True,
+        reflection_enabled: bool | None = None,
+        disable_cache: bool = False,
         request_id: str | None = None,
     ) -> RenderGenerateResponse:
         t_total = time.perf_counter()
@@ -152,6 +159,8 @@ class PrecisionRenderingService:
         slab_aspect = override_texture_aspect or 1.6
         resolved_tex_id = texture_id or f"catalog-{stone_id}"
         tex_valid = False
+        has_baked_glare = False
+        tex_visibility = "private"
 
         if tex_rgb is not None:
             tex_valid = tex_rgb.ndim == 3 and tex_rgb.shape[2] == 3 and min(tex_rgb.shape[:2]) >= 16
@@ -161,9 +170,12 @@ class PrecisionRenderingService:
             if found is not None:
                 tex_contract, tex_rgb = found
                 resolved_tex_id = tex_contract.textureId
-                tex_hash = tex_contract.sourceImageHash
+                # Use actual prepared texture content hash (Phase 06 Correction B)
+                tex_hash = hashlib.sha256(tex_rgb.tobytes()).hexdigest()
                 slab_aspect = tex_contract.physicalSlabDimensions.aspectRatio
                 tex_valid = tex_contract.materialValidationStatus != "rejected"
+                has_baked_glare = "SOURCE_BAKED_SPECULAR_HIGHLIGHTS" in tex_contract.warnings
+                tex_visibility = "public" if stone_id in resolved_tex_id else "project"
                 if not tex_valid:
                     rejections.append("REJECTED_SOURCE_TEXTURE")
                 if tex_contract.materialValidationStatus == "needs_review":
@@ -238,10 +250,11 @@ class PrecisionRenderingService:
         geom_hash = hashlib.sha256(work_i2p.tobytes()).hexdigest()[:16]
         render_cache_key = (
             f"{original_hash}:{mask_hash}:{prot_hash}:{geom_hash}:{geometry_version}:"
-            f"{tex_hash}:{texture_version}:{layout}:{rotation_deg}:{scale_factor}:"
-            f"{bookmatch}:{sampling_mode}:{out_w}x{out_h}:p06-unlit-v1"
+            f"{stone_id}:{resolved_tex_id}:{tex_hash}:{texture_version}:{slab_aspect}:{tex_visibility}:"
+            f"{lighting_mode}:{finish_profile}:{contact_shadows_enabled}:{ao_enabled}:{reflection_enabled}:"
+            f"{layout}:{rotation_deg}:{scale_factor}:{bookmatch}:{sampling_mode}:{out_w}x{out_h}:p07-v1"
         )
-        cached = self._cache.get(render_cache_key)
+        cached = None if disable_cache else self._cache.get(render_cache_key)
         if cached is not None:
             tpl, cached_rgb = cached
             hit_resp = tpl.model_copy(
@@ -249,11 +262,19 @@ class PrecisionRenderingService:
                     "renderId": render_id,
                     "requestId": req_id,
                     "projectId": project_id,
+                    "outputAssetId": f"rndout-{uuid.uuid4().hex[:12]}",
+                    "illuminationAssetId": f"illum-{uuid.uuid4().hex[:10]}" if tpl.illuminationAssetId else None,
+                    "contactShadowAssetId": f"cshad-{uuid.uuid4().hex[:10]}" if tpl.contactShadowAssetId else None,
                     "cacheHit": True,
                     "processingTimeMs": int((time.perf_counter() - t_total) * 1000),
+                    "unlitBaselinePngBase64": tpl.unlitBaselinePngBase64 if include_diagnostics else None,
                     "hardMaskPngBase64": tpl.hardMaskPngBase64 if include_diagnostics else None,
                     "warpedTexturePngBase64": tpl.warpedTexturePngBase64 if include_diagnostics else None,
                     "effectiveMaskPngBase64": tpl.effectiveMaskPngBase64 if include_diagnostics else None,
+                    "illuminationMapPngBase64": tpl.illuminationMapPngBase64 if include_diagnostics else None,
+                    "contactShadowMapPngBase64": tpl.contactShadowMapPngBase64 if include_diagnostics else None,
+                    "ambientOcclusionMapPngBase64": tpl.ambientOcclusionMapPngBase64 if include_diagnostics else None,
+                    "specularReflectionMapPngBase64": tpl.specularReflectionMapPngBase64 if include_diagnostics else None,
                 }
             )
             self._store.put(project_id, hit_resp, cached_rgb)
@@ -295,25 +316,59 @@ class PrecisionRenderingService:
         )
         uv_ms = int((time.perf_counter() - t0) * 1000)
 
-        # 5. Texture sampling
+        # 5. Texture sampling (with perspective-dependent mip blending)
         t0 = time.perf_counter()
+        pixel_y_norm = ys.astype(np.float32) / max(1.0, float(out_h - 1))
         sampled_px = sample_stone_texture(
             prepared_rgb=tex_rgb,
             map_x=map_x,
             map_y=map_y,
             sampling_mode=sampling_mode,
             joint_mask=joint_mask,
+            pixel_y_norm=pixel_y_norm,
         )
         warped_stone = np.zeros_like(work_orig)
         valid_pts = valid_proj_mask[ys, xs] > 0
         warped_stone[ys[valid_pts], xs[valid_pts]] = sampled_px[valid_pts]
         samp_ms = int((time.perf_counter() - t0) * 1000)
 
+        # 5b. Optional Phase 07 material-independent lighting
+        unlit_baseline_b64 = None
+        lit_report = None
+        lit_timings = {"illuminationMs": 0, "contactShadowMs": 0, "reflectionMs": 0}
+        lit_diags: dict[str, str | None] = {}
+        stone_for_comp = warped_stone
+        if lighting_mode == "lit_precision_preview":
+            if include_diagnostics:
+                unlit_rgb_diag, _ = composite_opaque_material(
+                    original_rgb=work_orig,
+                    warped_stone_rgb=warped_stone,
+                    valid_render_mask=valid_proj_mask,
+                    protected_mask=work_prot,
+                )
+                unlit_baseline_b64 = _encode_png_b64(unlit_rgb_diag)
+            scene_lit_key = f"{original_hash}:{mask_hash}:{prot_hash}:{geometry_version}:{out_w}x{out_h}"
+            stone_for_comp, lit_report, lit_timings, lit_diags = lighting_service.apply_lighting(
+                original_rgb=work_orig,
+                warped_stone_rgb=warped_stone,
+                target_mask=work_target,
+                effective_mask=eff_mask,
+                protected_mask=work_prot,
+                scene_cache_key=scene_lit_key,
+                finish_type=finish_profile,
+                contact_shadows_enabled=contact_shadows_enabled,
+                ao_enabled=ao_enabled,
+                reflection_enabled=reflection_enabled,
+                has_baked_glare=has_baked_glare,
+                disable_cache=disable_cache,
+                include_diagnostics=include_diagnostics,
+            )
+
         # 6. Opaque compositing
         t0 = time.perf_counter()
         final_rgb, hard_rgb = composite_opaque_material(
             original_rgb=work_orig,
-            warped_stone_rgb=warped_stone,
+            warped_stone_rgb=stone_for_comp,
             valid_render_mask=valid_proj_mask,
             protected_mask=work_prot,
         )
@@ -359,6 +414,16 @@ class PrecisionRenderingService:
             renderStatus=val_rep.renderStatus,
             outputAssetId=f"rndout-{uuid.uuid4().hex[:12]}",
             outputDimensions=ImageBounds(width=out_w, height=out_h),
+            rendererVersion="p07-lit-v1" if lighting_mode == "lit_precision_preview" else "p06-unlit-v1",
+            lightingMode=lighting_mode,  # type: ignore[arg-type]
+            lightingVersion="p07-lit-v1" if lighting_mode == "lit_precision_preview" else None,
+            finishProfile=finish_profile,  # type: ignore[arg-type]
+            illuminationAssetId=lit_report.illuminationAssetId if lit_report else None,
+            contactShadowAssetId=lit_report.contactShadowAssetId if lit_report else None,
+            reflectionMethod=lit_report.reflectionMethod if lit_report else None,
+            reflectionConfidence=lit_report.reflectionConfidence if lit_report else None,
+            opticalWarnings=lit_report.opticalWarnings if lit_report else [],
+            lightingValidationReport=lit_report,
             maskProvenance=mask_provenance,
             geometryProvenance=geometry_provenance,
             samplingMethod=sampling_mode,
@@ -382,17 +447,26 @@ class PrecisionRenderingService:
                 uvMappingMs=uv_ms,
                 textureSamplingMs=samp_ms,
                 compositingMs=comp_ms,
+                illuminationMs=lit_timings["illuminationMs"],
+                contactShadowMs=lit_timings["contactShadowMs"],
+                reflectionMs=lit_timings["reflectionMs"],
                 validationMs=val_ms,
                 encodingMs=enc_ms,
                 totalMs=total_ms,
             ),
             renderedPngBase64=rendered_b64,
+            unlitBaselinePngBase64=unlit_baseline_b64,
             hardMaskPngBase64=hard_b64,
             warpedTexturePngBase64=warped_b64,
             effectiveMaskPngBase64=eff_b64,
+            illuminationMapPngBase64=lit_diags.get("illuminationMapPngBase64"),
+            contactShadowMapPngBase64=lit_diags.get("contactShadowMapPngBase64"),
+            ambientOcclusionMapPngBase64=lit_diags.get("ambientOcclusionMapPngBase64"),
+            specularReflectionMapPngBase64=lit_diags.get("specularReflectionMapPngBase64"),
         )
         self._store.put(project_id, resp, final_rgb)
-        self._cache.put(render_cache_key, resp, final_rgb)
+        if not disable_cache:
+            self._cache.put(render_cache_key, resp, final_rgb)
         return resp
 
     def get_render(self, render_id: str, project_id: str) -> RenderGenerateResponse:

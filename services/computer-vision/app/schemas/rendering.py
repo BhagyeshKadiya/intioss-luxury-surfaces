@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from .surfaces import ImageBounds
+from app.services.lighting.lighting_validation import LightingValidationReport
 
 
 class MaterialRenderingRequest(BaseModel):
@@ -50,6 +51,9 @@ class RenderTimingBreakdown(BaseModel):
     uvMappingMs: int = Field(0, ge=0)
     textureSamplingMs: int = Field(0, ge=0)
     compositingMs: int = Field(0, ge=0)
+    illuminationMs: int = Field(0, ge=0)
+    contactShadowMs: int = Field(0, ge=0)
+    reflectionMs: int = Field(0, ge=0)
     validationMs: int = Field(0, ge=0)
     encodingMs: int = Field(0, ge=0)
     totalMs: int = Field(0, ge=0)
@@ -72,7 +76,17 @@ class RenderGenerateResponse(BaseModel):
     outputAssetId: str | None = None
     outputDimensions: ImageBounds
     rendererVersion: str = "p06-unlit-v1"
-    lightingMode: Literal["unlit_opaque_replacement"] = "unlit_opaque_replacement"
+    lightingMode: Literal["unlit_opaque_replacement", "lit_precision_preview"] = (
+        "unlit_opaque_replacement"
+    )
+    lightingVersion: str | None = None
+    finishProfile: Literal["polished", "honed", "matte"] = "polished"
+    illuminationAssetId: str | None = None
+    contactShadowAssetId: str | None = None
+    reflectionMethod: str | None = None
+    reflectionConfidence: float | None = None
+    opticalWarnings: list[str] = Field(default_factory=list)
+    lightingValidationReport: LightingValidationReport | None = None
     maskProvenance: str = "accepted_automatic"
     geometryProvenance: str = "depth_anything_v2_ransac"
     samplingMethod: str = "bicubic_mip"
@@ -91,6 +105,11 @@ class RenderGenerateResponse(BaseModel):
     validationReport: RenderValidationReport
     timing: RenderTimingBreakdown
     renderedPngBase64: str | None = None
+    unlitBaselinePngBase64: str | None = None
     hardMaskPngBase64: str | None = None
     warpedTexturePngBase64: str | None = None
     effectiveMaskPngBase64: str | None = None
+    illuminationMapPngBase64: str | None = None
+    contactShadowMapPngBase64: str | None = None
+    ambientOcclusionMapPngBase64: str | None = None
+    specularReflectionMapPngBase64: str | None = None

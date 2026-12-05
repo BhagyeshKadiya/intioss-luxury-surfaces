@@ -27,7 +27,8 @@ def validate_render_output(
     proj_bool = np.logical_and(eff_bool, projected_valid_mask > 0)
     proj_count = int(proj_bool.sum())
     invalid_proj = max(0, eff_count - proj_count)
-    cov_ratio = round(proj_count / max(1, eff_count), 4) if eff_count > 0 else 0.0
+    raw_cov = (proj_count / eff_count) if eff_count > 0 else 0.0
+    cov_ratio = round(raw_cov, 4)
 
     # Actual pixel difference measurement (never hardcoded)
     modified = np.any(final_rgb != original_rgb, axis=2)
@@ -44,7 +45,7 @@ def validate_render_output(
         local_rejections.append("OUTSIDE_MASK_PIXEL_LEAKAGE")
     if prot_leak > 0:
         local_rejections.append("PROTECTED_REGION_PIXEL_LEAKAGE")
-    if eff_count > 0 and cov_ratio < 0.98:
+    if eff_count == 0 or raw_cov < 0.999:
         local_warnings.append("INCOMPLETE_SURFACE_PROJECTION_COVERAGE")
 
     if local_rejections:

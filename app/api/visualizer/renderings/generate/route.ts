@@ -119,6 +119,20 @@ export async function POST(request: Request) {
       bookmatch: String(body.bookmatch || "off"),
       samplingMode: String(body.samplingMode || "bicubic_mip"),
       outputMaxEdge: typeof body.outputMaxEdge === "number" ? body.outputMaxEdge : 1024,
+      lightingMode:
+        body.lightingMode === "lit_precision_preview"
+          ? "lit_precision_preview"
+          : "unlit_opaque_replacement",
+      finishProfile:
+        body.finishProfile === "honed" || body.finishProfile === "matte"
+          ? body.finishProfile
+          : "polished",
+      contactShadowsEnabled:
+        typeof body.contactShadowsEnabled === "boolean" ? body.contactShadowsEnabled : true,
+      aoEnabled: typeof body.aoEnabled === "boolean" ? body.aoEnabled : true,
+      reflectionEnabled:
+        typeof body.reflectionEnabled === "boolean" ? body.reflectionEnabled : undefined,
+      disableCache: body.disableCache === true,
       includeDiagnostics: process.env.NODE_ENV !== "production" && body.includeDiagnostics !== false,
       signal: request.signal,
     });

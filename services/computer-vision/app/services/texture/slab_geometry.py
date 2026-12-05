@@ -124,11 +124,15 @@ def rectify_slab_perspective(
         out_h = max(256, int(round(src_long)))
         out_w = max(256, int(round(out_h * aspect)))
 
+    # Inset corners 1.5% toward quad centroid so Lanczos4 interpolation stays strictly inside valid slab
+    centroid = np.mean(corners_px, axis=0, keepdims=True)
+    inset_corners = centroid + (corners_px - centroid) * 0.985
+
     dst = np.array(
         [[0.0, 0.0], [out_w - 1.0, 0.0], [out_w - 1.0, out_h - 1.0], [0.0, out_h - 1.0]],
         dtype=np.float32,
     )
-    H = cv2.getPerspectiveTransform(corners_px.astype(np.float32), dst)
+    H = cv2.getPerspectiveTransform(inset_corners.astype(np.float32), dst)
     rectified = cv2.warpPerspective(
         rgb_arr,
         H,

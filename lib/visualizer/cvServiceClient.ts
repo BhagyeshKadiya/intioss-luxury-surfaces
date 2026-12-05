@@ -498,6 +498,12 @@ export async function generatePrecisionRenderWithCvService(params: {
   bookmatch?: string;
   samplingMode?: string;
   outputMaxEdge?: number;
+  lightingMode?: "unlit_opaque_replacement" | "lit_precision_preview";
+  finishProfile?: "polished" | "honed" | "matte";
+  contactShadowsEnabled?: boolean;
+  aoEnabled?: boolean;
+  reflectionEnabled?: boolean;
+  disableCache?: boolean;
   includeDiagnostics?: boolean;
   signal?: AbortSignal;
 }): Promise<{ ok: boolean; status: number; data: unknown }> {
@@ -551,6 +557,18 @@ export async function generatePrecisionRenderWithCvService(params: {
   if (typeof params.outputMaxEdge === "number") {
     form.append("outputMaxEdge", String(params.outputMaxEdge));
   }
+  if (params.lightingMode) form.append("lightingMode", params.lightingMode);
+  if (params.finishProfile) form.append("finishProfile", params.finishProfile);
+  if (typeof params.contactShadowsEnabled === "boolean") {
+    form.append("contactShadowsEnabled", String(params.contactShadowsEnabled));
+  }
+  if (typeof params.aoEnabled === "boolean") {
+    form.append("aoEnabled", String(params.aoEnabled));
+  }
+  if (typeof params.reflectionEnabled === "boolean") {
+    form.append("reflectionEnabled", String(params.reflectionEnabled));
+  }
+  if (params.disableCache) form.append("disableCache", "true");
   if (params.includeDiagnostics) form.append("includeDiagnostics", "true");
 
   const timeoutSignal = AbortSignal.timeout(cfg.segmentationTimeoutMs);

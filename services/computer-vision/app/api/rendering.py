@@ -49,10 +49,22 @@ async def generate_precision_render(
     bookmatch: str = Form(default="off"),
     samplingMode: str = Form(default="bicubic_mip"),
     outputMaxEdge: int | None = Form(default=None),
+    lightingMode: str = Form(default="unlit_opaque_replacement"),
+    finishProfile: str = Form(default="polished"),
+    contactShadowsEnabled: bool = Form(default=True),
+    aoEnabled: bool = Form(default=True),
+    reflectionEnabled: bool | None = Form(default=None),
+    disableCache: bool = Form(default=False),
     includeDiagnostics: bool = Form(default=False),
     _auth: str = Depends(verify_api_key),
 ) -> RenderGenerateResponse:
     settings = get_settings()
+    if settings.environment == "production":
+        raise CVServiceError(
+            ErrorCode.UNAUTHORIZED_REQUEST,
+            "Raw mask/homography overrides are restricted to authorized dev testing.",
+            status_code=403,
+        )
     raw_bytes = await file.read(settings.max_upload_bytes + 1)
     if len(raw_bytes) > settings.max_upload_bytes:
         raise CVServiceError(
@@ -117,6 +129,12 @@ async def generate_precision_render(
         bookmatch=bookmatch,
         sampling_mode=samplingMode,
         output_max_edge=outputMaxEdge,
+        lighting_mode=lightingMode,
+        finish_profile=finishProfile,
+        contact_shadows_enabled=contactShadowsEnabled,
+        ao_enabled=aoEnabled,
+        reflection_enabled=reflectionEnabled,
+        disable_cache=disableCache,
         include_diagnostics=includeDiagnostics and settings.environment != "production",
         request_id=req_id,
     )
