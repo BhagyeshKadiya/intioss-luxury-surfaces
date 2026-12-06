@@ -17,11 +17,6 @@ interface HoverMenuProps {
 
 const MENU_ITEMS = [
   {
-    title: "AI Visualizer Studio",
-    href: "/ai-visualizer",
-    description: "Imagine your space. Experience genuine stones in your room",
-  },
-  {
     title: "Book Match Simulator",
     href: "/book-match",
     description: "Interactive real-time 4-way vein mirror simulation tool",

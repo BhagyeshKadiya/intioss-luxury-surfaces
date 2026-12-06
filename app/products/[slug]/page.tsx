@@ -338,21 +338,13 @@ export default function ProductDetailPage({
               {product.description}
             </p>
 
-            {/* Action Row: AI Visualizer, Book Match Studio, Download Branded PDF & Share */}
+            {/* Action Row: Book Match Studio, Download Branded PDF & Share */}
             <div className="mt-6 pb-6 border-b border-gold/30 flex flex-wrap items-center gap-3">
               <Link
-                href={`/ai-visualizer/studio/new?stone=${product.slug}`}
+                href={`/book-match?stone=${product.slug}`}
                 className="inline-flex items-center gap-2.5 bg-maroon-deep hover:bg-maroon text-ivory border border-gold px-5 py-2.5 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-all shadow-sm"
               >
-                <Sparkles className="w-3.5 h-3.5 text-gold" />
-                <span>Visualize This Stone in Your Space</span>
-              </Link>
-
-              <Link
-                href={`/book-match?stone=${product.slug}`}
-                className="inline-flex items-center gap-2.5 bg-white hover:bg-maroon-deep text-maroon-deep hover:text-ivory border border-stone-300 hover:border-maroon-deep px-5 py-2.5 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-all"
-              >
-                <Layers className="w-3.5 h-3.5 text-gold-dark" />
+                <Layers className="w-3.5 h-3.5 text-gold" />
                 <span>Try This in Book Match Studio</span>
               </Link>
 

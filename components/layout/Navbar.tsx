@@ -194,16 +194,6 @@ export function Navbar() {
                 About
               </Link>
               <Link
-                href="/ai-visualizer"
-                className={`hidden md:inline-block font-montserrat text-xs sm:text-sm uppercase tracking-[0.18em] font-medium nav-link-gold ${
-                  isOverHero
-                    ? "text-ivory drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] hover:text-gold"
-                    : "text-maroon hover:text-gold"
-                }`}
-              >
-                AI Visualizer
-              </Link>
-              <Link
                 href="/gallery"
                 className={`hidden md:inline-block font-montserrat text-xs sm:text-sm uppercase tracking-[0.18em] font-medium nav-link-gold ${
                   isOverHero

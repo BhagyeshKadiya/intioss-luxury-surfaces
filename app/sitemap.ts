@@ -10,8 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/products",
     "/services",
     "/about",
-    "/ai-visualizer",
-    "/ai-visualizer/spaces",
     "/book-match",
     "/gallery",
     "/blogs",
