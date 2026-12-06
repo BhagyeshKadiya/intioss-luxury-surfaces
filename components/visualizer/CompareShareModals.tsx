@@ -277,7 +277,7 @@ export function ExportVersionsModal({
                   className="p-3 bg-white border border-[#E3DED7] hover:border-[#DEB92D] text-left cursor-pointer"
                 >
                   <ImageIcon className="w-4 h-4 text-[#5A1D2F] mb-1" />
-                  <div className="font-montserrat font-semibold text-[#252525]">Standard Render</div>
+                  <div className="font-montserrat font-semibold text-[#252525]">Standard JPEG</div>
                   <div className="text-[10px] text-[#585858]">Web-optimized JPEG</div>
                 </button>
                 <button
@@ -286,8 +286,8 @@ export function ExportVersionsModal({
                   className="p-3 bg-white border border-[#E3DED7] hover:border-[#DEB92D] text-left cursor-pointer"
                 >
                   <ImageIcon className="w-4 h-4 text-[#5A1D2F] mb-1" />
-                  <div className="font-montserrat font-semibold text-[#252525]">Source-Scale PNG</div>
-                  <div className="text-[10px] text-[#585858]">Original resolution match</div>
+                  <div className="font-montserrat font-semibold text-[#252525]">Lossless PNG</div>
+                  <div className="text-[10px] text-[#585858]">Original resolution · Lossless</div>
                 </button>
                 <button
                   type="button"

@@ -159,6 +159,17 @@ export function StoneCatalogDrawer({
 
     if (sortBy === "name-asc") return [...res].sort((a, b) => a.name.localeCompare(b.name));
     if (sortBy === "recent") return [...res].reverse();
+    if (q) {
+      const rankStone = (s: CatalogStoneExtended): number => {
+        const nameLower = s.name.toLowerCase();
+        const slugLower = s.slug.toLowerCase();
+        if (nameLower === q || slugLower === q) return 0;
+        if (nameLower.startsWith(q) || slugLower.startsWith(q)) return 1;
+        if (nameLower.includes(q) || slugLower.includes(q)) return 2;
+        return 3;
+      };
+      return [...res].sort((a, b) => rankStone(a) - rankStone(b));
+    }
     return res;
   }, [
     stones,

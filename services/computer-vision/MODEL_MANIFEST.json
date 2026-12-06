@@ -1,0 +1,38 @@
+{
+  "manifestVersion": "1.1",
+  "phase": "09",
+  "paritySource": "accepted-local-cpu-phase-08.2",
+  "totalDiskCacheMb": 901.6,
+  "recommendedNetworkVolumeGb": 20,
+  "models": [
+    {
+      "id": "IDEA-Research/grounding-dino-tiny",
+      "role": "zero_shot_object_detection",
+      "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+      "license": "Apache-2.0",
+      "commercialUseApproved": true,
+      "expectedFiles": ["config.json", "model.safetensors", "tokenizer.json"]
+    },
+    {
+      "id": "facebook/sam2.1-hiera-tiny",
+      "role": "instance_mask_refinement",
+      "revision": "de431c4043854a71d8101e17995dfe596bf101a5",
+      "license": "Apache-2.0",
+      "commercialUseApproved": true,
+      "expectedFiles": ["config.json", "model.safetensors"]
+    },
+    {
+      "id": "depth-anything/Depth-Anything-V2-Small-hf",
+      "role": "monocular_depth_estimation",
+      "revision": "5426e4f0f36572d16453bbda7a8389317b1bef99",
+      "license": "Apache-2.0",
+      "commercialUseApproved": true,
+      "expectedFiles": ["config.json", "model.safetensors"]
+    }
+  ],
+  "offlineEnv": {
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "CV_SEGMENTATION_CACHE_DIR": "/app/.hf_cache"
+  }
+}
