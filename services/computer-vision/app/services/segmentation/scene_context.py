@@ -39,8 +39,9 @@ def classify_scene_context(
         k in r for r in raw_lower for k in ("facade", "exterior wall", "building")
     )
 
+    has_grass = "grass" in tax_set
     exterior_cues = [
-        lbl for lbl in ("sky", "tree", "exterior_wall", "water", "railing") if lbl in tax_set
+        lbl for lbl in ("sky", "tree", "grass", "exterior_wall", "water", "railing") if lbl in tax_set
     ]
     if has_facade_cue and "facade" not in exterior_cues:
         exterior_cues.append("facade")
@@ -76,7 +77,7 @@ def classify_scene_context(
         context = "open_terrace"
     elif has_sky and (has_tree_or_plant or has_facade_cue or "exterior_wall" in tax_set) and not has_bed and not has_dining:
         context = "building_exterior"
-    elif (has_tree_or_plant or has_water or has_railing) and not strict_interior_cues and not has_bed:
+    elif (has_tree_or_plant or has_grass or has_water or has_railing) and not strict_interior_cues and not has_bed:
         context = "outdoor_architectural_space"
     elif has_dining and not has_sky:
         context = "dining_space"
@@ -116,7 +117,7 @@ def classify_scene_context(
                 cues_found=cues_found,
                 rejection_reason="INTERIOR_SCENE_FOR_EXTERIOR_FLOORING",
             )
-        if not (has_sky or has_water or has_railing or has_tree_or_plant):
+        if not (has_sky or has_water or has_railing or has_tree_or_plant or has_grass):
             return SceneContextResult(
                 context=context,
                 is_valid_for_use_case=False,

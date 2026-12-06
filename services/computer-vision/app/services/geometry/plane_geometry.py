@@ -87,11 +87,25 @@ def build_camera_intrinsics(
     return (k, "approximate_camera", assumptions)
 
 
+SUPPORTED_SURFACE_TYPES = (
+    "floor",
+    "wall",
+    "exterior_wall",
+    "tabletop",
+    "table",
+    "countertop",
+    "vanity",
+)
+HORIZONTAL_SURFACE_TYPES = ("floor", "tabletop", "table", "countertop", "vanity")
+VERTICAL_SURFACE_TYPES = ("wall", "exterior_wall")
+
+
 def fit_inverse_depth_plane_ransac(
     depth_f32: np.ndarray,
     effective_mask: np.ndarray,
     valid_depth_mask: np.ndarray,
     seed: int = 42,
+    surface_type: str = "floor",
 ) -> tuple[bool, list[float], PlaneFitMetrics, np.ndarray, np.ndarray]:
     """
     Fits d(x_n, y_n) = a*x_n + b*y_n + c in relative inverse-depth space using RANSAC
@@ -200,12 +214,16 @@ def fit_inverse_depth_plane_ransac(
         spatialCoverageRatio=round(spatial_cov, 4),
     )
 
-    # For a floor, inverse depth increases downward (b > 0)
-    is_plausible = (
-        inl_ratio >= 0.45
-        and spatial_cov >= 0.18
-        and float(coeffs_ref[1]) > 0.05
-    )
+    # For a floor, inverse depth increases downward (b > 0).
+    # Vertical walls and elevated tabletops/countertops can have smaller or horizontal depth gradients.
+    if surface_type == "floor":
+        is_plausible = (
+            inl_ratio >= 0.45
+            and spatial_cov >= 0.18
+            and float(coeffs_ref[1]) > 0.05
+        )
+    else:
+        is_plausible = inl_ratio >= 0.35 and spatial_cov >= 0.12
     return (is_plausible, [float(v) for v in coeffs_ref], metrics, inlier_vis, outlier_vis)
 
 
@@ -334,6 +352,52 @@ def compute_legacy_quad_homography(
     if H is None or abs(np.linalg.det(H)) < 1e-8:
         return (None, None)
     return (H, np.linalg.inv(H))
+
+
+def compute_vertical_wall_homography(
+    effective_mask: np.ndarray,
+    depth_f32: np.ndarray,
+    w: int,
+    h: int,
+) -> tuple[np.ndarray | None, np.ndarray | None, list[float], list[float], float | None]:
+    """
+    Fits a perspective-aware 3x3 projective homography for vertical wall / facade surfaces.
+    Maps normalized wall plane coordinates [-1, 1] x [-1, 1] into image pixel space.
+    """
+    ys, xs = np.where(effective_mask > 0)
+    if len(xs) < 64:
+        return (None, None, [], [], None)
+
+    x_min, x_max = float(np.percentile(xs, 2)), float(np.percentile(xs, 98))
+    y_min, y_max = float(np.percentile(ys, 2)), float(np.percentile(ys, 98))
+    if (x_max - x_min) < 12.0 or (y_max - y_min) < 12.0:
+        return (None, None, [], [], None)
+
+    x_span = x_max - x_min
+    left_sel = xs <= (x_min + 0.25 * x_span)
+    right_sel = xs >= (x_max - 0.25 * x_span)
+
+    y_top_l = float(np.percentile(ys[left_sel], 5)) if np.any(left_sel) else y_min
+    y_bot_l = float(np.percentile(ys[left_sel], 95)) if np.any(left_sel) else y_max
+    y_top_r = float(np.percentile(ys[right_sel], 5)) if np.any(right_sel) else y_min
+    y_bot_r = float(np.percentile(ys[right_sel], 95)) if np.any(right_sel) else y_max
+
+    min_h = max(12.0, 0.25 * (y_max - y_min))
+    if (y_bot_l - y_top_l) < min_h:
+        y_top_l, y_bot_l = y_min, y_max
+    if (y_bot_r - y_top_r) < min_h:
+        y_top_r, y_bot_r = y_min, y_max
+
+    src_plane = np.array([[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]], dtype=np.float64)
+    dst_img = np.array(
+        [[x_min, y_top_l], [x_max, y_top_r], [x_max, y_bot_r], [x_min, y_bot_l]],
+        dtype=np.float64,
+    )
+    H_p2i, _ = cv2.findHomography(src_plane, dst_img)
+    if H_p2i is None or not np.all(np.isfinite(H_p2i)) or abs(np.linalg.det(H_p2i)) < 1e-8:
+        return (None, None, [], [], None)
+    H_i2p = np.linalg.inv(H_p2i)
+    return (H_p2i, H_i2p, [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 0.5)
 
 
 def compute_depth_plane_homography(
@@ -533,10 +597,10 @@ def evaluate_floor_geometry(
     K, calib_status, cam_assumptions = build_camera_intrinsics(w, h, fx, fy, cx, cy)
     warnings: list[str] = []
 
-    if surface_type != "floor" or int((eff_mask > 0).sum()) < 200:
+    if surface_type not in SUPPORTED_SURFACE_TYPES or int((eff_mask > 0).sum()) < 200:
         blank = np.zeros((h, w), dtype=np.uint8)
         return GeometryEvaluationResult(
-            status="unsupported_surface" if surface_type != "floor" else "failed",
+            status="unsupported_surface" if surface_type not in SUPPORTED_SURFACE_TYPES else "failed",
             geometry_method="unresolved",
             calibration_status="unresolved",
             camera_assumptions=cam_assumptions,
@@ -560,41 +624,64 @@ def evaluate_floor_geometry(
         )
 
     is_planar, coeffs, fit_metrics, inl_mask, out_mask = fit_inverse_depth_plane_ransac(
-        depth_f32, eff_mask, valid_depth_mask
+        depth_f32, eff_mask, valid_depth_mask, surface_type=surface_type
     )
     vps, line_count, lines_vis, vp_vis = detect_architectural_lines_and_vps(rgb_img, eff_mask)
 
     H_leg_p2i, H_leg_i2p = compute_legacy_quad_homography(eff_mask)
     legacy_grid_rgb, _, _, _ = render_diagnostic_grid(rgb_img, eff_mask, protected_mask, H_leg_i2p, tile_scale=6.0)
 
-    if not is_planar or not coeffs:
-        warnings.append("NON_PLANAR_OR_UNSTABLE_DEPTH_FIT")
-        return GeometryEvaluationResult(
-            status="failed",
-            geometry_method="unresolved",
-            calibration_status="unresolved",
-            camera_assumptions=cam_assumptions,
-            plane_estimate=None,
-            plane_fit_metrics=fit_metrics,
-            vanishing_points=vps,
-            h_plane_to_image=None,
-            h_image_to_plane=None,
-            projection_domain=None,
-            quality_indicators=GeometryQualityIndicators(
-                fullMaskCoverageRatio=0.0,
-                architecturalLineCount=line_count,
-                heuristicGeometryScore=0.15,
-            ),
-            warnings=warnings,
-            inlier_mask=inl_mask,
-            outlier_mask=out_mask,
-            lines_vis_rgb=lines_vis,
-            vp_vis_rgb=vp_vis,
-            legacy_grid_rgb=legacy_grid_rgb,
-            new_grid_rgb=rgb_img,
-        )
+    geom_method = "method_c_depth_assisted_plane"
+    if surface_type in VERTICAL_SURFACE_TYPES:
+        H_p2i, H_i2p, ax_u, ax_v, hor_y = compute_vertical_wall_homography(eff_mask, depth_f32, w, h)
+        geom_method = "method_c_vertical_wall_plane"
+        if not coeffs:
+            coeffs = [0.0, 0.0, 1.0]
+            is_planar = H_p2i is not None
+    else:
+        if not is_planar or not coeffs:
+            if surface_type in ("tabletop", "table", "countertop", "vanity") and H_leg_p2i is not None and H_leg_i2p is not None:
+                coeffs = [0.0, 0.15, 1.0]
+                is_planar = True
+                warnings.append("QUAD_PERSPECTIVE_FALLBACK")
+                geom_method = "method_c_quad_assisted_plane"
+            else:
+                warnings.append("NON_PLANAR_OR_UNSTABLE_DEPTH_FIT")
+                return GeometryEvaluationResult(
+                    status="failed",
+                    geometry_method="unresolved",
+                    calibration_status="unresolved",
+                    camera_assumptions=cam_assumptions,
+                    plane_estimate=None,
+                    plane_fit_metrics=fit_metrics,
+                    vanishing_points=vps,
+                    h_plane_to_image=None,
+                    h_image_to_plane=None,
+                    projection_domain=None,
+                    quality_indicators=GeometryQualityIndicators(
+                        fullMaskCoverageRatio=0.0,
+                        architecturalLineCount=line_count,
+                        heuristicGeometryScore=0.15,
+                    ),
+                    warnings=warnings,
+                    inlier_mask=inl_mask,
+                    outlier_mask=out_mask,
+                    lines_vis_rgb=lines_vis,
+                    vp_vis_rgb=vp_vis,
+                    legacy_grid_rgb=legacy_grid_rgb,
+                    new_grid_rgb=rgb_img,
+                )
 
-    H_p2i, H_i2p, ax_u, ax_v, hor_y = compute_depth_plane_homography(coeffs, K, eff_mask, w, h)
+        if geom_method == "method_c_quad_assisted_plane":
+            H_p2i, H_i2p, ax_u, ax_v, hor_y = H_leg_p2i, H_leg_i2p, [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 0.35
+        else:
+            H_p2i, H_i2p, ax_u, ax_v, hor_y = compute_depth_plane_homography(coeffs, K, eff_mask, w, h)
+            ok_tmp, _, _, _ = validate_homography_and_roundtrip(H_p2i, H_i2p, eff_mask)
+            if not ok_tmp and surface_type in ("tabletop", "table", "countertop", "vanity") and H_leg_p2i is not None:
+                H_p2i, H_i2p, ax_u, ax_v, hor_y = H_leg_p2i, H_leg_i2p, [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], 0.35
+                warnings.append("QUAD_PERSPECTIVE_FALLBACK")
+                geom_method = "method_c_quad_assisted_plane"
+
     ok_h, cond_num, rt_err, proj_domain = validate_homography_and_roundtrip(H_p2i, H_i2p, eff_mask)
     if not ok_h:
         warnings.append("DEGENERATE_OR_UNSTABLE_HOMOGRAPHY")
@@ -649,7 +736,15 @@ def evaluate_floor_geometry(
         ),
         4,
     )
-    if fit_metrics.inlierRatio < 0.60 or cov_ratio < 0.95 or orient_status == "vp_horizon_mismatch":
+    if surface_type in VERTICAL_SURFACE_TYPES:
+        orient_status = "vertical_wall_aligned"
+        if cov_ratio < 0.90:
+            status = "needs_review"
+            if "GEOMETRY_NEEDS_REVIEW" not in warnings:
+                warnings.append("GEOMETRY_NEEDS_REVIEW")
+        else:
+            status = "completed"
+    elif fit_metrics.inlierRatio < 0.60 or cov_ratio < 0.95 or orient_status == "vp_horizon_mismatch":
         status = "needs_review"
         if "GEOMETRY_NEEDS_REVIEW" not in warnings:
             warnings.append("GEOMETRY_NEEDS_REVIEW")
@@ -667,7 +762,7 @@ def evaluate_floor_geometry(
 
     return GeometryEvaluationResult(
         status=status,
-        geometry_method="method_c_depth_assisted_plane",
+        geometry_method=geom_method,
         calibration_status=calib_status,
         camera_assumptions=cam_assumptions,
         plane_estimate=plane_est,
@@ -693,3 +788,6 @@ def evaluate_floor_geometry(
         legacy_grid_rgb=legacy_grid_rgb,
         new_grid_rgb=new_grid_rgb,
     )
+
+
+evaluate_surface_geometry = evaluate_floor_geometry

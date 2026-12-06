@@ -132,7 +132,7 @@ class PrecisionRenderingService:
         t0 = time.perf_counter()
         warnings: list[str] = []
         rejections: list[str] = []
-        if surface_type != "floor":
+        if surface_type not in ("floor", "wall", "exterior_wall", "tabletop", "table", "countertop", "vanity"):
             rejections.append("UNSUPPORTED_SURFACE_FOR_PHASE06_RENDER")
         if work_target.shape[:2] != (out_h, out_w):
             rejections.append("MASK_DIMENSION_MISMATCH")

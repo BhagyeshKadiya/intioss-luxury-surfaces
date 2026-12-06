@@ -275,8 +275,8 @@ def test_rotation_bookmatch_reset_and_invalid_geometry_rejection():
     assert r_bm.renderedPngBase64 != r_off_1.renderedPngBase64
     assert r_rot90.renderedPngBase64 != r_off_1.renderedPngBase64
 
-    # Unsupported surface ("wall") & invalid homography rejected
-    r_wall = _render(0.0, "off", surf="wall")
+    # Unsupported surface ("ceiling") & invalid homography rejected
+    r_wall = _render(0.0, "off", surf="ceiling")
     assert r_wall.renderStatus == "rejected"
     assert "UNSUPPORTED_SURFACE_FOR_PHASE06_RENDER" in r_wall.rejectionReasons
 

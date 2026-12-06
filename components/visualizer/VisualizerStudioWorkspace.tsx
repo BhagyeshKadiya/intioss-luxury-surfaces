@@ -95,6 +95,31 @@ const APPLICATIONS: VisualizerApplicationType[] = [
   "Backlit Wall Panels",
 ];
 
+function mapApplicationToUseCase(app: string): string {
+  const cleaned = app.trim().toLowerCase().replace(/—/g, "-").replace(/_/g, "-");
+  if (cleaned.includes("exterior") && cleaned.includes("floor")) return "exterior-flooring";
+  if (cleaned.includes("floor")) return "flooring";
+  if (cleaned.includes("bathroom") || cleaned.includes("vanity")) return "bathroom";
+  if (cleaned.includes("exterior") && (cleaned.includes("wall") || cleaned.includes("cladding"))) {
+    return "wall-cladding-exterior";
+  }
+  if (cleaned.includes("facade")) return "wall-cladding-exterior";
+  if (cleaned.includes("wall") || cleaned.includes("feature")) return "wall-cladding-interior";
+  if (cleaned.includes("table")) return "table-top";
+  if (cleaned.includes("counter")) return "kitchen-countertop";
+  return "flooring";
+}
+
+const PRECISION_SUPPORTED_USE_CASES = new Set([
+  "flooring",
+  "exterior-flooring",
+  "bathroom",
+  "wall-cladding-interior",
+  "wall-cladding-exterior",
+  "table-top",
+  "kitchen-countertop",
+]);
+
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -204,8 +229,18 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
     originalImageId: string;
     imageVersion: number;
     surfaceId: string;
+    surfaceType?: string;
     geometryId: string;
     geometryVersion: number;
+    surfaces?: Array<{
+      surfaceId: string;
+      surfaceType: string;
+      label?: string;
+      confidence?: number;
+      areaRatio?: number;
+      geometryId: string;
+      geometryVersion: number;
+    }>;
   } | null>(null);
   const precisionAnalyzePromiseRef = useRef<Promise<boolean> | null>(null);
 
@@ -249,7 +284,8 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
   }, []);
 
   const ensurePrecisionFloorAnalyzed = useCallback(async (): Promise<boolean> => {
-    const spaceKey = `${project.id}:${project.spaceId || ""}:${project.spaceImageUrl.slice(0, 64)}`;
+    const useCase = mapApplicationToUseCase(project.application);
+    const spaceKey = `${project.id}:${useCase}:${project.spaceId || ""}:${project.spaceImageUrl.slice(0, 64)}`;
     if (precisionReadyKeyRef.current === spaceKey) {
       return true;
     }
@@ -259,10 +295,10 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
 
     const stageLabelMap: Record<string, string> = {
       uploading_space: "Uploading Space...",
-      identifying_floor: "Identifying Floor Surface...",
+      identifying_floor: "Identifying Target Surface...",
       analyzing_perspective: "Analyzing Perspective & Depth...",
       preparing_visualization: "Preparing Visualization...",
-      ready_for_stone_selection: "Floor Ready",
+      ready_for_stone_selection: "Surface Ready",
     };
 
     const run = (async () => {
@@ -273,10 +309,12 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               projectId: project.id,
               imageDataUrl: project.spaceImageUrl,
               fileName: project.name || "custom-space.jpg",
+              useCase,
             }
           : {
               projectId: project.id,
               spaceId: project.spaceId || "space-salon-floor",
+              useCase,
             };
 
         const submitRes = await fetch("/api/visualizer/jobs/analyze-space", {
@@ -317,8 +355,10 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               originalImageId: String(job.result?.originalImageId || ""),
               imageVersion: Number(job.result?.imageVersion || 1),
               surfaceId: String(job.result?.surfaceId || "surf-floor-1"),
+              surfaceType: String(job.result?.surfaceType || "floor"),
               geometryId: String(job.result?.geometryId || "geom-1"),
               geometryVersion: Number(job.result?.geometryVersion || 1),
+              surfaces: Array.isArray(job.result?.surfaces) ? job.result.surfaces : undefined,
             };
             setPrecisionAnalysisStageLabel(null);
             return true;
@@ -347,7 +387,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
 
     precisionAnalyzePromiseRef.current = run;
     return run;
-  }, [project.id, project.spaceId, project.spaceImageUrl, project.isCustomUpload, project.name, setRenderError]);
+  }, [project.application, project.id, project.spaceId, project.spaceImageUrl, project.isCustomUpload, project.name, setRenderError]);
 
   // Initialize project & client preferences on mount
   useEffect(() => {
@@ -430,7 +470,10 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         }
       }
 
-      if (engineDown && project.application === "Flooring") {
+      const useCase = mapApplicationToUseCase(project.application);
+      const isPrecisionApp = PRECISION_SUPPORTED_USE_CASES.has(useCase);
+
+      if (engineDown && isPrecisionApp) {
         setRenderError(
           "Our visualization engine is temporarily unavailable. Please retry in a moment."
         );
@@ -438,16 +481,16 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
         return;
       }
 
-      // Trusted Python Precision Flooring Path (when enabled and application is Flooring)
-      const floorSurface =
-        surfacesToRender.find((s) => s.visible && s.stoneSlug && /floor/i.test(s.surfaceType)) ||
+      // Trusted Python Precision Rendering Path for all 7 supported applications
+      const targetSurface =
+        surfacesToRender.find((s) => s.id === activeSurfaceId && s.visible && s.stoneSlug) ||
         surfacesToRender.find((s) => s.visible && s.stoneSlug);
 
       if (
         usePrecision &&
-        project.application === "Flooring" &&
-        floorSurface?.stoneSlug &&
-        !floorSurface.stoneSlug.startsWith("custom:")
+        isPrecisionApp &&
+        targetSurface?.stoneSlug &&
+        !targetSurface.stoneSlug.startsWith("custom:")
       ) {
         try {
           const analyzed = await ensurePrecisionFloorAnalyzed();
@@ -456,8 +499,30 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
           }
           const assets = precisionAssetsRef.current;
           if (!assets?.originalImageId || !assets?.surfaceId || !assets?.geometryId) {
-            setRenderError("Floor geometry is not ready yet. Please retry.");
+            setRenderError("Surface geometry is not ready yet. Please retry.");
             return;
+          }
+          let chosenSurfaceId = assets.surfaceId;
+          let chosenGeometryId = assets.geometryId;
+          let chosenGeometryVersion = assets.geometryVersion;
+          if (assets.surfaces && assets.surfaces.length > 1) {
+            const uiType = targetSurface.surfaceType.toLowerCase();
+            const matched = assets.surfaces.find((bs) => {
+              const bt = bs.surfaceType.toLowerCase();
+              if (uiType.includes("wall") || uiType.includes("facade")) {
+                return bt === "wall" || bt === "exterior_wall";
+              }
+              if (uiType.includes("vanity")) return bt === "vanity";
+              if (uiType.includes("table")) return bt === "tabletop" || bt === "table";
+              if (uiType.includes("counter")) return bt === "countertop";
+              if (uiType.includes("floor")) return bt === "floor";
+              return false;
+            });
+            if (matched) {
+              chosenSurfaceId = matched.surfaceId;
+              chosenGeometryId = matched.geometryId;
+              chosenGeometryVersion = matched.geometryVersion;
+            }
           }
           setPrecisionAnalysisStageLabel("Rendering Natural Stone...");
           const trustedRes = await fetch("/api/visualizer/renderings/trusted", {
@@ -468,13 +533,13 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
               projectId: project.id,
               originalImageId: assets.originalImageId,
               imageVersion: assets.imageVersion,
-              surfaceId: assets.surfaceId,
-              geometryId: assets.geometryId,
-              geometryVersion: assets.geometryVersion,
-              stoneId: floorSurface.stoneSlug,
-              finishProfile: (floorSurface.finish?.finish || "polished").toLowerCase(),
-              rotationDegrees: floorSurface.layout?.rotationDeg || 0,
-              scaleFactor: floorSurface.layout?.scale || 1.0,
+              surfaceId: chosenSurfaceId,
+              geometryId: chosenGeometryId,
+              geometryVersion: chosenGeometryVersion,
+              stoneId: targetSurface.stoneSlug,
+              finishProfile: (targetSurface.finish?.finish || "polished").toLowerCase(),
+              rotationDegrees: targetSurface.layout?.rotationDeg || 0,
+              scaleFactor: targetSurface.layout?.scale || 1.0,
               lightingMode: "lit_precision_preview",
             }),
           });
@@ -510,13 +575,13 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               event: "visualization_completed",
-              stoneSlug: floorSurface.stoneSlug,
+              stoneSlug: targetSurface.stoneSlug,
               application: project.application,
               renderJob: {
                 id: `trusted-${Date.now()}`,
                 projectId: project.id,
-                stoneSlug: floorSurface.stoneSlug,
-                surfaceType: "Floor",
+                stoneSlug: targetSurface.stoneSlug,
+                surfaceType: targetSurface.surfaceType,
                 status: "completed",
                 provider: "INTIOSS Trusted Precision Engine",
                 durationMs: Math.round(performance.now() - startTime),
@@ -635,6 +700,7 @@ export function VisualizerStudioWorkspace({ projectId }: { projectId: string }) 
       customStones,
       project.id,
       project.application,
+      activeSurfaceId,
       activeSurface?.surfaceType,
       precisionFlooringEnabled,
       precisionEngineUnavailable,

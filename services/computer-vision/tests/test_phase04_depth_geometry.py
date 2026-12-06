@@ -89,8 +89,8 @@ def test_invalid_and_degenerate_depth_and_nonplanar_rejection() -> None:
     res_bad = evaluate_floor_geometry(rgb, bad_depth, valid, target, protected, "floor")
     assert res_bad.status == "failed"
 
-    # Unsupported surface type ("wall")
-    res_wall = evaluate_floor_geometry(rgb, bad_depth, valid, target, protected, "wall")
+    # Unsupported surface type ("ceiling")
+    res_wall = evaluate_floor_geometry(rgb, bad_depth, valid, target, protected, "ceiling")
     assert res_wall.status == "unsupported_surface"
 
 
