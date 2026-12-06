@@ -1,5 +1,10 @@
 .next
 node_modules
+services/computer-vision
+INTIOSS_COMPLETE_DEVELOPMENT_EVIDENCE
+INTIOSS_COMPLETE_DEVELOPMENT_EVIDENCE.zip
+*.zip
+scripts/audit-screenshots
 public/hero/clip-*.mp4
 public/hero/clip-*.MOV
 public/hero/clip*.mp4
