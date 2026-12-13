@@ -489,12 +489,12 @@ export function CategoryShowcaseScroller() {
                       <div />
 
                       <div className="transform -rotate-90 origin-bottom-left translate-x-12 translate-y-2 whitespace-nowrap">
-                        <span className="font-marcellus text-2xl tracking-wider text-ivory group-hover:text-gold transition-colors drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+                        <span className="font-marcellus text-2xl tracking-wider text-maroon-deep group-hover:text-maroon transition-colors">
                           {item.title}
                         </span>
                       </div>
 
-                      <div className="w-8 h-8 rounded-full bg-black/40 border border-white/30 flex items-center justify-center text-gold group-hover:border-gold group-hover:bg-gold/20 transition-all self-end backdrop-blur-sm">
+                      <div className="w-8 h-8 rounded-full bg-maroon-deep border border-gold/60 flex items-center justify-center text-gold group-hover:border-gold group-hover:bg-maroon transition-all self-end">
                         <ChevronRight className="w-4 h-4" />
                       </div>
                     </div>
@@ -513,12 +513,12 @@ export function CategoryShowcaseScroller() {
                           />
                         </div>
                         <div>
-                          <h3 className="font-marcellus text-xl text-ivory drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+                          <h3 className="font-marcellus text-xl text-maroon-deep">
                             {item.title}
                           </h3>
                         </div>
                       </div>
-                      <div className="w-9 h-9 rounded-full bg-black/40 border border-gold/40 flex items-center justify-center text-gold shrink-0 backdrop-blur-sm">
+                      <div className="w-9 h-9 rounded-full bg-maroon-deep border border-gold/60 flex items-center justify-center text-gold shrink-0">
                         <ChevronRight className="w-4 h-4" />
                       </div>
                     </div>
@@ -534,7 +534,7 @@ export function CategoryShowcaseScroller() {
                       className="relative z-20 h-full p-6 sm:p-8 lg:p-10 flex flex-col justify-end"
                     >
                       {/* Bottom Area: Unified Brand Magenta Box with Title & Sub-Product Labels */}
-                      <div className="inline-block max-w-xl bg-[#541B2A]/95 border border-gold/60 rounded-2xl p-4 sm:p-6 backdrop-blur-md shadow-[0_14px_36px_rgba(0,0,0,0.45)] space-y-3.5">
+                      <div className="inline-block max-w-xl bg-maroon border border-gold/60 rounded-2xl p-4 sm:p-6 space-y-3.5">
                         <h3 className="font-marcellus text-2xl sm:text-4xl lg:text-5xl text-ivory font-normal leading-tight tracking-wide">
                           {item.title}
                         </h3>
@@ -546,7 +546,7 @@ export function CategoryShowcaseScroller() {
                                 key={subProduct}
                                 href={`${item.href}&subCategory=${encodeURIComponent(subProduct)}`}
                                 onClick={(e) => e.stopPropagation()}
-                                className="px-3 py-1 rounded-full bg-[#2B0A13]/80 hover:bg-gold text-ivory hover:text-maroon-deep border border-gold/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
+                                className="px-3 py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-gold/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
                               >
                                 {subProduct}
                               </Link>

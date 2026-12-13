@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowUpRight, Sparkles } from "lucide-react";
@@ -12,6 +13,9 @@ export interface ColorPaletteItem {
   name: string;
   query: string;
   solidColor: string;
+  image: string;
+  imagePosition: string;
+  imageScale: string;
 }
 
 export const COLOR_PALETTES: ColorPaletteItem[] = [
@@ -20,48 +24,72 @@ export const COLOR_PALETTES: ColorPaletteItem[] = [
     name: "White",
     query: "White",
     solidColor: "#FFFFFF",
+    image: "/images/stones/thassos/thassos-slab.png",
+    imagePosition: "object-center",
+    imageScale: "scale-[2.0]",
   },
   {
     id: "beige",
     name: "Beige",
     query: "Beige",
     solidColor: "#E5D3B8",
+    image: "/images/stones/white-travertine.jpg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.8]",
   },
   {
     id: "grey",
     name: "Grey",
     query: "Grey",
     solidColor: "#7E848E",
+    image: "/images/stones/light-grey-quartzite/light-grey-quartzite-slab.png",
+    imagePosition: "object-center",
+    imageScale: "scale-[2.0]",
   },
   {
     id: "black",
     name: "Black",
     query: "Black",
     solidColor: "#141418",
+    image: "/images/stones/emperador-dark.jpg",
+    imagePosition: "object-[55%_45%]",
+    imageScale: "scale-[2.0]",
   },
   {
     id: "gold",
     name: "Gold",
     query: "Gold",
     solidColor: "#D4AF37",
+    image: "/images/stones/golden-sky/golden-sky-slab.png",
+    imagePosition: "object-center",
+    imageScale: "scale-[2.0]",
   },
   {
     id: "blue",
     name: "Blue",
     query: "Blue",
     solidColor: "#1E4FA3",
+    image: "/images/stones/blue-agate.jpg",
+    imagePosition: "object-[50%_62%]",
+    imageScale: "scale-[2.0]",
   },
   {
     id: "green",
     name: "Green",
     query: "Green",
     solidColor: "#0B6644",
+    image: "/images/stones/emerald-green-onyx.jpg",
+    imagePosition: "object-[46%_54%]",
+    imageScale: "scale-[2.0]",
   },
   {
     id: "pink",
     name: "Pink",
     query: "Pink",
     solidColor: "#D96B84",
+    image: "/images/stones/sky-mirror/sky-mirror-slab.png",
+    imagePosition: "object-[50%_38%]",
+    imageScale: "scale-[2.0]",
   },
 ];
 
@@ -94,14 +122,14 @@ export function ColorStoneSelector() {
             <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse" />
             <IntiossHexagon size={15} useVector={true} enablePrismaticGlint={true} />
             <span className="font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.25em] text-maroon-deep font-semibold">
-              Select by Interior &amp; Architectural Usage
+              SELECT BY COLOUR PALETTE
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse" />
           </div>
 
           {/* Main Heading - One-Liner */}
           <h2 className="font-marcellus text-[clamp(1.35rem,3.8vw,3.5rem)] whitespace-nowrap text-maroon-deep font-normal tracking-wide leading-tight text-center">
-            Select Your Stone by Color
+            Find Your Stone by Color
           </h2>
         </div>
 
@@ -121,14 +149,25 @@ export function ColorStoneSelector() {
                 style={{ backgroundColor: palette.solidColor }}
                 className="group relative flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-gold/45 hover:border-gold transition-all duration-300 shadow-[0_6px_22px_rgba(84,27,42,0.08)] hover:shadow-[0_18px_38px_rgba(84,27,42,0.18)] hover:-translate-y-1 cursor-pointer overflow-hidden h-[220px] sm:h-[240px] lg:h-[260px]"
               >
+                {/* Zoomed Real Stone Texture */}
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                  <Image
+                    src={palette.image}
+                    alt={`${palette.name} stone texture`}
+                    fill
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                    className={`object-cover ${palette.imagePosition} ${palette.imageScale} transition-transform duration-500 ease-out`}
+                  />
+                </div>
+
                 {/* Architectural Corner Brackets */}
-                <div className="flex items-center justify-between w-full pointer-events-none">
+                <div className="relative z-10 flex items-center justify-between w-full pointer-events-none">
                   <div className="w-3 h-3 border-t-2 border-l-2 border-gold/60 group-hover:w-4 group-hover:h-4 group-hover:border-gold transition-all duration-300" />
                   <div className="w-3 h-3 border-t-2 border-r-2 border-gold/60 group-hover:w-4 group-hover:h-4 group-hover:border-gold transition-all duration-300" />
                 </div>
 
                 {/* Floating Rounded Brand Magenta Box with Surrounding Space */}
-                <div className="relative w-full bg-[#541B2A]/95 border border-gold/60 rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between shadow-[0_10px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
+                <div className="relative z-10 w-full bg-[#541B2A]/95 border border-gold/60 rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between shadow-[0_10px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
                   <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#2B0A13]/80 group-hover:bg-gold border border-gold/50 group-hover:border-gold font-montserrat text-xs sm:text-[13px] uppercase tracking-[0.16em] font-semibold text-ivory group-hover:text-[#541B2A] transition-all duration-200 shadow-xs">
                     {palette.name}
                   </span>
