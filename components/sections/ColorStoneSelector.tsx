@@ -170,7 +170,7 @@ export function ColorStoneSelector() {
         </div>
 
         {/* ONE-FRAME BALANCED RECTANGULAR COLOR GRID */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5 lg:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
           {COLOR_PALETTES.map((palette, idx) => (
             <motion.div
               key={palette.id}
@@ -191,7 +191,8 @@ export function ColorStoneSelector() {
                     src={palette.image}
                     alt={`${palette.name} stone texture`}
                     fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 17vw"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
+                    quality={95}
                     className={`object-cover ${palette.imagePosition} ${palette.imageScale} transition-transform duration-500 ease-out`}
                   />
                 </div>
