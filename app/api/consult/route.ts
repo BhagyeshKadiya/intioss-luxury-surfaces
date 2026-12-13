@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getDateUnavailableReason } from "@/lib/consultationSchedule";
 
 // In-memory rate limiting map (IP -> timestamps)
 const rateLimitMap = new Map<string, number[]>();
@@ -47,7 +48,21 @@ const consultSchema = z.object({
     .min(1, "Select at least one product category")
     .max(20, "Too many categories selected"),
   approxArea: z.string().trim().max(50).optional(),
-  preferredDate: z.string().trim().max(30).optional(),
+  preferredDate: z
+    .string()
+    .trim()
+    .max(30)
+    .optional()
+    .superRefine((val, ctx) => {
+      if (!val) return;
+      const reason = getDateUnavailableReason(val);
+      if (reason) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: reason,
+        });
+      }
+    }),
   preferredTime: z.string().trim().max(50).optional(),
   message: z.string().trim().max(1000, "Notes cannot exceed 1000 characters").optional(),
   honeypot: z.string().max(0, "Spam detected"), // Honeypot spam trap

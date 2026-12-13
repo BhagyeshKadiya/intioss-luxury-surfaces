@@ -12,6 +12,7 @@ interface MilestoneItem {
   tag?: string;
   logo?: string;
   logoAspect?: "wide" | "square";
+  enlargeLogo?: boolean;
 }
 
 const MILESTONES: MilestoneItem[] = [
@@ -42,6 +43,7 @@ const MILESTONES: MilestoneItem[] = [
     tag: "Stock Yard",
     logo: "/images/legacy/quality-marble-logo.jpg",
     logoAspect: "square",
+    enlargeLogo: true,
   },
   {
     year: "2007",
@@ -50,6 +52,7 @@ const MILESTONES: MilestoneItem[] = [
     tag: "Manufacturing",
     logo: "/images/legacy/mgi-logo.png",
     logoAspect: "wide",
+    enlargeLogo: true,
   },
   {
     year: "2014",
@@ -76,11 +79,13 @@ function MilestoneLogo({
   logo,
   title,
   aspect = "wide",
+  enlarge = false,
   isMobile = false,
 }: {
   logo: string;
   title: string;
   aspect?: "wide" | "square";
+  enlarge?: boolean;
   isMobile?: boolean;
 }) {
   const isSquare = aspect === "square";
@@ -93,7 +98,13 @@ function MilestoneLogo({
           src={logo}
           alt={`${title} Logo`}
           className={`object-contain select-none filter drop-shadow-xs transition-transform duration-300 ${
-            isSquare ? "h-9 w-9 sm:h-10 sm:w-10" : "h-6 sm:h-7 max-w-[100px]"
+            isSquare
+              ? enlarge
+                ? "h-12 w-12 sm:h-14 sm:w-14"
+                : "h-9 w-9 sm:h-10 sm:w-10"
+              : enlarge
+                ? "h-8 sm:h-9 max-w-[135px]"
+                : "h-6 sm:h-7 max-w-[100px]"
           }`}
           loading="eager"
         />
@@ -105,7 +116,11 @@ function MilestoneLogo({
     <motion.div
       whileHover={{ scale: 1.04 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className="relative flex items-center justify-center w-full max-w-[290px] h-full max-h-[140px] px-4 py-2 select-none"
+      className={`relative flex items-center justify-center w-full h-full py-2 select-none ${
+        enlarge
+          ? "max-w-[340px] max-h-[210px] px-2"
+          : "max-w-[290px] max-h-[140px] px-4"
+      }`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -113,8 +128,12 @@ function MilestoneLogo({
         alt={`${title} Logo`}
         className={`w-full h-auto object-contain filter drop-shadow-sm select-none transition-transform duration-300 ${
           isSquare
-            ? "max-h-[120px] max-w-[120px] lg:max-h-[135px] lg:max-w-[135px]"
-            : "max-h-[85px] max-w-[240px] lg:max-h-[95px] lg:max-w-[260px]"
+            ? enlarge
+              ? "max-h-[168px] max-w-[168px] lg:max-h-[190px] lg:max-w-[190px]"
+              : "max-h-[120px] max-w-[120px] lg:max-h-[135px] lg:max-w-[135px]"
+            : enlarge
+              ? "max-h-[120px] max-w-[285px] lg:max-h-[135px] lg:max-w-[310px]"
+              : "max-h-[85px] max-w-[240px] lg:max-h-[95px] lg:max-w-[260px]"
         }`}
         loading="eager"
       />
@@ -168,6 +187,7 @@ function TimelineCard({
             logo={item.logo}
             title={item.title}
             aspect={item.logoAspect || "wide"}
+            enlarge={item.enlargeLogo}
           />
         ) : (
           <div className="w-full h-8" />
@@ -225,6 +245,7 @@ function TimelineCard({
                   logo={item.logo}
                   title={item.title}
                   aspect={item.logoAspect || "wide"}
+                  enlarge={item.enlargeLogo}
                   isMobile={true}
                 />
               </div>

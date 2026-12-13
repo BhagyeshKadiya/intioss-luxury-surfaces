@@ -7,6 +7,13 @@ import { IntiossHexagon } from "@/components/brand/IntiossHexagon";
 import { HexagonBackground } from "@/components/brand/HexagonBackground";
 import { CATEGORY_TYPES_MAP } from "@/data/categoryTypes";
 import {
+  CONSULT_TIME_SLOTS,
+  CLOSED_HOLIDAYS,
+  getDateUnavailableReason,
+} from "@/lib/consultationSchedule";
+
+export { CLOSED_HOLIDAYS };
+import {
   Check,
   ArrowRight,
   MessageSquare,
@@ -159,16 +166,7 @@ const APPROX_AREA_OPTIONS = [
   "5001 & above",
 ];
 
-const TIME_SLOTS = [
-  "10:00 AM - 11:00 AM",
-  "11:00 AM - 12:00 PM",
-  "12:00 PM - 1:00 PM",
-  "1:00 PM - 2:00 PM",
-  "2:00 PM - 3:00 PM",
-  "3:00 PM - 4:00 PM",
-  "4:00 PM - 5:00 PM",
-  "5:00 PM - 6:00 PM",
-];
+const TIME_SLOTS = CONSULT_TIME_SLOTS;
 
 export function ConsultationSection() {
   const [formData, setFormData] = useState({
@@ -284,6 +282,12 @@ export function ConsultationSection() {
     if (!formData.userRole) errs.userRole = "Please select your role";
     if (formData.interestedIn.length === 0) {
       errs.interestedIn = "Select at least one product category";
+    }
+    if (formData.preferredDate) {
+      const dateReason = getDateUnavailableReason(formData.preferredDate);
+      if (dateReason) {
+        errs.preferredDate = dateReason;
+      }
     }
     return errs;
   };
@@ -909,9 +913,34 @@ export function ConsultationSection() {
                         type="date"
                         min={new Date().toISOString().split("T")[0]}
                         value={formData.preferredDate}
-                        onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
+                        onChange={(e) => {
+                          const selected = e.target.value;
+                          const reason = getDateUnavailableReason(selected);
+                          if (reason) {
+                            setFormData({ ...formData, preferredDate: "" });
+                            setErrors((prev) => ({ ...prev, preferredDate: reason }));
+                            return;
+                          }
+                          setFormData({ ...formData, preferredDate: selected });
+                          if (errors.preferredDate) {
+                            setErrors((prev) => {
+                              const next = { ...prev };
+                              delete next.preferredDate;
+                              return next;
+                            });
+                          }
+                        }}
                         className="w-full bg-white/[0.05] border-b border-gold/40 py-2.5 px-3 text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors cursor-pointer rounded-t-sm [color-scheme:dark]"
                       />
+                      {errors.preferredDate ? (
+                        <span className="text-[11px] text-red-400 mt-1.5 block">
+                          {errors.preferredDate}
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-ivory/50 mt-1.5 block">
+                          Open Monday – Saturday (closed on Sundays &amp; public holidays).
+                        </span>
+                      )}
                     </div>
 
                     <div className="relative">
@@ -950,6 +979,11 @@ export function ConsultationSection() {
                       className="w-full bg-white/[0.05] border-b border-gold/40 py-2.5 px-3 text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors resize-none rounded-t-sm"
                     />
                   </div>
+
+                  {/* Confirmation Notice */}
+                  <p className="text-center font-jost text-xs sm:text-sm text-gold/90 tracking-wide">
+                    Our team will call you to confirm your appointment and time.
+                  </p>
 
                   {/* Submit Button */}
                   <button

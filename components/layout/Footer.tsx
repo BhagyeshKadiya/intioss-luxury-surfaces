@@ -60,7 +60,7 @@ export function Footer() {
             {/* Group Companies Section (Text-only until unmodified logo artwork is supplied) */}
             <div className="w-full pt-3 border-t border-gold/20">
               <span className="font-montserrat text-[10px] uppercase tracking-[0.25em] text-gold font-semibold block mb-3">
-                INTIOSS Group of Companies
+                INTIOSS Group Companies
               </span>
               <div className="space-y-2 text-xs font-jost text-ivory/90">
                 <div className="flex items-start justify-between gap-2">
@@ -69,11 +69,11 @@ export function Footer() {
                 </div>
                 <div className="flex items-start justify-between gap-2">
                   <strong className="text-ivory font-medium">Marmo Granite International</strong>
-                  <span className="text-ivory/80 text-[11px] text-right">Imported Marble Processing</span>
+                  <span className="text-ivory/80 text-[11px] text-right">Marble Block to Slab Processing</span>
                 </div>
                 <div className="flex items-start justify-between gap-2">
-                  <strong className="text-ivory font-medium">Gandhi Civil Décor</strong>
-                  <span className="text-ivory/80 text-[11px] text-right">Civil Interior Contracting</span>
+                  <strong className="text-ivory font-medium">Gandhi Civil Decor</strong>
+                  <span className="text-ivory/80 text-[11px] text-right">Ultra Luxury Civil Interior Contracting</span>
                 </div>
               </div>
             </div>
@@ -97,7 +97,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/products?category=Exclusive Table Tops — Stone" className="hover:text-gold transition-colors">
-                  Exclusive Table Tops — Stone
+                  Table Tops
                 </Link>
               </li>
               <li>
@@ -131,7 +131,7 @@ export function Footer() {
             <ul className="space-y-2.5 font-montserrat text-xs text-ivory/70">
               <li>
                 <Link href="/services#luxury-civil-contracting" className="hover:text-gold transition-colors">
-                  Luxury Civil Contracting
+                  Luxury Interior Civil Contracting
                 </Link>
               </li>
               <li>

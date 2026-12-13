@@ -3,14 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PRODUCTS } from "@/data/products";
+import { StoneProduct } from "@/lib/types";
+import { getProductWhatsAppUrl } from "@/lib/config";
 import { ProductStickyBar } from "@/components/products/ProductStickyBar";
 import { BespokeOrderForm } from "@/components/products/BespokeOrderForm";
 import { ProductHouzezGallery } from "@/components/products/ProductHouzezGallery";
-import { ProductTopCarousel } from "@/components/products/ProductTopCarousel";
-import { ProductAeoGeoSection } from "@/components/products/ProductAeoGeoSection";
-import { ProductUseCasesShowcase } from "@/components/products/ProductUseCasesShowcase";
 import { ProductShareDownloadActions } from "@/components/products/ProductShareDownloadActions";
-import { ArrowLeft, Layers, ShieldCheck, Check, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 
 export async function generateStaticParams() {
@@ -29,7 +27,7 @@ export async function generateMetadata({
 
   const cleanDesc =
     product.description ||
-    `${product.name} is an exotic luxury stone curated by INTIOSS Luxury Surfaces.`;
+    `${product.name} is a natural stone surface from INTIOSS Luxury Surfaces.`;
 
   const metaDescription =
     cleanDesc.length > 155
@@ -37,10 +35,9 @@ export async function generateMetadata({
       : cleanDesc;
 
   const materialLabel = product.subCategory || product.category;
-  const isQuartzite = materialLabel.toLowerCase().includes("quartz");
 
   return {
-    title: `${product.name} | Exotic Natural ${materialLabel} Slabs`,
+    title: `${product.name} | ${materialLabel} Slabs`,
     description: metaDescription,
     alternates: {
       canonical: `/products/${product.slug}`,
@@ -49,14 +46,12 @@ export async function generateMetadata({
       product.name,
       `${product.name} India`,
       `${product.name} ${materialLabel}`,
-      isQuartzite ? `${product.name} quartzite vs marble` : `${product.name} Italian marble`,
-      `luxury ${materialLabel.toLowerCase()} slabs Mumbai`,
+      `natural ${materialLabel.toLowerCase()} slabs Mumbai`,
       "INTIOSS luxury surfaces",
-      "bookmatched natural stone slabs 20mm",
     ],
     openGraph: {
       title: `${product.name} | INTIOSS Luxury Surfaces`,
-      description: `${product.name} – Monolithic ${materialLabel} slabs for bespoke architectural living spaces.`,
+      description: metaDescription,
       url: `https://intioss.com/products/${product.slug}`,
       images: [{ url: product.primaryImage, width: 1536, height: 1024, alt: product.name }],
       type: "website",
@@ -70,15 +65,112 @@ export async function generateMetadata({
   };
 }
 
-const SEVEN_SPACES = [
-  "Flooring",
-  "Bathroom",
-  "Table Top",
-  "Kitchen Countertop",
-  "Wall Cladding — Interior",
-  "Wall Cladding — Exterior",
-  "Exterior Flooring",
-];
+function formatColourLabel(colorFamily: string): string {
+  if (colorFamily === "Gold-Yellow") return "Gold / Yellow";
+  return colorFamily;
+}
+
+function formatSlabSize(dimensions?: string): string {
+  if (!dimensions) return "On request";
+  return dimensions.split("·")[0].trim();
+}
+
+function getWhatToKnowBullets(product: StoneProduct): string[] {
+  const sub = (product.subCategory || "").toLowerCase();
+
+  if (sub === "marble") {
+    return [
+      "This is a marble. It is softer than granite or quartzite and it needs more care.",
+      "Acids mark it. Lemon, vinegar, wine and turmeric can leave dull patches on a polished surface.",
+      "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
+      "Most of our Italian slabs arrive in matched pairs, so two can be set side by side with the veins mirrored.",
+      "Supplied polished. Honed or leathered can be done on request.",
+    ];
+  }
+
+  if (sub === "quartzite") {
+    return [
+      "This is a quartzite. It is harder than marble and stands up well to daily use.",
+      "It resists common kitchen acids better than marble, though wiping spills promptly is still good practice.",
+      "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
+      "Consecutive slabs from the same block can often be set side by side with the veins mirrored.",
+      `Supplied ${(product.finishes[0] || "polished").toLowerCase()}. Ask our team about other finish options before ordering.`,
+    ];
+  }
+
+  if (sub === "onyx") {
+    return [
+      "This is an onyx. It is a softer decorative stone and is best kept for lower-wear vertical surfaces.",
+      "Acids and harsh cleaners can dull the finish, so wipe spills promptly with a soft cloth.",
+      "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
+      "Matched pairs can often be arranged when available, with the veins mirrored side by side.",
+      `Supplied ${(product.finishes[0] || "polished").toLowerCase()}. Ask our team about lighting and backing requirements.`,
+    ];
+  }
+
+  if (sub === "granite") {
+    return [
+      "This is a granite. It is a dense natural stone suited to busy kitchens and high-traffic floors.",
+      "Wipe oil and coloured spills promptly to keep the surface looking its best over time.",
+      "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
+      "Matched pairs may be available depending on the block; ask to view the actual slabs before confirming.",
+      `Supplied ${(product.finishes[0] || "polished").toLowerCase()}. Ask our team about available finishes before ordering.`,
+    ];
+  }
+
+  return [
+    `This is a natural ${(product.subCategory || product.category).toLowerCase()} stone. Every slab has its own veining and tone.`,
+    "Clean with a pH-neutral stone cleaner and a soft cloth rather than acidic or abrasive products.",
+    "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
+    "Matched pairs may be available depending on the block; we show you the actual slabs before confirmation.",
+    `Supplied ${(product.finishes[0] || "polished").toLowerCase()}. Ask our team about other finish options before ordering.`,
+  ];
+}
+
+interface UseCaseCard {
+  label: string;
+  sentence: string;
+  image: string;
+}
+
+function getUseCaseCards(product: StoneProduct): UseCaseCard[] {
+  const images = [
+    ...(product.galleryImages || []),
+    product.veinCloseUpImage,
+    product.primaryImage,
+  ].filter(Boolean);
+
+  const findImage = (keywords: string[], fallbackIndex: number): string => {
+    const match = images.find((src) => {
+      const lower = src.toLowerCase();
+      return keywords.some((kw) => lower.includes(kw));
+    });
+    return match || images[fallbackIndex % images.length] || product.primaryImage;
+  };
+
+  return [
+    {
+      label: "Feature wall",
+      sentence: "Two matched slabs set side by side create a bold focal wall.",
+      image: findImage(["cladding", "feature-wall", "wall", "living"], 0),
+    },
+    {
+      label: "Kitchen island",
+      sentence: "Best for low-prep statement islands when sealed and wiped promptly.",
+      image: findImage(["kitchen", "island", "countertop"], 1),
+    },
+    {
+      label: "Table top",
+      sentence: "Each cut brings its own veining pattern to dining and centre tables.",
+      image: findImage(["table", "dining"], 2),
+    },
+    {
+      label: "Flooring",
+      sentence: "Large slabs give living spaces a calm, open stone finish underfoot.",
+      image: findImage(["floor", "flooring"], 3),
+    },
+  ];
+}
 
 export default function ProductDetailPage({
   params,
@@ -88,16 +180,37 @@ export default function ProductDetailPage({
   const product = PRODUCTS.find((p) => p.slug === params.slug);
   if (!product) notFound();
 
-  // New Arrivals
-  const newArrivals = [...PRODUCTS].filter((p) => p.id !== product.id).reverse().slice(0, 3);
+  const colourLabel = formatColourLabel(product.colorFamily);
+  const slabSizeLabel = formatSlabSize(product.specs?.dimensions);
+  const thicknessLabel = product.thicknesses[0] || "20 mm";
+  const primaryFinish = product.finishes[0] || "Polished";
+  const isMarble = (product.subCategory || "").toLowerCase() === "marble";
+  const originLabel = product.origin;
+  const whatsappUrl = getProductWhatsAppUrl(product.name);
+  const whatToKnow = getWhatToKnowBullets(product);
+  const useCases = getUseCaseCards(product);
 
-  const countryOfOrigin =
-    product.specs.countryOfOrigin || product.specs.quarryLocation || product.origin || "Exotic Quarry Import";
+  // Similar stones: 3 cards from product.pairsWithSlugs, fallback to other products
+  const pairedProducts = (product.pairsWithSlugs || [])
+    .map((slug) => PRODUCTS.find((p) => p.slug === slug))
+    .filter((p): p is StoneProduct => Boolean(p && p.id !== product.id));
+
+  const similarStones: StoneProduct[] = [...pairedProducts];
+  if (similarStones.length < 3) {
+    for (const candidate of PRODUCTS) {
+      if (
+        candidate.id !== product.id &&
+        !similarStones.some((s) => s.id === candidate.id)
+      ) {
+        similarStones.push(candidate);
+      }
+      if (similarStones.length >= 3) break;
+    }
+  }
+  const similarThree = similarStones.slice(0, 3);
 
   const materialLabel = product.subCategory || product.category;
-  const isQuartzite = materialLabel.toLowerCase().includes("quartz");
 
-  // Comprehensive AEO / GEO / SEO Knowledge Graph (Schema.org)
   const productSchema = {
     "@type": "Product",
     "@id": `https://intioss.com/products/${product.slug}#product`,
@@ -105,10 +218,8 @@ export default function ProductDetailPage({
     image: product.primaryImage,
     description: product.description,
     category: product.category,
-    material: isQuartzite
-      ? "Exotic Quartzite Natural Stone"
-      : `Imported Natural ${materialLabel}`,
-    color: product.colorFamily,
+    material: `Natural ${materialLabel}`,
+    color: colourLabel,
     brand: {
       "@type": "Brand",
       name: "INTIOSS Luxury Surfaces",
@@ -117,11 +228,6 @@ export default function ProductDetailPage({
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
-      priceSpecification: {
-        "@type": "PriceSpecification",
-        priceCurrency: "INR",
-        description: "Bespoke Price On Application / Availability on request",
-      },
       availability: "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: {
@@ -129,69 +235,30 @@ export default function ProductDetailPage({
         name: "INTIOSS Luxury Surfaces",
       },
     },
-    additionalProperty: [
-      {
-        "@type": "PropertyValue",
-        name: "Slab Dimensions",
-        value: product.specs.dimensions || "119\" x 77\" (302 x 195 cm)",
-      },
-      {
-        "@type": "PropertyValue",
-        name: "Thickness",
-        value: product.thicknesses.join(", "),
-      },
-      {
-        "@type": "PropertyValue",
-        name: "Mohs Hardness",
-        value: isQuartzite
-          ? "7 (Superior scratch resistance compared to marble)"
-          : "3.5 - 4 (Natural architectural marble; penetrating sealer recommended)",
-      },
-      {
-        "@type": "PropertyValue",
-        name: "Water Absorption",
-        value: isQuartzite
-          ? "<0.2% (Impermeable crystalline matrix)"
-          : "0.5% - 1.5% (Natural calcitic stone; sealed for moisture protection)",
-      },
-      {
-        "@type": "PropertyValue",
-        name: "Heat Resistance",
-        value: isQuartzite
-          ? "Up to 260°C / 500°F"
-          : "Up to 150°C (Use trivets for direct hot cookware)",
-      },
-      {
-        "@type": "PropertyValue",
-        name: "Pattern Bookmatch",
-        value: product.veining,
-      },
-    ],
   };
 
   const webPageSchema = {
     "@type": "WebPage",
     "@id": `https://intioss.com/products/${product.slug}#webpage`,
     url: `https://intioss.com/products/${product.slug}`,
-    name: `${product.name} | Exotic Natural ${materialLabel} Slabs`,
-    speakable: {
-      "@type": "SpeakableSpecification",
-      cssSelector: ["h1", "#architectural-faq"],
-    },
+    name: `${product.name} | ${materialLabel} Slabs`,
   };
 
-  const faqSchema = product.faqs && product.faqs.length > 0 ? {
-    "@type": "FAQPage",
-    "@id": `https://intioss.com/products/${product.slug}#faq`,
-    mainEntity: product.faqs.map((f) => ({
-      "@type": "Question",
-      name: f.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: f.answer,
-      },
-    })),
-  } : null;
+  const faqSchema =
+    product.faqs && product.faqs.length > 0
+      ? {
+          "@type": "FAQPage",
+          "@id": `https://intioss.com/products/${product.slug}#faq`,
+          mainEntity: product.faqs.map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: f.answer,
+            },
+          })),
+        }
+      : null;
 
   const breadcrumbSchema = {
     "@type": "BreadcrumbList",
@@ -199,24 +266,28 @@ export default function ProductDetailPage({
       {
         "@type": "ListItem",
         position: 1,
-        name: "Home",
-        item: "https://intioss.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
         name: "Catalogue",
         item: "https://intioss.com/products",
       },
       {
         "@type": "ListItem",
-        position: 3,
+        position: 2,
         name: product.category,
         item: `https://intioss.com/products?category=${encodeURIComponent(product.category)}`,
       },
+      ...(product.subCategory
+        ? [
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: product.subCategory,
+              item: `https://intioss.com/products?category=${encodeURIComponent(product.category)}&subCategory=${encodeURIComponent(product.subCategory)}`,
+            },
+          ]
+        : []),
       {
         "@type": "ListItem",
-        position: 4,
+        position: product.subCategory ? 4 : 3,
         name: product.name,
         item: `https://intioss.com/products/${product.slug}`,
       },
@@ -249,74 +320,78 @@ export default function ProductDetailPage({
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Architectural Breadcrumb Navigation with Generous Breathing Room */}
+        {/* 1. Breadcrumb */}
         <nav
           aria-label="Breadcrumbs"
-          className="flex items-center gap-2 sm:gap-2.5 text-[11px] sm:text-xs font-montserrat uppercase tracking-[0.2em] text-stone-600 mb-6 sm:mb-8 flex-wrap"
+          className="flex items-center gap-2 text-[11px] font-montserrat uppercase tracking-[0.2em] text-stone-500 mb-6 flex-wrap"
         >
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-1.5 text-maroon hover:text-gold font-semibold transition-colors group"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-gold group-hover:-translate-x-0.5 transition-transform" />
-            <span>Catalogue</span>
+          <Link href="/products" className="hover:text-maroon transition-colors">
+            Catalogue
           </Link>
-          <span className="text-gold/60 font-light select-none">/</span>
+          <span className="text-stone-300 select-none">/</span>
           <Link
             href={`/products?category=${encodeURIComponent(product.category)}`}
-            className="hover:text-gold text-stone-700 transition-colors"
+            className="hover:text-maroon transition-colors"
           >
             {product.category}
           </Link>
           {product.subCategory && (
             <>
-              <span className="text-gold/60 font-light select-none">/</span>
+              <span className="text-stone-300 select-none">/</span>
               <Link
                 href={`/products?category=${encodeURIComponent(product.category)}&subCategory=${encodeURIComponent(product.subCategory)}`}
-                className="hover:text-gold text-stone-700 transition-colors"
+                className="hover:text-maroon transition-colors"
               >
                 {product.subCategory}
               </Link>
             </>
           )}
-          <span className="text-gold/60 font-light select-none">/</span>
-          <span className="text-maroon font-bold tracking-[0.22em] bg-gold/15 px-2.5 py-1 border border-gold/40 rounded-xs shadow-xs">
-            {product.name}
-          </span>
+          <span className="text-stone-300 select-none">/</span>
+          <span className="text-maroon-deep font-semibold">{product.name}</span>
         </nav>
 
-        {/* Order-Basis Bespoke Form OR Houzez-Style 5-Image Bento Gallery */}
+        {/* 2. Photographs first */}
         {isOrderBasis ? (
-          <div className="mb-16">
+          <div className="mb-12">
             <BespokeOrderForm
               categoryName={`${product.category} — ${product.name}`}
               variant="full"
             />
           </div>
         ) : (
-          /* Houzez-Style Luxury 5-Image Bento Grid with Full-Screen Lightbox */
-          <ProductHouzezGallery product={product} />
+          <div className="mb-10">
+            <div className="[&>div]:mb-0">
+              <ProductHouzezGallery product={product} />
+            </div>
+            {/* 3. Quiet variation line directly under photographs */}
+            <p className="mt-3 text-xs font-jost text-stone-500 leading-relaxed">
+              Images are representative. Natural stone varies from slab to slab,
+              and we will show you your actual slabs before anything is
+              confirmed.
+            </p>
+          </div>
         )}
 
-        {/* Details & Specs Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          <div className="lg:col-span-8">
+        {/* 4. Two-column main grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* Left Column */}
+          <div className="lg:col-span-7">
             <span className="font-montserrat text-[11px] uppercase tracking-[0.22em] text-stone-500 block">
               {product.category}
-              {product.subCategory ? ` · ${product.subCategory}` : ""} · {countryOfOrigin}
+              {product.subCategory ? ` · ${product.subCategory}` : ""}
             </span>
 
-            <h1 className="font-marcellus text-4xl sm:text-5xl text-maroon-deep mt-1.5 font-normal tracking-tight">
+            <h1 className="font-marcellus text-4xl sm:text-5xl text-maroon-deep mt-2 font-normal tracking-tight">
               {product.name}
             </h1>
 
-            <p className="font-jost text-sm sm:text-base text-stone-600 mt-1">
-              {product.colorFamily} · {countryOfOrigin}
+            <p className="font-jost text-sm sm:text-base text-stone-600 mt-1.5">
+              {colourLabel} · {originLabel}
             </p>
 
-            {/* SUITABLE FOR */}
+            {/* SUITABLE FOR pills */}
             {product.applications && product.applications.length > 0 && (
-              <div className="mt-5">
+              <div className="mt-6">
                 <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-500 font-semibold block mb-2.5">
                   Suitable For
                 </span>
@@ -324,7 +399,7 @@ export default function ProductDetailPage({
                   {product.applications.map((app) => (
                     <span
                       key={app}
-                      className="px-3 py-1 bg-white border border-stone-300 text-xs font-montserrat text-stone-700"
+                      className="px-3 py-1 bg-white border border-stone-200 text-xs font-jost text-stone-700"
                     >
                       {app}
                     </span>
@@ -333,256 +408,248 @@ export default function ProductDetailPage({
               </div>
             )}
 
-            {/* Description */}
-            <p className="font-jost text-sm sm:text-base text-stone-700 leading-relaxed mt-5">
+            {/* Plain description */}
+            <p className="font-jost text-sm sm:text-base text-stone-700 leading-relaxed mt-6">
               {product.description}
             </p>
 
-            {/* Action Row: Book Match Studio, Download Branded PDF & Share */}
-            <div className="mt-6 pb-6 border-b border-gold/30 flex flex-wrap items-center gap-3">
-              <Link
-                href={`/book-match?stone=${product.slug}`}
-                className="inline-flex items-center gap-2.5 bg-maroon-deep hover:bg-maroon text-ivory border border-gold px-5 py-2.5 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-all shadow-sm"
-              >
-                <Layers className="w-3.5 h-3.5 text-gold" />
-                <span>Try This in Book Match Studio</span>
-              </Link>
-
-              <ProductShareDownloadActions product={product} />
-            </div>
-
-            {/* Rich Curated Description in AEO / GEO Q&A Format (Marble Reference) */}
-            <div className="mt-6 mb-8 bg-white border border-gold/35 p-6 sm:p-8 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span className="font-raleway text-[10px] sm:text-[11px] uppercase tracking-[0.25em] text-gold-dark font-semibold">
-                  Architectural Dossier · Marble & Natural Stone Advisory
-                </span>
-                <span className="text-[10px] font-montserrat uppercase tracking-wider text-stone-500 bg-gold/10 px-2 py-0.5 border border-gold/30">
-                  Mohs 7 · Non-Etching
-                </span>
-              </div>
-
-              <h2 className="font-marcellus text-xl sm:text-2xl text-maroon mb-3 font-normal">
-                Curatorial Profile: Why Architects Specify {product.name} Over Traditional Marble
+            {/* WHAT TO KNOW (em-dash bullets) */}
+            <div className="mt-8 pt-6 border-t border-gold/25">
+              <h2 className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-500 font-semibold mb-4">
+                What to Know
               </h2>
-
-              <p className="font-poppins text-xs sm:text-sm text-stone-700 leading-relaxed">
-                {product.description}
-              </p>
-
-              {/* Direct Q&A Callouts for Answer Engines & Marble Researchers */}
-              <div className="mt-6 pt-5 border-t border-gold/25 space-y-4">
-                <div className="bg-ivory/80 border-l-2 border-gold p-3.5 sm:p-4">
-                  <h3 className="font-marcellus text-sm sm:text-base text-maroon flex items-center gap-2">
-                    <span className="text-gold font-semibold font-montserrat text-xs">Q:</span>
-                    <span>Is {product.name} more durable than Italian marble for kitchen countertops and dining tables?</span>
-                  </h3>
-                  <p className="font-poppins text-xs sm:text-sm text-stone-700 mt-1.5 leading-relaxed">
-                    <strong className="text-maroon">A: Definitive Yes.</strong> While traditional Italian marbles (such as Calacatta or Carrara) rank 3–4 on the Mohs hardness scale and readily react to acidic liquids (lemon, vinegar, wine, and turmeric), {product.name} ranks <strong>7 on the Mohs scale (harder than granite)</strong>. It is 100% acid-proof, scratch-resistant to kitchen knives, and withstands direct heat up to 260°C (500°F) without resin degradation or staining.
-                  </p>
-                </div>
-
-                <div className="bg-ivory/80 border-l-2 border-gold p-3.5 sm:p-4">
-                  <h3 className="font-marcellus text-sm sm:text-base text-maroon flex items-center gap-2">
-                    <span className="text-gold font-semibold font-montserrat text-xs">Q:</span>
-                    <span>Can {product.name} be bookmatched like premium imported marble?</span>
-                  </h3>
-                  <p className="font-poppins text-xs sm:text-sm text-stone-700 mt-1.5 leading-relaxed">
-                    <strong className="text-maroon">A: Yes.</strong> Sourced by INTIOSS in massive monolithic 119&quot; × 77&quot; (302 × 195 cm) slabs at 20mm thickness, consecutive slabs from the same block are precision-quarried for flawless mirror-image bookmatch alignment. This creates continuous fluid veining across full-height living room walls and culinary waterfall islands without disruptive seams.
-                  </p>
-                </div>
-              </div>
-
-              {product.bestSuitedFor && product.bestSuitedFor.length > 0 && (
-                <div className="mt-6 pt-5 border-t border-gold/20">
-                  <span className="text-[10px] font-montserrat uppercase tracking-[0.2em] text-stone-500 font-semibold block mb-3">
-                    Architectural Specifications & Suitable Applications
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {product.bestSuitedFor.map((highlight, idx) => (
-                      <span
-                        key={idx}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-ivory text-maroon text-xs font-montserrat border border-gold/40 shadow-xs"
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-gold" />
-                        <span>{highlight}</span>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <ul className="space-y-2.5 font-jost text-sm text-stone-700 leading-relaxed">
+                {whatToKnow.map((point, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="text-gold-dark shrink-0 select-none"
+                    >
+                      —
+                    </span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Recommended Applications (Suitability checklist with clean architectural tick marks) */}
-            <div className="mt-8">
-              <h3 className="font-marcellus text-sm uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
-                Recommended Applications
-              </h3>
-              <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {SEVEN_SPACES.map((spaceName) => {
-                  const isSuitable =
-                    (product.applications as string[]).includes(spaceName) ||
-                    (spaceName === "Flooring" && product.applications.includes("Flooring")) ||
-                    (spaceName === "Bathroom" && product.applications.includes("Bathroom")) ||
-                    (spaceName === "Table Top" &&
-                      (product.applications.includes("Table Top") ||
-                        product.applications.includes("Countertop"))) ||
-                    (spaceName === "Kitchen Countertop" &&
-                      (product.applications.includes("Kitchen Countertop") ||
-                        product.applications.includes("Countertop"))) ||
-                    (spaceName === "Wall Cladding — Interior" &&
-                      (product.applications.includes("Wall Cladding — Interior") ||
-                        product.applications.includes("Wall Cladding") ||
-                        product.applications.includes("Feature Wall"))) ||
-                    (spaceName === "Wall Cladding — Exterior" &&
-                      (product.applications.includes("Wall Cladding — Exterior") ||
-                        product.applications.includes("Wall Cladding"))) ||
-                    (spaceName === "Exterior Flooring" &&
-                      (product.applications.includes("Exterior Flooring") ||
-                        product.applications.includes("Flooring")));
+            {/* Two actions side-by-side */}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center bg-maroon-deep hover:bg-maroon text-ivory px-6 py-3 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
+              >
+                Enquire About This Stone
+              </a>
 
-                  return (
-                    <li
-                      key={spaceName}
-                      className={`flex items-center gap-2.5 text-xs font-montserrat p-2 rounded-xs transition-colors border ${
-                        isSuitable
-                          ? "text-maroon font-medium bg-gold/[0.04] border-gold/20 hover:border-gold/40 hover:bg-gold/10"
-                          : "text-grey/40 border-transparent bg-transparent"
-                      }`}
-                    >
-                      {isSuitable ? (
-                        <div className="w-4 h-4 rounded-none bg-maroon text-gold flex items-center justify-center shrink-0 border border-gold/40 shadow-2xs">
-                          <Check className="w-3 h-3 text-gold" strokeWidth={2.5} />
-                        </div>
-                      ) : (
-                        <div className="w-4 h-4 rounded-none border border-grey/25 bg-white/40 shrink-0" />
-                      )}
-                      <span className={isSuitable ? "text-maroon font-medium" : "text-grey/40"}>
-                        {spaceName}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
+              <Link
+                href={`/contact?stone=${product.slug}`}
+                className="inline-flex items-center justify-center border border-maroon text-maroon bg-transparent hover:bg-maroon/5 px-6 py-3 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
+              >
+                Book a Private Viewing
+              </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-4 flex flex-col">
-            {/* Technical Specification Table (No Inquiry / Booking Buttons) */}
-            <div className="bg-white p-6 border border-stone-200 shadow-xs">
-              <h3 className="font-marcellus text-base uppercase tracking-[0.12em] text-maroon-deep mb-4">
-                Technical Specifications
-              </h3>
-              <div className="divide-y divide-stone-200 text-xs font-jost">
+          {/* Right Column */}
+          <div className="lg:col-span-5 flex flex-col gap-5">
+            {/* Specification box */}
+            <div className="bg-white p-6 border border-gold/30">
+              <dl className="divide-y divide-stone-200 text-xs sm:text-sm font-jost">
                 <div className="py-2.5 flex justify-between gap-4">
-                  <span className="text-stone-500 font-jost">Collection</span>
-                  <span className="font-montserrat font-medium text-maroon-deep text-right">
+                  <dt className="text-stone-500 shrink-0">Collection</dt>
+                  <dd className="font-montserrat font-medium text-maroon-deep text-right">
                     {product.category}
                     {product.subCategory ? ` · ${product.subCategory}` : ""}
-                  </span>
+                  </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
-                  <span className="text-stone-500 font-jost">Colour</span>
-                  <span className="font-montserrat font-medium text-maroon-deep text-right">
-                    {product.colorFamily}
-                  </span>
+                  <dt className="text-stone-500 shrink-0">Colour</dt>
+                  <dd className="font-montserrat font-medium text-maroon-deep text-right">
+                    {colourLabel}
+                  </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
-                  <span className="text-stone-500 font-jost">Origin</span>
-                  <span className="font-montserrat font-medium text-maroon-deep text-right">
-                    {countryOfOrigin}
-                  </span>
+                  <dt className="text-stone-500 shrink-0">Stone origin</dt>
+                  <dd className="font-montserrat font-medium text-maroon-deep text-right">
+                    {originLabel}
+                  </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
-                  <span className="text-stone-500 font-jost">Veining &amp; pattern</span>
-                  <span className="font-montserrat font-medium text-maroon-deep text-right">
-                    {product.veining}
-                  </span>
+                  <dt className="text-stone-500 shrink-0">Finish</dt>
+                  <dd className="text-right">
+                    <span className="font-montserrat font-medium text-maroon-deep block">
+                      {primaryFinish}
+                    </span>
+                    {isMarble && (
+                      <span className="text-[11px] font-jost text-stone-500 block mt-0.5">
+                        Honed or leathered on request
+                      </span>
+                    )}
+                  </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
-                  <span className="text-stone-500 font-jost">Surface finish</span>
-                  <span className="font-montserrat font-medium text-maroon-deep text-right">
-                    {product.finishes.join(", ")}
-                  </span>
+                  <dt className="text-stone-500 shrink-0">Slab size</dt>
+                  <dd className="font-montserrat font-medium text-maroon-deep text-right">
+                    {slabSizeLabel}
+                  </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
-                  <span className="text-stone-500 font-jost">Size · thickness</span>
-                  <span className="font-montserrat font-medium text-maroon-deep text-right">
-                    {product.specs?.dimensions || "290 × 173 cm"} · {product.thicknesses.join(", ")}
-                  </span>
+                  <dt className="text-stone-500 shrink-0">Thickness</dt>
+                  <dd className="font-montserrat font-medium text-maroon-deep text-right">
+                    {thicknessLabel}
+                  </dd>
                 </div>
-              </div>
+                <div className="py-2.5 flex justify-between gap-4">
+                  <dt className="text-stone-500 shrink-0">Book match</dt>
+                  <dd className="font-montserrat font-medium text-maroon-deep text-right">
+                    Supplied in matched pairs where available
+                  </dd>
+                </div>
+              </dl>
+
+              <p className="mt-4 pt-4 border-t border-stone-200 text-xs font-jost text-stone-600 leading-relaxed">
+                <strong className="font-semibold text-maroon-deep">Care.</strong>{" "}
+                {product.specs.recommendedCare ||
+                  "Clean with a pH-neutral stone cleaner and a soft cloth."}
+              </p>
             </div>
 
-            {/* Curatorial Care Note */}
-            <div className="mt-6 p-4 bg-white border border-gold/30 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-montserrat font-medium text-maroon mb-1">
-                <ShieldCheck className="w-4 h-4 text-gold" />
-                <span>Care Protocol</span>
-              </div>
-              <p className="text-[11px] font-jost text-grey">
-                {product.specs.recommendedCare}
+            {/* Gold Book Match Studio panel */}
+            <div className="bg-gold/10 border border-gold/40 p-6">
+              <p className="font-jost text-sm text-maroon-deep leading-relaxed">
+                See it book matched. Put two slabs side by side and watch the
+                veins mirror each other.
               </p>
+              <Link
+                href={`/book-match?stone=${product.slug}`}
+                className="mt-4 inline-flex items-center justify-center bg-gold hover:bg-gold-dark text-maroon-deep hover:text-white px-5 py-2.5 text-[11px] font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
+              >
+                Open Book Match Studio
+              </Link>
+            </div>
+
+            {/* Quietest button: Download the full specs */}
+            <div>
+              <ProductShareDownloadActions
+                product={product}
+                variant="quiet-download"
+              />
             </div>
           </div>
         </div>
 
-        {/* ======================================================== */}
-        {/* ARCHITECTURAL USE CASES & REALIZED SPACES SHOWCASE       */}
-        {/* ======================================================== */}
-        <ProductUseCasesShowcase product={product} />
+        {/* 5. WHERE IT WORKS / Where this stone is used */}
+        <section className="mt-20 pt-12 border-t border-gold/25">
+          <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-500 font-semibold block">
+            Where It Works
+          </span>
+          <h2 className="font-marcellus text-2xl sm:text-3xl text-maroon-deep mt-1.5 font-normal">
+            Where this stone is used
+          </h2>
 
-        {/* ======================================================== */}
-        {/* AEO / GEO / SEO ARCHITECTURAL ADVISORY & KNOWLEDGE BASE   */}
-        {/* ======================================================== */}
-        <ProductAeoGeoSection product={product} />
-
-        {/* Other Surfaces in Collection (Clean, replaces new arrivals) */}
-        {newArrivals.length > 0 && (
-          <div className="mt-20 pt-12 border-t border-gold/30">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-              <div>
-                <h2 className="font-marcellus text-2xl sm:text-3xl text-maroon">
-                  Complementary Surfaces
-                </h2>
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {useCases.map((item) => (
+              <div key={item.label}>
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100 border border-stone-200">
+                  <Image
+                    src={item.image}
+                    alt={`${product.name} — ${item.label}`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover"
+                  />
+                </div>
+                <h3 className="font-marcellus text-lg text-maroon-deep mt-3 font-normal">
+                  {item.label}
+                </h3>
+                <p className="font-jost text-xs sm:text-sm text-stone-600 mt-1 leading-relaxed">
+                  {item.sentence}
+                </p>
               </div>
-              <Link
-                href="/products"
-                className="text-xs font-montserrat uppercase tracking-wider text-maroon hover:text-gold underline"
-              >
-                View Full Catalogue
-              </Link>
-            </div>
+            ))}
+          </div>
+        </section>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {newArrivals.map((p) => (
-                <div key={p.id} className="bg-white border border-gold/30 p-4 shadow-sm group">
-                  <div className="relative aspect-[16/10] w-full overflow-hidden border border-gold/20 mb-3 bg-paper-warm">
+        {/* 6. QUESTIONS / Questions people ask about this stone */}
+        {product.faqs && product.faqs.length > 0 && (
+          <section
+            id="architectural-faq"
+            className="mt-20 pt-12 border-t border-gold/25"
+          >
+            <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-500 font-semibold block">
+              Questions
+            </span>
+            <h2 className="font-marcellus text-2xl sm:text-3xl text-maroon-deep mt-1.5 font-normal">
+              Questions people ask about this stone
+            </h2>
+
+            <div className="mt-8 divide-y divide-stone-200 border-t border-b border-stone-200">
+              {product.faqs.map((faq, idx) => (
+                <details
+                  key={faq.question}
+                  open={idx === 0}
+                  className="group py-4"
+                >
+                  <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-marcellus text-base sm:text-lg text-maroon-deep hover:text-maroon transition-colors">
+                    <span>{faq.question}</span>
+                    <span
+                      aria-hidden="true"
+                      className="text-gold-dark font-montserrat text-xl leading-none shrink-0 select-none"
+                    >
+                      <span className="group-open:hidden">+</span>
+                      <span className="hidden group-open:inline">−</span>
+                    </span>
+                  </summary>
+                  <p className="mt-3 pr-8 font-jost text-sm text-stone-700 leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 7. Similar stones (3 cards: picture, collection, name ONLY) */}
+        {similarThree.length > 0 && (
+          <section className="mt-20 pt-12 border-t border-gold/25">
+            <h2 className="font-marcellus text-2xl sm:text-3xl text-maroon-deep font-normal mb-8">
+              Similar stones
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              {similarThree.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`/products/${p.slug}`}
+                  className="group block"
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border border-stone-200 bg-stone-100">
                     <Image
                       src={p.primaryImage}
                       alt={p.name}
                       fill
+                      sizes="(max-width: 640px) 100vw, 33vw"
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
-                  <span className="font-montserrat text-[10px] uppercase tracking-wider text-gold block">
+                  <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-stone-500 block mt-3">
                     {p.category}
                   </span>
-                  <Link
-                    href={`/products/${p.slug}`}
-                    className="font-marcellus text-lg text-maroon hover:text-gold transition-colors block mt-0.5"
-                  >
+                  <h3 className="font-marcellus text-lg text-maroon-deep group-hover:text-maroon transition-colors mt-0.5 font-normal">
                     {p.name}
-                  </Link>
-                </div>
+                  </h3>
+                </Link>
               ))}
             </div>
-          </div>
+          </section>
         )}
       </div>
 
-      {/* Sticky Enquire Bar (WhatsApp + Hold this Slab / Consultation) */}
-      <ProductStickyBar product={product} />
+      {/* 8. Pinned bar: stone name + ONE action only */}
+      <ProductStickyBar product={{ slug: product.slug, name: product.name }} />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { FilterState } from "@/components/products/ProductFilters";
 const COLOR_SYNONYMS: Record<string, string[]> = {
   "gold-yellow": ["gold-yellow", "gold", "yellow", "golden", "amber"],
   gold: ["gold-yellow", "gold", "yellow", "golden", "amber"],
+  orange: ["orange", "amber", "terracotta", "peach", "rust", "burnt sienna"],
   multi: ["multi", "multi color", "multicolor", "multi-color"],
   "multi color": ["multi", "multi color", "multicolor", "multi-color"],
   ivory: ["ivory", "cream", "off-white"],

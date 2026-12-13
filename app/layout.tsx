@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | INTIOSS – Luxury Surfaces",
   },
   description:
-    "The luxury stone brand of INTIOSS Luxury Surfaces and group companies Quality Marble, Marmo Granite International, and Gandhi Civil Décor. Curating rare Italian marble, semi-precious gemstones, onyx, and architectural surfaces across Mumbai, Silvassa, and Kishangarh.",
+    "The luxury stone brand of INTIOSS Luxury Surfaces and group companies Quality Marble, Marmo Granite International, and Gandhi Civil Decor. Curating rare Italian marble, semi-precious gemstones, onyx, and architectural surfaces across Mumbai, Silvassa, and Kishangarh.",
   keywords: [
     "Italian Marble Mumbai",
     "Luxury Surfaces Silvassa",
@@ -69,7 +69,7 @@ const jsonLd = {
   sameAs: Object.values(SITE_CONFIG.socials),
   parentOrganization: {
     "@type": "Organization",
-    name: "Gandhi Civil Décor",
+    name: "Gandhi Civil Decor",
     subOrganization: {
       "@type": "Organization",
       name: "Quality Marble",

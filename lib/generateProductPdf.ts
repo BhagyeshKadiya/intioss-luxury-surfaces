@@ -162,6 +162,9 @@ function resolveUseCaseLabel(src: string, index: number): string {
   return `Architectural Application 0${index + 1}`;
 }
 
+const VARIATION_NOTE =
+  "Images are representative. Natural stone varies from slab to slab, and we will show you your actual slabs before anything is confirmed.";
+
 export async function generateIntiossProductPdf(product: StoneProduct): Promise<void> {
   const doc = new jsPDF({
     orientation: "portrait",
@@ -245,11 +248,11 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
     doc.setTextColor(...MAROON);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(22);
-    doc.text("INTIOSS LUXURY SURFACES · CONFIDENTIAL", pageWidth / 2, pageHeight * 0.36, {
+    doc.text("INTIOSS LUXURY SURFACES", pageWidth / 2, pageHeight * 0.36, {
       align: "center",
       angle: 32,
     });
-    doc.text("INTIOSS LUXURY SURFACES · CONFIDENTIAL", pageWidth / 2, pageHeight * 0.72, {
+    doc.text("INTIOSS LUXURY SURFACES", pageWidth / 2, pageHeight * 0.72, {
       align: "center",
       angle: 32,
     });
@@ -258,25 +261,29 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
     // Footer bar
     doc.setDrawColor(...GOLD);
     doc.setLineWidth(0.4);
-    doc.line(marginX, pageHeight - 14, pageWidth - marginX, pageHeight - 14);
+    doc.line(marginX, pageHeight - 16, pageWidth - marginX, pageHeight - 16);
 
     doc.setTextColor(...STONE_MUTED);
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(6.2);
+    doc.text(VARIATION_NOTE, marginX, pageHeight - 12);
+
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
     doc.text(
       `INTIOSS Luxury Surfaces · ${SITE_CONFIG.phoneDisplay} · ${SITE_CONFIG.email} · https://intioss.com`,
       marginX,
-      pageHeight - 8.5
+      pageHeight - 7
     );
     doc.setTextColor(...MAROON);
     doc.setFont("helvetica", "bold");
-    doc.text(`Page ${pageNum} of ${totalPages}`, pageWidth - marginX, pageHeight - 8.5, {
+    doc.text(`Page ${pageNum} of ${totalPages}`, pageWidth - marginX, pageHeight - 7, {
       align: "right",
     });
   };
 
   // ============================================================================
-  // PAGE 1: COVER, SLAB PHOTO, SPECIFICATIONS & CURATORIAL DESCRIPTION
+  // PAGE 1: COVER, SLAB PHOTO, SPECIFICATIONS & OVERVIEW
   // ============================================================================
   doc.setFillColor(...IVORY);
   doc.rect(0, 0, pageWidth, pageHeight, "F");
@@ -287,13 +294,13 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
   doc.setTextColor(...MAROON);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
-  const originLabel =
-    product.specs.countryOfOrigin || product.origin || "Exotic Quarry";
-  doc.text(
-    `${product.category.toUpperCase()}  ·  ${(product.subCategory || "LUXURY STONE").toUpperCase()}  ·  ${originLabel.toUpperCase()}`,
-    marginX,
-    y
-  );
+  const originLabel = product.specs.countryOfOrigin || product.origin || "";
+  const eyebrowParts = [
+    product.category.toUpperCase(),
+    (product.subCategory || "LUXURY STONE").toUpperCase(),
+    ...(originLabel ? [originLabel.toUpperCase()] : []),
+  ];
+  doc.text(eyebrowParts.join("  ·  "), marginX, y);
   y += 7;
 
   // Product Title
@@ -334,26 +341,29 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
   }
 
   // Technical Specifications Box
+  const specRows: [string, string][] = [
+    ["Slab Dimensions", product.specs.dimensions || "Custom Calibrated"],
+    ["Thickness", product.thicknesses.join(", ") || "20mm"],
+    ...(originLabel ? [["Origin", originLabel] as [string, string]] : []),
+    ...(product.specs.density
+      ? [["Density", product.specs.density] as [string, string]]
+      : []),
+    ["Available Finishes", (product.finishes || []).join(", ")],
+    ["Applications", (product.applications || []).join(", ")],
+  ];
+  const specBoxH = 12 + specRows.length * 5.5 + 3;
+
   doc.setFillColor(255, 255, 255);
   doc.setDrawColor(...GOLD);
   doc.setLineWidth(0.4);
-  doc.rect(marginX, y, contentWidth, 48, "FD");
+  doc.rect(marginX, y, contentWidth, specBoxH, "FD");
 
   doc.setFillColor(...MAROON_DEEP);
   doc.rect(marginX, y, contentWidth, 8, "F");
   doc.setTextColor(...GOLD);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
-  doc.text("TECHNICAL SPECIFICATIONS & PROVENANCE", marginX + 4, y + 5.3);
-
-  const specRows: [string, string][] = [
-    ["Slab Dimensions", product.specs.dimensions || "Custom Calibrated"],
-    ["Thickness", product.thicknesses.join(", ") || "20mm"],
-    ["Origin / Quarry", product.specs.quarryLocation || originLabel],
-    ["Density / Hardness", product.specs.density || "High-Density Natural Stone"],
-    ["Available Finishes", (product.finishes || []).join(", ")],
-    ["Applications", (product.applications || []).join(", ")],
-  ];
+  doc.text("TECHNICAL SPECIFICATIONS", marginX + 4, y + 5.3);
 
   let specY = y + 13.5;
   specRows.forEach(([label, val]) => {
@@ -370,13 +380,13 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
     specY += 5.5;
   });
 
-  y += 54;
+  y += specBoxH + 6;
 
-  // Curatorial Description
+  // Stone Overview Description
   doc.setTextColor(...MAROON_DEEP);
   doc.setFont("times", "bold");
   doc.setFontSize(12);
-  doc.text("Curatorial Overview", marginX, y);
+  doc.text("Stone Overview", marginX, y);
   y += 5;
 
   doc.setTextColor(...STONE_DARK);
@@ -451,7 +461,7 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
   doc.setTextColor(...MAROON_DEEP);
   doc.setFont("times", "bold");
   doc.setFontSize(14);
-  doc.text("Curated Use-Case Installations", marginX, y);
+  doc.text("Use-Case Applications", marginX, y);
   y += 5;
 
   const colGap = 6;
@@ -459,6 +469,7 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
   const imgBoxH = 58;
   const captionH = 8;
 
+  let maxCardBottom = y;
   useCaseUrls.forEach((url, idx) => {
     const imgData = useCaseImgs[idx];
     if (!imgData) return;
@@ -467,6 +478,7 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
     const row = Math.floor(idx / 2);
     const cardX = marginX + col * (cardW + colGap);
     const cardY = y + row * (imgBoxH + captionH + 5);
+    maxCardBottom = Math.max(maxCardBottom, cardY + imgBoxH + captionH);
 
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(...GOLD);
@@ -494,6 +506,14 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
       align: "center",
     });
   });
+
+  if (maxCardBottom > y) {
+    doc.setTextColor(...STONE_MUTED);
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(7.2);
+    const variationLines = doc.splitTextToSize(VARIATION_NOTE, contentWidth);
+    doc.text(variationLines, marginX, maxCardBottom + 5.5);
+  }
 
   // ============================================================================
   // PAGE 3: ARCHITECTURAL ADVISORY FAQs & INTIOSS STOCKYARD CONCIERGE
@@ -553,7 +573,7 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.2);
   doc.text(
-    "Experience Centres & Stockyards: Mumbai · Silvassa · Kishangarh · Delhi NCR · Bengaluru · Hyderabad · Ahmedabad · Surat",
+    "Experience Centres & Stockyards: Mumbai · Silvassa · Kishangarh",
     marginX + 6,
     boxY + 14.5
   );
@@ -565,7 +585,7 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
   doc.setTextColor(...GOLD);
   doc.setFontSize(7.5);
   doc.text(
-    "INTIOSS Group of Companies — Quality Marble · Marmo Granite International · Gandhi Civil Décor",
+    "INTIOSS Group Companies — Quality Marble · Marmo Granite International · Gandhi Civil Decor",
     marginX + 6,
     boxY + 26
   );

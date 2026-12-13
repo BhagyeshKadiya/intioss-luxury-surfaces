@@ -16,10 +16,12 @@ import { generateIntiossProductPdf } from "@/lib/generateProductPdf";
 
 interface ProductShareDownloadActionsProps {
   product: StoneProduct;
+  variant?: "default" | "quiet-download";
 }
 
 export function ProductShareDownloadActions({
   product,
+  variant = "default",
 }: ProductShareDownloadActionsProps) {
   const [isDownloading, setIsDownloading] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -84,6 +86,29 @@ export function ProductShareDownloadActions({
   const shareText = `Explore ${product.name} (${product.subCategory || product.category} · ${
     product.specs.dimensions || "20mm Slab"
   }) by INTIOSS Luxury Surfaces: ${getProductUrl()}`;
+
+  if (variant === "quiet-download") {
+    return (
+      <button
+        type="button"
+        onClick={handleDownloadPdf}
+        disabled={isDownloading}
+        className="w-full inline-flex items-center justify-center gap-2 border border-stone-300 text-stone-600 hover:border-stone-400 hover:text-stone-800 bg-transparent disabled:opacity-60 px-4 py-2.5 text-[11px] font-montserrat uppercase tracking-[0.18em] font-medium transition-colors cursor-pointer"
+      >
+        {isDownloading ? (
+          <>
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            <span>Creating PDF...</span>
+          </>
+        ) : (
+          <>
+            <span aria-hidden="true">↓</span>
+            <span>Download the Full Specs</span>
+          </>
+        )}
+      </button>
+    );
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-2.5">

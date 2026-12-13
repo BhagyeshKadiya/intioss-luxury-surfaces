@@ -27,7 +27,7 @@ export default function BlogsPage() {
             Essays in Stone, Geology & Architecture
           </h1>
           <p className="font-poppins text-xs sm:text-sm text-stone-700 mt-4 leading-relaxed">
-            Written by senior stone consultants and civil engineers from Gandhi Civil Décor and Quality Marble. Technical material science meets spatial aesthetics.
+            Written by senior stone consultants and civil engineers from Gandhi Civil Decor and Quality Marble. Technical material science meets spatial aesthetics.
           </p>
         </div>
 

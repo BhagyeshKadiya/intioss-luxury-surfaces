@@ -91,6 +91,42 @@ export const COLOR_PALETTES: ColorPaletteItem[] = [
     imagePosition: "object-[50%_38%]",
     imageScale: "scale-[2.0]",
   },
+  {
+    id: "brown",
+    name: "Brown",
+    query: "Brown",
+    solidColor: "#6B4423",
+    image: "/images/stones/petrified-wood.jpg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.8]",
+  },
+  {
+    id: "red",
+    name: "Red",
+    query: "Red",
+    solidColor: "#8E2430",
+    image: "/images/stones/rhine-green/rhine-green-slab.png",
+    imagePosition: "object-[25%_72%]",
+    imageScale: "scale-[2.4]",
+  },
+  {
+    id: "orange",
+    name: "Orange",
+    query: "Orange",
+    solidColor: "#C96A28",
+    image: "/images/stones/tiger-eye.jpg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.8]",
+  },
+  {
+    id: "multi",
+    name: "Multi",
+    query: "Multi",
+    solidColor: "#5C5B52",
+    image: "/images/stones/amazon-green/amazon-green-slab.png",
+    imagePosition: "object-center",
+    imageScale: "scale-[2.0]",
+  },
 ];
 
 export function ColorStoneSelector() {
@@ -134,7 +170,7 @@ export function ColorStoneSelector() {
         </div>
 
         {/* ONE-FRAME BALANCED RECTANGULAR COLOR GRID */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5 lg:gap-6">
           {COLOR_PALETTES.map((palette, idx) => (
             <motion.div
               key={palette.id}
@@ -155,7 +191,7 @@ export function ColorStoneSelector() {
                     src={palette.image}
                     alt={`${palette.name} stone texture`}
                     fill
-                    sizes="(max-width: 640px) 50vw, 25vw"
+                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 17vw"
                     className={`object-cover ${palette.imagePosition} ${palette.imageScale} transition-transform duration-500 ease-out`}
                   />
                 </div>

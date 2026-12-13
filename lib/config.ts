@@ -7,7 +7,7 @@ export const SITE_CONFIG = {
     "Curating rare Italian marble, precious gemstones, onyx, and architectural surfaces across Mumbai, Silvassa, and Kishangarh.",
   whatsappNumber: WHATSAPP_NUMBER,
   phoneDisplay: "+91 99301 71094",
-  email: "concierge@intioss.com",
+  email: "info@intioss.com",
   parentBrand: {
     name: "Quality Marble",
     url: "https://www.qualitymarble.co.in/",

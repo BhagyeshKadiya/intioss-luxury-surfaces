@@ -27,6 +27,7 @@ export type ColorFamily =
   | "Brown"
   | "Blue"
   | "Gold-Yellow"
+  | "Orange"
   | "Red"
   | "Multi";
 

@@ -178,14 +178,14 @@ export const PRODUCTS: StoneProduct[] = [
     category: "Natural Stones",
     subCategory: "Marble",
     colorFamily: "Gold-Yellow",
-    origin: "Carrara, Tuscany, Italy",
-    finishes: ["Polished", "Honed", "Leathered"],
+    origin: "Italy",
+    finishes: ["Polished"],
     applications: [
-      "Flooring",
-      "Bathroom",
-      "Wall Cladding — Interior",
+      "Feature Wall",
       "Table Top",
       "Kitchen Countertop",
+      "Bathroom",
+      "Flooring",
     ],
     thicknesses: ["20mm"],
     veining: "Bookmatch-ready",
@@ -202,60 +202,48 @@ export const PRODUCTS: StoneProduct[] = [
       "/images/stones/golden-statuario/golden-statuario-cladding-interior.png",
     ],
     description:
-      "Directly imported from the premier mountain quarries of Carrara, Italy, Golden Statuario Marble is among the world's most coveted natural stones, fusing the pure milky white crystalline background of classic Statuario with sweeping, dramatic veins of warm amber gold, honey bronze, and soft grey shadow. Sourced by INTIOSS in curated 112\" x 70\" (284 x 178 cm) monolithic slabs at 20mm thickness, its consecutive block quarrying guarantees mirror-image bookmatch vein continuity across expansive luxury floors, culinary islands, master spa bathrooms, executive conference tables, and full-height living room feature walls.",
+      "A white Italian marble with warm gold and amber veins running through a soft, milky background. The veining is bold and flows across the slab, so it is usually chosen for a surface that will be seen as one large piece — a feature wall, an island, or a table top.",
     bestSuitedFor: [
-      "Mirror-Image Bookmatched Accent Walls & Fireplace Surrounds (Symmetrical Gold Vein Flow)",
-      "Luxury Master Spa Bathrooms & Bespoke Vanities (Opulent Italian Aesthetic)",
-      "Expansive Living Room & Penthouse Flooring (Warm Golden Reflectance)",
-      "Sculptural Monolithic Dining & Boardroom Table Tops (Distinctive Vein Artistry)",
-      "Chef's Kitchen Waterfall Islands & Backsplashes (Sealed with Premium Impregnators)",
+      "Feature wall",
+      "Table top",
+      "Kitchen countertop",
+      "Bathroom",
+      "Flooring",
     ],
     specs: {
-      density: "2.72 g/cm³",
-      dimensions: "112\" x 70\" (284 x 178 cm) · 20mm Thickness",
-      quarryLocation: "Carrara, Apuan Alps, Italy",
+      countryOfOrigin: "Italy",
+      dimensions: "112\" × 70\" (284 × 178 cm)",
       recommendedCare:
-        "Classic Italian calcitic marble. Clean with pH-neutral stone cleaner and microfiber cloth. Reapply penetrating fluoropolymer sealer annually to protect golden veins against moisture and oils.",
+        "Clean with a pH-neutral stone cleaner and a soft cloth. Seal before use and re-seal [interval].",
     },
     faqs: [
       {
-        question: "What is Golden Statuario Marble and how is it distinct from traditional Statuario or Calacatta?",
-        shortAnswer: "Golden Statuario features rare amber-gold and warm bronze ribbons flowing across an immaculate Italian white calcite base.",
+        question: "How is Golden Statuario different from ordinary Statuario?",
         answer:
-          "Golden Statuario Marble is an ultra-rare geological variation extracted from select veins in the Carrara region of Tuscany, Italy. While standard Statuario features cool slate-grey and charcoal veining, Golden Statuario develops natural iron and mineral infusions that produce luminous golden-honey, amber, and champagne ribbons. It combines the structural purity of white Italian marble with the warm, opulent resonance typically sought in Calacatta Gold.",
+          "Ordinary Statuario is white with grey veins. Golden Statuario has the same white background, but the veins are warm gold and amber instead of grey.",
       },
       {
-        question: "Can Golden Statuario slabs be bookmatched for symmetrical wall cladding?",
-        shortAnswer: "Yes. INTIOSS curates consecutive slabs from the same quarry block specifically cut and polished for mirror-image bookmatch alignment.",
+        question: "Will my slabs look like the photograph?",
         answer:
-          "Yes. INTIOSS exclusively curates Golden Statuario in consecutive sequence slabs (Block Pairs A and B). The prominent golden veins mirror each other across adjacent panels to create monumental symmetrical patterns—such as butterfly, diamond, or bookmatch flows—making it the benchmark choice for living room feature walls, double-height lobby claddings, and luxury fireplace surrounds.",
+          "No two slabs of natural stone are alike. Every piece has its own vein flow and tone, and we show you the actual slabs before anything is confirmed.",
       },
       {
-        question: "Which interior spaces benefit most from Golden Statuario Marble?",
-        shortAnswer: "High-visibility focal zones: bookmatched accent walls, master spa vanities, dining table tops, and expansive living room flooring.",
+        question: "Can it be used on a kitchen counter?",
         answer:
-          "Golden Statuario is designed for high-impact architectural spaces. It excels on expansive living room and penthouse floors where its golden warmth softens minimalist interiors. In master bathrooms, it creates five-star hotel sanctuary vanities, freestanding tub backdrops, and bookmatched shower walls. It is also extensively specified for custom monolithic dining tables and executive boardroom centerpieces.",
+          "Yes, with care. It is a marble, so lemon, vinegar, wine and turmeric can mark a polished surface. Wipe spills promptly and use a chopping board.",
       },
       {
-        question: "How does Golden Statuario perform for kitchen countertops and waterfall islands?",
-        shortAnswer: "Ideal for statement islands when protected with high-grade oleophobic sealers or specialized marble surface barriers.",
+        question: "How do I look after it day to day?",
         answer:
-          "When installed on culinary islands and kitchen backsplashes, Golden Statuario creates unmatched visual drama. Because it is a natural calcitic stone (Mohs 3–3.5), it requires standard luxury marble care: wipe acidic spills (citrus, tomato, wine) promptly. INTIOSS applies advanced penetrating nano-sealers that bond deep within the stone pores to provide robust stain and oil repellency.",
+          "Wipe with warm water, a soft cloth, and a pH-neutral stone cleaner. Avoid acidic or abrasive cleaners.",
       },
       {
-        question: "What are the exact slab dimensions and thickness for Golden Statuario?",
-        shortAnswer: "Monolithic slabs measure 112\" x 70\" (284 x 178 cm) with a standard architectural profile of 20mm.",
+        question: "Can I see the actual slabs before I decide?",
         answer:
-          "Curated Golden Statuario slabs measure 112 inches in length by 70 inches in height (284 cm × 178 cm) with a calibrated 20mm thickness. Custom slab dimensions, 30mm profiles, and precision waterjet cut-to-size packages are available upon request for architectural projects across India.",
-      },
-      {
-        question: "Where can architects and homeowners source authentic Italian Golden Statuario in India?",
-        shortAnswer: "Authentic Golden Statuario slabs are imported and curated exclusively by INTIOSS Luxury Surfaces.",
-        answer:
-          "INTIOSS Luxury Surfaces imports and verifies authentic Italian Golden Statuario directly from Carrara quarries. Each slab is cataloged with provenance documentation, ultrasonically inspected for structural soundness, and dry-laid for dry-match visualization prior to dispatch to Mumbai, Delhi, Bengaluru, and pan-India sites.",
+          "Yes. Book a private viewing at our studio and we will show you the actual slabs available before you confirm your order.",
       },
     ],
-    pairsWithSlugs: ["paunazo-quartzite", "thassos-white-marble", "statuario-marble"],
+    pairsWithSlugs: ["statuario-marble", "michael-angelo-marble", "super-spider-marble"],
   },
   {
     id: "p-statuario",
