@@ -11,6 +11,7 @@ interface MilestoneItem {
   desc: string;
   tag?: string;
   logo?: string;
+  logoHref?: string;
   logoAspect?: "wide" | "square";
   enlargeLogo?: boolean;
 }
@@ -42,6 +43,7 @@ const MILESTONES: MilestoneItem[] = [
     desc: "Setup of Quality Marble Stock Yard in Vile Parle, Mumbai",
     tag: "Stock Yard",
     logo: "/images/legacy/quality-marble-logo.jpg",
+    logoHref: "https://www.qualitymarble.co.in/",
     logoAspect: "square",
     enlargeLogo: true,
   },
@@ -78,12 +80,14 @@ const MILESTONES: MilestoneItem[] = [
 function MilestoneLogo({
   logo,
   title,
+  href,
   aspect = "wide",
   enlarge = false,
   isMobile = false,
 }: {
   logo: string;
   title: string;
+  href?: string;
   aspect?: "wide" | "square";
   enlarge?: boolean;
   isMobile?: boolean;
@@ -91,26 +95,61 @@ function MilestoneLogo({
   const isSquare = aspect === "square";
 
   if (isMobile) {
+    const mobileImg = (
+      /* eslint-disable-next-line @next/next/no-img-element */
+      <img
+        src={logo}
+        alt={`${title} Logo`}
+        className={`object-contain select-none filter drop-shadow-xs transition-transform duration-300 ${
+          isSquare
+            ? enlarge
+              ? "h-12 w-12 sm:h-14 sm:w-14"
+              : "h-9 w-9 sm:h-10 sm:w-10"
+            : enlarge
+              ? "h-8 sm:h-9 max-w-[135px]"
+              : "h-6 sm:h-7 max-w-[100px]"
+        }`}
+        loading="eager"
+      />
+    );
+
     return (
       <div className="shrink-0 flex items-center justify-center ml-2.5 sm:ml-3.5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={logo}
-          alt={`${title} Logo`}
-          className={`object-contain select-none filter drop-shadow-xs transition-transform duration-300 ${
-            isSquare
-              ? enlarge
-                ? "h-12 w-12 sm:h-14 sm:w-14"
-                : "h-9 w-9 sm:h-10 sm:w-10"
-              : enlarge
-                ? "h-8 sm:h-9 max-w-[135px]"
-                : "h-6 sm:h-7 max-w-[100px]"
-          }`}
-          loading="eager"
-        />
+        {href ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Visit ${title} website`}
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-sm"
+          >
+            {mobileImg}
+          </a>
+        ) : (
+          mobileImg
+        )}
       </div>
     );
   }
+
+  const desktopImg = (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={logo}
+      alt={`${title} Logo`}
+      className={`w-full h-auto object-contain filter drop-shadow-sm select-none transition-transform duration-300 ${
+        isSquare
+          ? enlarge
+            ? "max-h-[168px] max-w-[168px] lg:max-h-[190px] lg:max-w-[190px]"
+            : "max-h-[120px] max-w-[120px] lg:max-h-[135px] lg:max-w-[135px]"
+          : enlarge
+            ? "max-h-[120px] max-w-[285px] lg:max-h-[135px] lg:max-w-[310px]"
+            : "max-h-[85px] max-w-[240px] lg:max-h-[95px] lg:max-w-[260px]"
+      }`}
+      loading="eager"
+    />
+  );
 
   return (
     <motion.div
@@ -122,21 +161,20 @@ function MilestoneLogo({
           : "max-w-[290px] max-h-[140px] px-4"
       }`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={logo}
-        alt={`${title} Logo`}
-        className={`w-full h-auto object-contain filter drop-shadow-sm select-none transition-transform duration-300 ${
-          isSquare
-            ? enlarge
-              ? "max-h-[168px] max-w-[168px] lg:max-h-[190px] lg:max-w-[190px]"
-              : "max-h-[120px] max-w-[120px] lg:max-h-[135px] lg:max-w-[135px]"
-            : enlarge
-              ? "max-h-[120px] max-w-[285px] lg:max-h-[135px] lg:max-w-[310px]"
-              : "max-h-[85px] max-w-[240px] lg:max-h-[95px] lg:max-w-[260px]"
-        }`}
-        loading="eager"
-      />
+      {href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Visit ${title} website`}
+          onClick={(e) => e.stopPropagation()}
+          className="inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-sm"
+        >
+          {desktopImg}
+        </a>
+      ) : (
+        desktopImg
+      )}
     </motion.div>
   );
 }
@@ -186,6 +224,7 @@ function TimelineCard({
           <MilestoneLogo
             logo={item.logo}
             title={item.title}
+            href={item.logoHref}
             aspect={item.logoAspect || "wide"}
             enlarge={item.enlargeLogo}
           />
@@ -244,6 +283,7 @@ function TimelineCard({
                 <MilestoneLogo
                   logo={item.logo}
                   title={item.title}
+                  href={item.logoHref}
                   aspect={item.logoAspect || "wide"}
                   enlarge={item.enlargeLogo}
                   isMobile={true}

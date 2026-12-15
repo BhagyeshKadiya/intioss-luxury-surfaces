@@ -225,7 +225,7 @@ export const PRODUCTS: StoneProduct[] = [
       {
         question: "Will my slabs look like the photograph?",
         answer:
-          "No two slabs of natural stone are alike. Every piece has its own vein flow and tone, and we show you the actual slabs before anything is confirmed.",
+          "We professionally photograph the actual lot and aim to show its colours as faithfully as possible. Colours may appear slightly different from screen to screen. While we select lots to be as uniform as possible, veining and tone can still vary from slab to slab, even within the same lot. We'll show you the exact slabs you're considering before you confirm your selection.",
       },
       {
         question: "Can it be used on a kitchen counter?",

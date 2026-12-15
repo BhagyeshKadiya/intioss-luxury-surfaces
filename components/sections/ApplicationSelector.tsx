@@ -96,17 +96,15 @@ export function ApplicationSelector() {
 
                   {/* COLLAPSED VERTICAL SLAT (When not expanded on Desktop) */}
                   {!isExpanded && (
-                    <div className="absolute inset-0 p-5 flex flex-col justify-between z-10">
-                      <div className="w-2 h-2 rounded-full bg-gold/70 group-hover:bg-gold transition-colors" />
-
-                      {/* Rotated Space Title */}
-                      <div className="transform -rotate-90 origin-bottom-left translate-x-10 translate-y-3 whitespace-nowrap">
-                        <span className="font-marcellus text-xl xl:text-2xl tracking-wider text-ivory group-hover:text-gold transition-colors block drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+                    <div className="absolute inset-0 p-3 flex flex-col justify-between z-10">
+                      {/* Horizontal Top Brand Magenta Box (Headline Only) */}
+                      <div className="w-full bg-maroon border border-gold/60 rounded-xl sm:rounded-2xl px-2.5 py-2.5 text-center shadow-md">
+                        <span className="font-marcellus text-xs xl:text-sm leading-snug text-ivory group-hover:text-gold transition-colors block break-words">
                           {space.title}
                         </span>
                       </div>
 
-                      <div className="w-8 h-8 rounded-full bg-black/40 border border-white/30 flex items-center justify-center text-ivory group-hover:text-gold group-hover:border-gold group-hover:bg-gold/15 transition-all self-end backdrop-blur-sm">
+                      <div className="w-8 h-8 rounded-full bg-maroon-deep border border-gold/60 flex items-center justify-center text-gold group-hover:bg-maroon group-hover:border-gold transition-all self-end shadow-md">
                         <ChevronRight className="w-4 h-4" />
                       </div>
                     </div>
@@ -116,20 +114,25 @@ export function ApplicationSelector() {
                   <AnimatePresence>
                     {isExpanded && (
                       <motion.div
-                        initial={{ opacity: 0, y: 15 }}
+                        initial={{ opacity: 0, y: -12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
+                        exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.35, delay: 0.1 }}
-                        className="relative z-10 w-full h-full p-6 sm:p-8 flex flex-col justify-end"
+                        className="relative z-10 w-full h-full p-5 sm:p-6 flex flex-col justify-start"
                       >
                         {/* Unified Brand Magenta Box: Application Name + Curated Stones */}
-                        <div className="inline-block max-w-xl bg-[#541B2A]/95 border border-gold/60 rounded-2xl p-4 sm:p-5 backdrop-blur-md shadow-[0_14px_36px_rgba(0,0,0,0.45)] space-y-3">
+                        <div className="inline-block max-w-xl bg-maroon border border-gold/60 rounded-2xl p-4 sm:p-5 shadow-[0_14px_36px_rgba(0,0,0,0.45)] space-y-3">
                           <h3 className="font-marcellus text-2xl sm:text-3xl lg:text-4xl text-ivory tracking-wide">
                             {space.title}
                           </h3>
 
                           {space.recommendedStones && space.recommendedStones.length > 0 && (
-                            <div className="pt-2.5 border-t border-gold/30 flex flex-wrap items-center gap-2">
+                            <motion.div
+                              initial={{ opacity: 0, y: 6 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.25, delay: 0.15 }}
+                              className="pt-2.5 border-t border-gold/30 flex flex-wrap items-center gap-2"
+                            >
                               <span className="inline-flex items-center gap-1.5 text-[10px] font-montserrat uppercase tracking-[0.18em] text-gold font-bold shrink-0">
                                 <span className="w-1.5 h-1.5 rounded-full bg-gold" />
                                 <span>Curated</span>
@@ -141,13 +144,13 @@ export function ApplicationSelector() {
                                     key={st.slug}
                                     href={`/products/${st.slug}`}
                                     onClick={(e) => e.stopPropagation()}
-                                    className="px-3 py-1 rounded-full bg-[#2B0A13]/80 hover:bg-gold border border-gold/45 hover:border-gold text-[11px] font-montserrat font-medium text-ivory hover:text-maroon-deep transition-all duration-200 hover:scale-105"
+                                    className="px-3 py-1 rounded-full bg-maroon-deep hover:bg-gold border border-gold/45 hover:border-gold text-[11px] font-montserrat font-medium text-ivory hover:text-maroon-deep transition-all duration-200 hover:scale-105"
                                   >
                                     {st.name}
                                   </Link>
                                 ))}
                               </div>
-                            </div>
+                            </motion.div>
                           )}
                         </div>
                       </motion.div>
@@ -180,7 +183,7 @@ export function ApplicationSelector() {
                   className={`group relative rounded-2xl overflow-hidden cursor-pointer border transition-all duration-300 ${
                     isExpanded
                       ? "border-gold shadow-[0_12px_32px_rgba(0,0,0,0.8)] ring-1 ring-gold/40"
-                      : "border-white/10 hover:border-gold/40 bg-black/50"
+                      : "border-white/15 hover:border-gold/50"
                   } ${isExpanded ? "h-[380px] sm:h-[420px]" : "h-[76px] sm:h-[84px]"}`}
                 >
                   {/* Background Image (Pure & Unfaded) */}
@@ -198,11 +201,13 @@ export function ApplicationSelector() {
 
                   {/* Collapsed Mobile Bar */}
                   {!isExpanded && (
-                    <div className="absolute inset-0 p-4 sm:p-5 flex items-center justify-between z-10">
-                      <h3 className="font-marcellus text-lg sm:text-xl text-ivory group-hover:text-gold transition-colors drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-                        {space.title}
-                      </h3>
-                      <div className="w-7 h-7 rounded-full bg-black/40 border border-white/25 flex items-center justify-center text-gold backdrop-blur-sm">
+                    <div className="absolute inset-0 p-3.5 sm:p-4 flex items-center justify-between gap-3 z-10">
+                      <div className="bg-maroon border border-gold/60 rounded-xl px-3.5 py-2 shadow-md">
+                        <h3 className="font-marcellus text-base sm:text-lg text-ivory group-hover:text-gold transition-colors leading-snug">
+                          {space.title}
+                        </h3>
+                      </div>
+                      <div className="w-8 h-8 rounded-full bg-maroon-deep border border-gold/60 flex items-center justify-center text-gold shrink-0 shadow-md">
                         <ChevronRight className="w-4 h-4" />
                       </div>
                     </div>
@@ -212,18 +217,23 @@ export function ApplicationSelector() {
                   <AnimatePresence>
                     {isExpanded && (
                       <motion.div
-                        initial={{ opacity: 0, y: 10 }}
+                        initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
-                        className="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-end"
+                        exit={{ opacity: 0, y: -8 }}
+                        className="relative z-10 h-full p-4 sm:p-5 flex flex-col justify-start"
                       >
-                        <div className="bg-[#541B2A]/95 border border-gold/60 rounded-2xl p-4 backdrop-blur-md shadow-lg space-y-2.5">
+                        <div className="bg-maroon border border-gold/60 rounded-2xl p-4 shadow-lg space-y-2.5">
                           <h3 className="font-marcellus text-2xl sm:text-3xl text-ivory">
                             {space.title}
                           </h3>
 
                           {space.recommendedStones && space.recommendedStones.length > 0 && (
-                            <div className="pt-2 border-t border-gold/30 flex flex-wrap items-center gap-2">
+                            <motion.div
+                              initial={{ opacity: 0, y: 6 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.25, delay: 0.1 }}
+                              className="pt-2 border-t border-gold/30 flex flex-wrap items-center gap-2"
+                            >
                               <span className="inline-flex items-center gap-1.5 text-[10px] font-montserrat uppercase tracking-[0.18em] text-gold font-bold shrink-0">
                                 <span className="w-1.5 h-1.5 rounded-full bg-gold" />
                                 <span>Curated</span>
@@ -234,13 +244,13 @@ export function ApplicationSelector() {
                                     key={st.slug}
                                     href={`/products/${st.slug}`}
                                     onClick={(e) => e.stopPropagation()}
-                                    className="px-2.5 py-1 rounded-full bg-[#2B0A13]/80 hover:bg-gold border border-gold/45 text-[11px] font-montserrat font-medium text-ivory hover:text-maroon-deep transition-all"
+                                    className="px-2.5 py-1 rounded-full bg-maroon-deep hover:bg-gold border border-gold/45 text-[11px] font-montserrat font-medium text-ivory hover:text-maroon-deep transition-all"
                                   >
                                     {st.name}
                                   </Link>
                                 ))}
                               </div>
-                            </div>
+                            </motion.div>
                           )}
                         </div>
                       </motion.div>

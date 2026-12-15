@@ -483,13 +483,11 @@ export function CategoryShowcaseScroller() {
                     />
                   </div>
 
-                  {/* COLLAPSED VERTICAL TITLE (Desktop Only, when not expanded) */}
+                  {/* COLLAPSED HORIZONTAL TOP TITLE (Desktop Only, when not expanded) */}
                   {!isExpanded && (
-                    <div className="hidden lg:flex absolute inset-0 p-6 flex-col justify-between z-10">
-                      <div />
-
-                      <div className="transform -rotate-90 origin-bottom-left translate-x-12 translate-y-2 whitespace-nowrap">
-                        <span className="font-marcellus text-2xl tracking-wider text-maroon-deep group-hover:text-maroon transition-colors">
+                    <div className="hidden lg:flex absolute inset-0 p-3.5 xl:p-4 flex-col justify-between z-10">
+                      <div className="w-full bg-maroon border border-gold/60 rounded-xl sm:rounded-2xl px-3 py-2.5 text-center shadow-md">
+                        <span className="font-marcellus text-sm xl:text-[15px] leading-snug tracking-wide text-ivory break-words block">
                           {item.title}
                         </span>
                       </div>
@@ -502,21 +500,11 @@ export function CategoryShowcaseScroller() {
 
                   {/* COLLAPSED MOBILE ROW (Mobile Only, when not expanded) */}
                   {!isExpanded && (
-                    <div className="flex lg:hidden absolute inset-0 p-4 sm:p-5 items-center justify-between z-10">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl border border-gold/40 overflow-hidden relative shrink-0">
-                          <Image
-                            src={item.image}
-                            alt={item.title}
-                            fill
-                            className="object-cover"
-                          />
-                        </div>
-                        <div>
-                          <h3 className="font-marcellus text-xl text-maroon-deep">
-                            {item.title}
-                          </h3>
-                        </div>
+                    <div className="flex lg:hidden absolute inset-0 p-4 sm:p-5 items-center justify-between gap-3 z-10">
+                      <div className="bg-maroon border border-gold/60 rounded-xl px-3.5 py-2 shadow-md min-w-0">
+                        <h3 className="font-marcellus text-lg sm:text-xl text-ivory leading-snug truncate">
+                          {item.title}
+                        </h3>
                       </div>
                       <div className="w-9 h-9 rounded-full bg-maroon-deep border border-gold/60 flex items-center justify-center text-gold shrink-0">
                         <ChevronRight className="w-4 h-4" />
@@ -524,35 +512,49 @@ export function CategoryShowcaseScroller() {
                     </div>
                   )}
 
-                  {/* FULL EXPANDED CONTENT: NAME + SUB-PRODUCT LABELS + EXPLORE BUTTON */}
+                  {/* FULL EXPANDED CONTENT: TOP MAGENTA BOX WITH HEADLINE + SUB-ITEMS */}
                   {isExpanded && (
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.35, delay: 0.08 }}
-                      className="relative z-20 h-full p-6 sm:p-8 lg:p-10 flex flex-col justify-end"
+                      className="relative z-20 h-full p-5 sm:p-6 lg:p-8 flex flex-col justify-start"
                     >
-                      {/* Bottom Area: Unified Brand Magenta Box with Title & Sub-Product Labels */}
-                      <div className="inline-block max-w-xl bg-maroon border border-gold/60 rounded-2xl p-4 sm:p-6 space-y-3.5">
+                      {/* Top Area: Unified Brand Magenta Box with Title & Sub-Product / Highlight Pills */}
+                      <div className="inline-block max-w-xl bg-maroon border border-gold/60 rounded-2xl p-4 sm:p-6 shadow-lg space-y-3.5">
                         <h3 className="font-marcellus text-2xl sm:text-4xl lg:text-5xl text-ivory font-normal leading-tight tracking-wide">
                           {item.title}
                         </h3>
 
-                        {activeTab === "surfaces" && (
-                          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-2.5 border-t border-gold/30">
-                            {getTypesForCategory(item.title).map((subProduct) => (
-                              <Link
-                                key={subProduct}
-                                href={`${item.href}&subCategory=${encodeURIComponent(subProduct)}`}
-                                onClick={(e) => e.stopPropagation()}
-                                className="px-3 py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-gold/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
-                              >
-                                {subProduct}
-                              </Link>
-                            ))}
-                          </div>
-                        )}
+                        <motion.div
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.25, delay: 0.12 }}
+                          className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-2.5 border-t border-gold/30"
+                        >
+                          {activeTab === "surfaces"
+                            ? getTypesForCategory(item.title).map((subProduct) => (
+                                <Link
+                                  key={subProduct}
+                                  href={`${item.href}&subCategory=${encodeURIComponent(subProduct)}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="px-3 py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-gold/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
+                                >
+                                  {subProduct}
+                                </Link>
+                              ))
+                            : item.highlights.map((highlight) => (
+                                <Link
+                                  key={highlight}
+                                  href={item.href}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="px-3 py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-gold/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
+                                >
+                                  {highlight}
+                                </Link>
+                              ))}
+                        </motion.div>
                       </div>
                     </motion.div>
                   )}

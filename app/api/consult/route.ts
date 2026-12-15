@@ -47,6 +47,7 @@ const consultSchema = z.object({
     .array(z.string().trim().max(80))
     .min(1, "Select at least one product category")
     .max(20, "Too many categories selected"),
+  useCases: z.array(z.string().trim().max(80)).max(20).optional(),
   approxArea: z.string().trim().max(50).optional(),
   preferredDate: z
     .string()
@@ -123,7 +124,7 @@ export async function POST(request: Request) {
     );
 
     // 6. Pre-calculate prefilled WhatsApp link for direct concierge handoff
-    const waText = `New Private Consultation Request:\n• Consultation Type: ${validatedData.consultationMode}${validatedData.storeLocation ? `\n• Store Location: ${validatedData.storeLocation}` : ""}\n• Name: ${validatedData.fullName}${validatedData.userRole ? `\n• Role: ${validatedData.userRole}` : ""}\n• Phone: ${validatedData.phone}\n• Email: ${validatedData.email}\n• City / Location: ${validatedData.city}\n• Preferred Date: ${validatedData.preferredDate || "Flexible"}\n• Preferred Time: ${validatedData.preferredTime || "Flexible"}\n• Project Type: ${validatedData.projectType}\n• Product Categories: ${validatedData.interestedIn.join(", ")}\n• Approx Area: ${validatedData.approxArea ? `${validatedData.approxArea} sq ft` : "Not specified"}${validatedData.message ? `\n• Notes: ${validatedData.message}` : ""}`;
+    const waText = `New Private Consultation Request:\n• Consultation Type: ${validatedData.consultationMode}${validatedData.storeLocation ? `\n• Store Location: ${validatedData.storeLocation}` : ""}\n• Name: ${validatedData.fullName}${validatedData.userRole ? `\n• Role: ${validatedData.userRole}` : ""}\n• Phone: ${validatedData.phone}\n• Email: ${validatedData.email}\n• City / Location: ${validatedData.city}\n• Preferred Date: ${validatedData.preferredDate || "Flexible"}\n• Preferred Time: ${validatedData.preferredTime || "Flexible"}\n• Project Type: ${validatedData.projectType}\n• Product Categories: ${validatedData.interestedIn.join(", ")}${validatedData.useCases && validatedData.useCases.length > 0 ? `\n• Use Cases: ${validatedData.useCases.join(", ")}` : ""}\n• Approx Area: ${validatedData.approxArea ? `${validatedData.approxArea} sq ft` : "Not specified"}${validatedData.message ? `\n• Notes: ${validatedData.message}` : ""}`;
 
     return NextResponse.json({
       success: true,

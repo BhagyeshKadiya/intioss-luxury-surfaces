@@ -365,9 +365,10 @@ export default function ProductDetailPage({
             </div>
             {/* 3. Quiet variation line directly under photographs */}
             <p className="mt-3 text-xs font-jost text-stone-500 leading-relaxed">
-              Images are representative. Natural stone varies from slab to slab,
-              and we will show you your actual slabs before anything is
-              confirmed.
+              Note: Images are for representation only. As a natural material,
+              every slab is unique, and colour, veining and pattern may differ
+              from what you see on screen. Slabs can be inspected in person
+              before your selection is finalised.
             </p>
           </div>
         )}

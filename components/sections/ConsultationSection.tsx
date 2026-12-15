@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { IntiossHexagon } from "@/components/brand/IntiossHexagon";
 import { HexagonBackground } from "@/components/brand/HexagonBackground";
 import { CATEGORY_TYPES_MAP } from "@/data/categoryTypes";
+import { APPLICATION_SPACES } from "@/data/applications";
 import {
   CONSULT_TIME_SLOTS,
   CLOSED_HOLIDAYS,
@@ -168,6 +169,8 @@ const APPROX_AREA_OPTIONS = [
 
 const TIME_SLOTS = CONSULT_TIME_SLOTS;
 
+const USE_CASE_OPTIONS: string[] = APPLICATION_SPACES.map((space) => space.title);
+
 export function ConsultationSection() {
   const [formData, setFormData] = useState({
     fullName: "",
@@ -179,6 +182,7 @@ export function ConsultationSection() {
     userRole: "",
     projectType: "Residential",
     interestedIn: [] as string[],
+    useCases: [] as string[],
     approxArea: "",
     preferredDate: "",
     preferredTime: "",
@@ -191,8 +195,10 @@ export function ConsultationSection() {
   const [submittedWhatsAppUrl, setSubmittedWhatsAppUrl] = useState<string | null>(null);
   const [isCitySuggestionsOpen, setIsCitySuggestionsOpen] = useState(false);
   const [isProductDropdownOpen, setIsProductDropdownOpen] = useState(false);
+  const [isUseCaseDropdownOpen, setIsUseCaseDropdownOpen] = useState(false);
   const cityWrapperRef = useRef<HTMLDivElement>(null);
   const productDropdownRef = useRef<HTMLDivElement>(null);
+  const useCaseDropdownRef = useRef<HTMLDivElement>(null);
 
   const isKishangarhSelected =
     formData.consultationMode === "Personal Store Visit"
@@ -227,6 +233,9 @@ export function ConsultationSection() {
       if (productDropdownRef.current && !productDropdownRef.current.contains(event.target as Node)) {
         setIsProductDropdownOpen(false);
       }
+      if (useCaseDropdownRef.current && !useCaseDropdownRef.current.contains(event.target as Node)) {
+        setIsUseCaseDropdownOpen(false);
+      }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -258,6 +267,18 @@ export function ConsultationSection() {
         interestedIn: exists
           ? prev.interestedIn.filter((i) => i !== item)
           : [...prev.interestedIn, item],
+      };
+    });
+  };
+
+  const toggleUseCase = (useCase: string) => {
+    setFormData((prev) => {
+      const exists = prev.useCases.includes(useCase);
+      return {
+        ...prev,
+        useCases: exists
+          ? prev.useCases.filter((u) => u !== useCase)
+          : [...prev.useCases, useCase],
       };
     });
   };
@@ -899,6 +920,102 @@ export function ConsultationSection() {
 
                     {errors.interestedIn && (
                       <span className="text-[10px] text-red-400 mt-1 block">{errors.interestedIn}</span>
+                    )}
+                  </div>
+
+                  {/* Use Cases / Applications (Multi-Select Dropdown) */}
+                  <div className="space-y-3">
+                    <div className="relative" ref={useCaseDropdownRef}>
+                      <label className="flex items-center justify-between gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
+                        <span className="flex items-center gap-1.5">
+                          <Sparkles className="w-3.5 h-3.5 text-gold" />
+                          <span>Use Cases / Applications</span>
+                        </span>
+                        <span className="text-[10px] text-ivory/40 font-normal lowercase">(optional)</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setIsUseCaseDropdownOpen((prev) => !prev)}
+                        className="w-full bg-[#1A030A] border border-gold/45 hover:border-gold py-2.5 px-3 text-xs font-montserrat text-ivory flex items-center justify-between rounded-lg transition-colors cursor-pointer"
+                      >
+                        <span className="truncate">
+                          {formData.useCases.length === 0
+                            ? "Select Use Cases (Multi-Select)..."
+                            : `${formData.useCases.length} Selected`}
+                        </span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-gold shrink-0 transition-transform duration-200 ${
+                            isUseCaseDropdownOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+
+                      <AnimatePresence>
+                        {isUseCaseDropdownOpen && (
+                          <motion.div
+                            data-lenis-prevent="true"
+                            onWheel={(e) => e.stopPropagation()}
+                            initial={{ opacity: 0, y: -4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{ duration: 0.15 }}
+                            className="absolute left-0 right-0 top-full mt-1.5 bg-[#1F050C] border border-gold/50 shadow-2xl rounded-xl z-50 p-2 space-y-1 max-h-64 overflow-y-auto overscroll-contain backdrop-blur-lg"
+                          >
+                            {USE_CASE_OPTIONS.map((useCase) => {
+                              const checked = formData.useCases.includes(useCase);
+                              return (
+                                <button
+                                  key={useCase}
+                                  type="button"
+                                  onClick={() => toggleUseCase(useCase)}
+                                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-montserrat text-left transition-colors cursor-pointer ${
+                                    checked
+                                      ? "bg-gold/15 text-gold font-semibold"
+                                      : "text-ivory/90 hover:bg-white/[0.06] hover:text-gold"
+                                  }`}
+                                >
+                                  <span
+                                    className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
+                                      checked
+                                        ? "bg-gold border-gold text-maroon-deep"
+                                        : "border-gold/45 bg-transparent"
+                                    }`}
+                                  >
+                                    {checked && <Check className="w-3 h-3 stroke-[3]" />}
+                                  </span>
+                                  <span>{useCase}</span>
+                                </button>
+                              );
+                            })}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+
+                    {formData.useCases.length > 0 && (
+                      <div className="pt-1">
+                        <span className="text-[10px] font-montserrat uppercase tracking-wider text-ivory/60 font-medium block mb-1.5">
+                          Selected Use Cases ({formData.useCases.length}):
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {formData.useCases.map((useCase) => (
+                            <span
+                              key={useCase}
+                              className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 text-[11px] font-montserrat bg-gold/15 text-gold border border-gold/50 rounded-md shadow-xs"
+                            >
+                              <span>{useCase}</span>
+                              <button
+                                type="button"
+                                onClick={() => toggleUseCase(useCase)}
+                                aria-label={`Remove ${useCase}`}
+                                className="w-4 h-4 rounded-full hover:bg-gold/30 flex items-center justify-center text-gold transition-colors cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
 

@@ -44,19 +44,15 @@ export const COLOR_PALETTE_OPTIONS: {
   border: string;
 }[] = [
   { name: "White", label: "White", bg: "#FFFFFF", border: "#D6D3D1" },
-  { name: "Ivory", label: "Ivory", bg: "#FAF3E0", border: "#DDD2B8" },
   { name: "Beige", label: "Beige", bg: "#E5D3B8", border: "#CBB597" },
   { name: "Grey", label: "Grey", bg: "#8A8F98", border: "#6B7280" },
-  { name: "Charcoal", label: "Charcoal", bg: "#374151", border: "#1F2937" },
   { name: "Black", label: "Black", bg: "#18181B", border: "#09090B" },
   { name: "Gold-Yellow", label: "Gold", bg: "#D4AF37", border: "#A68620" },
   { name: "Brown", label: "Brown", bg: "#634130", border: "#442B1E" },
   { name: "Green", label: "Green", bg: "#1E563B", border: "#133D29" },
-  { name: "Teal", label: "Teal", bg: "#0F766E", border: "#115E59" },
   { name: "Blue", label: "Blue", bg: "#1E4E8C", border: "#133563" },
   { name: "Pink", label: "Pink", bg: "#D98A92", border: "#B56A72" },
   { name: "Red", label: "Red", bg: "#A3222A", border: "#78151C" },
-  { name: "Purple", label: "Purple", bg: "#6D28D9", border: "#4C1D95" },
   { name: "Orange", label: "Orange", bg: "#EA580C", border: "#C2410C" },
   {
     name: "Multi",
