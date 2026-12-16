@@ -52,6 +52,13 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
       isActive: pathname.startsWith("/products"),
     },
     {
+      id: "ai-visualizer",
+      label: "Visualizer",
+      href: "/ai-visualizer",
+      icon: Sparkles,
+      isActive: pathname.startsWith("/ai-visualizer"),
+    },
+    {
       id: "consult",
       label: "Consult",
       href: "/contact",

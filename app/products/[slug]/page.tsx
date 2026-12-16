@@ -518,6 +518,20 @@ export default function ProductDetailPage({
               </p>
             </div>
 
+            {/* AI Visualizer Studio panel */}
+            <div className="bg-maroon-deep text-ivory border border-gold/50 p-6">
+              <p className="font-jost text-sm text-ivory/90 leading-relaxed">
+                See it in your own space. Preview this stone on your floor,
+                wall, or countertop with our AI Visualizer.
+              </p>
+              <Link
+                href={`/ai-visualizer/studio/new?stone=${product.slug}`}
+                className="mt-4 inline-flex items-center justify-center bg-gold hover:bg-white text-maroon-deep px-5 py-2.5 text-[11px] font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
+              >
+                Visualize This Stone in Your Space
+              </Link>
+            </div>
+
             {/* Gold Book Match Studio panel */}
             <div className="bg-gold/10 border border-gold/40 p-6">
               <p className="font-jost text-sm text-maroon-deep leading-relaxed">
