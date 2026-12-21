@@ -40,11 +40,14 @@ export function ProductStickyBar({ product }: ProductStickyBarProps) {
 
   return (
     <div
-      className={`fixed bottom-[74px] sm:bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gold/30 shadow-lg py-3 px-4 sm:px-8 transition-transform duration-300 ease-in-out ${
-        isVisible ? "translate-y-0" : "translate-y-full"
+      className={`fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#DDB62B]/35 shadow-[0_-6px_24px_rgba(48,12,22,0.1)] pt-3 px-4 sm:px-8 transition-transform duration-300 ease-in-out ${
+        isVisible ? "translate-y-0 pointer-events-auto" : "translate-y-[120%] pointer-events-none"
       }`}
+      style={{
+        paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))",
+      }}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-4">
         <span className="font-marcellus text-base sm:text-lg text-maroon-deep truncate">
           {product.name}
         </span>
@@ -53,9 +56,10 @@ export function ProductStickyBar({ product }: ProductStickyBarProps) {
           href={getProductWhatsAppUrl(product.name)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center bg-maroon-deep hover:bg-maroon text-ivory px-5 sm:px-6 py-2.5 font-montserrat text-[11px] uppercase tracking-[0.18em] font-semibold transition-colors shrink-0 whitespace-nowrap"
+          className="min-h-[44px] inline-flex items-center justify-center bg-maroon-deep hover:bg-maroon text-ivory px-4 sm:px-6 py-2.5 font-montserrat text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] font-semibold transition-colors shrink-0 whitespace-nowrap active:scale-[0.98]"
         >
-          Enquire About This Stone
+          <span className="sm:hidden">Enquire Now</span>
+          <span className="hidden sm:inline">Enquire About This Stone</span>
         </a>
       </div>
     </div>

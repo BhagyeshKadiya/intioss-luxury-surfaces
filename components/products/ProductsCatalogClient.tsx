@@ -199,7 +199,7 @@ function ProductsContent() {
   }, [filterState, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-ivory text-maroon pt-[72px] sm:pt-[84px] pb-16 relative">
+    <div className="min-h-screen bg-ivory text-maroon pt-[72px] sm:pt-[84px] pb-28 md:pb-16 relative">
       {/* Compact Top Bar: Breadcrumb (Left) + Catalog Search Bar (Right, replacing title) */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mb-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-gold/30 pb-2.5">
@@ -214,19 +214,20 @@ function ProductsContent() {
           <div className="relative w-full sm:w-80 md:w-96">
             <Search className="w-4 h-4 text-gold-dark absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
-              type="text"
+              type="search"
+              enterKeyHint="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search stone, color, origin, or use case..."
               aria-label="Search stone catalog"
-              className="w-full h-9 bg-white border border-gold/45 hover:border-gold pl-10 pr-9 text-xs font-montserrat text-maroon-deep placeholder:text-stone-400 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/25 transition-all rounded-full shadow-2xs"
+              className="w-full h-11 sm:h-9 bg-white border border-[#DDB62B]/45 hover:border-gold pl-10 pr-11 sm:pr-9 text-base sm:text-xs font-montserrat text-maroon-deep placeholder:text-stone-400 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/25 transition-all rounded-full shadow-2xs"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-maroon-deep cursor-pointer"
+                className="absolute right-0 sm:right-1 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-8 sm:h-8 flex items-center justify-center text-stone-400 hover:text-maroon-deep cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

@@ -206,7 +206,7 @@ function TimelineCard({
       }`}
     >
       {/* Center Golden Milestone Node */}
-      <div className="absolute left-6 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-gold shadow-[0_0_10px_rgba(221,182,43,0.5)] z-30 flex items-center justify-center">
+      <div className="absolute left-4 sm:left-6 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-gold shadow-[0_0_10px_rgba(221,182,43,0.5)] z-30 flex items-center justify-center">
         <div
           className={`w-1.5 h-1.5 rounded-full ${
             isEven ? "bg-maroon-deep" : "bg-gold"
@@ -235,12 +235,12 @@ function TimelineCard({
 
       {/* Card Content Container in Alternating Beige & Brand Magenta Style */}
       <div
-        className={`w-full md:w-1/2 pl-16 md:pl-0 ${
+        className={`w-full md:w-1/2 pl-10 sm:pl-14 md:pl-0 ${
           !isLeftDesktop ? "md:pr-12 md:text-right" : "md:pl-12 text-left"
         }`}
       >
         <div
-          className={`p-6 md:p-8 rounded-2xl border transition-all duration-300 relative z-20 group ${
+          className={`p-5 sm:p-6 md:p-8 rounded-2xl border transition-all duration-300 relative z-20 group ${
             isEven
               ? "bg-[#FAF7F2] border-gold/40 hover:border-gold text-maroon-deep shadow-lg hover:shadow-2xl"
               : "bg-gradient-to-br from-maroon-deep via-maroon to-maroon-deep border-gold/50 hover:border-gold text-ivory shadow-[0_12px_36px_rgba(48,12,22,0.3)] hover:shadow-[0_18px_48px_rgba(48,12,22,0.45)]"
@@ -323,7 +323,6 @@ export function LegacySection() {
     target: containerRef,
     offset: ["start center", "end center"],
   });
-  const lineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
 
   return (
     <section
@@ -358,7 +357,7 @@ export function LegacySection() {
             <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse" />
           </div>
 
-          <h2 className="font-marcellus text-[clamp(0.95rem,2.7vw,2.65rem)] whitespace-nowrap text-maroon-deep font-normal tracking-wide leading-tight">
+          <h2 className="font-marcellus text-2xl sm:text-[clamp(0.95rem,2.7vw,2.65rem)] sm:whitespace-nowrap text-balance text-maroon-deep font-normal tracking-wide leading-tight">
             Born from the Legacy of Half a Century
           </h2>
         </div>
@@ -366,12 +365,12 @@ export function LegacySection() {
         {/* Vertical Timeline Track */}
         <div className="relative max-w-3xl mx-auto">
           {/* Subtle background rail line */}
-          <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-gold/30 -translate-x-1/2" />
+          <div className="absolute left-4 sm:left-6 md:left-1/2 top-0 bottom-0 w-px bg-[#DDB62B]/30 -translate-x-1/2" />
 
-          {/* Animated gold progress fill line */}
+          {/* Animated gold progress fill line (GPU scaleY transform instead of layout height) */}
           <motion.div
-            style={{ height: lineHeight }}
-            className="absolute left-6 md:left-1/2 top-0 w-[2px] bg-gradient-to-b from-gold via-gold-dark to-gold -translate-x-1/2 origin-top shadow-[0_0_10px_rgba(221,182,43,0.4)]"
+            style={{ scaleY: scrollYProgress }}
+            className="absolute left-4 sm:left-6 md:left-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-gold via-gold-dark to-gold -translate-x-1/2 origin-top shadow-[0_0_10px_rgba(221,182,43,0.4)]"
           />
 
           {/* Timeline cards list */}

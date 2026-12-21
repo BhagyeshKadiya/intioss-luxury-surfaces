@@ -53,7 +53,7 @@ export function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("scroll", onScroll, { passive: true });
 
-    // 2. Lenis hook
+    // 2. Lenis hook (desktop smooth scroll)
     let lenisHooked = false;
     const tryHookLenis = () => {
       const lenis = (window as any).__lenis;
@@ -67,52 +67,51 @@ export function Navbar() {
       return false;
     };
 
+    let pollInterval: ReturnType<typeof setInterval> | null = null;
     if (!tryHookLenis()) {
-      const pollInterval = setInterval(() => {
-        if (tryHookLenis()) {
+      pollInterval = setInterval(() => {
+        if (tryHookLenis() && pollInterval) {
           clearInterval(pollInterval);
+          pollInterval = null;
         }
-      }, 100);
-      setTimeout(() => clearInterval(pollInterval), 3000);
+      }, 150);
+      setTimeout(() => {
+        if (pollInterval) clearInterval(pollInterval);
+      }, 2500);
     }
-
-    // 3. RAF continuous frame check (ensures immediate response on touch fling / smooth scrolling)
-    let rafId: number;
-    let lastCheckedY = -1;
-    const frameLoop = () => {
-      const currentY = window.scrollY || document.documentElement.scrollTop || 0;
-      if (Math.abs(currentY - lastCheckedY) >= 2) {
-        lastCheckedY = currentY;
-        checkScroll(currentY);
-      }
-      rafId = requestAnimationFrame(frameLoop);
-    };
-    rafId = requestAnimationFrame(frameLoop);
 
     return () => {
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(rafId);
+      if (pollInterval) clearInterval(pollInterval);
     };
   }, [isHome]);
 
-  // Hover triggers for menu with 200ms grace period on mouse leave
+  // Hover triggers for menu with 200ms grace period — only on fine-pointer hover devices
+  const isFineHoverDevice = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
   const handleTriggerMouseEnter = () => {
+    if (!isFineHoverDevice()) return;
     if (leaveTimeout.current) clearTimeout(leaveTimeout.current);
     setIsMenuOpen(true);
   };
 
   const handleTriggerMouseLeave = () => {
+    if (!isFineHoverDevice()) return;
     leaveTimeout.current = setTimeout(() => {
       setIsMenuOpen(false);
     }, 200);
   };
 
   const handleMenuMouseEnter = () => {
+    if (!isFineHoverDevice()) return;
     if (leaveTimeout.current) clearTimeout(leaveTimeout.current);
   };
 
   const handleMenuMouseLeave = () => {
+    if (!isFineHoverDevice()) return;
     leaveTimeout.current = setTimeout(() => {
       setIsMenuOpen(false);
     }, 200);
@@ -134,10 +133,11 @@ export function Navbar() {
         }`}
         style={
           isOverHero
-            ? undefined
+            ? { paddingTop: "env(safe-area-inset-top, 0px)" }
             : {
                 backgroundColor: "#FAF7F2",
                 borderBottomColor: "rgba(221, 182, 43, 0.35)",
+                paddingTop: "env(safe-area-inset-top, 0px)",
               }
         }
       >
@@ -165,7 +165,7 @@ export function Navbar() {
             <nav className="flex items-center gap-2 sm:gap-5 lg:gap-7">
               <Link
                 href="/products"
-                className={`inline-block font-montserrat text-xs sm:text-sm uppercase tracking-[0.14em] sm:tracking-[0.18em] font-medium nav-link-gold ${
+                className={`inline-flex items-center min-h-[44px] md:min-h-0 px-1.5 md:px-0 font-montserrat text-xs sm:text-sm uppercase tracking-[0.14em] sm:tracking-[0.18em] font-medium nav-link-gold ${
                   isOverHero
                     ? "text-ivory drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] hover:text-gold"
                     : "text-maroon hover:text-gold"
@@ -216,7 +216,7 @@ export function Navbar() {
                 onClick={() => setIsMenuOpen((prev) => !prev)}
                 aria-label="Toggle navigation menu"
                 aria-expanded={isMenuOpen}
-                className={`p-1.5 sm:p-2 transition-colors flex items-center justify-center rounded-sm active:scale-90 ${
+                className={`min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-2 transition-colors flex items-center justify-center rounded-sm active:scale-90 ${
                   isOverHero
                     ? "text-ivory hover:text-gold drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]"
                     : "text-maroon hover:text-gold"

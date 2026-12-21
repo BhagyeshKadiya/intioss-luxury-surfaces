@@ -59,6 +59,7 @@ export default function GalleryPage() {
   const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [mounted, setMounted] = useState<boolean>(false);
+  const lightboxTouchStartXRef = React.useRef<number | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -222,9 +223,12 @@ export default function GalleryPage() {
     }
   }, [currentIndex, filteredItems]);
 
-  // Keyboard navigation
+  // Keyboard navigation + body scroll lock & chrome suppression while lightbox is open
   useEffect(() => {
     if (!activeItem) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.body.classList.add("lightbox-active");
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setActiveItem(null);
@@ -236,7 +240,11 @@ export default function GalleryPage() {
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.classList.remove("lightbox-active");
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [activeItem, handlePrev, handleNext]);
 
   return (
@@ -258,8 +266,8 @@ export default function GalleryPage() {
           </p>
         </div>
 
-        {/* Filter Pills */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-12 sm:mb-14">
+        {/* Filter Pills (horizontal scroll-snap on mobile, wrapped centered on tablet/desktop) */}
+        <div className="flex flex-nowrap overflow-x-auto scrollbar-hide snap-x justify-start sm:flex-wrap sm:justify-center gap-2 pb-2 sm:pb-0 mb-10 sm:mb-14">
           {CATEGORIES.map((cat) => {
             const count =
               cat === "All"
@@ -273,10 +281,10 @@ export default function GalleryPage() {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 sm:px-4 py-2 text-xs font-montserrat uppercase tracking-[0.14em] border transition-all duration-200 active:scale-95 rounded-xs flex items-center gap-1.5 ${
+                className={`snap-start shrink-0 min-h-[44px] sm:min-h-0 px-3.5 sm:px-4 py-2 text-xs font-montserrat uppercase tracking-[0.14em] border transition-all duration-200 active:scale-95 rounded-xs flex items-center gap-1.5 whitespace-nowrap ${
                   isSelected
                     ? "bg-maroon text-gold border-gold font-semibold shadow-xs"
-                    : "bg-white text-stone-700 font-medium border-gold/30 hover:border-gold hover:text-maroon"
+                    : "bg-white text-stone-700 font-medium border-[#DDB62B]/35 hover:border-gold hover:text-maroon"
                 }`}
               >
                 <span>{cat}</span>
@@ -330,7 +338,7 @@ export default function GalleryPage() {
 
                   {/* Top Category Badge */}
                   <div className="absolute top-3 left-3 z-10">
-                    <span className="bg-maroon-deep/90 text-gold text-[9px] font-montserrat uppercase tracking-wider px-2.5 py-1 border border-gold/40 backdrop-blur-xs font-semibold shadow-xs">
+                    <span className="bg-[#300C16]/90 text-gold text-[9px] font-montserrat uppercase tracking-wider px-2.5 py-1 border border-[#DDB62B]/40 backdrop-blur-xs font-semibold shadow-xs">
                       {item.category}
                     </span>
                   </div>
@@ -372,7 +380,14 @@ export default function GalleryPage() {
           createPortal(
             <div
               id="gallery-lightbox-overlay"
-              style={{ zIndex: 999999 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label={activeItem.title}
+              style={{
+                zIndex: 999999,
+                paddingTop: "calc(0.75rem + env(safe-area-inset-top, 0px))",
+                paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))",
+              }}
               className="fixed inset-0 flex items-center justify-center p-3 sm:p-6 lg:p-8 bg-black/92 backdrop-blur-md select-none"
             >
               {/* Backdrop click to close */}
@@ -384,9 +399,21 @@ export default function GalleryPage() {
                 }}
               />
 
-              <div className="relative z-10 max-w-5xl w-full bg-maroon-deep text-ivory border-2 border-gold shadow-2xl overflow-hidden rounded-xs flex flex-col lg:flex-row max-h-[92vh]">
-                {/* Image Section (Left) */}
-                <div className="relative lg:w-7/12 bg-black flex items-center justify-center min-h-[320px] sm:min-h-[440px] lg:min-h-[560px] overflow-hidden">
+              <div className="relative z-10 max-w-5xl w-full bg-maroon-deep text-ivory border-2 border-gold shadow-2xl overflow-hidden rounded-xs flex flex-col lg:flex-row max-h-[92dvh]">
+                {/* Image Section (Left) — swipe left/right on touch devices */}
+                <div
+                  className="relative lg:w-7/12 bg-black flex items-center justify-center min-h-[260px] sm:min-h-[440px] lg:min-h-[560px] overflow-hidden"
+                  onTouchStart={(e) => {
+                    if (zoomLevel <= 1) lightboxTouchStartXRef.current = e.touches[0]?.clientX ?? null;
+                  }}
+                  onTouchEnd={(e) => {
+                    if (lightboxTouchStartXRef.current === null || zoomLevel > 1) return;
+                    const dx = (e.changedTouches[0]?.clientX ?? 0) - lightboxTouchStartXRef.current;
+                    lightboxTouchStartXRef.current = null;
+                    if (dx < -45) handleNext();
+                    else if (dx > 45) handlePrev();
+                  }}
+                >
                   <div
                     className="relative w-full h-full min-h-[320px] sm:min-h-[440px] lg:min-h-[560px] transition-transform duration-300 flex items-center justify-center"
                     style={{ transform: `scale(${zoomLevel})` }}
@@ -426,12 +453,12 @@ export default function GalleryPage() {
                     </button>
                   </div>
 
-                  {/* Left / Right Nav Arrows */}
+                  {/* Left / Right Nav Arrows (44×44 touch targets) */}
                   <button
                     type="button"
                     onClick={handlePrev}
                     aria-label="Previous image"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 text-ivory hover:text-gold border border-gold/40 flex items-center justify-center transition-all"
+                    className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 text-ivory hover:text-gold border border-[#DDB62B]/40 flex items-center justify-center transition-all"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -439,14 +466,14 @@ export default function GalleryPage() {
                     type="button"
                     onClick={handleNext}
                     aria-label="Next image"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black/85 text-ivory hover:text-gold border border-gold/40 flex items-center justify-center transition-all"
+                    className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/85 text-ivory hover:text-gold border border-[#DDB62B]/40 flex items-center justify-center transition-all"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
                 </div>
 
                 {/* Metadata & Actions (Right) */}
-                <div className="relative lg:w-5/12 p-6 sm:p-8 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-gold/30 bg-maroon-deep overflow-y-auto">
+                <div className="relative lg:w-5/12 p-5 sm:p-8 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#DDB62B]/30 bg-maroon-deep overflow-y-auto overscroll-contain">
                   {/* Close Button */}
                   <button
                     type="button"
@@ -455,7 +482,7 @@ export default function GalleryPage() {
                       setZoomLevel(1);
                     }}
                     aria-label="Close Lightbox"
-                    className="absolute top-4 right-4 z-20 p-2 rounded-full bg-black/50 text-ivory hover:text-gold border border-gold/40 transition-colors"
+                    className="absolute top-3 right-3 z-20 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-full bg-black/50 text-ivory hover:text-gold border border-[#DDB62B]/40 transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>

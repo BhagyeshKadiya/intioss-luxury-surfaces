@@ -71,33 +71,39 @@ export function BespokeOrderForm({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input
               type="text"
+              autoComplete="name"
+              enterKeyHint="next"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your Name / Studio *"
-              className="w-full bg-black/40 border border-gold/30 px-3 py-2 text-xs text-ivory placeholder:text-ivory/50 rounded-none focus:outline-none focus:border-gold"
+              className="w-full min-h-[44px] sm:min-h-0 bg-black/40 border border-[#DDB62B]/35 px-3 py-2 text-base sm:text-xs text-ivory placeholder:text-ivory/50 rounded-none focus:outline-none focus:border-gold"
             />
             <input
               type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              enterKeyHint="next"
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="WhatsApp Number *"
-              className="w-full bg-black/40 border border-gold/30 px-3 py-2 text-xs text-ivory placeholder:text-ivory/50 rounded-none focus:outline-none focus:border-gold"
+              className="w-full min-h-[44px] sm:min-h-0 bg-black/40 border border-[#DDB62B]/35 px-3 py-2 text-base sm:text-xs text-ivory placeholder:text-ivory/50 rounded-none focus:outline-none focus:border-gold"
             />
           </div>
 
           <input
             type="text"
+            enterKeyHint="done"
             value={specs}
             onChange={(e) => setSpecs(e.target.value)}
             placeholder="Custom dimensions / stone requirement (optional)"
-            className="w-full bg-black/40 border border-gold/30 px-3 py-2 text-xs text-ivory placeholder:text-ivory/50 rounded-none focus:outline-none focus:border-gold"
+            className="w-full min-h-[44px] sm:min-h-0 bg-black/40 border border-[#DDB62B]/35 px-3 py-2 text-base sm:text-xs text-ivory placeholder:text-ivory/50 rounded-none focus:outline-none focus:border-gold"
           />
 
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-gold via-gold/90 to-gold text-maroon font-montserrat text-xs uppercase tracking-wider font-bold hover:brightness-110 transition-all shadow-md active:scale-[0.98]"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-gold via-gold/90 to-gold text-maroon font-montserrat text-xs uppercase tracking-wider font-bold hover:brightness-110 transition-all shadow-md active:scale-[0.98]"
           >
             <MessageSquare className="w-4 h-4 text-maroon fill-maroon" />
             <span>Enquire on WhatsApp (Available on Request)</span>
@@ -161,11 +167,13 @@ export function BespokeOrderForm({
               </label>
               <input
                 type="text"
+                autoComplete="name"
+                enterKeyHint="next"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Rajiv Mehta / Studio Forma"
-                className="w-full bg-black/40 border border-gold/30 px-3 py-2 text-xs text-ivory placeholder:text-ivory/40 rounded-none focus:outline-none focus:border-gold"
+                className="w-full min-h-[44px] sm:min-h-0 bg-black/40 border border-[#DDB62B]/35 px-3 py-2 text-base sm:text-xs text-ivory placeholder:text-ivory/40 rounded-none focus:outline-none focus:border-gold"
               />
             </div>
 
@@ -175,11 +183,14 @@ export function BespokeOrderForm({
               </label>
               <input
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                enterKeyHint="next"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="w-full bg-black/40 border border-gold/30 px-3 py-2 text-xs text-ivory placeholder:text-ivory/40 rounded-none focus:outline-none focus:border-gold"
+                className="w-full min-h-[44px] sm:min-h-0 bg-black/40 border border-[#DDB62B]/35 px-3 py-2 text-base sm:text-xs text-ivory placeholder:text-ivory/40 rounded-none focus:outline-none focus:border-gold"
               />
             </div>
 
@@ -189,16 +200,17 @@ export function BespokeOrderForm({
               </label>
               <textarea
                 rows={2}
+                enterKeyHint="done"
                 value={specs}
                 onChange={(e) => setSpecs(e.target.value)}
                 placeholder="e.g. 10-seater dining top in Calacatta Viola, 320x120cm with shark-nose edge"
-                className="w-full bg-black/40 border border-gold/30 px-3 py-2 text-xs text-ivory placeholder:text-ivory/40 rounded-none focus:outline-none focus:border-gold resize-none"
+                className="w-full min-h-[64px] bg-black/40 border border-[#DDB62B]/35 px-3 py-2 text-base sm:text-xs text-ivory placeholder:text-ivory/40 rounded-none focus:outline-none focus:border-gold resize-none"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-[#D4AF37] via-[#f3e5ab] to-[#D4AF37] text-maroon font-montserrat text-xs uppercase tracking-wider font-bold hover:brightness-110 transition-all shadow-lg active:scale-[0.98] mt-2 cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-[#D4AF37] via-[#f3e5ab] to-[#D4AF37] text-maroon font-montserrat text-xs uppercase tracking-wider font-bold hover:brightness-110 transition-all shadow-lg active:scale-[0.98] mt-2 cursor-pointer"
             >
               <MessageSquare className="w-4 h-4 text-maroon fill-maroon" />
               <span>Enquire on WhatsApp (Available on Request)</span>

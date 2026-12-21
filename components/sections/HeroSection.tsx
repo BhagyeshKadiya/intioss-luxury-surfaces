@@ -184,7 +184,7 @@ export function HeroSection() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-[100svh] min-h-[640px] flex items-center justify-center overflow-hidden bg-maroon-deep select-none touch-pan-y"
+      className="relative w-full h-screen-dvh min-h-[540px] max-md:landscape:min-h-[340px] md:min-h-[640px] flex items-center justify-center overflow-hidden bg-maroon-deep select-none touch-pan-y"
     >
       {/* Background Classical Violin Audio (Strictly manual, no autoplay) */}
       <audio
@@ -195,28 +195,30 @@ export function HeroSection() {
       />
 
       {/* Top App Story Progress Indicators */}
-      <div className="absolute top-20 sm:top-24 left-4 right-4 z-30 flex items-center gap-1.5 max-w-md mx-auto pointer-events-auto">
+      <div className="absolute top-[calc(4.1rem+env(safe-area-inset-top,0px))] sm:top-24 max-md:landscape:top-16 left-4 right-4 z-30 flex items-center gap-1.5 max-w-md mx-auto pointer-events-auto">
         {HERO_MEDIA.map((item, idx) => (
           <button
             key={`${item.src}-${idx}`}
             type="button"
             onClick={() => setCurrentIndex(idx)}
             aria-label={`Jump to slide ${idx + 1}`}
-            className="flex-1 h-1 rounded-full bg-white/25 overflow-hidden transition-all duration-300 relative focus:outline-none"
+            className="flex-1 min-h-[44px] flex items-center focus:outline-none cursor-pointer"
           >
-            {idx === currentIndex ? (
-              <motion.div
-                key={`progress-${idx}`}
-                initial={{ width: "0%" }}
-                animate={{ width: "100%" }}
-                transition={{ duration: (item.duration || 5500) / 1000, ease: "linear" }}
-                className="h-full bg-gold shadow-[0_0_8px_#DDB62B]"
-              />
-            ) : idx < currentIndex ? (
-              <div className="h-full w-full bg-gold/70" />
-            ) : (
-              <div className="h-full w-0 bg-transparent" />
-            )}
+            <div className="w-full h-1 rounded-full bg-white/25 overflow-hidden transition-all duration-300 relative">
+              {idx === currentIndex ? (
+                <motion.div
+                  key={`progress-${idx}`}
+                  initial={{ width: "0%" }}
+                  animate={{ width: "100%" }}
+                  transition={{ duration: (item.duration || 5500) / 1000, ease: "linear" }}
+                  className="h-full bg-gold shadow-[0_0_8px_#DDB62B]"
+                />
+              ) : idx < currentIndex ? (
+                <div className="h-full w-full bg-[#DDB62B]/75" />
+              ) : (
+                <div className="h-full w-0 bg-transparent" />
+              )}
+            </div>
           </button>
         ))}
       </div>
@@ -244,6 +246,7 @@ export function HeroSection() {
           }}
           src={currentItem.src}
           alt={currentItem.alt || "Intioss Luxury Surfaces"}
+          fetchPriority={currentIndex === 0 ? "high" : "auto"}
           className="absolute inset-0 w-full h-full object-cover z-0 cursor-grab active:cursor-grabbing will-change-[opacity,transform]"
         />
       </AnimatePresence>
@@ -263,7 +266,7 @@ export function HeroSection() {
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.0, delay: 0.35, ease: "easeOut" }}
+              transition={{ duration: 0.55, delay: 0.1, ease: "easeOut" }}
               className="relative flex flex-col items-center px-6 sm:px-8 py-3.5 sm:py-4.5 rounded-[22px] sm:rounded-[26px] border border-white/50 shadow-[0_8px_32px_0_rgba(0,0,0,0.14)] ring-1 ring-white/30 backdrop-blur-xl select-none"
               style={{
                 opacity: taglineOpacity,
@@ -320,7 +323,7 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1, duration: 0.6 }}
-          className="sm:hidden mt-4 inline-flex items-center gap-2 px-3 py-1 bg-maroon-deep/60 backdrop-blur-md rounded-full border border-gold/30 text-[10px] font-montserrat uppercase tracking-wider text-ivory/80"
+          className="sm:hidden max-md:landscape:hidden mt-4 inline-flex items-center gap-2 px-3 py-1 bg-[#300C16]/75 backdrop-blur-md rounded-full border border-[#DDB62B]/40 text-[10px] font-montserrat uppercase tracking-wider text-ivory/90"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
           <span>Slide {currentIndex + 1} / {HERO_MEDIA.length} · Swipe to explore</span>
@@ -330,13 +333,13 @@ export function HeroSection() {
       {/* Luxury Sound Controller */}
       <motion.div
         style={{ opacity: scrollCueOpacity }}
-        className="absolute bottom-20 sm:bottom-8 left-4 sm:left-10 z-20 flex items-center gap-2"
+        className="absolute bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] md:bottom-8 max-md:landscape:bottom-3 left-4 sm:left-10 z-20 flex items-center gap-2"
       >
         <button
           type="button"
           onClick={toggleSound}
           aria-label={isPlaying ? "Mute ambient music" : "Play ambient music"}
-          className="group flex items-center gap-2 px-3 py-1.5 bg-maroon-deep/80 hover:bg-maroon-deep/95 border border-gold/40 hover:border-gold text-ivory/90 hover:text-gold transition-all duration-300 backdrop-blur-xl shadow-lg rounded-full cursor-pointer active:scale-90"
+          className="group min-h-[44px] md:min-h-0 flex items-center gap-2 px-3.5 py-2 md:px-3 md:py-1.5 bg-[#300C16]/85 hover:bg-[#300C16]/95 border border-[#DDB62B]/45 hover:border-gold text-ivory/95 hover:text-gold transition-all duration-300 backdrop-blur-xl shadow-lg rounded-full cursor-pointer active:scale-90"
         >
           {isPlaying ? (
             <Volume2 className="w-3.5 h-3.5 text-gold animate-pulse" />

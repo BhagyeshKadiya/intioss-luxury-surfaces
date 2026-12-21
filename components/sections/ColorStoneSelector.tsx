@@ -144,8 +144,8 @@ export function ColorStoneSelector() {
         showFloating={true}
       />
 
-      {/* Ambient background glows */}
-      <div className="absolute inset-0 pointer-events-none opacity-40">
+      {/* Ambient background glows (desktop only for mobile GPU smoothness) */}
+      <div className="hidden md:block absolute inset-0 pointer-events-none opacity-40">
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[750px] h-[750px] bg-gold/15 rounded-full blur-[170px]" />
         <div className="absolute bottom-0 right-10 w-[500px] h-[500px] bg-maroon-deep/10 rounded-full blur-[160px]" />
       </div>
@@ -163,8 +163,8 @@ export function ColorStoneSelector() {
             <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse" />
           </div>
 
-          {/* Main Heading - One-Liner */}
-          <h2 className="font-marcellus text-[clamp(1.35rem,3.8vw,3.5rem)] whitespace-nowrap text-maroon-deep font-normal tracking-wide leading-tight text-center">
+          {/* Main Heading - One-Liner on desktop, clean balance on mobile */}
+          <h2 className="font-marcellus text-[1.65rem] sm:text-[clamp(1.35rem,3.8vw,3.5rem)] sm:whitespace-nowrap text-balance text-maroon-deep font-normal tracking-wide leading-tight text-center">
             Find Your Stone by Color
           </h2>
         </div>
@@ -191,7 +191,7 @@ export function ColorStoneSelector() {
                     src={palette.image}
                     alt={`${palette.name} stone texture`}
                     fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
                     quality={95}
                     className={`object-cover ${palette.imagePosition} ${palette.imageScale} transition-transform duration-500 ease-out`}
                   />
@@ -204,11 +204,11 @@ export function ColorStoneSelector() {
                 </div>
 
                 {/* Floating Rounded Brand Magenta Box with Surrounding Space */}
-                <div className="relative z-10 w-full bg-[#541B2A]/95 border border-gold/60 rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between shadow-[0_10px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
-                  <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#2B0A13]/80 group-hover:bg-gold border border-gold/50 group-hover:border-gold font-montserrat text-xs sm:text-[13px] uppercase tracking-[0.16em] font-semibold text-ivory group-hover:text-[#541B2A] transition-all duration-200 shadow-xs">
+                <div className="relative z-10 w-full bg-[#541B2A]/95 border border-[#DDB62B]/60 rounded-xl sm:rounded-2xl px-2.5 py-2 sm:px-4 sm:py-3 flex items-center justify-between gap-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
+                  <span className="inline-flex items-center px-2.5 py-1 sm:px-3.5 rounded-full bg-[#2B0A13]/80 group-hover:bg-gold border border-[#DDB62B]/50 group-hover:border-gold font-montserrat text-[11px] sm:text-[13px] uppercase tracking-[0.12em] sm:tracking-[0.16em] font-semibold text-ivory group-hover:text-[#541B2A] transition-all duration-200 shadow-xs truncate">
                     {palette.name}
                   </span>
-                  <div className="w-7 h-7 rounded-full bg-[#2B0A13]/70 border border-gold/45 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-[#541B2A] transition-all">
+                  <div className="w-7 h-7 rounded-full bg-[#2B0A13]/70 border border-[#DDB62B]/45 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-[#541B2A] transition-all shrink-0">
                     <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </div>
                 </div>

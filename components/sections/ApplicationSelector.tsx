@@ -20,8 +20,8 @@ export function ApplicationSelector() {
       className="relative w-full bg-gradient-to-b from-maroon-deep via-[#421422] to-maroon-deep text-ivory py-16 sm:py-20 lg:py-24 overflow-hidden border-b border-gold/30 select-none"
       aria-label="Find Your Stone by Architectural Space"
     >
-      {/* Ambient background glows */}
-      <div className="absolute inset-0 pointer-events-none opacity-50">
+      {/* Ambient background glows (desktop only for mobile GPU smoothness) */}
+      <div className="hidden md:block absolute inset-0 pointer-events-none opacity-50">
         <div className="absolute top-1/4 right-1/4 w-[700px] h-[700px] bg-gold/15 rounded-full blur-[170px]" />
         <div className="absolute bottom-0 left-10 w-[600px] h-[600px] bg-[#6B2236]/60 rounded-full blur-[160px]" />
         <div className="absolute inset-0 bg-[radial-gradient(#DDB62B_1px,transparent_1px)] [background-size:36px_36px] opacity-10" />
@@ -48,8 +48,8 @@ export function ApplicationSelector() {
             <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
           </div>
 
-          {/* Main Heading - One-Liner */}
-          <h2 className="font-marcellus text-[clamp(1.4rem,3.8vw,3.5rem)] whitespace-nowrap text-ivory font-normal tracking-wide leading-tight text-center">
+          {/* Main Heading - One-Liner on desktop, clean balance on mobile */}
+          <h2 className="font-marcellus text-[1.6rem] sm:text-[clamp(1.4rem,3.8vw,3.5rem)] sm:whitespace-nowrap text-balance text-ivory font-normal tracking-wide leading-tight text-center">
             Find Your Stone by Application
           </h2>
         </div>
@@ -244,7 +244,7 @@ export function ApplicationSelector() {
                                     key={st.slug}
                                     href={`/products/${st.slug}`}
                                     onClick={(e) => e.stopPropagation()}
-                                    className="px-2.5 py-1 rounded-full bg-maroon-deep hover:bg-gold border border-gold/45 text-[11px] font-montserrat font-medium text-ivory hover:text-maroon-deep transition-all"
+                                    className="px-3 py-1.5 rounded-full bg-maroon-deep hover:bg-gold border border-[#DDB62B]/45 text-[11px] font-montserrat font-medium text-ivory hover:text-maroon-deep transition-all"
                                   >
                                     {st.name}
                                   </Link>
@@ -266,8 +266,9 @@ export function ApplicationSelector() {
         <div className="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-montserrat text-ivory/60">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-gold" />
-            <span className="tracking-wider uppercase">
-              Hover over any space to expand its architectural curation
+            <span className="tracking-wider uppercase text-center sm:text-left">
+              <span className="md:hidden">Tap any space to expand its architectural curation</span>
+              <span className="hidden md:inline">Hover over any space to expand its architectural curation</span>
             </span>
           </div>
 

@@ -30,6 +30,18 @@ export function MoodboardDrawer({
       if (typeof window !== "undefined" && (window as any).__lenis) {
         (window as any).__lenis.stop();
       }
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") onClose();
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => {
+        document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
+        window.removeEventListener("keydown", onKeyDown);
+        if (typeof window !== "undefined" && (window as any).__lenis) {
+          (window as any).__lenis.start();
+        }
+      };
     } else {
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
@@ -44,7 +56,7 @@ export function MoodboardDrawer({
         (window as any).__lenis.start();
       }
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   const shareOnWhatsApp = () => {
     if (moodboard.length === 0) return;
@@ -73,13 +85,20 @@ export function MoodboardDrawer({
 
           {/* Drawer Right */}
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Moodboard Shortlist"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             data-lenis-prevent="true"
             onWheel={(e) => e.stopPropagation()}
-            className="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] bg-ivory text-maroon z-[99] shadow-2xl flex flex-col justify-between border-l border-gold/40 overscroll-contain"
+            className="fixed top-0 right-0 bottom-0 w-full sm:w-[460px] bg-ivory text-maroon z-[99] shadow-2xl flex flex-col justify-between border-l border-[#DDB62B]/40 overscroll-contain"
+            style={{
+              paddingTop: "env(safe-area-inset-top, 0px)",
+              paddingBottom: "env(safe-area-inset-bottom, 0px)",
+            }}
           >
             {/* Header */}
             <div className="p-6 border-b border-gold/30 flex items-center justify-between bg-white flex-shrink-0">
@@ -92,7 +111,7 @@ export function MoodboardDrawer({
               <button
                 onClick={onClose}
                 aria-label="Close Moodboard"
-                className="p-1.5 border border-gold/40 text-maroon hover:text-gold"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center p-1.5 border border-[#DDB62B]/40 text-maroon hover:text-gold"
               >
                 <X className="w-5 h-5" />
               </button>

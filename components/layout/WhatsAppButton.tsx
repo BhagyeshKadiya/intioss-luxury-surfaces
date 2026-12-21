@@ -22,15 +22,12 @@ export function WhatsAppButton() {
   return (
     <aside
       aria-label="Direct WhatsApp Concierge"
-      className="fixed bottom-20 right-3.5 sm:bottom-6 sm:right-6 z-[87] flex flex-col items-end select-none pointer-events-auto"
-      style={{
-        paddingBottom: "env(safe-area-inset-bottom, 0px)",
-      }}
+      className="whatsapp-btn fixed bottom-[calc(5.85rem+env(safe-area-inset-bottom,0px))] right-3.5 md:bottom-6 md:right-6 z-[87] flex flex-col items-end select-none pointer-events-auto"
     >
       {/* Pure Floating WhatsApp Concierge Button */}
       <div className="flex items-center gap-2.5 group relative">
-        {/* Floating Tooltip Label on Hover */}
-        <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 px-3 py-1 rounded-full bg-maroon-deep/95 text-ivory text-[11px] font-montserrat font-semibold tracking-wider border border-gold/40 shadow-xl backdrop-blur-md pointer-events-none whitespace-nowrap">
+        {/* Floating Tooltip Label on Hover (Desktop only) */}
+        <span className="hidden md:block opacity-0 group-hover:opacity-100 transition-opacity duration-200 px-3 py-1 rounded-full bg-[#300C16]/95 text-ivory text-[11px] font-montserrat font-semibold tracking-wider border border-[#DDB62B]/45 shadow-xl backdrop-blur-md pointer-events-none whitespace-nowrap">
           WhatsApp Concierge
         </span>
 

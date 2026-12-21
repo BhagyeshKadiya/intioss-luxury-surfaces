@@ -158,6 +158,8 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
   const [zoomLevel, setZoomLevel] = useState(1);
   const [mobileSlide, setMobileSlide] = useState(0);
   const [mounted, setMounted] = useState(false);
+  const mobileTrackRef = React.useRef<HTMLDivElement>(null);
+  const lightboxTouchStartXRef = React.useRef<number | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -222,6 +224,15 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
   ];
 
   const activeMobileTile = tiles[mobileSlide];
+
+  const scrollToMobileSlide = (idx: number) => {
+    const wrapped = (idx + tiles.length) % tiles.length;
+    setMobileSlide(wrapped);
+    const el = mobileTrackRef.current;
+    if (el) {
+      el.scrollTo({ left: wrapped * el.clientWidth, behavior: "smooth" });
+    }
+  };
 
   return (
     <div className="w-full mb-12 lg:mb-16 select-none">
@@ -296,64 +307,77 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
         })}
       </div>
 
-      {/* MOBILE SWIPEABLE / SLIDER VIEW (screens < 768px) */}
+      {/* MOBILE NATIVE SCROLL-SNAP CAROUSEL (screens < 768px) */}
       <div className="block md:hidden relative w-full h-[320px] bg-stone-100 border border-stone-200/80 rounded-xs overflow-hidden shadow-sm">
-        {activeMobileTile && (
-          <div
-            onClick={() => openLightbox(mobileSlide)}
-            className="relative w-full h-full cursor-pointer"
-          >
-            <Image
-              src={activeMobileTile.src}
-              alt={`${product.name} - ${activeMobileTile.title}`}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-            />
+        <div
+          ref={mobileTrackRef}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            if (el.clientWidth <= 0) return;
+            const idx = Math.round(el.scrollLeft / el.clientWidth);
+            if (idx !== mobileSlide && idx >= 0 && idx < tiles.length) {
+              setMobileSlide(idx);
+            }
+          }}
+          className="flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide"
+        >
+          {tiles.map((tile, idx) => (
+            <div
+              key={`${tile.src}-${idx}`}
+              onClick={() => openLightbox(idx)}
+              className="relative w-full h-full shrink-0 snap-center cursor-pointer"
+            >
+              <Image
+                src={tile.src}
+                alt={`${product.name} - ${tile.title}`}
+                fill
+                priority={idx === 0}
+                sizes="100vw"
+                className="object-cover"
+              />
 
-            {activeMobileTile.isSlab || mobileSlide === 0 ? (
-              <div className="absolute bottom-3 left-3 z-10">
-                <span className="inline-block bg-white/95 text-stone-800 border border-stone-200/80 px-3 py-1.5 rounded text-xs font-montserrat font-medium tracking-wide shadow-sm">
-                  {slabPillText}
-                </span>
-              </div>
-            ) : (
-              <div className="absolute top-3 left-3 z-10">
-                <span className="inline-block bg-white/95 text-stone-700 border border-stone-200/80 px-2.5 py-1 rounded text-[10px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm">
-                  {activeMobileTile.badge}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
+              {tile.isSlab || idx === 0 ? (
+                <div className="absolute bottom-3 left-3 z-10">
+                  <span className="inline-block bg-white/95 text-stone-800 border border-stone-200/80 px-3 py-1.5 rounded text-xs font-montserrat font-medium tracking-wide shadow-sm">
+                    {slabPillText}
+                  </span>
+                </div>
+              ) : (
+                <div className="absolute top-3 left-3 z-10">
+                  <span className="inline-block bg-white/95 text-stone-700 border border-stone-200/80 px-2.5 py-1 rounded text-[10px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm">
+                    {tile.badge}
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
 
-        {/* Mobile Next / Prev Arrows */}
+        {/* Mobile Next / Prev Arrows (44×44 touch targets) */}
         <button
           type="button"
-          onClick={() =>
-            setMobileSlide((prev) => (prev - 1 + tiles.length) % tiles.length)
-          }
+          onClick={() => scrollToMobileSlide(mobileSlide - 1)}
           aria-label="Previous photo"
-          className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 text-stone-800 flex items-center justify-center border border-stone-200 shadow-sm"
+          className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 text-stone-800 flex items-center justify-center border border-stone-200 shadow-sm active:scale-95 transition-transform"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-5 h-5" />
         </button>
         <button
           type="button"
-          onClick={() => setMobileSlide((prev) => (prev + 1) % tiles.length)}
+          onClick={() => scrollToMobileSlide(mobileSlide + 1)}
           aria-label="Next photo"
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 text-stone-800 flex items-center justify-center border border-stone-200 shadow-sm"
+          className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 text-stone-800 flex items-center justify-center border border-stone-200 shadow-sm active:scale-95 transition-transform"
         >
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="w-5 h-5" />
         </button>
 
         {/* Mobile View All / Counter Pill */}
         <div className="absolute bottom-3 right-3 z-20">
           <button
             type="button"
-            onClick={() => openLightbox(0)}
-            className="inline-flex items-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory px-3 py-1.5 rounded text-[10px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm"
+            onClick={() => openLightbox(mobileSlide)}
+            aria-label={`Open full screen gallery (${mobileSlide + 1} of ${tiles.length})`}
+            className="min-h-[38px] inline-flex items-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory px-3 py-1.5 rounded text-[10px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm active:scale-95 transition-transform"
           >
             <Grid className="w-3 h-3" />
             <span>
@@ -369,26 +393,35 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
           <AnimatePresence>
             {lightboxIndex !== null && (
               <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${product.name} Image Gallery`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
-                className="fixed inset-0 z-[99999] bg-black/95 backdrop-blur-md flex flex-col justify-between p-3 sm:p-6"
-                style={{ zIndex: 999999 }}
+                className="fixed inset-0 h-screen-dvh z-[99999] bg-black/95 backdrop-blur-md flex flex-col justify-between p-3 sm:p-6"
+                style={{
+                  zIndex: 999999,
+                  paddingTop: "calc(0.75rem + env(safe-area-inset-top, 0px))",
+                  paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))",
+                }}
                 onClick={(e) => {
                   if (e.target === e.currentTarget) closeLightbox();
                 }}
               >
                 {/* Top Toolbar with High-Affordance Back & Close Buttons */}
-                <div className="flex items-center justify-between z-20 border-b border-gold/30 pb-3 gap-2">
+                <div className="flex items-center justify-between z-20 border-b border-[#DDB62B]/30 pb-3 gap-2">
                   <button
                     type="button"
                     onClick={closeLightbox}
-                    className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 bg-maroon-deep hover:bg-maroon text-ivory border border-gold/70 shadow-2xl text-[11px] sm:text-xs font-montserrat uppercase tracking-wider font-semibold backdrop-blur-md transition-all hover:scale-105 active:scale-95 shrink-0 rounded-xs ring-1 ring-gold/40 hover:ring-gold"
+                    className="min-h-[44px] inline-flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-maroon-deep hover:bg-maroon text-ivory border border-[#DDB62B]/70 shadow-2xl text-[11px] sm:text-xs font-montserrat uppercase tracking-wider font-semibold backdrop-blur-md transition-all hover:scale-105 active:scale-95 shrink-0 rounded-xs ring-1 ring-[#DDB62B]/40 hover:ring-gold"
                     title="Return to Product Details"
                   >
                     <ArrowLeft className="w-4 h-4 text-gold shrink-0" />
-                    <span>Back to Product Page</span>
+                    <span>
+                      Back<span className="hidden sm:inline"> to Product Page</span>
+                    </span>
                   </button>
 
                   {/* Center Title & Counter */}
@@ -410,10 +443,11 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                         setZoomLevel((z) => Math.max(1, z - 0.25))
                       }
                       disabled={zoomLevel <= 1}
-                      className="p-1.5 sm:p-2 bg-stone-900 hover:bg-stone-800 disabled:opacity-40 text-white rounded border border-white/20 transition-colors"
+                      aria-label="Zoom out"
+                      className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 bg-stone-900 hover:bg-stone-800 disabled:opacity-40 text-white rounded border border-white/20 transition-colors"
                       title="Zoom Out"
                     >
-                      <ZoomOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <ZoomOut className="w-4 h-4" />
                     </button>
 
                     <button
@@ -422,27 +456,39 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                         setZoomLevel((z) => Math.min(2.5, z + 0.25))
                       }
                       disabled={zoomLevel >= 2.5}
-                      className="p-1.5 sm:p-2 bg-stone-900 hover:bg-stone-800 disabled:opacity-40 text-white rounded border border-white/20 transition-colors"
+                      aria-label="Zoom in"
+                      className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 bg-stone-900 hover:bg-stone-800 disabled:opacity-40 text-white rounded border border-white/20 transition-colors"
                       title="Zoom In"
                     >
-                      <ZoomIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold" />
+                      <ZoomIn className="w-4 h-4 text-gold" />
                     </button>
 
                     <button
                       type="button"
                       onClick={closeLightbox}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-stone-900 hover:bg-stone-800 text-white hover:text-gold rounded border border-gold/40 text-[11px] sm:text-xs font-montserrat uppercase tracking-wider font-semibold transition-all ml-1 shrink-0 active:scale-95"
+                      aria-label="Close lightbox"
+                      className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-stone-900 hover:bg-stone-800 text-white hover:text-gold rounded border border-[#DDB62B]/40 text-[11px] sm:text-xs font-montserrat uppercase tracking-wider font-semibold transition-all ml-0.5 shrink-0 active:scale-95"
                       title="Close (Esc)"
                     >
                       <X className="w-4 h-4 text-gold" />
-                      <span>Close</span>
+                      <span className="hidden sm:inline">Close</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Main Stage Image */}
+                {/* Main Stage Image (Swipe left/right on touch devices) */}
                 <div
                   className="relative flex-1 flex items-center justify-center my-3 sm:my-4 overflow-hidden cursor-zoom-out"
+                  onTouchStart={(e) => {
+                    if (zoomLevel <= 1) lightboxTouchStartXRef.current = e.touches[0]?.clientX ?? null;
+                  }}
+                  onTouchEnd={(e) => {
+                    if (lightboxTouchStartXRef.current === null || zoomLevel > 1) return;
+                    const dx = (e.changedTouches[0]?.clientX ?? 0) - lightboxTouchStartXRef.current;
+                    lightboxTouchStartXRef.current = null;
+                    if (dx < -45) nextLightbox();
+                    else if (dx > 45) prevLightbox();
+                  }}
                   onClick={(e) => {
                     if (e.target === e.currentTarget) closeLightbox();
                   }}
@@ -470,11 +516,12 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
 
                   <button
                     type="button"
+                    aria-label="Previous Image"
                     onClick={(e) => {
                       e.stopPropagation();
                       prevLightbox();
                     }}
-                    className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/60 hover:bg-black/90 text-white hover:text-gold border border-white/20 hover:border-gold flex items-center justify-center backdrop-blur-sm transition-all"
+                    className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/90 text-white hover:text-gold border border-white/20 hover:border-gold flex items-center justify-center backdrop-blur-sm transition-all"
                     title="Previous Image"
                   >
                     <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -482,11 +529,12 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
 
                   <button
                     type="button"
+                    aria-label="Next Image"
                     onClick={(e) => {
                       e.stopPropagation();
                       nextLightbox();
                     }}
-                    className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/60 hover:bg-black/90 text-white hover:text-gold border border-white/20 hover:border-gold flex items-center justify-center backdrop-blur-sm transition-all"
+                    className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/90 text-white hover:text-gold border border-white/20 hover:border-gold flex items-center justify-center backdrop-blur-sm transition-all"
                     title="Next Image"
                   >
                     <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />

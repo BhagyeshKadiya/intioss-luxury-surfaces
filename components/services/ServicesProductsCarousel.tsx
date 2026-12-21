@@ -219,6 +219,7 @@ export function ServicesProductsCarousel() {
   const carouselContainerRef = useRef<HTMLDivElement>(null);
   const hoverScrollTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isHoverScrollingRef = useRef<"next" | "prev" | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
 
   const startHoverScroll = useCallback(
     (direction: "next" | "prev") => {
@@ -289,9 +290,12 @@ export function ServicesProductsCarousel() {
     };
   }, []);
 
-  // Handle mouse move across the carousel stage to detect left/right hover zones
+  // Handle mouse move across the carousel stage to detect left/right hover zones (fine pointer only)
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
+      if (typeof window !== "undefined" && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        return;
+      }
       const el = carouselContainerRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -417,7 +421,7 @@ export function ServicesProductsCarousel() {
                 setActiveFilter(filter.value);
                 setCurrentIndex(0);
               }}
-              className={`relative px-4 sm:px-5 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-200 flex-shrink-0 cursor-pointer active:scale-95 ${
+              className={`relative min-h-[44px] sm:min-h-0 px-4 sm:px-5 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-200 flex-shrink-0 cursor-pointer active:scale-95 ${
                 isSelected
                   ? "text-maroon-deep shadow-sm"
                   : "text-stone-600 hover:text-maroon bg-white/80 border border-stone-200 hover:border-gold/50"
@@ -460,6 +464,16 @@ export function ServicesProductsCarousel() {
           stopHoverScroll();
         }}
         onMouseMove={handleMouseMove}
+        onTouchStart={(e) => {
+          touchStartXRef.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartXRef.current === null) return;
+          const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
+          touchStartXRef.current = null;
+          if (dx < -45) handleNext();
+          else if (dx > 45) handlePrev();
+        }}
       >
           {/* Left Hover Scroller Hotzone */}
           <div

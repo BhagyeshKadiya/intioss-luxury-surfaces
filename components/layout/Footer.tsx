@@ -20,7 +20,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative bg-[#160409] text-ivory pt-20 pb-28 sm:pb-14 overflow-hidden border-t-2 border-gold/40">
+    <footer className="relative bg-[#160409] text-ivory pt-16 md:pt-20 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-14 overflow-hidden border-t-2 border-[#DDB62B]/40">
       {/* Faint Hexagon Watermark Pattern (Simple, No Animation, No Motion) */}
       <IntiossPattern opacity={0.05} />
 
@@ -181,14 +181,14 @@ export function Footer() {
                 <span>Kishangarh</span>
               </li>
             </ul>
-            <div className="pt-2 border-t border-gold/15">
+            <div className="pt-2 border-t border-[#DDB62B]/15">
               <a
                 href="tel:+919930171094"
-                className="text-gold font-montserrat text-sm hover:underline block font-semibold"
+                className="inline-flex items-center min-h-[44px] sm:min-h-0 text-gold font-montserrat text-sm hover:underline font-semibold"
               >
                 +91 99301 71094
               </a>
-              <span className="text-ivory/80 text-xs">{SITE_CONFIG.email}</span>
+              <span className="block text-ivory/80 text-xs">{SITE_CONFIG.email}</span>
             </div>
 
             {/* Newsletter input */}
@@ -196,19 +196,22 @@ export function Footer() {
               <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-ivory/85 block mb-2 font-medium">
                 Subscribe for Updates
               </span>
-              <div className="flex items-center border border-gold/40 rounded-sm overflow-hidden bg-black/20">
+              <div className="flex items-center border border-[#DDB62B]/40 rounded-sm overflow-hidden bg-black/20">
                 <input
                   type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  enterKeyHint="send"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Architect or Client Email"
                   required
-                  className="bg-transparent px-3 py-2 text-xs text-ivory placeholder:text-ivory/60 flex-1 focus:outline-none"
+                  className="bg-transparent px-3 py-2 min-h-[44px] sm:min-h-0 text-base sm:text-xs text-ivory placeholder:text-ivory/60 flex-1 min-w-0 focus:outline-none"
                 />
                 <button
                   type="submit"
                   aria-label="Subscribe"
-                  className="bg-gold text-maroon px-5 py-2.5 text-xs font-montserrat font-semibold hover:bg-gold-light transition-colors shrink-0 whitespace-nowrap flex items-center justify-center min-w-[100px] active:scale-95 cursor-pointer"
+                  className="bg-gold text-maroon px-4 sm:px-5 py-2.5 min-h-[44px] text-xs font-montserrat font-semibold hover:bg-gold-light transition-colors shrink-0 whitespace-nowrap flex items-center justify-center min-w-[96px] sm:min-w-[100px] active:scale-95 cursor-pointer"
                 >
                   {subscribed ? <Check className="w-4 h-4" /> : "Subscribe"}
                 </button>
@@ -227,7 +230,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Follow INTIOSS on Instagram"
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-gradient-to-tr hover:from-[#FD1D1D] hover:via-[#E1306C] hover:to-[#833AB4] text-ivory hover:text-white border border-gold/30 hover:border-transparent flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-xs cursor-pointer"
+                  className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-gradient-to-tr hover:from-[#FD1D1D] hover:via-[#E1306C] hover:to-[#833AB4] text-ivory hover:text-white border border-[#DDB62B]/30 hover:border-transparent flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-xs cursor-pointer"
                 >
                   <Instagram className="w-4 h-4" />
                 </a>
@@ -238,7 +241,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Connect with INTIOSS on LinkedIn"
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-[#0077B5] text-ivory hover:text-white border border-gold/30 hover:border-transparent flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-xs cursor-pointer"
+                  className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-[#0077B5] text-ivory hover:text-white border border-[#DDB62B]/30 hover:border-transparent flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-xs cursor-pointer"
                 >
                   <Linkedin className="w-4 h-4 fill-current" />
                 </a>
@@ -249,7 +252,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Watch INTIOSS on YouTube"
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-[#FF0000] text-ivory hover:text-white border border-gold/30 hover:border-transparent flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-xs cursor-pointer"
+                  className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-[#FF0000] text-ivory hover:text-white border border-[#DDB62B]/30 hover:border-transparent flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-xs cursor-pointer"
                 >
                   <Youtube className="w-4 h-4" />
                 </a>
@@ -260,7 +263,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Chat with INTIOSS on WhatsApp"
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-[#25D366] text-ivory hover:text-white border border-gold/30 hover:border-transparent flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-xs cursor-pointer"
+                  className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-[#25D366] text-ivory hover:text-white border border-[#DDB62B]/30 hover:border-transparent flex items-center justify-center transition-all duration-300 hover:scale-110 shadow-xs cursor-pointer"
                 >
                   <svg
                     viewBox="0 0 24 24"

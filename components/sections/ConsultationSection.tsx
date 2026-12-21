@@ -363,8 +363,8 @@ export function ConsultationSection() {
         showFloating={true}
       />
 
-      {/* Ambient Luxury Lighting Glows */}
-      <div className="absolute inset-0 pointer-events-none opacity-40">
+      {/* Ambient Luxury Lighting Glows (desktop only for mobile GPU smoothness) */}
+      <div className="hidden md:block absolute inset-0 pointer-events-none opacity-40">
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-gold/10 rounded-full blur-[160px]" />
         <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-[#6B2236]/50 rounded-full blur-[160px]" />
       </div>
@@ -372,7 +372,7 @@ export function ConsultationSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           {/* Left Column: Brand Magenta Studio Card (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col justify-between h-full min-h-[420px] bg-[#24060E]/90 p-8 sm:p-10 border border-gold/40 shadow-2xl text-ivory rounded-2xl sm:rounded-3xl backdrop-blur-md">
+          <div className="lg:col-span-5 flex flex-col justify-between h-full min-h-[380px] sm:min-h-[420px] bg-[#24060E]/90 p-5 sm:p-8 lg:p-10 border border-[#DDB62B]/40 shadow-2xl text-ivory rounded-2xl sm:rounded-3xl backdrop-blur-md">
             <div>
               <div className="inline-flex items-center gap-2 mb-3.5 px-3.5 py-1 rounded-full bg-white/10 border border-gold/40">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
@@ -394,7 +394,7 @@ export function ConsultationSection() {
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 priority
               />
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[10px] font-raleway uppercase tracking-[0.15em] text-gold bg-maroon-deep/90 backdrop-blur-md px-3 py-1.5 border border-gold/30 pointer-events-none shadow-sm rounded-lg">
+              <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] font-raleway uppercase tracking-[0.12em] sm:tracking-[0.15em] text-gold bg-[#300C16]/90 backdrop-blur-md px-3 py-1.5 border border-[#DDB62B]/35 pointer-events-none shadow-sm rounded-lg">
                 <span className="font-semibold">Private Viewing Lounge</span>
                 <span>Mumbai · Silvassa · Kishangarh</span>
               </div>
@@ -406,7 +406,7 @@ export function ConsultationSection() {
           </div>
 
           {/* Right Column: Brand Magenta Private Appointment Form Container (7 cols) */}
-          <div className="lg:col-span-7 bg-[#24060E]/95 p-8 sm:p-12 border border-gold/40 shadow-2xl relative rounded-2xl sm:rounded-3xl text-ivory backdrop-blur-md">
+          <div className="lg:col-span-7 bg-[#24060E]/95 p-5 sm:p-8 lg:p-12 border border-[#DDB62B]/40 shadow-2xl relative rounded-2xl sm:rounded-3xl text-ivory backdrop-blur-md">
             <AnimatePresence mode="wait">
               {submittedWhatsAppUrl ? (
                 // Success State with Hexagon Animation & WhatsApp Continue Button
@@ -462,7 +462,7 @@ export function ConsultationSection() {
                   </div>
 
                   {/* Top Consultation Mode Toggle Buttons */}
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                     {(["Personal Store Visit", "Request Call Back"] as const).map((mode) => {
                       const active = formData.consultationMode === mode;
                       return (
@@ -476,10 +476,10 @@ export function ConsultationSection() {
                               ...(mode === "Request Call Back" ? { storeLocation: "" } : {}),
                             }))
                           }
-                          className={`py-3 px-4 rounded-xl text-xs sm:text-[13px] font-montserrat uppercase tracking-wider font-bold border transition-all duration-200 cursor-pointer active:scale-98 flex items-center justify-center gap-2 ${
+                          className={`min-h-[46px] py-3 px-4 rounded-xl text-xs sm:text-[13px] font-montserrat uppercase tracking-wider font-bold border transition-all duration-200 cursor-pointer active:scale-[0.98] flex items-center justify-center gap-2 ${
                             active
                               ? "bg-gold text-maroon-deep border-gold shadow-[0_4px_18px_rgba(221,182,43,0.35)]"
-                              : "bg-white/[0.04] text-ivory/85 border-gold/35 hover:border-gold hover:text-gold"
+                              : "bg-white/[0.04] text-ivory/85 border-[#DDB62B]/35 hover:border-gold hover:text-gold"
                           }`}
                         >
                           {mode === "Personal Store Visit" ? (
@@ -525,7 +525,7 @@ export function ConsultationSection() {
                                   });
                                 }
                               }}
-                              className="w-full bg-[#1A030A] border border-gold/45 hover:border-gold py-2.5 px-3 pr-9 text-xs sm:text-sm font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none rounded-lg"
+                              className="w-full min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/45 hover:border-gold py-2.5 px-3 pr-9 text-base sm:text-sm font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none rounded-lg"
                             >
                               <option value="" className="bg-[#1A030A] text-ivory">
                                 Select Store / Experience Centre...
@@ -574,10 +574,12 @@ export function ConsultationSection() {
                       <input
                         type="text"
                         required
+                        autoComplete="name"
+                        enterKeyHint="next"
                         value={formData.fullName}
                         onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                         placeholder="e.g. Rahul Mehta"
-                        className="w-full bg-white/[0.05] border-b border-gold/40 py-2.5 px-3 text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-t-sm"
+                        className="w-full min-h-[44px] bg-white/[0.05] border-b border-[#DDB62B]/40 py-2.5 px-3 text-base sm:text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-t-sm"
                       />
                       {errors.fullName && (
                         <span className="text-[10px] text-red-400 mt-1 block">{errors.fullName}</span>
@@ -590,11 +592,14 @@ export function ConsultationSection() {
                       </label>
                       <input
                         type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        enterKeyHint="next"
                         required
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         placeholder="+91 98200 XXXXX"
-                        className="w-full bg-white/[0.05] border-b border-gold/40 py-2.5 px-3 text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-t-sm"
+                        className="w-full min-h-[44px] bg-white/[0.05] border-b border-[#DDB62B]/40 py-2.5 px-3 text-base sm:text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-t-sm"
                       />
                       {errors.phone && (
                         <span className="text-[10px] text-red-400 mt-1 block">{errors.phone}</span>
@@ -610,11 +615,14 @@ export function ConsultationSection() {
                       </label>
                       <input
                         type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        enterKeyHint="next"
                         required
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="rahul@example.com"
-                        className="w-full bg-white/[0.05] border-b border-gold/40 py-2.5 px-3 text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-t-sm"
+                        className="w-full min-h-[44px] bg-white/[0.05] border-b border-[#DDB62B]/40 py-2.5 px-3 text-base sm:text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-t-sm"
                       />
                       {errors.email && (
                         <span className="text-[10px] text-red-400 mt-1 block">{errors.email}</span>
@@ -631,7 +639,8 @@ export function ConsultationSection() {
                         <input
                           type="text"
                           required
-                          autoComplete="off"
+                          autoComplete="address-level2"
+                          enterKeyHint="next"
                           value={formData.city}
                           onChange={(e) => {
                             setFormData((prev) => ({ ...prev, city: e.target.value }));
@@ -639,7 +648,7 @@ export function ConsultationSection() {
                           }}
                           onFocus={() => setIsCitySuggestionsOpen(true)}
                           placeholder="Type city (e.g. Mumbai, Delhi, Surat...)"
-                          className="w-full bg-white/[0.05] border-b border-gold/40 py-2.5 px-3 pr-8 text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-t-sm"
+                          className="w-full min-h-[44px] bg-white/[0.05] border-b border-[#DDB62B]/40 py-2.5 px-3 pr-8 text-base sm:text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-t-sm"
                         />
                         <MapPin className="w-4 h-4 text-gold/70 absolute right-2.5 top-3 pointer-events-none" />
                       </div>
@@ -662,7 +671,7 @@ export function ConsultationSection() {
                                   e.preventDefault();
                                   selectCity(city);
                                 }}
-                                className="w-full text-left px-3.5 py-2.5 text-xs font-montserrat text-ivory/90 hover:text-gold hover:bg-white/[0.07] flex items-center justify-between transition-colors cursor-pointer group"
+                                className="w-full min-h-[44px] text-left px-3.5 py-2.5 text-sm sm:text-xs font-montserrat text-ivory/90 hover:text-gold hover:bg-white/[0.07] flex items-center justify-between transition-colors cursor-pointer group"
                               >
                                 <div className="flex items-center gap-2">
                                   <MapPin className="w-3.5 h-3.5 text-gold/60 group-hover:text-gold flex-shrink-0" />
@@ -705,7 +714,7 @@ export function ConsultationSection() {
                               });
                             }
                           }}
-                          className="w-full bg-[#1A030A] border border-gold/40 hover:border-gold py-2.5 px-3 pr-8 text-xs sm:text-sm font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none rounded-lg"
+                          className="w-full min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/40 hover:border-gold py-2.5 px-3 pr-8 text-base sm:text-sm font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none rounded-lg"
                         >
                           <option value="" className="bg-[#1A030A] text-ivory">
                             Select Your Role...
@@ -716,7 +725,7 @@ export function ConsultationSection() {
                             </option>
                           ))}
                         </select>
-                        <ChevronDown className="w-4 h-4 text-gold absolute right-2.5 top-3 pointer-events-none" />
+                        <ChevronDown className="w-4 h-4 text-gold absolute right-2.5 top-3.5 pointer-events-none" />
                       </div>
                       {errors.userRole && (
                         <span className="text-[10px] text-red-400 mt-1 block">{errors.userRole}</span>
@@ -732,7 +741,7 @@ export function ConsultationSection() {
                         <select
                           value={formData.approxArea}
                           onChange={(e) => setFormData({ ...formData, approxArea: e.target.value })}
-                          className="w-full bg-[#1A030A] border border-gold/40 hover:border-gold py-2.5 px-3 pr-8 text-xs sm:text-sm font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none rounded-lg"
+                          className="w-full min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/40 hover:border-gold py-2.5 px-3 pr-8 text-base sm:text-sm font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none rounded-lg"
                         >
                           <option value="" className="bg-[#1A030A] text-ivory">Select Approx Area...</option>
                           {APPROX_AREA_OPTIONS.map((area) => (
@@ -751,13 +760,13 @@ export function ConsultationSection() {
                     <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
                       Project Type
                     </label>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-3 gap-2 sm:gap-3">
                       {PROJECT_TYPES.map((type) => (
                         <button
                           key={type}
                           type="button"
                           onClick={() => setFormData({ ...formData, projectType: type })}
-                          className={`py-2.5 px-3 text-xs font-montserrat uppercase tracking-wider text-center border rounded-lg transition-all active:scale-95 cursor-pointer ${
+                          className={`min-h-[44px] py-2.5 px-1.5 sm:px-3 text-[11px] sm:text-xs font-montserrat uppercase tracking-normal sm:tracking-wider text-center border rounded-lg transition-all active:scale-95 cursor-pointer ${
                             formData.projectType === type
                               ? "bg-gold text-maroon-deep border-gold font-bold shadow-sm"
                               : "border-gold/30 text-ivory/80 hover:border-gold hover:text-gold font-medium bg-white/[0.04]"
@@ -788,7 +797,7 @@ export function ConsultationSection() {
                         <button
                           type="button"
                           onClick={() => setIsProductDropdownOpen((prev) => !prev)}
-                          className="w-full bg-[#1A030A] border border-gold/45 hover:border-gold py-2.5 px-3 text-xs font-montserrat text-ivory flex items-center justify-between rounded-lg transition-colors cursor-pointer"
+                          className="w-full min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/45 hover:border-gold py-2.5 px-3 text-sm sm:text-xs font-montserrat text-ivory flex items-center justify-between rounded-lg transition-colors cursor-pointer"
                         >
                           <span className="truncate">
                             {formData.interestedIn.filter((i) => visibleProductOptions.includes(i)).length === 0
@@ -831,7 +840,7 @@ export function ConsultationSection() {
                                         });
                                       }
                                     }}
-                                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-montserrat text-left transition-colors cursor-pointer ${
+                                    className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm sm:text-xs font-montserrat text-left transition-colors cursor-pointer ${
                                       checked
                                         ? "bg-gold/15 text-gold font-semibold"
                                         : "text-ivory/90 hover:bg-white/[0.06] hover:text-gold"
@@ -877,7 +886,7 @@ export function ConsultationSection() {
                                 e.target.value = "";
                               }
                             }}
-                            className="w-full bg-[#1A030A] border border-gold/40 hover:border-gold py-2.5 px-3 text-xs font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none pr-8 rounded-lg shadow-xs"
+                            className="w-full min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/40 hover:border-gold py-2.5 px-3 text-base sm:text-xs font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none pr-8 rounded-lg shadow-xs"
                           >
                             <option value="" className="bg-[#1A030A] text-ivory">Choose from All Services...</option>
                             {SERVICE_INTEREST_OPTIONS.map((serv) => (
@@ -936,7 +945,7 @@ export function ConsultationSection() {
                       <button
                         type="button"
                         onClick={() => setIsUseCaseDropdownOpen((prev) => !prev)}
-                        className="w-full bg-[#1A030A] border border-gold/45 hover:border-gold py-2.5 px-3 text-xs font-montserrat text-ivory flex items-center justify-between rounded-lg transition-colors cursor-pointer"
+                        className="w-full min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/45 hover:border-gold py-2.5 px-3 text-sm sm:text-xs font-montserrat text-ivory flex items-center justify-between rounded-lg transition-colors cursor-pointer"
                       >
                         <span className="truncate">
                           {formData.useCases.length === 0
@@ -1047,7 +1056,7 @@ export function ConsultationSection() {
                             });
                           }
                         }}
-                        className="w-full bg-white/[0.05] border-b border-gold/40 py-2.5 px-3 text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors cursor-pointer rounded-t-sm [color-scheme:dark]"
+                        className="w-full min-h-[44px] bg-white/[0.05] border-b border-[#DDB62B]/40 py-2.5 px-3 text-base sm:text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors cursor-pointer rounded-t-sm [color-scheme:dark]"
                       />
                       {errors.preferredDate ? (
                         <span className="text-[11px] text-red-400 mt-1.5 block">
@@ -1069,7 +1078,7 @@ export function ConsultationSection() {
                         <select
                           value={formData.preferredTime}
                           onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
-                          className="w-full bg-[#1A030A] border-b border-gold/40 py-2.5 px-3 text-sm text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none pr-8 rounded-t-sm"
+                          className="w-full min-h-[44px] bg-[#1A030A] border-b border-[#DDB62B]/40 py-2.5 px-3 text-base sm:text-sm text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none pr-8 rounded-t-sm"
                         >
                           <option value="" className="bg-[#1A030A] text-ivory">Select Time Slot...</option>
                           {TIME_SLOTS.map((slot) => (
@@ -1090,10 +1099,11 @@ export function ConsultationSection() {
                     </label>
                     <textarea
                       rows={3}
+                      enterKeyHint="done"
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       placeholder="e.g. Looking for continuous bookmatched Statuario for living room flooring..."
-                      className="w-full bg-white/[0.05] border-b border-gold/40 py-2.5 px-3 text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors resize-none rounded-t-sm"
+                      className="w-full bg-white/[0.05] border-b border-[#DDB62B]/40 py-2.5 px-3 text-base sm:text-sm text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors resize-none rounded-t-sm"
                     />
                   </div>
 

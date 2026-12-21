@@ -30,6 +30,18 @@ export function CompareDrawer({
       if (typeof window !== "undefined" && (window as any).__lenis) {
         (window as any).__lenis.stop();
       }
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") onToggleOpen();
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => {
+        document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
+        window.removeEventListener("keydown", onKeyDown);
+        if (typeof window !== "undefined" && (window as any).__lenis) {
+          (window as any).__lenis.start();
+        }
+      };
     } else {
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
@@ -44,17 +56,17 @@ export function CompareDrawer({
         (window as any).__lenis.start();
       }
     };
-  }, [isOpen]);
+  }, [isOpen, onToggleOpen]);
 
   if (compareList.length === 0) return null;
 
   return (
     <>
-      {/* Floating Bottom Pill Trigger */}
-      <div className="fixed bottom-6 left-6 z-[85]">
+      {/* Floating Bottom Pill Trigger (lifted above MobileAppDock on mobile) */}
+      <div className="fixed bottom-[calc(5.85rem+env(safe-area-inset-bottom,0px))] left-3.5 md:bottom-6 md:left-6 z-[85]">
         <button
           onClick={onToggleOpen}
-          className="flex items-center gap-2 bg-maroon-deep text-ivory px-4 py-2.5 rounded-none border border-gold shadow-2xl hover:bg-maroon transition-all"
+          className="min-h-[44px] flex items-center gap-2 bg-maroon-deep text-ivory px-4 py-2.5 rounded-none border border-gold shadow-2xl hover:bg-maroon transition-all"
         >
           <Scale className="w-4 h-4 text-gold" />
           <span className="font-montserrat text-xs uppercase tracking-wider font-semibold">
@@ -67,14 +79,21 @@ export function CompareDrawer({
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Stone Specification Comparison"
             initial={{ opacity: 0, y: 100 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 100 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             data-lenis-prevent="true"
             onWheel={(e) => e.stopPropagation()}
-            className="fixed inset-x-0 bottom-0 z-[95] max-h-[85vh] overflow-y-auto bg-ivory text-maroon border-t-2 border-gold shadow-2xl p-6 sm:p-8 overscroll-contain luxury-scrollbar"
-            style={{ overscrollBehavior: "contain", WebkitOverflowScrolling: "touch" }}
+            className="fixed inset-x-0 bottom-0 z-[95] max-h-[88dvh] overflow-y-auto bg-ivory text-maroon border-t-2 border-gold shadow-2xl p-5 sm:p-8 overscroll-contain luxury-scrollbar"
+            style={{
+              overscrollBehavior: "contain",
+              WebkitOverflowScrolling: "touch",
+              paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))",
+            }}
           >
             <div className="max-w-7xl mx-auto">
               {/* Header */}
@@ -95,7 +114,7 @@ export function CompareDrawer({
                   <button
                     onClick={onToggleOpen}
                     aria-label="Close comparison"
-                    className="p-1.5 border border-gold/40 text-maroon hover:text-gold transition-colors"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center p-1.5 border border-[#DDB62B]/40 text-maroon hover:text-gold transition-colors"
                   >
                     <X className="w-5 h-5" />
                   </button>

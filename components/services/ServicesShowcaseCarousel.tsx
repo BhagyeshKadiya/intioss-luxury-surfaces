@@ -70,6 +70,7 @@ export function ServicesShowcaseCarousel() {
   const carouselContainerRef = useRef<HTMLDivElement>(null);
   const hoverScrollTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isHoverScrollingRef = useRef<"next" | "prev" | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
 
   const startHoverScroll = useCallback(
     (direction: "next" | "prev") => {
@@ -140,9 +141,12 @@ export function ServicesShowcaseCarousel() {
     };
   }, []);
 
-  // Handle mouse move across the carousel stage to detect left/right hover zones
+  // Handle mouse move across the carousel stage to detect left/right hover zones (fine pointer only)
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
+      if (typeof window !== "undefined" && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        return;
+      }
       const el = carouselContainerRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -235,6 +239,16 @@ export function ServicesShowcaseCarousel() {
           stopHoverScroll();
         }}
         onMouseMove={handleMouseMove}
+        onTouchStart={(e) => {
+          touchStartXRef.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartXRef.current === null) return;
+          const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
+          touchStartXRef.current = null;
+          if (dx < -45) handleNext();
+          else if (dx > 45) handlePrev();
+        }}
       >
           {/* Left Hover Scroller Hotzone */}
           <div

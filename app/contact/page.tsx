@@ -42,7 +42,7 @@ export default function ContactPage() {
           {SITE_CONFIG.locations.map((loc, idx) => (
             <div
               key={loc.city}
-              className="bg-white border border-gold/30 p-8 shadow-sm flex flex-col justify-between"
+              className="bg-white border border-[#DDB62B]/30 p-5 sm:p-8 shadow-sm flex flex-col justify-between"
             >
               <div>
                 <span className="font-montserrat text-[10px] uppercase tracking-[0.25em] text-gold-dark block mb-1 font-semibold">
@@ -62,11 +62,21 @@ export default function ContactPage() {
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Phone className="w-4 h-4 text-gold-dark flex-shrink-0" />
-                    <span className="font-medium">{loc.phone}</span>
+                    <a
+                      href={`tel:${loc.phone.replace(/[^+\d]/g, "")}`}
+                      className="min-h-[40px] inline-flex items-center font-medium hover:text-gold-dark hover:underline transition-colors"
+                    >
+                      {loc.phone}
+                    </a>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Mail className="w-4 h-4 text-gold-dark flex-shrink-0" />
-                    <span className="font-medium">{SITE_CONFIG.email}</span>
+                    <a
+                      href={`mailto:${SITE_CONFIG.email}`}
+                      className="min-h-[40px] inline-flex items-center font-medium hover:text-gold-dark hover:underline transition-colors break-all"
+                    >
+                      {SITE_CONFIG.email}
+                    </a>
                   </div>
                   <div className="flex items-start gap-2.5">
                     <Clock className="w-4 h-4 text-gold-dark flex-shrink-0 mt-0.5" />
@@ -75,12 +85,12 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              <div className="mt-8 pt-4 border-t border-gold/20">
+              <div className="mt-6 sm:mt-8 pt-4 border-t border-[#DDB62B]/20">
                 <a
                   href={getWhatsAppUrl(`Hello INTIOSS, I would like to schedule a visit to the ${loc.city} location.`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-xs font-montserrat uppercase tracking-wider text-maroon hover:text-gold-dark font-semibold transition-transform active:scale-95"
+                  className="min-h-[44px] inline-flex items-center gap-2 text-xs font-montserrat uppercase tracking-wider text-maroon hover:text-gold-dark font-semibold transition-transform active:scale-95"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-gold-dark" />
                   <span>Schedule Private Viewing</span>

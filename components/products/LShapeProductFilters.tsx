@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ChevronDown,
@@ -164,7 +165,7 @@ function SideTickItem({
       role="checkbox"
       aria-checked={checked}
       onClick={onClick}
-      className={`group w-full flex items-center justify-between py-1.5 px-2.5 rounded-lg text-left text-xs font-montserrat transition-all cursor-pointer ${
+      className={`group w-full min-h-[44px] lg:min-h-0 flex items-center justify-between py-2 lg:py-1.5 px-2.5 rounded-lg text-left text-sm lg:text-xs font-montserrat transition-all cursor-pointer ${
         checked
           ? "bg-gold/15 text-maroon-deep font-semibold border border-gold/40"
           : "hover:bg-[#FAF7F2] text-stone-700 hover:text-maroon-deep border border-transparent"
@@ -457,7 +458,7 @@ export function TopLFilterBar({
           </span>
         </div>
 
-        <div className="flex-1 min-w-0 flex flex-wrap items-center gap-1.5 py-0.5">
+        <div className="flex-1 min-w-0 flex flex-nowrap overflow-x-auto scrollbar-hide snap-x sm:flex-wrap items-center gap-1.5 py-0.5">
           {visibleSubCategories.map(({ name: sub, count }) => {
             const selected = filterState.subCategory.includes(sub);
             return (
@@ -465,7 +466,7 @@ export function TopLFilterBar({
                 key={sub}
                 type="button"
                 onClick={() => toggleArrayFilter("subCategory", sub)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-montserrat border shrink-0 transition-all cursor-pointer ${
+                className={`snap-start inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] font-montserrat border shrink-0 whitespace-nowrap transition-all cursor-pointer ${
                   selected
                     ? "bg-gold text-maroon-deep border-maroon-deep/30 font-bold shadow-2xs"
                     : "bg-white text-stone-700 border-gold/35 hover:border-gold hover:bg-[#FAF7F2] hover:text-maroon-deep font-medium"
@@ -486,9 +487,9 @@ export function TopLFilterBar({
       </div>
 
       {/* ROW 4: Results Count, Reset, Sort & Density */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 text-xs font-montserrat">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs font-montserrat">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-stone-600 font-medium">
+          <span className="text-stone-600 font-medium whitespace-nowrap">
             Showing <strong className="text-maroon-deep font-bold">{totalResults}</strong> of{" "}
             {totalProducts}
           </span>
@@ -505,12 +506,12 @@ export function TopLFilterBar({
           )}
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-3">
+        <div className="flex items-center justify-end gap-2 sm:gap-3">
           <select
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as "featured" | "name-asc" | "name-desc")}
             aria-label="Sort stones"
-            className="bg-[#FAF7F2] border border-gold/40 text-xs font-montserrat text-maroon py-1.5 px-3 rounded-full focus:outline-none focus:border-gold cursor-pointer"
+            className="h-9 sm:h-auto bg-[#FAF7F2] border border-[#DDB62B]/40 text-base sm:text-xs font-montserrat text-maroon py-1 px-3 rounded-full focus:outline-none focus:border-gold cursor-pointer"
           >
             <option value="featured">Sort By</option>
             <option value="name-asc">Name (A – Z)</option>
@@ -649,6 +650,26 @@ export function SideLFilterRail({
   allProducts: StoneProduct[];
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Lock body scroll & support Escape key when mobile filter bottom sheet is open
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
 
   const toggleSideFilter = (
     key: "applications" | "finishes" | "origin" | "veining",
@@ -834,41 +855,99 @@ export function SideLFilterRail({
 
   return (
     <aside className="w-full lg:w-[270px] xl:w-[290px] shrink-0">
-      {/* Mobile Collapsible Toggle */}
+      {/* Mobile Bottom Sheet Trigger & Drawer */}
       <div className="lg:hidden mb-4">
         <button
           type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="w-full flex items-center justify-between px-4 py-3 bg-white border border-gold/50 rounded-2xl text-xs font-montserrat uppercase tracking-wider font-semibold text-maroon-deep shadow-xs cursor-pointer"
+          onClick={() => setMobileOpen(true)}
+          className="w-full min-h-[44px] flex items-center justify-between px-4 py-3 bg-white border border-[#DDB62B]/50 rounded-2xl text-xs font-montserrat uppercase tracking-wider font-semibold text-maroon-deep shadow-xs cursor-pointer active:scale-[0.99] transition-transform"
         >
           <span className="flex items-center gap-2">
             <SlidersHorizontal className="w-4 h-4 text-gold-dark" />
-            <span>Application · Finish · Origin · Pattern</span>
+            <span>Refine Filters</span>
             {sideActiveCount > 0 && (
               <span className="bg-maroon-deep text-gold px-2 py-0.5 rounded-full text-[10px] font-bold">
                 {sideActiveCount}
               </span>
             )}
           </span>
-          <ChevronDown
-            className={`w-4 h-4 text-gold-dark transition-transform ${
-              mobileOpen ? "rotate-180" : ""
-            }`}
-          />
+          <ChevronDown className="w-4 h-4 text-gold-dark" />
         </button>
 
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden mt-2 bg-white border border-gold/45 rounded-2xl p-4 shadow-md"
-            >
-              {content}
-            </motion.div>
+        {mounted &&
+          createPortal(
+            <AnimatePresence>
+              {mobileOpen && (
+                <>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    onClick={() => setMobileOpen(false)}
+                    className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998] lg:hidden"
+                  />
+                  <motion.div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Refine stone filters"
+                    initial={{ y: "100%" }}
+                    animate={{ y: 0 }}
+                    exit={{ y: "100%" }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    data-lenis-prevent="true"
+                    className="fixed inset-x-0 bottom-0 z-[9999] max-h-[85dvh] rounded-t-3xl bg-white border-t-2 border-[#DDB62B]/60 shadow-2xl flex flex-col overflow-hidden lg:hidden"
+                  >
+                    {/* Grab Handle & Sheet Header */}
+                    <div className="pt-3 pb-3 px-5 border-b border-[#DDB62B]/25 shrink-0 bg-white">
+                      <div className="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-3" />
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <SlidersHorizontal className="w-4 h-4 text-gold-dark" />
+                          <h2 className="font-marcellus text-lg text-maroon-deep">
+                            Refine Specifications
+                          </h2>
+                          {sideActiveCount > 0 && (
+                            <span className="bg-maroon-deep text-gold px-2 py-0.5 rounded-full text-[10px] font-bold">
+                              {sideActiveCount}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setMobileOpen(false)}
+                          aria-label="Close filters"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-stone-100 text-maroon-deep cursor-pointer"
+                        >
+                          <X className="w-5 h-5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Scrollable Body */}
+                    <div className="flex-1 overflow-y-auto overscroll-contain p-5 luxury-scrollbar">
+                      {content}
+                    </div>
+
+                    {/* Sticky Footer Action */}
+                    <div
+                      className="p-4 border-t border-[#DDB62B]/25 bg-[#FAF7F2] shrink-0"
+                      style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setMobileOpen(false)}
+                        className="w-full min-h-[46px] bg-maroon-deep text-ivory border border-gold rounded-full font-montserrat text-xs uppercase tracking-[0.18em] font-semibold active:scale-[0.98] transition-transform cursor-pointer"
+                      >
+                        Show Results
+                      </button>
+                    </div>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>,
+            document.body
           )}
-        </AnimatePresence>
       </div>
 
       {/* Desktop Sticky Vertical Arm of the L-Shape */}

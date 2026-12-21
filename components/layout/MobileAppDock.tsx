@@ -31,8 +31,10 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
     lastScrollY.current = latest;
   });
 
-  // Hide global dock inside the interactive studio workspace so bottom material controls remain unobstructed
-  if (pathname.startsWith("/ai-visualizer/studio")) {
+  // Hide global dock inside product detail pages (where ProductStickyBar takes the bottom slot)
+  // and inside the interactive studio workspace so bottom controls remain unobstructed
+  const isProductDetailPage = pathname.startsWith("/products/") && pathname !== "/products";
+  if (isProductDetailPage || pathname.startsWith("/ai-visualizer/studio")) {
     return null;
   }
 
@@ -69,15 +71,15 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
           exit={{ y: 80, opacity: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Mobile Navigation Bar"
-          className="fixed bottom-3 left-3 right-3 max-w-[390px] mx-auto z-[88] md:hidden select-none"
+          className="fixed-dock fixed left-3 right-3 max-w-[390px] mx-auto z-[88] md:hidden select-none"
           style={{
-            paddingBottom: "env(safe-area-inset-bottom, 0px)",
+            bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))",
           }}
         >
-          {/* Glassmorphic Luxury Dock Container */}
-          <div className="relative flex items-center justify-between px-2.5 py-2 bg-maroon-deep/95 backdrop-blur-2xl border border-gold/40 rounded-full shadow-[0_12px_40px_rgba(0,0,0,0.65)] ring-1 ring-white/10">
+          {/* Glassmorphic Luxury Dock Container — explicit hex-alpha so Tailwind v3 always emits color */}
+          <div className="relative flex items-center justify-between px-2 py-1.5 bg-[#300C16]/95 backdrop-blur-2xl border border-[#DDB62B]/45 rounded-full shadow-[0_12px_40px_rgba(0,0,0,0.65)] ring-1 ring-white/10">
             {/* Top Micro Gold Hairline Accent */}
-            <div className="absolute top-0 left-1/4 right-1/4 h-[1px] bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
+            <div className="absolute top-0 left-1/4 right-1/4 h-[1px] bg-gradient-to-r from-transparent via-[#DDB62B]/65 to-transparent" />
 
             {/* Nav Tabs */}
             {navTabs.map((tab) => {
@@ -96,7 +98,7 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
                       }
                     }
                   }}
-                  className="relative flex-1 flex flex-col items-center justify-center py-1 group focus-visible:outline-none"
+                  className="relative flex-1 min-h-[46px] flex flex-col items-center justify-center py-1 group focus-visible:outline-none"
                 >
                   <motion.div
                     whileTap={{ scale: 0.84 }}
@@ -108,7 +110,7 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
                       <motion.div
                         layoutId="mobileDockActivePill"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className="absolute -inset-1.5 bg-white/10 rounded-full border border-gold/30 -z-10"
+                        className="absolute -inset-x-2.5 -inset-y-1 bg-white/10 rounded-full border border-[#DDB62B]/35 -z-10"
                       />
                     )}
 
@@ -156,14 +158,14 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
               type="button"
               onClick={onOpenMenu}
               aria-label="Open Navigation Menu"
-              className="relative flex-1 flex flex-col items-center justify-center py-1 group focus-visible:outline-none"
+              className="relative flex-1 min-h-[46px] flex flex-col items-center justify-center py-1 group focus-visible:outline-none"
             >
               <motion.div
                 whileTap={{ scale: 0.84 }}
                 transition={{ type: "spring", stiffness: 400, damping: 20 }}
                 className="relative flex flex-col items-center justify-center"
               >
-                <div className="w-7 h-7 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold">
+                <div className="w-7 h-7 rounded-full bg-[#DDB62B]/20 border border-[#DDB62B]/45 flex items-center justify-center text-gold">
                   <Menu className="w-3.5 h-3.5 stroke-[2]" />
                 </div>
                 <span className="text-[9px] font-montserrat uppercase tracking-wider mt-0.5 text-gold font-medium">

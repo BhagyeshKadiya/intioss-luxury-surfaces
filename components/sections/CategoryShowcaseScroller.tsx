@@ -319,8 +319,8 @@ export function CategoryShowcaseScroller() {
       className="relative w-full bg-gradient-to-b from-maroon-deep via-[#421422] to-maroon-deep text-ivory py-16 sm:py-24 overflow-hidden border-b border-gold/30"
       aria-label="Curated Surfaces and Solutions"
     >
-      {/* Ambient background glows */}
-      <div className="absolute inset-0 pointer-events-none opacity-50">
+      {/* Ambient background glows (desktop only for mobile GPU smoothness) */}
+      <div className="hidden md:block absolute inset-0 pointer-events-none opacity-50">
         <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-gold/15 rounded-full blur-[140px]" />
         <div className="absolute bottom-0 right-1/4 w-[700px] h-[700px] bg-[#6B2236]/60 rounded-full blur-[160px]" />
         <div className="absolute inset-0 bg-[radial-gradient(#DDB62B_1px,transparent_1px)] [background-size:32px_32px] opacity-10" />
@@ -339,8 +339,8 @@ export function CategoryShowcaseScroller() {
             <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
           </div>
 
-          {/* Main Heading - Centered One-Liner */}
-          <h2 className="font-marcellus text-[clamp(1.2rem,3.5vw,3.35rem)] whitespace-nowrap text-ivory font-normal tracking-wide leading-tight text-center">
+          {/* Main Heading - Centered One-Liner on desktop, clean wrap on small mobile */}
+          <h2 className="font-marcellus text-[1.6rem] sm:text-[clamp(1.2rem,3.5vw,3.35rem)] sm:whitespace-nowrap text-balance text-ivory font-normal tracking-wide leading-tight text-center">
             Gold Standard in Stone Selection.
           </h2>
 
@@ -350,13 +350,13 @@ export function CategoryShowcaseScroller() {
           </p>
 
           {/* Centered Interactive Controls Bar: Segmented Switcher & Navigation */}
-          <div className="mt-8 flex items-center justify-center gap-2.5 sm:gap-4">
-            {/* Prev Item Arrow */}
+          <div className="mt-8 flex items-center justify-center gap-2.5 sm:gap-4 max-w-full">
+            {/* Prev Item Arrow (Desktop horizontal accordion only) */}
             <button
               type="button"
               onClick={prevItem}
               aria-label="Previous Item"
-              className="w-10 h-10 rounded-full bg-white/5 hover:bg-gold/20 border border-gold/40 hover:border-gold flex items-center justify-center text-ivory transition-all duration-200 active:scale-90 cursor-pointer shadow-md shrink-0"
+              className="hidden lg:flex w-10 h-10 rounded-full bg-white/5 hover:bg-[#DDB62B]/20 border border-[#DDB62B]/40 hover:border-gold items-center justify-center text-ivory transition-all duration-200 active:scale-90 cursor-pointer shadow-md shrink-0"
             >
               <ChevronLeft className="w-4 h-4 text-gold" />
             </button>
@@ -365,14 +365,14 @@ export function CategoryShowcaseScroller() {
             <div
               role="tablist"
               aria-label="Select Products or Services"
-              className="inline-flex p-1 sm:p-1.5 rounded-full bg-black/75 border border-gold/40 backdrop-blur-md shadow-2xl"
+              className="inline-flex p-1 sm:p-1.5 rounded-full bg-black/75 border border-[#DDB62B]/45 backdrop-blur-md shadow-2xl max-w-full"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === "surfaces"}
                 onClick={() => handleTabChange("surfaces")}
-                className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 sm:py-2.5 rounded-full font-montserrat text-xs sm:text-[13px] uppercase tracking-[0.16em] font-bold transition-all duration-300 cursor-pointer ${
+                className={`relative min-h-[44px] flex items-center gap-2 px-4 sm:px-7 py-2.5 rounded-full font-montserrat text-xs sm:text-[13px] uppercase tracking-[0.14em] sm:tracking-[0.16em] font-bold transition-all duration-300 cursor-pointer ${
                   activeTab === "surfaces"
                     ? "bg-gold text-maroon-deep shadow-[0_2px_14px_rgba(221,182,43,0.45)]"
                     : "text-ivory/70 hover:text-ivory hover:bg-white/5"
@@ -383,7 +383,7 @@ export function CategoryShowcaseScroller() {
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-full font-semibold ${
                     activeTab === "surfaces"
-                      ? "bg-maroon-deep/20 text-maroon-deep font-bold"
+                      ? "bg-[#300C16]/20 text-maroon-deep font-bold"
                       : "bg-white/10 text-gold"
                   }`}
                 >
@@ -396,7 +396,7 @@ export function CategoryShowcaseScroller() {
                 role="tab"
                 aria-selected={activeTab === "services"}
                 onClick={() => handleTabChange("services")}
-                className={`relative flex items-center gap-2 px-5 sm:px-7 py-2 sm:py-2.5 rounded-full font-montserrat text-xs sm:text-[13px] uppercase tracking-[0.16em] font-bold transition-all duration-300 cursor-pointer ${
+                className={`relative min-h-[44px] flex items-center gap-2 px-4 sm:px-7 py-2.5 rounded-full font-montserrat text-xs sm:text-[13px] uppercase tracking-[0.14em] sm:tracking-[0.16em] font-bold transition-all duration-300 cursor-pointer ${
                   activeTab === "services"
                     ? "bg-gold text-maroon-deep shadow-[0_2px_14px_rgba(221,182,43,0.45)]"
                     : "text-ivory/70 hover:text-ivory hover:bg-white/5"
@@ -407,7 +407,7 @@ export function CategoryShowcaseScroller() {
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-full font-semibold ${
                     activeTab === "services"
-                      ? "bg-maroon-deep/20 text-maroon-deep font-bold"
+                      ? "bg-[#300C16]/20 text-maroon-deep font-bold"
                       : "bg-white/10 text-gold"
                   }`}
                 >
@@ -416,12 +416,12 @@ export function CategoryShowcaseScroller() {
               </button>
             </div>
 
-            {/* Next Item Arrow */}
+            {/* Next Item Arrow (Desktop horizontal accordion only) */}
             <button
               type="button"
               onClick={nextItem}
               aria-label="Next Item"
-              className="w-10 h-10 rounded-full bg-white/5 hover:bg-gold/20 border border-gold/40 hover:border-gold flex items-center justify-center text-ivory transition-all duration-200 active:scale-90 cursor-pointer shadow-md shrink-0"
+              className="hidden lg:flex w-10 h-10 rounded-full bg-white/5 hover:bg-[#DDB62B]/20 border border-[#DDB62B]/40 hover:border-gold items-center justify-center text-ivory transition-all duration-200 active:scale-90 cursor-pointer shadow-md shrink-0"
             >
               <ChevronRight className="w-4 h-4 text-gold" />
             </button>
@@ -539,7 +539,7 @@ export function CategoryShowcaseScroller() {
                                   key={subProduct}
                                   href={`${item.href}&subCategory=${encodeURIComponent(subProduct)}`}
                                   onClick={(e) => e.stopPropagation()}
-                                  className="px-3 py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-gold/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
+                                  className="px-3 py-1.5 lg:py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-[#DDB62B]/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
                                 >
                                   {subProduct}
                                 </Link>
@@ -549,7 +549,7 @@ export function CategoryShowcaseScroller() {
                                   key={highlight}
                                   href={item.href}
                                   onClick={(e) => e.stopPropagation()}
-                                  className="px-3 py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-gold/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
+                                  className="px-3 py-1.5 lg:py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-[#DDB62B]/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
                                 >
                                   {highlight}
                                 </Link>
@@ -568,8 +568,9 @@ export function CategoryShowcaseScroller() {
         <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-montserrat text-ivory/60">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-gold" />
-            <span className="tracking-wider uppercase">
-              Hover over or click any {activeTab === "surfaces" ? "product" : "service"} to expand details & curation
+            <span className="tracking-wider uppercase text-center sm:text-left">
+              <span className="md:hidden">Tap any {activeTab === "surfaces" ? "product" : "service"} to expand details &amp; curation</span>
+              <span className="hidden md:inline">Hover over or click any {activeTab === "surfaces" ? "product" : "service"} to expand details &amp; curation</span>
             </span>
           </div>
 

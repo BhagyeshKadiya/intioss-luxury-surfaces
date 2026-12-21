@@ -410,7 +410,7 @@ export default function ProductDetailPage({
             )}
 
             {/* Plain description */}
-            <p className="font-jost text-sm sm:text-base text-stone-700 leading-relaxed mt-6">
+            <p className="font-jost text-[15px] sm:text-base text-stone-700 leading-relaxed mt-6">
               {product.description}
             </p>
 
@@ -440,14 +440,14 @@ export default function ProductDetailPage({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center bg-maroon-deep hover:bg-maroon text-ivory px-6 py-3 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
+                className="min-h-[44px] inline-flex items-center justify-center bg-maroon-deep hover:bg-maroon text-ivory px-6 py-3 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
               >
                 Enquire About This Stone
               </a>
 
               <Link
                 href={`/contact?stone=${product.slug}`}
-                className="inline-flex items-center justify-center border border-maroon text-maroon bg-transparent hover:bg-maroon/5 px-6 py-3 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
+                className="min-h-[44px] inline-flex items-center justify-center border border-maroon text-maroon bg-transparent hover:bg-maroon/5 px-6 py-3 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
               >
                 Book a Private Viewing
               </Link>
@@ -526,7 +526,7 @@ export default function ProductDetailPage({
               </p>
               <Link
                 href={`/book-match?stone=${product.slug}`}
-                className="mt-4 inline-flex items-center justify-center bg-gold hover:bg-gold-dark text-maroon-deep hover:text-white px-5 py-2.5 text-[11px] font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
+                className="mt-4 min-h-[44px] inline-flex items-center justify-center bg-gold hover:bg-gold-dark text-maroon-deep hover:text-white px-5 py-2.5 text-[11px] font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
               >
                 Open Book Match Studio
               </Link>
@@ -594,7 +594,7 @@ export default function ProductDetailPage({
                   open={idx === 0}
                   className="group py-4"
                 >
-                  <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-marcellus text-base sm:text-lg text-maroon-deep hover:text-maroon transition-colors">
+                  <summary className="min-h-[44px] flex items-center justify-between gap-4 cursor-pointer list-none font-marcellus text-base sm:text-lg text-maroon-deep hover:text-maroon transition-colors">
                     <span>{faq.question}</span>
                     <span
                       aria-hidden="true"

@@ -198,27 +198,28 @@ function BookMatchContent() {
               Select Stone ({filteredStones.length} Available):
             </span>
             <div className="relative w-full sm:w-64">
-              <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
-                type="text"
+                type="search"
+                enterKeyHint="search"
                 value={stoneQuery}
                 onChange={(e) => setStoneQuery(e.target.value)}
                 placeholder="Search marble or quartzite..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs font-poppins bg-ivory border border-gold/30 focus:outline-none focus:border-gold text-maroon"
+                className="w-full min-h-[44px] sm:min-h-0 pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs font-poppins bg-ivory border border-[#DDB62B]/35 focus:outline-none focus:border-gold text-maroon"
               />
             </div>
           </div>
 
-          <div className="flex overflow-x-auto gap-2 pb-1">
+          <div className="flex overflow-x-auto scrollbar-hide snap-x gap-2 pb-1">
             {filteredStones.map((stone) => (
               <button
                 key={stone.id}
                 type="button"
                 onClick={() => setSelectedStone(stone)}
-                className={`shrink-0 px-3 py-1.5 text-xs font-montserrat border transition-all active:scale-95 cursor-pointer ${
+                className={`snap-start shrink-0 min-h-[44px] sm:min-h-0 px-3 py-2 sm:py-1.5 text-xs font-montserrat border transition-all active:scale-95 cursor-pointer ${
                   selectedStone.id === stone.id
                     ? "bg-maroon text-white border-gold font-semibold shadow-sm"
-                    : "bg-ivory border-gold/30 text-stone-700 hover:border-gold hover:text-maroon font-medium"
+                    : "bg-ivory border-[#DDB62B]/35 text-stone-700 hover:border-gold hover:text-maroon font-medium"
                 }`}
               >
                 {stone.name}
@@ -229,8 +230,8 @@ function BookMatchContent() {
 
         {/* Main Studio Grid (Matches AI Visualizer Bookmatch Studio) */}
         <div className="bg-white border border-gold/40 shadow-xl grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-          {/* Left Controls Panel */}
-          <div className="lg:col-span-4 bg-white border-b lg:border-b-0 lg:border-r border-[#E3DED7] p-5 space-y-5">
+          {/* Left Controls Panel (below live canvas preview on mobile) */}
+          <div className="order-2 lg:order-1 lg:col-span-4 bg-white border-t lg:border-t-0 lg:border-r border-[#E3DED7] p-4 sm:p-5 space-y-5">
             <div>
               <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block mb-2">
                 Slab Arrangement Mode
@@ -245,7 +246,7 @@ function BookMatchContent() {
                       mode: config.mode === "2-slab-v" ? "2-slab-v" : "2-slab-h",
                     })
                   }
-                  className={`py-2 px-3 text-xs font-montserrat uppercase font-semibold border cursor-pointer transition-colors ${
+                  className={`min-h-[44px] py-2 px-3 text-xs font-montserrat uppercase font-semibold border cursor-pointer transition-colors ${
                     !isFourSlab
                       ? "bg-[#5A1D2F] text-white border-[#DEB92D]"
                       : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
@@ -262,7 +263,7 @@ function BookMatchContent() {
                       mode: isFourSlab ? config.mode : "4-slab-butterfly",
                     })
                   }
-                  className={`py-2 px-3 text-xs font-montserrat uppercase font-semibold border cursor-pointer transition-colors ${
+                  className={`min-h-[44px] py-2 px-3 text-xs font-montserrat uppercase font-semibold border cursor-pointer transition-colors ${
                     isFourSlab
                       ? "bg-[#5A1D2F] text-white border-[#DEB92D]"
                       : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
@@ -278,7 +279,7 @@ function BookMatchContent() {
                 <button
                   type="button"
                   onClick={() => setConfig({ ...config, enabled: true, mode: "2-slab-h" })}
-                  className={`py-2 text-[11px] font-montserrat border cursor-pointer ${
+                  className={`min-h-[44px] py-2 text-[11px] font-montserrat border cursor-pointer ${
                     config.mode === "2-slab-h"
                       ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D] font-semibold"
                       : "border-[#E3DED7] text-[#252525]"
@@ -289,7 +290,7 @@ function BookMatchContent() {
                 <button
                   type="button"
                   onClick={() => setConfig({ ...config, enabled: true, mode: "2-slab-v" })}
-                  className={`py-2 text-[11px] font-montserrat border cursor-pointer ${
+                  className={`min-h-[44px] py-2 text-[11px] font-montserrat border cursor-pointer ${
                     config.mode === "2-slab-v"
                       ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D] font-semibold"
                       : "border-[#E3DED7] text-[#252525]"
@@ -305,7 +306,7 @@ function BookMatchContent() {
                     key={m.id}
                     type="button"
                     onClick={() => setConfig({ ...config, enabled: true, mode: m.id })}
-                    className={`w-full text-left px-3 py-2 text-xs font-montserrat border cursor-pointer transition-colors ${
+                    className={`w-full min-h-[44px] text-left px-3 py-2 text-xs font-montserrat border cursor-pointer transition-colors ${
                       config.mode === m.id
                         ? "bg-[#5A1D2F] text-white border-[#DEB92D] font-semibold"
                         : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
@@ -323,7 +324,7 @@ function BookMatchContent() {
                 onClick={() =>
                   setConfig({ ...config, enabled: true, flipHorizontal: !config.flipHorizontal })
                 }
-                className={`flex items-center justify-center gap-1.5 py-2 border text-xs font-montserrat cursor-pointer ${
+                className={`min-h-[44px] flex items-center justify-center gap-1.5 py-2 border text-xs font-montserrat cursor-pointer ${
                   config.flipHorizontal
                     ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D]"
                     : "border-[#E3DED7] hover:border-[#DEB92D] text-[#252525]"
@@ -337,7 +338,7 @@ function BookMatchContent() {
                 onClick={() =>
                   setConfig({ ...config, enabled: true, flipVertical: !config.flipVertical })
                 }
-                className={`flex items-center justify-center gap-1.5 py-2 border text-xs font-montserrat cursor-pointer ${
+                className={`min-h-[44px] flex items-center justify-center gap-1.5 py-2 border text-xs font-montserrat cursor-pointer ${
                   config.flipVertical
                     ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D]"
                     : "border-[#E3DED7] hover:border-[#DEB92D] text-[#252525]"
@@ -352,7 +353,7 @@ function BookMatchContent() {
               <button
                 type="button"
                 onClick={handleDownloadPng}
-                className="w-full py-2.5 text-xs font-montserrat uppercase font-semibold border border-[#DEB92D] bg-[#35121E] text-white hover:bg-[#5A1D2F] cursor-pointer flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[44px] py-2.5 text-xs font-montserrat uppercase font-semibold border border-[#DEB92D] bg-[#35121E] text-white hover:bg-[#5A1D2F] cursor-pointer flex items-center justify-center gap-2 transition-colors"
               >
                 <Download className="w-3.5 h-3.5 text-[#DEB92D]" />
                 <span>Download Dry-Lay PNG</span>
@@ -361,7 +362,7 @@ function BookMatchContent() {
               <button
                 type="button"
                 onClick={() => setConfig(DEFAULT_BOOKMATCH_CONFIG)}
-                className="w-full py-2 text-xs font-montserrat border border-[#E3DED7] text-[#585858] hover:text-[#252525] cursor-pointer"
+                className="w-full min-h-[44px] py-2 text-xs font-montserrat border border-[#E3DED7] text-[#585858] hover:text-[#252525] cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5 inline mr-1.5" />
                 Reset Arrangement
@@ -373,11 +374,11 @@ function BookMatchContent() {
             </p>
           </div>
 
-          {/* Right Canvas Preview + 16 Geometric Presets */}
-          <div className="lg:col-span-8 p-4 sm:p-6 bg-[#F8F5F0] flex flex-col justify-between gap-4">
+          {/* Right Canvas Preview + 16 Geometric Presets (shown FIRST on mobile) */}
+          <div className="order-1 lg:order-2 lg:col-span-8 p-4 sm:p-6 bg-[#F8F5F0] flex flex-col justify-between gap-4">
             <div className="relative bg-[#140A0E] border-2 border-[#DEB92D] p-1 shadow-xl">
               <canvas ref={canvasRef} className="w-full h-auto block" />
-              <div className="absolute bottom-3 left-3 bg-maroon-deep/90 text-ivory text-[10px] font-montserrat uppercase tracking-widest px-3 py-1.5 border border-gold/50 backdrop-blur-sm">
+              <div className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate bg-[#300C16]/90 text-ivory text-[10px] font-montserrat uppercase tracking-widest px-3 py-1.5 border border-[#DDB62B]/50 backdrop-blur-sm">
                 {selectedStone.name} · {activeModeLabel}
                 {isRendering ? " · Rendering..." : ""}
               </div>
@@ -388,7 +389,7 @@ function BookMatchContent() {
               <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block mb-2">
                 {BOOKMATCH_VARIANTS.length} Geometrically Distinct 2-Slab Presets
               </span>
-              <div className="flex overflow-x-auto gap-2 pb-2">
+              <div className="flex overflow-x-auto scrollbar-hide snap-x gap-2 pb-2">
                 {BOOKMATCH_VARIANTS.map((v) => (
                   <button
                     key={v.id}
@@ -401,7 +402,7 @@ function BookMatchContent() {
                         variantId: v.id,
                       })
                     }
-                    className={`shrink-0 px-3 py-2 text-left border text-[11px] font-montserrat cursor-pointer transition-colors ${
+                    className={`snap-start shrink-0 min-h-[44px] px-3 py-2 text-left border text-[11px] font-montserrat cursor-pointer transition-colors ${
                       config.variantId === v.id && !isFourSlab
                         ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D] font-semibold"
                         : "bg-white text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"

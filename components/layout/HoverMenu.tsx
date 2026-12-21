@@ -15,6 +15,14 @@ interface HoverMenuProps {
   onMouseLeave?: () => void;
 }
 
+const MOBILE_PRIMARY_ITEMS = [
+  { title: "Home", href: "/" },
+  { title: "Surface Catalog", href: "/products" },
+  { title: "Services & Execution", href: "/services" },
+  { title: "Installation Gallery", href: "/gallery" },
+  { title: "Our Provenance", href: "/about" },
+];
+
 const MENU_ITEMS = [
   {
     title: "Book Match Simulator",
@@ -40,18 +48,27 @@ export function HoverMenu({
   onMouseLeave,
 }: HoverMenuProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const touchStartXRef = React.useRef<number | null>(null);
 
-  // Lock body scroll when menu is open
+  // Lock body scroll and support Escape key when menu is open
   React.useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") onClose();
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => {
+        document.body.style.overflow = "";
+        window.removeEventListener("keydown", onKeyDown);
+      };
     } else {
       document.body.style.overflow = "";
     }
     return () => {
       document.body.style.overflow = "";
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   return (
     <AnimatePresence>
@@ -69,14 +86,27 @@ export function HoverMenu({
 
           {/* Expanded Menu Panel */}
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation Menu"
             initial={{ x: "100%", opacity: 0.8 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: "100%", opacity: 0.8 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            className="fixed top-0 right-0 bottom-0 w-full sm:w-[480px] md:w-[560px] bg-maroon-deep text-ivory z-[99] shadow-2xl flex flex-col justify-between overflow-hidden border-l border-gold/30"
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartXRef.current === null) return;
+              const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartXRef.current;
+              touchStartXRef.current = null;
+              if (dx > 70) onClose();
+            }}
+            className="fixed top-0 right-0 bottom-0 w-full sm:w-[480px] md:w-[560px] bg-[#300C16] text-ivory z-[99] shadow-2xl flex flex-col justify-between overflow-hidden border-l border-[#DDB62B]/35 overscroll-contain"
             style={{
+              paddingTop: "env(safe-area-inset-top, 0px)",
               paddingBottom: "env(safe-area-inset-bottom, 0px)",
             }}
           >
@@ -85,31 +115,51 @@ export function HoverMenu({
 
             {/* Mobile iOS-style Grab Handle */}
             <div className="sm:hidden pt-3 pb-1 flex justify-center">
-              <div className="w-12 h-1 bg-gold/40 rounded-full" />
+              <div className="w-12 h-1 bg-[#DDB62B]/45 rounded-full" />
             </div>
 
             {/* Header with Close Icon */}
-            <div className="relative z-10 flex items-center justify-between px-6 sm:px-8 pt-4 sm:pt-6 pb-4 border-b border-gold/20">
+            <div className="relative z-10 flex items-center justify-between px-6 sm:px-8 pt-4 sm:pt-6 pb-4 border-b border-[#DDB62B]/25">
               <div className="flex items-center gap-2">
                 <IntiossHexagon size={18} fillMaroon strokeColor="#DDB62B" />
                 <span className="font-raleway text-xs uppercase tracking-[0.3em] text-gold font-medium">
-                  Directory & Concierge
+                  Directory &amp; Concierge
                 </span>
               </div>
               <button
+                type="button"
                 onClick={onClose}
                 aria-label="Close Menu"
-                className="p-2 text-ivory/80 hover:text-gold transition-colors focus-visible:outline-gold active:scale-90"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 text-ivory/80 hover:text-gold transition-colors focus-visible:outline-gold active:scale-90"
               >
                 <X className="w-6 h-6 stroke-[1.5]" />
               </button>
             </div>
 
             {/* Navigation Links with 80ms Stagger */}
-            <div 
+            <div
               data-lenis-prevent
-              className="relative z-10 px-6 sm:px-8 py-6 sm:py-10 flex-1 overflow-y-auto min-h-0 scrollbar-hide flex flex-col justify-start space-y-3 sm:space-y-4"
+              className="relative z-10 px-6 sm:px-8 py-5 sm:py-10 flex-1 overflow-y-auto overscroll-contain min-h-0 scrollbar-hide flex flex-col justify-start space-y-3 sm:space-y-4"
             >
+              {/* Mobile-only Primary Destinations (Services, Gallery, About are hidden in compact mobile top bar) */}
+              <div className="md:hidden pb-4 mb-2 border-b border-[#DDB62B]/20">
+                <span className="font-raleway text-[10px] uppercase tracking-[0.25em] text-gold/80 block mb-2.5 px-3 font-semibold">
+                  Explore INTIOSS
+                </span>
+                <div className="grid grid-cols-1 gap-1">
+                  {MOBILE_PRIMARY_ITEMS.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={onClose}
+                      className="min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-ivory hover:text-gold hover:bg-white/5 active:bg-white/10 active:scale-[0.98] transition-all"
+                    >
+                      <span className="font-marcellus text-lg">{item.title}</span>
+                      <ArrowRight className="w-4 h-4 text-[#DDB62B]/65" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
               {MENU_ITEMS.map((item, index) => {
                 const isItemHovered = hoveredIndex === index;
                 return (
@@ -178,7 +228,7 @@ export function HoverMenu({
             </div>
 
             {/* Mobile App Quick Contact Bar */}
-            <div className="relative z-10 p-6 sm:p-8 border-t border-gold/20 bg-maroon-deep/95">
+            <div className="relative z-10 p-6 sm:p-8 border-t border-[#DDB62B]/25 bg-[#300C16]/95">
               <span className="font-raleway text-[10px] uppercase tracking-[0.25em] text-gold block mb-3 font-semibold">
                 Direct Concierge Access
               </span>
@@ -186,7 +236,7 @@ export function HoverMenu({
               <div className="grid grid-cols-2 gap-2 mb-3">
                 <a
                   href={`tel:${SITE_CONFIG.phoneDisplay}`}
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-white/5 hover:bg-white/10 active:scale-95 border border-gold/30 text-ivory text-xs font-montserrat uppercase tracking-wider rounded-none transition-all"
+                  className="min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-3 bg-white/5 hover:bg-white/10 active:scale-95 border border-[#DDB62B]/35 text-ivory text-xs font-montserrat uppercase tracking-wider rounded-none transition-all"
                 >
                   <span>Call Desk</span>
                   <ArrowRight className="w-3 h-3 text-gold" />
@@ -196,7 +246,7 @@ export function HoverMenu({
                   href={`https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent("Hello INTIOSS Concierge, I would like to schedule a private slab consultation.")}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-maroon hover:bg-maroon/80 active:scale-95 border border-gold text-gold text-xs font-montserrat uppercase tracking-wider rounded-none transition-all font-semibold"
+                  className="min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-3 bg-maroon hover:bg-maroon/80 active:scale-95 border border-gold text-gold text-xs font-montserrat uppercase tracking-wider rounded-none transition-all font-semibold"
                 >
                   <span>WhatsApp</span>
                   <ArrowRight className="w-3 h-3" />
