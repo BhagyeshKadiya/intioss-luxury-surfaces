@@ -160,19 +160,25 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
   const [mounted, setMounted] = useState(false);
   const mobileTrackRef = React.useRef<HTMLDivElement>(null);
   const lightboxTouchStartXRef = React.useRef<number | null>(null);
+  const savedScrollYRef = React.useRef<number>(0);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   const openLightbox = (index: number) => {
+    savedScrollYRef.current = window.scrollY || document.documentElement.scrollTop || 0;
     setLightboxIndex(index);
     setZoomLevel(1);
   };
 
   const closeLightbox = () => {
+    const restoreY = savedScrollYRef.current;
     setLightboxIndex(null);
     setZoomLevel(1);
+    window.requestAnimationFrame(() => {
+      window.scrollTo(0, restoreY);
+    });
   };
 
   const nextLightbox = useCallback(() => {
@@ -207,9 +213,11 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
       const originalOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       document.body.classList.add("lightbox-active");
+      document.body.classList.add("mobile-sheet-open");
       return () => {
         document.body.style.overflow = originalOverflow;
         document.body.classList.remove("lightbox-active");
+        document.body.classList.remove("mobile-sheet-open");
       };
     }
   }, [lightboxIndex]);
@@ -308,7 +316,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
       </div>
 
       {/* MOBILE NATIVE SCROLL-SNAP CAROUSEL (screens < 768px) */}
-      <div className="block md:hidden relative w-full h-[320px] bg-stone-100 border border-stone-200/80 rounded-xs overflow-hidden shadow-sm">
+      <div className="block md:hidden relative w-full h-[320px] bg-[#F3EDE4] border border-stone-200/80 rounded-xs overflow-hidden shadow-sm">
         <div
           ref={mobileTrackRef}
           onScroll={(e) => {
@@ -321,20 +329,24 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
           }}
           className="flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide"
         >
-          {tiles.map((tile, idx) => (
-            <div
-              key={`${tile.src}-${idx}`}
-              onClick={() => openLightbox(idx)}
-              className="relative w-full h-full shrink-0 snap-center cursor-pointer"
-            >
-              <Image
-                src={tile.src}
-                alt={`${product.name} - ${tile.title}`}
-                fill
-                priority={idx === 0}
-                sizes="100vw"
-                className="object-cover"
-              />
+          {tiles.map((tile, idx) => {
+            const isPrimarySlab = Boolean(tile.isSlab || idx === 0);
+            return (
+              <div
+                key={`${tile.src}-${idx}`}
+                onClick={() => openLightbox(idx)}
+                className={`relative w-full h-full shrink-0 snap-center cursor-pointer ${
+                  isPrimarySlab ? "bg-[#F3EDE4]" : "bg-stone-100"
+                }`}
+              >
+                <Image
+                  src={tile.src}
+                  alt={`${product.name} - ${tile.title}`}
+                  fill
+                  priority={idx === 0}
+                  sizes="100vw"
+                  className={isPrimarySlab ? "object-contain p-1" : "object-cover"}
+                />
 
               {tile.isSlab || idx === 0 ? (
                 <div className="absolute bottom-3 left-3 z-10">
@@ -350,7 +362,8 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Mobile Next / Prev Arrows (44×44 touch targets) */}

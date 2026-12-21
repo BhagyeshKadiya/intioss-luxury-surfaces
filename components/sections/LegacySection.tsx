@@ -385,8 +385,8 @@ export function LegacySection() {
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col items-center text-center max-w-6xl mx-auto mb-14 sm:mb-20"
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col items-center text-center max-w-6xl mx-auto mb-10 sm:mb-20"
         >
           {/* Eyebrow Pill */}
           <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-3.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-maroon-deep/5 border border-[#DDB62B]/40 shadow-sm backdrop-blur-xs">
@@ -415,7 +415,7 @@ export function LegacySection() {
           />
 
           {/* Timeline cards list */}
-          <div className="space-y-12 sm:space-y-16">
+          <div className="space-y-8 sm:space-y-12 md:space-y-16">
             {MILESTONES.map((item, idx) => (
               <TimelineCard key={item.year} item={item} index={idx} />
             ))}

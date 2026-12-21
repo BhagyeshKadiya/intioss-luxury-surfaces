@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-ivory text-maroon pt-28 sm:pt-36 pb-24 sm:pb-32 relative overflow-hidden">
+    <div className="min-h-screen bg-ivory text-maroon pt-20 md:pt-36 pb-28 md:pb-32 relative overflow-hidden">
       {/* Luxury Animated Hexagon Background: Exact INTIOSS Logo Symbols with Quiet Luxury Prismatic Sheen */}
       <HexagonBackground
         theme="light"
@@ -40,7 +40,7 @@ export default function AboutPage() {
               <span className="inline-block font-raleway font-semibold text-xs sm:text-sm uppercase tracking-[0.35em] text-gold-dark">
                 Our Provenance
               </span>
-              <h1 className="font-marcellus text-3xl sm:text-5xl lg:text-6xl text-maroon font-normal tracking-wide leading-[1.15]">
+              <h1 className="font-marcellus text-[1.85rem] leading-[1.18] sm:text-5xl lg:text-6xl text-maroon font-normal tracking-wide sm:leading-[1.15]">
                 Over 55+ Years of Expertise, Experience, and Enduring Trust.
               </h1>
             </div>
@@ -58,17 +58,17 @@ export default function AboutPage() {
             </div>
 
             {/* Editorial CTAs */}
-            <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+            <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
               <Link
                 href="/products"
-                className="inline-flex items-center justify-center gap-2 bg-maroon hover:bg-maroon-deep text-white px-6 py-3.5 text-xs font-montserrat uppercase tracking-[0.2em] font-medium border border-gold transition-all duration-200 active:scale-95 shadow-sm"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-maroon hover:bg-maroon-deep text-white px-6 py-3.5 text-xs font-montserrat uppercase tracking-[0.18em] sm:tracking-[0.2em] font-medium border border-gold transition-all duration-200 active:scale-95 shadow-sm"
               >
                 <span>Explore Curated Surfaces</span>
                 <ArrowRight className="w-3.5 h-3.5 text-gold" />
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-ivory text-maroon px-6 py-3.5 text-xs font-montserrat uppercase tracking-[0.2em] font-medium border border-gold/40 hover:border-gold transition-all duration-200 active:scale-95 shadow-sm"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-white hover:bg-ivory text-maroon px-6 py-3.5 text-xs font-montserrat uppercase tracking-[0.18em] sm:tracking-[0.2em] font-medium border border-gold/40 hover:border-gold transition-all duration-200 active:scale-95 shadow-sm"
               >
                 <span>Private Consultation</span>
               </Link>

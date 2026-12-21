@@ -59,7 +59,37 @@ export default function GalleryPage() {
   const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [mounted, setMounted] = useState<boolean>(false);
+  const [mobileDetailsOpen, setMobileDetailsOpen] = useState<boolean>(false);
   const lightboxTouchStartXRef = React.useRef<number | null>(null);
+  const savedScrollYRef = React.useRef<number>(0);
+
+  const openGalleryLightbox = (item: GalleryItem) => {
+    savedScrollYRef.current = window.scrollY || document.documentElement.scrollTop || 0;
+    if (typeof window !== "undefined" && (window as any).__lenis) {
+      (window as any).__lenis.stop();
+    }
+    setActiveItem(item);
+    setZoomLevel(1);
+    setMobileDetailsOpen(false);
+  };
+
+  const closeGalleryLightbox = useCallback(() => {
+    const restoreY = savedScrollYRef.current;
+    document.body.style.overflow = "";
+    document.body.classList.remove("lightbox-active");
+    document.body.classList.remove("mobile-sheet-open");
+    setActiveItem(null);
+    setZoomLevel(1);
+    setMobileDetailsOpen(false);
+    window.requestAnimationFrame(() => {
+      if (typeof window !== "undefined" && (window as any).__lenis) {
+        (window as any).__lenis.start();
+        (window as any).__lenis.scrollTo(restoreY, { immediate: true });
+      } else {
+        window.scrollTo({ top: restoreY, behavior: "instant" as ScrollBehavior });
+      }
+    });
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -229,10 +259,10 @@ export default function GalleryPage() {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     document.body.classList.add("lightbox-active");
+    document.body.classList.add("mobile-sheet-open");
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setActiveItem(null);
-        setZoomLevel(1);
+        closeGalleryLightbox();
       } else if (e.key === "ArrowLeft") {
         handlePrev();
       } else if (e.key === "ArrowRight") {
@@ -243,9 +273,10 @@ export default function GalleryPage() {
     return () => {
       document.body.style.overflow = prevOverflow;
       document.body.classList.remove("lightbox-active");
+      document.body.classList.remove("mobile-sheet-open");
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [activeItem, handlePrev, handleNext]);
+  }, [activeItem, handlePrev, handleNext, closeGalleryLightbox]);
 
   return (
     <div className="min-h-screen bg-ivory text-maroon pt-24 sm:pt-28 md:pt-32 pb-32 select-none relative overflow-hidden">
@@ -311,10 +342,7 @@ export default function GalleryPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.35 }}
-                onClick={() => {
-                  setActiveItem(item);
-                  setZoomLevel(1);
-                }}
+                onClick={() => openGalleryLightbox(item)}
                 className="group relative bg-white border border-gold/30 rounded-xs overflow-hidden cursor-pointer shadow-sm hover:border-gold hover:shadow-xl transition-all duration-500 flex flex-col"
               >
                 {/* Image Container with Zoom Motion */}
@@ -393,16 +421,13 @@ export default function GalleryPage() {
               {/* Backdrop click to close */}
               <div
                 className="absolute inset-0 cursor-pointer"
-                onClick={() => {
-                  setActiveItem(null);
-                  setZoomLevel(1);
-                }}
+                onClick={closeGalleryLightbox}
               />
 
               <div className="relative z-10 max-w-5xl w-full bg-maroon-deep text-ivory border-2 border-gold shadow-2xl overflow-hidden rounded-xs flex flex-col lg:flex-row max-h-[92dvh]">
                 {/* Image Section (Left) — swipe left/right on touch devices */}
                 <div
-                  className="relative lg:w-7/12 bg-black flex items-center justify-center min-h-[260px] sm:min-h-[440px] lg:min-h-[560px] overflow-hidden"
+                  className="relative lg:w-7/12 bg-black flex items-center justify-center min-h-[48dvh] sm:min-h-[440px] lg:min-h-[560px] overflow-hidden"
                   onTouchStart={(e) => {
                     if (zoomLevel <= 1) lightboxTouchStartXRef.current = e.touches[0]?.clientX ?? null;
                   }}
@@ -415,7 +440,7 @@ export default function GalleryPage() {
                   }}
                 >
                   <div
-                    className="relative w-full h-full min-h-[320px] sm:min-h-[440px] lg:min-h-[560px] transition-transform duration-300 flex items-center justify-center"
+                    className="relative w-full h-full min-h-[48dvh] sm:min-h-[440px] lg:min-h-[560px] transition-transform duration-300 flex items-center justify-center"
                     style={{ transform: `scale(${zoomLevel})` }}
                   >
                     <Image
@@ -428,13 +453,24 @@ export default function GalleryPage() {
                     />
                   </div>
 
+                  {/* Mobile Top-Right Close Button so photo is immediately dismissible */}
+                  <button
+                    type="button"
+                    onClick={closeGalleryLightbox}
+                    aria-label="Close Lightbox"
+                    className="lg:hidden absolute top-3 right-3 z-20 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-black/70 text-ivory border border-[#DDB62B]/50"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+
                   {/* Zoom Controls */}
-                  <div className="absolute bottom-4 left-4 z-20 flex items-center gap-2 bg-black/60 backdrop-blur-sm border border-gold/30 px-2 py-1 rounded-xs">
+                  <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 flex items-center gap-1.5 sm:gap-2 bg-black/70 backdrop-blur-sm border border-[#DDB62B]/40 px-2 py-1 rounded-xs">
                     <button
                       type="button"
                       onClick={() => setZoomLevel((z) => Math.max(1, z - 0.25))}
                       disabled={zoomLevel <= 1}
-                      className="p-1 text-ivory hover:text-gold disabled:opacity-30"
+                      aria-label="Zoom out"
+                      className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1 text-ivory hover:text-gold disabled:opacity-30"
                       title="Zoom Out"
                     >
                       <ZoomOut className="w-4 h-4" />
@@ -446,12 +482,23 @@ export default function GalleryPage() {
                       type="button"
                       onClick={() => setZoomLevel((z) => Math.min(2.5, z + 0.25))}
                       disabled={zoomLevel >= 2.5}
-                      className="p-1 text-ivory hover:text-gold disabled:opacity-30"
+                      aria-label="Zoom in"
+                      className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1 text-ivory hover:text-gold disabled:opacity-30"
                       title="Zoom In"
                     >
                       <ZoomIn className="w-4 h-4" />
                     </button>
                   </div>
+
+                  {/* Mobile Details Toggle Pill */}
+                  <button
+                    type="button"
+                    onClick={() => setMobileDetailsOpen((prev) => !prev)}
+                    aria-expanded={mobileDetailsOpen}
+                    className="lg:hidden absolute bottom-3 right-3 z-20 min-h-[44px] px-3 py-2 bg-[#300C16]/90 border border-[#DDB62B]/50 text-gold text-[10px] font-montserrat uppercase tracking-wider font-semibold"
+                  >
+                    {mobileDetailsOpen ? "Hide Details" : "Details & Enquiry"}
+                  </button>
 
                   {/* Left / Right Nav Arrows (44×44 touch targets) */}
                   <button
@@ -472,17 +519,14 @@ export default function GalleryPage() {
                   </button>
                 </div>
 
-                {/* Metadata & Actions (Right) */}
-                <div className="relative lg:w-5/12 p-5 sm:p-8 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#DDB62B]/30 bg-maroon-deep overflow-y-auto overscroll-contain">
-                  {/* Close Button */}
+                {/* Metadata & Actions (Collapsible on mobile, always visible on lg+) */}
+                <div className={`${mobileDetailsOpen ? "flex" : "hidden lg:flex"} relative lg:w-5/12 p-5 sm:p-8 flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#DDB62B]/30 bg-maroon-deep overflow-y-auto overscroll-contain max-h-[42dvh] lg:max-h-none`}>
+                  {/* Desktop Close Button */}
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveItem(null);
-                      setZoomLevel(1);
-                    }}
+                    onClick={closeGalleryLightbox}
                     aria-label="Close Lightbox"
-                    className="absolute top-3 right-3 z-20 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-full bg-black/50 text-ivory hover:text-gold border border-[#DDB62B]/40 transition-colors"
+                    className="hidden lg:flex absolute top-3 right-3 z-20 min-w-[44px] min-h-[44px] items-center justify-center p-2 rounded-full bg-black/50 text-ivory hover:text-gold border border-[#DDB62B]/40 transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -560,11 +604,8 @@ export default function GalleryPage() {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setActiveItem(null);
-                        setZoomLevel(1);
-                      }}
-                      className="w-full text-center text-xs font-montserrat uppercase tracking-wider text-stone-400 hover:text-white py-1 transition-colors"
+                      onClick={closeGalleryLightbox}
+                      className="w-full min-h-[44px] text-center text-xs font-montserrat uppercase tracking-wider text-stone-400 hover:text-white py-1 transition-colors"
                     >
                       &larr; Back to Gallery
                     </button>

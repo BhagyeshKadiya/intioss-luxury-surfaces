@@ -27,6 +27,7 @@ export function CompareDrawer({
     if (isOpen) {
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
+      document.body.classList.add("mobile-sheet-open");
       if (typeof window !== "undefined" && (window as any).__lenis) {
         (window as any).__lenis.stop();
       }
@@ -37,6 +38,7 @@ export function CompareDrawer({
       return () => {
         document.body.style.overflow = "";
         document.documentElement.style.overflow = "";
+        document.body.classList.remove("mobile-sheet-open");
         window.removeEventListener("keydown", onKeyDown);
         if (typeof window !== "undefined" && (window as any).__lenis) {
           (window as any).__lenis.start();
@@ -45,6 +47,7 @@ export function CompareDrawer({
     } else {
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
+      document.body.classList.remove("mobile-sheet-open");
       if (typeof window !== "undefined" && (window as any).__lenis) {
         (window as any).__lenis.start();
       }
@@ -52,6 +55,7 @@ export function CompareDrawer({
     return () => {
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
+      document.body.classList.remove("mobile-sheet-open");
       if (typeof window !== "undefined" && (window as any).__lenis) {
         (window as any).__lenis.start();
       }
@@ -62,11 +66,11 @@ export function CompareDrawer({
 
   return (
     <>
-      {/* Floating Bottom Pill Trigger (lifted above MobileAppDock on mobile) */}
-      <div className="fixed bottom-[calc(5.85rem+env(safe-area-inset-bottom,0px))] left-3.5 md:bottom-6 md:left-6 z-[85]">
+      {/* Floating Bottom Pill Trigger (lifted above docked mobile navigation) */}
+      <div className="fixed bottom-[calc(var(--mobile-dock-height,62px)+var(--mobile-safe-bottom,0px)+12px)] left-3.5 right-3.5 sm:right-auto md:bottom-6 md:left-6 z-[85]">
         <button
           onClick={onToggleOpen}
-          className="min-h-[44px] flex items-center gap-2 bg-maroon-deep text-ivory px-4 py-2.5 rounded-none border border-gold shadow-2xl hover:bg-maroon transition-all"
+          className="w-full sm:w-auto min-h-[44px] flex items-center justify-center gap-2 bg-maroon-deep text-ivory px-4 py-2.5 rounded-none border border-gold shadow-2xl hover:bg-maroon transition-all cursor-pointer"
         >
           <Scale className="w-4 h-4 text-gold" />
           <span className="font-montserrat text-xs uppercase tracking-wider font-semibold">
@@ -132,7 +136,7 @@ export function CompareDrawer({
                     <button
                       onClick={() => onRemove(product.id)}
                       aria-label="Remove stone"
-                      className="absolute top-3 right-3 p-1 text-grey hover:text-maroon border border-grey/20 bg-white"
+                      className="absolute top-2 right-2 min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1 text-grey hover:text-maroon border border-grey/20 bg-white cursor-pointer z-10"
                     >
                       <X className="w-4 h-4" />
                     </button>

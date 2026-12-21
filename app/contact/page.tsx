@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-ivory text-maroon pt-24 sm:pt-28 pb-20 relative overflow-hidden">
+    <div className="min-h-screen bg-ivory text-maroon pt-20 md:pt-28 pb-24 md:pb-20 relative overflow-hidden">
       {/* Luxury Animated Hexagon Background: Exact INTIOSS Logo Symbols with Quiet Luxury Prismatic Sheen */}
       <HexagonBackground
         theme="light"
@@ -23,22 +23,22 @@ export default function ContactPage() {
         showFloating={true}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 md:mb-16 relative z-10">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.3em] text-gold-dark mb-3 block">
+        <div className="text-center max-w-3xl mx-auto mb-8 md:mb-16">
+          <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.22em] md:tracking-[0.3em] text-gold-dark mb-2.5 md:mb-3 block">
             Private Concierge
           </span>
-          <h1 className="font-marcellus text-4xl sm:text-6xl text-maroon">
+          <h1 className="font-marcellus text-[2rem] leading-[1.15] sm:text-6xl text-maroon">
             Connect With Our Curators
           </h1>
-          <p className="font-jost text-sm sm:text-base text-stone-700 mt-4 leading-relaxed">
+          <p className="font-jost text-sm sm:text-base text-stone-700 mt-3.5 md:mt-4 leading-relaxed">
             Whether specifying slabs for an expansive residence, commissioning a bespoke bookmatched installation, or visiting our processing works, our team is available for private consultations.
           </p>
         </div>
 
         {/* 3 Physical Locations Grid with Placeholders */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 mb-10 md:mb-16">
           {SITE_CONFIG.locations.map((loc, idx) => (
             <div
               key={loc.city}

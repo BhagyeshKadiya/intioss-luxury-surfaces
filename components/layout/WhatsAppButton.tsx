@@ -1,17 +1,38 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { getWhatsAppUrl } from "@/lib/config";
 
 export function WhatsAppButton() {
   const pathname = usePathname();
+  const [hideOnMobileScroll, setHideOnMobileScroll] = useState(false);
 
-  // Hide the global floating button on the product detail page and AI Studio workspace
-  // to prevent overlapping with sticky bars or studio canvas zoom controls
+  // Hide completely on PDP and AI Studio workspace (both desktop & mobile)
   const isProductDetailPage = pathname.startsWith("/products/") && pathname !== "/products";
   const isVisualizerStudio = pathname.startsWith("/ai-visualizer/studio");
+
+  // On mobile (< 768px), suppress generic floating WhatsApp on routes that already expose
+  // contextual WhatsApp enquiries, interactive canvas controls, or dense forms
+  const suppressMobileFloating =
+    pathname === "/products" ||
+    pathname.startsWith("/book-match") ||
+    pathname.startsWith("/contact") ||
+    pathname.startsWith("/gallery") ||
+    pathname.startsWith("/ai-visualizer");
+
+  // On remaining mobile pages (Home, About, Services, Blogs), hide once scrolled past top hero/intro
+  // so the floating icon never covers cards, accordions, CTAs, or footer links
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      setHideOnMobileScroll(y > 220);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
   if (isProductDetailPage || isVisualizerStudio) {
     return null;
@@ -22,7 +43,13 @@ export function WhatsAppButton() {
   return (
     <aside
       aria-label="Direct WhatsApp Concierge"
-      className="whatsapp-btn fixed bottom-[calc(5.85rem+env(safe-area-inset-bottom,0px))] right-3.5 md:bottom-6 md:right-6 z-[87] flex flex-col items-end select-none pointer-events-auto"
+      className={`whatsapp-btn fixed bottom-[calc(var(--mobile-dock-height,62px)+var(--mobile-safe-bottom,0px)+14px)] right-3.5 md:bottom-6 md:right-6 z-[87] flex-col items-end select-none transition-all duration-200 ${
+        suppressMobileFloating ? "hidden md:flex" : "flex"
+      } ${
+        hideOnMobileScroll
+          ? "opacity-0 pointer-events-none translate-y-4 md:opacity-100 md:pointer-events-auto md:translate-y-0"
+          : "opacity-100 pointer-events-auto translate-y-0"
+      }`}
     >
       {/* Pure Floating WhatsApp Concierge Button */}
       <div className="flex items-center gap-2.5 group relative">

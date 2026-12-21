@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useScroll, useMotionValueEvent } from "motion/react";
@@ -21,11 +21,46 @@ export function Navbar() {
 
   const lastScrollY = useRef(0);
   const leaveTimeout = useRef<NodeJS.Timeout | null>(null);
+  const handleCloseMenu = useCallback(() => setIsMenuOpen(false), []);
 
   // Close menu on pathname change
   useEffect(() => {
     setIsMenuOpen(false);
   }, [pathname]);
+
+  // Mobile keyboard visibility coordination (< 768px only)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const isEditable = (el: EventTarget | null) => {
+      if (!(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      if (tag === "TEXTAREA" || tag === "SELECT") return true;
+      if (tag === "INPUT") {
+        const type = (el as HTMLInputElement).type;
+        return !["checkbox", "radio", "hidden", "button", "submit"].includes(type);
+      }
+      return el.isContentEditable;
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      if (window.innerWidth < 768 && isEditable(e.target)) {
+        document.body.classList.add("mobile-keyboard-open");
+      }
+    };
+    const onFocusOut = () => {
+      window.setTimeout(() => {
+        if (!isEditable(document.activeElement)) {
+          document.body.classList.remove("mobile-keyboard-open");
+        }
+      }, 120);
+    };
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    return () => {
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+      document.body.classList.remove("mobile-keyboard-open");
+    };
+  }, []);
 
   // Multi-source bulletproof scroll detection (Native + Lenis + RAF)
   useEffect(() => {
@@ -141,7 +176,7 @@ export function Navbar() {
               }
         }
       >
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-[60px] md:h-20 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Brand Logo (never squashed or overlapping) */}
           <div className="flex items-center min-w-[96px] sm:min-w-[140px] shrink-0">
             <motion.div
@@ -175,7 +210,7 @@ export function Navbar() {
               </Link>
               <Link
                 href="/services"
-                className={`hidden sm:inline-block font-montserrat text-xs sm:text-sm uppercase tracking-[0.14em] sm:tracking-[0.18em] font-medium nav-link-gold ${
+                className={`hidden md:inline-block font-montserrat text-xs sm:text-sm uppercase tracking-[0.14em] sm:tracking-[0.18em] font-medium nav-link-gold ${
                   isOverHero
                     ? "text-ivory drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] hover:text-gold"
                     : "text-maroon hover:text-gold"
@@ -235,7 +270,7 @@ export function Navbar() {
       {/* Hover Expand Menu Drawer */}
       <HoverMenu
         isOpen={isMenuOpen}
-        onClose={() => setIsMenuOpen(false)}
+        onClose={handleCloseMenu}
         onMouseEnter={handleMenuMouseEnter}
         onMouseLeave={handleMenuMouseLeave}
       />

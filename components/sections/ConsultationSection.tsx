@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
 import { IntiossHexagon } from "@/components/brand/IntiossHexagon";
 import { HexagonBackground } from "@/components/brand/HexagonBackground";
 import { CATEGORY_TYPES_MAP } from "@/data/categoryTypes";
 import { APPLICATION_SPACES } from "@/data/applications";
+import { PRODUCTS } from "@/data/products";
 import {
   CONSULT_TIME_SLOTS,
   CLOSED_HOLIDAYS,
@@ -171,7 +173,27 @@ const TIME_SLOTS = CONSULT_TIME_SLOTS;
 
 const USE_CASE_OPTIONS: string[] = APPLICATION_SPACES.map((space) => space.title);
 
+function StoneContextSync({
+  onStoneDetected,
+}: {
+  onStoneDetected: (stoneName: string, subCategory?: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const stoneSlug = searchParams.get("stone");
+
+  useEffect(() => {
+    if (!stoneSlug) return;
+    const match = PRODUCTS.find((p) => p.slug === stoneSlug);
+    if (match) {
+      onStoneDetected(match.name, match.subCategory);
+    }
+  }, [stoneSlug, onStoneDetected]);
+
+  return null;
+}
+
 export function ConsultationSection() {
+  const [selectedStoneContext, setSelectedStoneContext] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
@@ -313,6 +335,22 @@ export function ConsultationSection() {
     return errs;
   };
 
+  const handleStoneDetected = React.useCallback((stoneName: string, subCategory?: string) => {
+    setSelectedStoneContext(stoneName);
+    setFormData((prev) => ({
+      ...prev,
+      message: prev.message.trim()
+        ? prev.message
+        : `Interested in private viewing / availability for ${stoneName}.`,
+      interestedIn:
+        subCategory &&
+        PRODUCT_INTEREST_OPTIONS.includes(subCategory) &&
+        !prev.interestedIn.includes(subCategory)
+          ? [...prev.interestedIn, subCategory]
+          : prev.interestedIn,
+    }));
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.honeypot) return;
@@ -320,6 +358,13 @@ export function ConsultationSection() {
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
+      window.requestAnimationFrame(() => {
+        const firstErrKey = Object.keys(validationErrors)[0];
+        const target = document.querySelector(`[data-field="${firstErrKey}"]`);
+        if (target && "scrollIntoView" in target) {
+          (target as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
       return;
     }
 
@@ -355,6 +400,9 @@ export function ConsultationSection() {
 
   return (
     <section id="consultation" className="relative py-20 sm:py-28 bg-maroon-deep text-ivory overflow-hidden border-t border-b border-gold/30">
+      <Suspense fallback={null}>
+        <StoneContextSync onStoneDetected={handleStoneDetected} />
+      </Suspense>
       {/* Luxury Animated Hexagon Background in Dark Theme */}
       <HexagonBackground
         theme="dark"
@@ -468,6 +516,7 @@ export function ConsultationSection() {
                 <motion.form
                   key="form"
                   onSubmit={handleSubmit}
+                  noValidate
                   className="space-y-6"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -524,7 +573,7 @@ export function ConsultationSection() {
                         transition={{ duration: 0.2 }}
                         className="overflow-hidden"
                       >
-                        <div className="pt-1">
+                        <div className="pt-1" data-field="storeLocation">
                           <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
                             Location (Stock Yard / Experience Centre) *
                           </label>
@@ -568,6 +617,15 @@ export function ConsultationSection() {
                     )}
                   </AnimatePresence>
 
+                  {selectedStoneContext && (
+                    <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#DDB62B]/15 border border-[#DDB62B]/45 text-xs font-montserrat text-gold">
+                      <Sparkles className="w-4 h-4 shrink-0" />
+                      <span>
+                        Selected Stone: <strong className="text-ivory font-semibold">{selectedStoneContext}</strong>
+                      </span>
+                    </div>
+                  )}
+
                   {errors.general && (
                     <div className="p-3 bg-red-950/80 border border-red-500/50 text-red-200 text-xs font-poppins rounded-lg">
                       {errors.general}
@@ -585,9 +643,16 @@ export function ConsultationSection() {
                     autoComplete="off"
                   />
 
+                  {/* Mobile Form Group Header: Contact Details */}
+                  <div className="md:hidden pt-1 pb-0.5 border-b border-[#DDB62B]/20">
+                    <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-gold/80 font-semibold">
+                      1. Contact Details
+                    </span>
+                  </div>
+
                   {/* Row 1: Full Name & Phone */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="relative">
+                    <div className="relative" data-field="fullName">
                       <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
                         Full Name *
                       </label>
@@ -606,7 +671,7 @@ export function ConsultationSection() {
                       )}
                     </div>
 
-                    <div className="relative">
+                    <div className="relative" data-field="phone">
                       <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
                         Phone (+91) *
                       </label>
@@ -629,7 +694,7 @@ export function ConsultationSection() {
 
                   {/* Row 2: Email & City (With All India Autocomplete) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="relative">
+                    <div className="relative" data-field="email">
                       <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
                         Email Address *
                       </label>
@@ -650,7 +715,7 @@ export function ConsultationSection() {
                     </div>
 
                     {/* City Autocomplete Field */}
-                    <div className="relative" ref={cityWrapperRef}>
+                    <div className="relative" ref={cityWrapperRef} data-field="city">
                       <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
                         <span>City / Location *</span>
                         <span className="text-[10px] text-ivory/40 font-normal lowercase">(all india)</span>
@@ -714,10 +779,17 @@ export function ConsultationSection() {
                     </div>
                   </div>
 
+                  {/* Mobile Form Group Header: Project & Material */}
+                  <div className="md:hidden pt-1 pb-0.5 border-b border-[#DDB62B]/20">
+                    <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-gold/80 font-semibold">
+                      2. Project &amp; Material
+                    </span>
+                  </div>
+
                   {/* How you are ? & Approx. Area */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
                     {/* Who You Are ? (Dropdown) */}
-                    <div className="relative">
+                    <div className="relative" data-field="userRole">
                       <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
                         Who You Are ? *
                       </label>
@@ -799,7 +871,7 @@ export function ConsultationSection() {
                   </div>
 
                   {/* Product Category (Multi-Select Dropdown) & Architectural Service */}
-                  <div className="space-y-4">
+                  <div className="space-y-4" data-field="interestedIn">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {/* Multi-Select Product Category Dropdown */}
                       <div className="relative" ref={productDropdownRef}>
@@ -1046,6 +1118,13 @@ export function ConsultationSection() {
                         </div>
                       </div>
                     )}
+                  </div>
+
+                  {/* Mobile Form Group Header: Preferred Schedule */}
+                  <div className="md:hidden pt-1 pb-0.5 border-b border-[#DDB62B]/20">
+                    <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-gold/80 font-semibold">
+                      3. Preferred Schedule
+                    </span>
                   </div>
 
                   {/* Row 4: Preferred Date & Preferred Time Slots */}

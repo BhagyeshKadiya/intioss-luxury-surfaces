@@ -79,13 +79,13 @@ export function ApplicationSelector() {
         {/* Centered Header Block matching Unified Luxury Atelier Standard */}
         <div className="flex flex-col items-center text-center max-w-6xl mx-auto mb-10 sm:mb-14">
           {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-3.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/5 border border-gold/40 shadow-[0_2px_12px_rgba(221,182,43,0.18)] backdrop-blur-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-3.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/5 border border-gold/40 shadow-[0_2px_12px_rgba(221,182,43,0.18)] backdrop-blur-md max-w-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse shrink-0" />
             <IntiossHexagon size={14} useVector={true} enablePrismaticGlint={true} />
-            <span className="font-montserrat text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.25em] text-gold font-semibold whitespace-nowrap">
+            <span className="font-montserrat text-[9.5px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.25em] text-gold font-semibold text-center whitespace-normal sm:whitespace-nowrap">
               Select by Interior &amp; Architectural Use
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse shrink-0" />
           </div>
 
           {/* Main Heading - One-Liner on desktop, clean balance on mobile */}
@@ -209,6 +209,7 @@ export function ApplicationSelector() {
               return (
                 <motion.div
                   key={space.id}
+                  aria-expanded={isExpanded}
                   onClick={() => {
                     userPausedUntilRef.current = Date.now() + 10000;
                     if (!isExpanded) {
