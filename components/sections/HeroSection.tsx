@@ -184,7 +184,7 @@ export function HeroSection() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-screen-dvh min-h-[540px] max-md:landscape:min-h-[340px] md:min-h-[640px] flex items-center justify-center overflow-hidden bg-maroon-deep select-none touch-pan-y"
+      className="relative w-full h-screen-dvh min-h-[540px] max-lg:landscape:min-h-[340px] lg:min-h-[640px] flex items-center justify-center overflow-hidden bg-maroon-deep select-none touch-pan-y"
     >
       {/* Background Classical Violin Audio (Strictly manual, no autoplay) */}
       <audio
@@ -195,7 +195,7 @@ export function HeroSection() {
       />
 
       {/* Top App Story Progress Indicators */}
-      <div className="absolute top-[calc(4.1rem+env(safe-area-inset-top,0px))] sm:top-24 max-md:landscape:top-16 left-4 right-4 z-30 flex items-center gap-1.5 max-w-md mx-auto pointer-events-auto">
+      <div className="absolute top-[calc(4.1rem+env(safe-area-inset-top,0px))] sm:top-24 max-lg:landscape:top-16 left-4 right-4 z-30 flex items-center gap-1.5 max-w-md mx-auto pointer-events-auto">
         {HERO_MEDIA.map((item, idx) => (
           <button
             key={`${item.src}-${idx}`}
@@ -323,7 +323,7 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1, duration: 0.6 }}
-          className="sm:hidden max-md:landscape:hidden mt-4 inline-flex items-center gap-2 px-3 py-1 bg-[#300C16]/75 backdrop-blur-md rounded-full border border-[#DDB62B]/40 text-[10px] font-montserrat uppercase tracking-wider text-ivory/90"
+          className="sm:hidden max-lg:landscape:hidden mt-4 inline-flex items-center gap-2 px-3 py-1 bg-[#300C16]/75 backdrop-blur-md rounded-full border border-[#DDB62B]/40 text-[10px] font-montserrat uppercase tracking-wider text-ivory/90"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
           <span>Slide {currentIndex + 1} / {HERO_MEDIA.length} · Swipe to explore</span>
@@ -333,7 +333,7 @@ export function HeroSection() {
       {/* Luxury Sound Controller */}
       <motion.div
         style={{ opacity: scrollCueOpacity }}
-        className="absolute bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] md:bottom-8 max-md:landscape:bottom-3 left-4 sm:left-10 z-20 flex items-center gap-2"
+        className="absolute bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] md:bottom-8 max-lg:landscape:bottom-3 left-4 sm:left-10 z-20 flex items-center gap-2"
       >
         <button
           type="button"

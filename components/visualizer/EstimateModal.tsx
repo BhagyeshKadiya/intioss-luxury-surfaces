@@ -105,9 +105,8 @@ export function EstimateModal({
                     key={u}
                     type="button"
                     onClick={() => setUnit(u)}
-                    className={`px-2 py-0.5 text-[10px] font-montserrat uppercase cursor-pointer ${
-                      unit === u ? "bg-[#5A1D2F] text-white" : "text-[#585858]"
-                    }`}
+                    className={`px-2 py-0.5 text-[10px] font-montserrat uppercase cursor-pointer ${unit === u ? "bg-[#5A1D2F] text-white" : "text-[#585858]"
+                      }`}
                   >
                     {u}
                   </button>

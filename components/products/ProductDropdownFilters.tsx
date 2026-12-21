@@ -145,20 +145,18 @@ function DropdownTickItem({
       role="checkbox"
       aria-checked={checked}
       onClick={onChange}
-      className={`group w-full flex items-center justify-between py-2 px-3 rounded-xl text-left transition-all duration-150 cursor-pointer ${
-        checked
-          ? "bg-gold/15 text-maroon-deep font-semibold border border-gold/40 shadow-xs"
-          : "hover:bg-[#FAF7F2] text-stone-700 hover:text-maroon-deep border border-transparent"
-      }`}
+      className={`group w-full flex items-center justify-between py-2 px-3 rounded-xl text-left transition-all duration-150 cursor-pointer ${checked
+        ? "bg-gold/15 text-maroon-deep font-semibold border border-gold/40 shadow-xs"
+        : "hover:bg-[#FAF7F2] text-stone-700 hover:text-maroon-deep border border-transparent"
+        }`}
     >
       <div className="flex items-center gap-3 min-w-0">
         {/* Custom 99acres-style styled checkbox */}
         <div
-          className={`w-4 h-4 rounded-[4px] flex items-center justify-center border transition-all duration-150 shrink-0 ${
-            checked
-              ? "bg-maroon-deep border-gold text-gold shadow-[0_0_8px_rgba(221,182,43,0.3)]"
-              : "bg-white border-stone-300 group-hover:border-gold shadow-xs"
-          }`}
+          className={`w-4 h-4 rounded-[4px] flex items-center justify-center border transition-all duration-150 shrink-0 ${checked
+            ? "bg-maroon-deep border-gold text-gold shadow-[0_0_8px_rgba(221,182,43,0.3)]"
+            : "bg-white border-stone-300 group-hover:border-gold shadow-xs"
+            }`}
         >
           <motion.svg
             initial={false}
@@ -207,11 +205,10 @@ function DropdownTickItem({
         )}
         {count !== undefined && (
           <span
-            className={`text-[10px] font-mono px-2 py-0.5 rounded-full transition-colors ${
-              checked
-                ? "bg-maroon-deep text-gold font-bold"
-                : "bg-stone-100 text-stone-500 group-hover:bg-gold/20 group-hover:text-maroon-deep"
-            }`}
+            className={`text-[10px] font-mono px-2 py-0.5 rounded-full transition-colors ${checked
+              ? "bg-maroon-deep text-gold font-bold"
+              : "bg-stone-100 text-stone-500 group-hover:bg-gold/20 group-hover:text-maroon-deep"
+              }`}
           >
             {count}
           </span>
@@ -402,7 +399,7 @@ export function ProductDropdownFilters({
 
       {/* 99acres-Style Responsive Dropdown Buttons Bar (Inside Branded Box) */}
       <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 py-1">
-        
+
         {/* ======================================================== */}
         {/* FILTER 1: ALL PRODUCTS + 6 COLLECTIONS (MULTI-SELECT) */}
         {/* ======================================================== */}
@@ -410,19 +407,18 @@ export function ProductDropdownFilters({
           <button
             type="button"
             onClick={() => toggleDropdown("products")}
-            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${
-              filterState.category.length > 0 || openDropdown === "products"
-                ? "bg-maroon-deep text-ivory border-gold shadow-md"
-                : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
-            }`}
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${filterState.category.length > 0 || openDropdown === "products"
+              ? "bg-maroon-deep text-ivory border-gold shadow-md"
+              : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
+              }`}
           >
             <Layers className="w-3.5 h-3.5 text-gold shrink-0" />
             <span>
               {filterState.category.length === 0
                 ? "All Products"
                 : filterState.category.length === 1
-                ? filterState.category[0].replace(" — Stone", "")
-                : `Products (${filterState.category.length})`}
+                  ? filterState.category[0].replace(" — Stone", "")
+                  : `Products (${filterState.category.length})`}
             </span>
             <motion.div
               animate={{ rotate: openDropdown === "products" ? 180 : 0 }}
@@ -499,11 +495,10 @@ export function ProductDropdownFilters({
                     return (
                       <div
                         key={prod.id}
-                        className={`rounded-xl transition-all ${
-                          isChecked
-                            ? "bg-gold/10 border border-gold/50 shadow-2xs"
-                            : "bg-white hover:bg-[#FAF7F2] border border-stone-200 hover:border-gold/30"
-                        }`}
+                        className={`rounded-xl transition-all ${isChecked
+                          ? "bg-gold/10 border border-gold/50 shadow-2xs"
+                          : "bg-white hover:bg-[#FAF7F2] border border-stone-200 hover:border-gold/30"
+                          }`}
                       >
                         <DropdownTickItem
                           checked={isChecked}
@@ -546,19 +541,18 @@ export function ProductDropdownFilters({
           <button
             type="button"
             onClick={() => toggleDropdown("subProducts")}
-            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${
-              filterState.subCategory.length > 0 || openDropdown === "subProducts"
-                ? "bg-maroon-deep text-ivory border-gold shadow-md"
-                : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
-            }`}
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${filterState.subCategory.length > 0 || openDropdown === "subProducts"
+              ? "bg-maroon-deep text-ivory border-gold shadow-md"
+              : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
+              }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-gold shrink-0" />
             <span>
               {filterState.subCategory.length === 0
                 ? "Sub-Products"
                 : filterState.subCategory.length === 1
-                ? filterState.subCategory[0]
-                : `Sub-Products (${filterState.subCategory.length})`}
+                  ? filterState.subCategory[0]
+                  : `Sub-Products (${filterState.subCategory.length})`}
             </span>
             <motion.div
               animate={{ rotate: openDropdown === "subProducts" ? 180 : 0 }}
@@ -590,8 +584,8 @@ export function ProductDropdownFilters({
                       {filterState.category.length === 0
                         ? "All collections (Select products in Filter 1 to narrow)"
                         : filterState.category.length === 1
-                        ? `Varieties for ${filterState.category[0].replace(" — Stone", "")}`
-                        : `Varieties for ${filterState.category.length} selected collections`}
+                          ? `Varieties for ${filterState.category[0].replace(" — Stone", "")}`
+                          : `Varieties for ${filterState.category.length} selected collections`}
                     </span>
                   </div>
                   {filterState.subCategory.length > 0 && (
@@ -698,11 +692,10 @@ export function ProductDropdownFilters({
           <button
             type="button"
             onClick={() => toggleDropdown("color")}
-            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${
-              filterState.colorFamily.length > 0 || openDropdown === "color"
-                ? "bg-maroon-deep text-ivory border-gold shadow-md"
-                : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
-            }`}
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${filterState.colorFamily.length > 0 || openDropdown === "color"
+              ? "bg-maroon-deep text-ivory border-gold shadow-md"
+              : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
+              }`}
           >
             <Palette className="w-3.5 h-3.5 text-gold shrink-0" />
             <span>
@@ -761,11 +754,10 @@ export function ProductDropdownFilters({
                         key={color}
                         type="button"
                         onClick={() => handleToggle("colorFamily", color)}
-                        className={`flex flex-col items-center p-2 rounded-xl border transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-maroon-deep text-gold border-gold shadow-sm scale-105"
-                            : "bg-[#FAF7F2]/60 hover:bg-gold/15 text-stone-700 border-gold/30 hover:border-gold"
-                        }`}
+                        className={`flex flex-col items-center p-2 rounded-xl border transition-all cursor-pointer ${isSelected
+                          ? "bg-maroon-deep text-gold border-gold shadow-sm scale-105"
+                          : "bg-[#FAF7F2]/60 hover:bg-gold/15 text-stone-700 border-gold/30 hover:border-gold"
+                          }`}
                       >
                         <div
                           className="w-6 h-6 rounded-full border shadow-xs relative flex items-center justify-center transition-transform"
@@ -776,11 +768,10 @@ export function ProductDropdownFilters({
                         >
                           {isSelected && (
                             <Check
-                              className={`w-3.5 h-3.5 stroke-[3] ${
-                                color === "White" || color === "Beige"
-                                  ? "text-maroon-deep"
-                                  : "text-white"
-                              }`}
+                              className={`w-3.5 h-3.5 stroke-[3] ${color === "White" || color === "Beige"
+                                ? "text-maroon-deep"
+                                : "text-white"
+                                }`}
                             />
                           )}
                         </div>
@@ -819,11 +810,10 @@ export function ProductDropdownFilters({
           <button
             type="button"
             onClick={() => toggleDropdown("application")}
-            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${
-              filterState.applications.length > 0 || openDropdown === "application"
-                ? "bg-maroon-deep text-ivory border-gold shadow-md"
-                : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
-            }`}
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${filterState.applications.length > 0 || openDropdown === "application"
+              ? "bg-maroon-deep text-ivory border-gold shadow-md"
+              : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
+              }`}
           >
             <Building2 className="w-3.5 h-3.5 text-gold shrink-0" />
             <span>
@@ -912,11 +902,10 @@ export function ProductDropdownFilters({
           <button
             type="button"
             onClick={() => toggleDropdown("finish")}
-            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${
-              filterState.finishes.length > 0 || openDropdown === "finish"
-                ? "bg-maroon-deep text-ivory border-gold shadow-md"
-                : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
-            }`}
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${filterState.finishes.length > 0 || openDropdown === "finish"
+              ? "bg-maroon-deep text-ivory border-gold shadow-md"
+              : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
+              }`}
           >
             <Wrench className="w-3.5 h-3.5 text-gold shrink-0" />
             <span>
@@ -1005,11 +994,10 @@ export function ProductDropdownFilters({
           <button
             type="button"
             onClick={() => toggleDropdown("origin")}
-            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${
-              filterState.origin.length > 0 || openDropdown === "origin"
-                ? "bg-maroon-deep text-ivory border-gold shadow-md"
-                : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
-            }`}
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${filterState.origin.length > 0 || openDropdown === "origin"
+              ? "bg-maroon-deep text-ivory border-gold shadow-md"
+              : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
+              }`}
           >
             <Globe className="w-3.5 h-3.5 text-gold shrink-0" />
             <span>
@@ -1098,11 +1086,10 @@ export function ProductDropdownFilters({
           <button
             type="button"
             onClick={() => toggleDropdown("veining")}
-            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${
-              filterState.veining.length > 0 || openDropdown === "veining"
-                ? "bg-maroon-deep text-ivory border-gold shadow-md"
-                : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
-            }`}
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full text-xs font-montserrat uppercase tracking-wider font-semibold transition-all duration-150 cursor-pointer border shadow-xs ${filterState.veining.length > 0 || openDropdown === "veining"
+              ? "bg-maroon-deep text-ivory border-gold shadow-md"
+              : "bg-white text-stone-700 border-gold/40 hover:border-gold hover:bg-gold/10 hover:text-maroon-deep"
+              }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-gold shrink-0" />
             <span>

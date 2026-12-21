@@ -141,6 +141,15 @@ body {
   }
 }
 
+/* Prevent iOS Safari auto-zoom on touch/landscape phones without affecting desktop (pointer: fine) */
+@media (pointer: coarse), (max-width: 932px) and (max-height: 500px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
 /* Focus styles: Accessible gold ring */
 a:focus-visible,
 button:focus-visible,
