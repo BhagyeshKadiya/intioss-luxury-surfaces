@@ -320,9 +320,10 @@ export function HeroSection() {
 
         {/* Mobile Swipe Hint Pill */}
         <motion.div
+          style={{ opacity: taglineOpacity }}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1, duration: 0.6 }}
+          transition={{ delay: 0.6, duration: 0.5 }}
           className="sm:hidden max-lg:landscape:hidden mt-4 inline-flex items-center gap-2 px-3 py-1 bg-[#300C16]/75 backdrop-blur-md rounded-full border border-[#DDB62B]/40 text-[10px] font-montserrat uppercase tracking-wider text-ivory/90"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />

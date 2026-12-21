@@ -48,7 +48,7 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
     },
     {
       id: "products",
-      label: "Surfaces",
+      label: "Products",
       href: "/products",
       icon: Layers,
       isActive: pathname.startsWith("/products"),

@@ -33,16 +33,16 @@ export function FaqSection() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center mb-14 sm:mb-16">
-          <div className="inline-flex items-center gap-2 mb-3.5 px-4 py-1.5 rounded-full bg-white/80 border border-gold/50 shadow-xs backdrop-blur-md">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-3.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/80 border border-gold/50 shadow-xs backdrop-blur-md">
             <span className="w-1.5 h-1.5 rounded-full bg-maroon animate-pulse" />
-            <IntiossHexagon size={15} useVector={true} enablePrismaticGlint={true} />
-            <span className="font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.25em] text-maroon-deep font-bold">
+            <IntiossHexagon size={14} useVector={true} enablePrismaticGlint={true} />
+            <span className="font-montserrat text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.25em] text-maroon-deep font-bold whitespace-nowrap">
               INTIOSS Advisory • Guidance & Standards
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-maroon animate-pulse" />
           </div>
 
-          <h2 className="font-marcellus text-2xl sm:text-[clamp(1.35rem,3.6vw,3.25rem)] sm:whitespace-nowrap text-balance text-maroon-deep tracking-wide">
+          <h2 className="font-marcellus text-[1.6rem] leading-[1.2] tracking-[0.01em] sm:text-[clamp(1.35rem,3.6vw,3.25rem)] sm:tracking-wide sm:whitespace-nowrap text-balance text-maroon-deep">
             Frequently Asked Questions
           </h2>
         </div>

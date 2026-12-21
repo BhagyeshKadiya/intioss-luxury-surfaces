@@ -165,7 +165,7 @@ export function Navbar() {
             <nav className="flex items-center gap-2 sm:gap-5 lg:gap-7">
               <Link
                 href="/products"
-                className={`inline-flex items-center min-h-[44px] md:min-h-0 px-1.5 md:px-0 font-montserrat text-xs sm:text-sm uppercase tracking-[0.14em] sm:tracking-[0.18em] font-medium nav-link-gold ${
+                className={`hidden md:inline-block font-montserrat text-xs sm:text-sm uppercase tracking-[0.14em] sm:tracking-[0.18em] font-medium nav-link-gold ${
                   isOverHero
                     ? "text-ivory drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)] hover:text-gold"
                     : "text-maroon hover:text-gold"

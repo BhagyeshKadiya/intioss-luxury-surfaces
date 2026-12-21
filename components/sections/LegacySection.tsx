@@ -205,14 +205,25 @@ function TimelineCard({
         isLeftDesktop ? "md:flex-row-reverse" : ""
       }`}
     >
-      {/* Center Golden Milestone Node */}
-      <div className="absolute left-4 sm:left-6 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-gold shadow-[0_0_10px_rgba(221,182,43,0.5)] z-30 flex items-center justify-center">
+      {/* Center Golden Milestone Node with animated halo ring */}
+      <motion.div
+        initial={{ scale: 0 }}
+        whileInView={{ scale: 1 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.05 }}
+        className="absolute left-4 sm:left-6 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-gold shadow-[0_0_10px_rgba(221,182,43,0.5)] z-30 flex items-center justify-center"
+      >
+        <motion.span
+          animate={{ scale: [1, 2.2], opacity: [0.65, 0] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut" }}
+          className="absolute inset-0 rounded-full border border-gold pointer-events-none"
+        />
         <div
           className={`w-1.5 h-1.5 rounded-full ${
             isEven ? "bg-maroon-deep" : "bg-gold"
           } animate-pulse`}
         />
-      </div>
+      </motion.div>
 
       {/* Opposite Column (Desktop): Centered with generous breathing room from the center line & box */}
       <div
@@ -234,18 +245,32 @@ function TimelineCard({
       </div>
 
       {/* Card Content Container in Alternating Beige & Brand Magenta Style */}
-      <div
+      <motion.div
+        initial={{ opacity: 0, x: 20, y: 18, scale: 0.96 }}
+        whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ type: "spring", stiffness: 120, damping: 18 }}
+        whileTap={{ scale: 0.985 }}
         className={`w-full md:w-1/2 pl-10 sm:pl-14 md:pl-0 ${
           !isLeftDesktop ? "md:pr-12 md:text-right" : "md:pl-12 text-left"
         }`}
       >
         <div
-          className={`p-5 sm:p-6 md:p-8 rounded-2xl border transition-all duration-300 relative z-20 group ${
+          className={`overflow-hidden p-5 sm:p-6 md:p-8 rounded-2xl border transition-all duration-300 relative z-20 group ${
             isEven
-              ? "bg-[#FAF7F2] border-gold/40 hover:border-gold text-maroon-deep shadow-lg hover:shadow-2xl"
-              : "bg-gradient-to-br from-maroon-deep via-maroon to-maroon-deep border-gold/50 hover:border-gold text-ivory shadow-[0_12px_36px_rgba(48,12,22,0.3)] hover:shadow-[0_18px_48px_rgba(48,12,22,0.45)]"
+              ? "bg-[#FAF7F2] border-[#DDB62B]/40 hover:border-gold text-maroon-deep shadow-lg hover:shadow-2xl"
+              : "bg-gradient-to-br from-maroon-deep via-maroon to-maroon-deep border-[#DDB62B]/50 hover:border-gold text-ivory shadow-[0_12px_36px_rgba(48,12,22,0.3)] hover:shadow-[0_18px_48px_rgba(48,12,22,0.45)]"
           }`}
         >
+          {/* Sweeping gold top hairline accent */}
+          <motion.span
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}
+            className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent origin-left pointer-events-none"
+          />
+
           {/* Header Row: Year & Tag */}
           <div
             className={`flex items-center justify-between gap-3 mb-3 ${
@@ -257,19 +282,23 @@ function TimelineCard({
                 !isLeftDesktop ? "md:flex-row-reverse" : ""
               }`}
             >
-              <span
+              <motion.span
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.45, delay: 0.1 }}
                 className={`text-2xl sm:text-3xl md:text-4xl font-marcellus font-normal ${
                   isEven ? "text-gold-dark" : "text-gold drop-shadow-xs"
                 }`}
               >
                 {item.year}
-              </span>
+              </motion.span>
               {item.tag && (
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-montserrat uppercase font-semibold tracking-wider border ${
                     isEven
-                      ? "bg-maroon-deep/5 text-maroon border-gold/40"
-                      : "bg-white/10 text-gold-light border-gold/50 backdrop-blur-xs"
+                      ? "bg-maroon-deep/5 text-maroon border-[#DDB62B]/40"
+                      : "bg-white/10 text-gold-light border-[#DDB62B]/50 backdrop-blur-xs"
                   }`}
                 >
                   {item.tag}
@@ -279,7 +308,13 @@ function TimelineCard({
 
             {/* Mobile-only clean logo: ONLY LOGO - NO flag, NO text, NO background */}
             {item.logo && (
-              <div className="block md:hidden">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.85 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ type: "spring", stiffness: 200, damping: 18, delay: 0.16 }}
+                className="block md:hidden"
+              >
                 <MilestoneLogo
                   logo={item.logo}
                   title={item.title}
@@ -288,7 +323,7 @@ function TimelineCard({
                   enlarge={item.enlargeLogo}
                   isMobile={true}
                 />
-              </div>
+              </motion.div>
             )}
           </div>
 
@@ -312,7 +347,7 @@ function TimelineCard({
             </p>
           ) : null}
         </div>
-      </div>
+      </motion.div>
     </motion.div>
   );
 }
@@ -346,21 +381,27 @@ export function LegacySection() {
 
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 relative z-10">
         {/* Section Heading */}
-        <div className="flex flex-col items-center text-center max-w-6xl mx-auto mb-16 sm:mb-20">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col items-center text-center max-w-6xl mx-auto mb-14 sm:mb-20"
+        >
           {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-2 mb-3.5 px-4 py-1.5 rounded-full bg-maroon-deep/5 border border-gold/40 shadow-sm backdrop-blur-xs">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-3.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-maroon-deep/5 border border-[#DDB62B]/40 shadow-sm backdrop-blur-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse" />
-            <IntiossHexagon size={15} useVector={true} enablePrismaticGlint={true} />
-            <span className="font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.25em] text-maroon-deep font-semibold">
+            <IntiossHexagon size={14} useVector={true} enablePrismaticGlint={true} />
+            <span className="font-montserrat text-[9.5px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.25em] text-maroon-deep font-semibold whitespace-nowrap">
               Our Heritage
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse" />
           </div>
 
-          <h2 className="font-marcellus text-2xl sm:text-[clamp(0.95rem,2.7vw,2.65rem)] sm:whitespace-nowrap text-balance text-maroon-deep font-normal tracking-wide leading-tight">
+          <h2 className="font-marcellus text-[1.6rem] leading-[1.2] tracking-[0.01em] sm:text-[clamp(0.95rem,2.7vw,2.65rem)] sm:tracking-wide sm:whitespace-nowrap text-balance text-maroon-deep font-normal">
             Born from the Legacy of Half a Century
           </h2>
-        </div>
+        </motion.div>
 
         {/* Vertical Timeline Track */}
         <div className="relative max-w-3xl mx-auto">

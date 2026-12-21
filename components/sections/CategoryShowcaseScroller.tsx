@@ -240,8 +240,10 @@ export function CategoryShowcaseScroller() {
   const [activeTab, setActiveTab] = useState<ShowcaseTab>("surfaces");
   const [activeId, setActiveId] = useState<string>("natural-stone");
   const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [isInView, setIsInView] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const userPausedUntilRef = useRef<number>(0);
 
   // Active items list based on current tab
   const items = activeTab === "surfaces" ? SURFACE_CATEGORIES : SERVICE_DISCIPLINES;
@@ -256,8 +258,40 @@ export function CategoryShowcaseScroller() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // When tab changes, reset activeId to the first item of that tab
+  // Track viewport visibility so auto-expand only runs while user is looking at this section
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // Mobile auto-expand cycle (always keeps 1 card expanded & N-1 collapsed for CLS = 0)
+  useEffect(() => {
+    if (!isMobile || !isInView) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const timer = window.setInterval(() => {
+      if (Date.now() < userPausedUntilRef.current) return;
+      setActiveId((prev) => {
+        const currentIdx = items.findIndex((c) => c.id === prev);
+        const nextIdx = (currentIdx + 1) % items.length;
+        return items[nextIdx].id;
+      });
+    }, 4200);
+
+    return () => window.clearInterval(timer);
+  }, [isMobile, isInView, items]);
+
+  // When tab changes, reset activeId to the first item of that tab and pause auto-cycle briefly
   const handleTabChange = (newTab: ShowcaseTab) => {
+    userPausedUntilRef.current = Date.now() + 10000;
     setActiveTab(newTab);
     const targetItems = newTab === "surfaces" ? SURFACE_CATEGORIES : SERVICE_DISCIPLINES;
     setActiveId(targetItems[0].id);
@@ -330,22 +364,22 @@ export function CategoryShowcaseScroller() {
         {/* Centered Header Block: Luxury Eyebrow, Marcellus Heading & Subtitle */}
         <div className="flex flex-col items-center text-center max-w-6xl mx-auto mb-10 sm:mb-14">
           {/* Tag / Eyebrow - Centered */}
-          <div className="inline-flex items-center gap-2 mb-3 px-4 py-1.5 rounded-full bg-white/5 border border-gold/40 shadow-[0_2px_12px_rgba(221,182,43,0.15)] backdrop-blur-md">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/5 border border-gold/40 shadow-[0_2px_12px_rgba(221,182,43,0.15)] backdrop-blur-md">
             <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
-            <IntiossHexagon size={15} useVector={true} enablePrismaticGlint={true} />
-            <span className="font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.25em] text-gold font-semibold">
+            <IntiossHexagon size={14} useVector={true} enablePrismaticGlint={true} />
+            <span className="font-montserrat text-[9.5px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.25em] text-gold font-semibold whitespace-nowrap">
               Curated Surfaces & Solutions
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
           </div>
 
           {/* Main Heading - Centered One-Liner on desktop, clean wrap on small mobile */}
-          <h2 className="font-marcellus text-[1.6rem] sm:text-[clamp(1.2rem,3.5vw,3.35rem)] sm:whitespace-nowrap text-balance text-ivory font-normal tracking-wide leading-tight text-center">
+          <h2 className="font-marcellus text-[1.6rem] leading-[1.2] tracking-[0.01em] sm:text-[clamp(1.2rem,3.5vw,3.35rem)] sm:tracking-wide sm:leading-tight sm:whitespace-nowrap text-balance text-ivory font-normal text-center">
             Gold Standard in Stone Selection.
           </h2>
 
           {/* Subtitle - Centered */}
-          <p className="font-jost text-base sm:text-lg lg:text-xl text-ivory/80 mt-3 max-w-2xl leading-relaxed text-center">
+          <p className="font-jost text-sm sm:text-lg lg:text-xl text-ivory/80 mt-2.5 sm:mt-3 max-w-2xl leading-relaxed text-center">
             Beyond the Slabs. Into the Details.
           </p>
 
@@ -448,6 +482,7 @@ export function CategoryShowcaseScroller() {
                   data-item-id={item.id}
                   onMouseEnter={() => !isMobile && setActiveId(item.id)}
                   onClick={() => {
+                    if (isMobile) userPausedUntilRef.current = Date.now() + 10000;
                     if (isMobile && !isExpanded) {
                       setActiveId(item.id);
                     } else {
@@ -465,8 +500,8 @@ export function CategoryShowcaseScroller() {
                   } ${
                     /* On mobile, unexpanded is compact card, expanded shows full details */
                     isExpanded
-                      ? "h-[540px] sm:h-[580px] lg:h-full"
-                      : "h-[120px] sm:h-[130px] lg:h-full"
+                      ? "h-[380px] sm:h-[520px] lg:h-full"
+                      : "h-[76px] sm:h-[110px] lg:h-full"
                   }`}
                 >
                   {/* Background Image (Pure & Unfaded) */}
@@ -500,13 +535,13 @@ export function CategoryShowcaseScroller() {
 
                   {/* COLLAPSED MOBILE ROW (Mobile Only, when not expanded) */}
                   {!isExpanded && (
-                    <div className="flex lg:hidden absolute inset-0 p-4 sm:p-5 items-center justify-between gap-3 z-10">
-                      <div className="bg-maroon border border-gold/60 rounded-xl px-3.5 py-2 shadow-md min-w-0">
-                        <h3 className="font-marcellus text-lg sm:text-xl text-ivory leading-snug truncate">
+                    <div className="flex lg:hidden absolute inset-0 p-3.5 sm:p-5 items-center justify-between gap-3 z-10">
+                      <div className="bg-maroon border border-[#DDB62B]/60 rounded-xl px-3.5 py-2 shadow-md min-w-0">
+                        <h3 className="font-marcellus text-base sm:text-xl text-ivory leading-snug truncate">
                           {item.title}
                         </h3>
                       </div>
-                      <div className="w-9 h-9 rounded-full bg-maroon-deep border border-gold/60 flex items-center justify-center text-gold shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-maroon-deep border border-[#DDB62B]/60 flex items-center justify-center text-gold shrink-0">
                         <ChevronRight className="w-4 h-4" />
                       </div>
                     </div>
@@ -519,11 +554,24 @@ export function CategoryShowcaseScroller() {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.35, delay: 0.08 }}
-                      className="relative z-20 h-full p-5 sm:p-6 lg:p-8 flex flex-col justify-start"
+                      className="relative z-20 h-full p-4 sm:p-6 lg:p-8 flex flex-col justify-start"
                     >
                       {/* Top Area: Unified Brand Magenta Box with Title & Sub-Product / Highlight Pills */}
-                      <div className="inline-block max-w-xl bg-maroon border border-gold/60 rounded-2xl p-4 sm:p-6 shadow-lg space-y-3.5">
-                        <h3 className="font-marcellus text-2xl sm:text-4xl lg:text-5xl text-ivory font-normal leading-tight tracking-wide">
+                      <div className="relative overflow-hidden inline-block max-w-xl bg-maroon border border-[#DDB62B]/60 rounded-2xl p-4 sm:p-6 shadow-lg space-y-3">
+                        {/* Subtle mobile auto-expand gold progress indicator */}
+                        {isMobile && isInView && (
+                          <div className="lg:hidden absolute top-0 left-0 right-0 h-[2px] bg-white/10">
+                            <motion.div
+                              key={`showcase-prog-${activeTab}-${activeId}`}
+                              initial={{ scaleX: 0 }}
+                              animate={{ scaleX: 1 }}
+                              transition={{ duration: 4.2, ease: "linear" }}
+                              className="h-full w-full bg-gold origin-left"
+                            />
+                          </div>
+                        )}
+
+                        <h3 className="font-marcellus text-xl sm:text-4xl lg:text-5xl text-ivory font-normal leading-snug sm:leading-tight tracking-normal sm:tracking-wide">
                           {item.title}
                         </h3>
 
@@ -531,7 +579,7 @@ export function CategoryShowcaseScroller() {
                           initial={{ opacity: 0, y: 6 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.25, delay: 0.12 }}
-                          className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-2.5 border-t border-gold/30"
+                          className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-2.5 border-t border-[#DDB62B]/30"
                         >
                           {activeTab === "surfaces"
                             ? getTypesForCategory(item.title).map((subProduct) => (
@@ -539,7 +587,7 @@ export function CategoryShowcaseScroller() {
                                   key={subProduct}
                                   href={`${item.href}&subCategory=${encodeURIComponent(subProduct)}`}
                                   onClick={(e) => e.stopPropagation()}
-                                  className="px-3 py-1.5 lg:py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-[#DDB62B]/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
+                                  className="px-2.5 py-1.5 sm:px-3 lg:py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-[#DDB62B]/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.06em] sm:tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
                                 >
                                   {subProduct}
                                 </Link>
@@ -549,7 +597,7 @@ export function CategoryShowcaseScroller() {
                                   key={highlight}
                                   href={item.href}
                                   onClick={(e) => e.stopPropagation()}
-                                  className="px-3 py-1.5 lg:py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-[#DDB62B]/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
+                                  className="px-2.5 py-1.5 sm:px-3 lg:py-1 rounded-full bg-maroon-deep hover:bg-gold text-ivory hover:text-maroon-deep border border-[#DDB62B]/50 hover:border-gold font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.06em] sm:tracking-[0.12em] font-medium transition-all duration-200 shadow-xs hover:scale-105"
                                 >
                                   {highlight}
                                 </Link>
@@ -565,10 +613,10 @@ export function CategoryShowcaseScroller() {
         </AnimatePresence>
 
         {/* Bottom Interactive Guidance Pill */}
-        <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-montserrat text-ivory/60">
+        <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] sm:text-xs font-montserrat text-ivory/60">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-gold" />
-            <span className="tracking-wider uppercase text-center sm:text-left">
+            <span className="w-2 h-2 rounded-full bg-gold shrink-0" />
+            <span className="tracking-[0.06em] sm:tracking-wider uppercase text-center sm:text-left">
               <span className="md:hidden">Tap any {activeTab === "surfaces" ? "product" : "service"} to expand details &amp; curation</span>
               <span className="hidden md:inline">Hover over or click any {activeTab === "surfaces" ? "product" : "service"} to expand details &amp; curation</span>
             </span>

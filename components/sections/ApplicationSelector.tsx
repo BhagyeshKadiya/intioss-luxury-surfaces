@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,9 +13,49 @@ import { IntiossHexagon } from "@/components/brand/IntiossHexagon";
 export function ApplicationSelector() {
   const router = useRouter();
   const [activeId, setActiveId] = useState<string>(APPLICATION_SPACES[0].id);
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [isInView, setIsInView] = useState<boolean>(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const userPausedUntilRef = useRef<number>(0);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 1024);
+    handleResize();
+    window.addEventListener("resize", handleResize, { passive: true });
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => setIsInView(Boolean(entries[0]?.isIntersecting)),
+      { threshold: 0.2 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // Auto-expand spaces cyclically on mobile while in view (CLS = 0)
+  useEffect(() => {
+    if (!isMobile || !isInView) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const timer = window.setInterval(() => {
+      if (Date.now() < userPausedUntilRef.current) return;
+      setActiveId((prev) => {
+        const currentIdx = APPLICATION_SPACES.findIndex((s) => s.id === prev);
+        const nextIdx = (currentIdx + 1) % APPLICATION_SPACES.length;
+        return APPLICATION_SPACES[nextIdx].id;
+      });
+    }, 4200);
+
+    return () => window.clearInterval(timer);
+  }, [isMobile, isInView]);
 
   return (
     <section
+      ref={sectionRef}
       id="space-selector"
       className="relative w-full bg-gradient-to-b from-maroon-deep via-[#421422] to-maroon-deep text-ivory py-16 sm:py-20 lg:py-24 overflow-hidden border-b border-gold/30 select-none"
       aria-label="Find Your Stone by Architectural Space"
@@ -39,17 +79,17 @@ export function ApplicationSelector() {
         {/* Centered Header Block matching Unified Luxury Atelier Standard */}
         <div className="flex flex-col items-center text-center max-w-6xl mx-auto mb-10 sm:mb-14">
           {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-2 mb-3.5 px-4 py-1.5 rounded-full bg-white/5 border border-gold/40 shadow-[0_2px_12px_rgba(221,182,43,0.18)] backdrop-blur-md">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-3.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/5 border border-gold/40 shadow-[0_2px_12px_rgba(221,182,43,0.18)] backdrop-blur-md">
             <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
-            <IntiossHexagon size={15} useVector={true} enablePrismaticGlint={true} />
-            <span className="font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.25em] text-gold font-semibold">
+            <IntiossHexagon size={14} useVector={true} enablePrismaticGlint={true} />
+            <span className="font-montserrat text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.25em] text-gold font-semibold whitespace-nowrap">
               Select by Interior &amp; Architectural Use
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
           </div>
 
           {/* Main Heading - One-Liner on desktop, clean balance on mobile */}
-          <h2 className="font-marcellus text-[1.6rem] sm:text-[clamp(1.4rem,3.8vw,3.5rem)] sm:whitespace-nowrap text-balance text-ivory font-normal tracking-wide leading-tight text-center">
+          <h2 className="font-marcellus text-[1.6rem] leading-[1.2] tracking-[0.01em] sm:text-[clamp(1.4rem,3.8vw,3.5rem)] sm:tracking-wide sm:leading-tight sm:whitespace-nowrap text-balance text-ivory font-normal text-center">
             Find Your Stone by Application
           </h2>
         </div>
@@ -170,6 +210,7 @@ export function ApplicationSelector() {
                 <motion.div
                   key={space.id}
                   onClick={() => {
+                    userPausedUntilRef.current = Date.now() + 10000;
                     if (!isExpanded) {
                       setActiveId(space.id);
                     } else {
@@ -184,7 +225,7 @@ export function ApplicationSelector() {
                     isExpanded
                       ? "border-gold shadow-[0_12px_32px_rgba(0,0,0,0.8)] ring-1 ring-gold/40"
                       : "border-white/15 hover:border-gold/50"
-                  } ${isExpanded ? "h-[380px] sm:h-[420px]" : "h-[76px] sm:h-[84px]"}`}
+                  } ${isExpanded ? "h-[330px] sm:h-[420px]" : "h-[68px] sm:h-[84px]"}`}
                 >
                   {/* Background Image (Pure & Unfaded) */}
                   <div className="absolute inset-0 overflow-hidden">
@@ -202,12 +243,12 @@ export function ApplicationSelector() {
                   {/* Collapsed Mobile Bar */}
                   {!isExpanded && (
                     <div className="absolute inset-0 p-3.5 sm:p-4 flex items-center justify-between gap-3 z-10">
-                      <div className="bg-maroon border border-gold/60 rounded-xl px-3.5 py-2 shadow-md">
-                        <h3 className="font-marcellus text-base sm:text-lg text-ivory group-hover:text-gold transition-colors leading-snug">
+                      <div className="bg-maroon border border-[#DDB62B]/60 rounded-xl px-3.5 py-2 shadow-md">
+                        <h3 className="font-marcellus text-[15px] sm:text-lg text-ivory group-hover:text-gold transition-colors leading-snug">
                           {space.title}
                         </h3>
                       </div>
-                      <div className="w-8 h-8 rounded-full bg-maroon-deep border border-gold/60 flex items-center justify-center text-gold shrink-0 shadow-md">
+                      <div className="w-8 h-8 rounded-full bg-maroon-deep border border-[#DDB62B]/60 flex items-center justify-center text-gold shrink-0 shadow-md">
                         <ChevronRight className="w-4 h-4" />
                       </div>
                     </div>
@@ -222,8 +263,21 @@ export function ApplicationSelector() {
                         exit={{ opacity: 0, y: -8 }}
                         className="relative z-10 h-full p-4 sm:p-5 flex flex-col justify-start"
                       >
-                        <div className="bg-maroon border border-gold/60 rounded-2xl p-4 shadow-lg space-y-2.5">
-                          <h3 className="font-marcellus text-2xl sm:text-3xl text-ivory">
+                        <div className="relative overflow-hidden bg-maroon border border-[#DDB62B]/60 rounded-2xl p-4 shadow-lg space-y-2.5">
+                          {/* Subtle mobile auto-expand gold progress indicator */}
+                          {isMobile && isInView && (
+                            <div className="lg:hidden absolute top-0 left-0 right-0 h-[2px] bg-white/10">
+                              <motion.div
+                                key={`app-prog-${activeId}`}
+                                initial={{ scaleX: 0 }}
+                                animate={{ scaleX: 1 }}
+                                transition={{ duration: 4.2, ease: "linear" }}
+                                className="h-full w-full bg-gold origin-left"
+                              />
+                            </div>
+                          )}
+
+                          <h3 className="font-marcellus text-xl sm:text-3xl text-ivory leading-snug">
                             {space.title}
                           </h3>
 
@@ -232,9 +286,9 @@ export function ApplicationSelector() {
                               initial={{ opacity: 0, y: 6 }}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ duration: 0.25, delay: 0.1 }}
-                              className="pt-2 border-t border-gold/30 flex flex-wrap items-center gap-2"
+                              className="pt-2 border-t border-[#DDB62B]/30 flex flex-wrap items-center gap-2"
                             >
-                              <span className="inline-flex items-center gap-1.5 text-[10px] font-montserrat uppercase tracking-[0.18em] text-gold font-bold shrink-0">
+                              <span className="inline-flex items-center gap-1.5 text-[10px] font-montserrat uppercase tracking-[0.14em] text-gold font-bold shrink-0">
                                 <span className="w-1.5 h-1.5 rounded-full bg-gold" />
                                 <span>Curated</span>
                               </span>
@@ -244,7 +298,7 @@ export function ApplicationSelector() {
                                     key={st.slug}
                                     href={`/products/${st.slug}`}
                                     onClick={(e) => e.stopPropagation()}
-                                    className="px-3 py-1.5 rounded-full bg-maroon-deep hover:bg-gold border border-[#DDB62B]/45 text-[11px] font-montserrat font-medium text-ivory hover:text-maroon-deep transition-all"
+                                    className="px-2.5 py-1.5 rounded-full bg-maroon-deep hover:bg-gold border border-[#DDB62B]/45 text-[10px] sm:text-[11px] font-montserrat font-medium tracking-[0.04em] text-ivory hover:text-maroon-deep transition-all"
                                   >
                                     {st.name}
                                   </Link>
@@ -263,10 +317,10 @@ export function ApplicationSelector() {
         </div>
 
         {/* Bottom Minimal Guidance */}
-        <div className="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-montserrat text-ivory/60">
+        <div className="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] sm:text-xs font-montserrat text-ivory/60">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-gold" />
-            <span className="tracking-wider uppercase text-center sm:text-left">
+            <span className="w-2 h-2 rounded-full bg-gold shrink-0" />
+            <span className="tracking-[0.06em] sm:tracking-wider uppercase text-center sm:text-left">
               <span className="md:hidden">Tap any space to expand its architectural curation</span>
               <span className="hidden md:inline">Hover over any space to expand its architectural curation</span>
             </span>

@@ -154,17 +154,17 @@ export function ColorStoneSelector() {
         {/* Centered Header Block */}
         <div className="flex flex-col items-center text-center max-w-6xl mx-auto mb-10 sm:mb-14">
           {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-2 mb-3.5 px-4 py-1.5 rounded-full bg-maroon-deep/5 border border-gold/40 shadow-xs backdrop-blur-md">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-3.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-maroon-deep/5 border border-gold/40 shadow-xs backdrop-blur-md">
             <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse" />
-            <IntiossHexagon size={15} useVector={true} enablePrismaticGlint={true} />
-            <span className="font-montserrat text-[10px] sm:text-[11px] uppercase tracking-[0.25em] text-maroon-deep font-semibold">
+            <IntiossHexagon size={14} useVector={true} enablePrismaticGlint={true} />
+            <span className="font-montserrat text-[9.5px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.25em] text-maroon-deep font-semibold whitespace-nowrap">
               SELECT BY COLOUR PALETTE
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse" />
           </div>
 
           {/* Main Heading - One-Liner on desktop, clean balance on mobile */}
-          <h2 className="font-marcellus text-[1.65rem] sm:text-[clamp(1.35rem,3.8vw,3.5rem)] sm:whitespace-nowrap text-balance text-maroon-deep font-normal tracking-wide leading-tight text-center">
+          <h2 className="font-marcellus text-[1.6rem] leading-[1.2] tracking-[0.01em] sm:text-[clamp(1.35rem,3.8vw,3.5rem)] sm:tracking-wide sm:leading-tight sm:whitespace-nowrap text-balance text-maroon-deep font-normal text-center">
             Find Your Stone by Color
           </h2>
         </div>
@@ -183,7 +183,7 @@ export function ColorStoneSelector() {
                 href={`/products?color=${palette.query}`}
                 aria-label={`Explore all ${palette.name} stones and marbles`}
                 style={{ backgroundColor: palette.solidColor }}
-                className="group relative flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-gold/45 hover:border-gold transition-all duration-300 shadow-[0_6px_22px_rgba(84,27,42,0.08)] hover:shadow-[0_18px_38px_rgba(84,27,42,0.18)] hover:-translate-y-1 cursor-pointer overflow-hidden h-[220px] sm:h-[240px] lg:h-[260px]"
+                className="group relative flex flex-col justify-between p-3 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-gold/45 hover:border-gold transition-all duration-300 shadow-[0_6px_22px_rgba(84,27,42,0.08)] hover:shadow-[0_18px_38px_rgba(84,27,42,0.18)] hover:-translate-y-1 cursor-pointer overflow-hidden h-[175px] sm:h-[240px] lg:h-[260px]"
               >
                 {/* Zoomed Real Stone Texture */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -205,7 +205,7 @@ export function ColorStoneSelector() {
 
                 {/* Floating Rounded Brand Magenta Box with Surrounding Space */}
                 <div className="relative z-10 w-full bg-[#541B2A]/95 border border-[#DDB62B]/60 rounded-xl sm:rounded-2xl px-2.5 py-2 sm:px-4 sm:py-3 flex items-center justify-between gap-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
-                  <span className="inline-flex items-center px-2.5 py-1 sm:px-3.5 rounded-full bg-[#2B0A13]/80 group-hover:bg-gold border border-[#DDB62B]/50 group-hover:border-gold font-montserrat text-[11px] sm:text-[13px] uppercase tracking-[0.12em] sm:tracking-[0.16em] font-semibold text-ivory group-hover:text-[#541B2A] transition-all duration-200 shadow-xs truncate">
+                  <span className="inline-flex items-center px-2.5 py-1 sm:px-3.5 rounded-full bg-[#2B0A13]/80 group-hover:bg-gold border border-[#DDB62B]/50 group-hover:border-gold font-montserrat text-[10.5px] sm:text-[13px] uppercase tracking-[0.1em] sm:tracking-[0.16em] font-semibold text-ivory group-hover:text-[#541B2A] transition-all duration-200 shadow-xs truncate">
                     {palette.name}
                   </span>
                   <div className="w-7 h-7 rounded-full bg-[#2B0A13]/70 border border-[#DDB62B]/45 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-[#541B2A] transition-all shrink-0">

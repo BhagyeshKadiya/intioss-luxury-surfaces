@@ -17,10 +17,10 @@ interface HoverMenuProps {
 
 const MOBILE_PRIMARY_ITEMS = [
   { title: "Home", href: "/" },
-  { title: "Surface Catalog", href: "/products" },
-  { title: "Services & Execution", href: "/services" },
-  { title: "Installation Gallery", href: "/gallery" },
-  { title: "Our Provenance", href: "/about" },
+  { title: "Products", href: "/products" },
+  { title: "Services", href: "/services" },
+  { title: "Gallery", href: "/gallery" },
+  { title: "About", href: "/about" },
 ];
 
 const MENU_ITEMS = [
