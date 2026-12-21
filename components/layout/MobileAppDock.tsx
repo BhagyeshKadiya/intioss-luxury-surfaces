@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "motion/react";
-import { Home, Layers, Sparkles, Calendar, Menu } from "lucide-react";
+import { Home, Layers, Calendar, Menu } from "lucide-react";
 import { IntiossHexagon } from "@/components/brand/IntiossHexagon";
 
 interface MobileAppDockProps {
@@ -69,17 +69,18 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Mobile Navigation Bar"
-          className="fixed-dock fixed left-3 right-3 max-w-[390px] mx-auto z-[88] md:hidden select-none"
+          className="fixed-dock fixed left-0 right-0 bottom-0 z-[88] md:hidden select-none bg-[#300C16]/95 backdrop-blur-xl border-t border-[#DDB62B]/40 shadow-[0_-8px_28px_rgba(0,0,0,0.45)] transition-transform duration-200"
           style={{
-            bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))",
+            backgroundColor: "rgba(48, 12, 22, 0.96)",
+            paddingBottom: "env(safe-area-inset-bottom, 0px)",
           }}
         >
-          {/* Glassmorphic Luxury Dock Container — explicit hex-alpha so Tailwind v3 always emits color */}
-          <div className="relative flex items-center justify-between px-2 py-1.5 bg-[#300C16]/95 backdrop-blur-2xl border border-[#DDB62B]/45 rounded-full shadow-[0_12px_40px_rgba(0,0,0,0.65)] ring-1 ring-white/10">
+          {/* Sleek Luxury Edge-Anchored App Navigation Bar */}
+          <div className="relative flex items-stretch justify-around h-[60px] px-1">
             {/* Top Micro Gold Hairline Accent */}
-            <div className="absolute top-0 left-1/4 right-1/4 h-[1px] bg-gradient-to-r from-transparent via-[#DDB62B]/65 to-transparent" />
+            <div className="absolute top-0 left-1/4 right-1/4 h-[1px] bg-gradient-to-r from-transparent via-[#DDB62B]/65 to-transparent pointer-events-none" />
 
             {/* Nav Tabs */}
             {navTabs.map((tab) => {
@@ -88,6 +89,7 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
                 <Link
                   key={tab.id}
                   href={tab.href}
+                  aria-current={tab.isActive ? "page" : undefined}
                   onClick={(e) => {
                     if (tab.id === "home" && pathname === "/") {
                       e.preventDefault();
@@ -98,57 +100,41 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
                       }
                     }
                   }}
-                  className="relative flex-1 min-h-[46px] flex flex-col items-center justify-center py-1 group focus-visible:outline-none"
+                  className="relative flex-1 min-w-[44px] min-h-[48px] flex flex-col items-center justify-center gap-1 focus-visible:outline-none active:scale-95 transition-transform"
                 >
-                  <motion.div
-                    whileTap={{ scale: 0.84 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                    className="relative flex flex-col items-center justify-center"
-                  >
-                    {/* Active Pill Glow */}
-                    {tab.isActive && (
-                      <motion.div
-                        layoutId="mobileDockActivePill"
-                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className="absolute -inset-x-2.5 -inset-y-1 bg-white/10 rounded-full border border-[#DDB62B]/35 -z-10"
-                      />
-                    )}
+                  {/* Crisp Active Top Gold Indicator */}
+                  {tab.isActive && (
+                    <motion.span
+                      layoutId="mobileDockActiveBar"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute top-0 left-3 right-3 h-[2px] bg-gold shadow-[0_0_6px_rgba(221,182,43,0.65)]"
+                    />
+                  )}
 
-                    {/* Icon or Brand Mark */}
-                    {tab.id === "home" ? (
-                      <div className="relative">
-                        <IntiossHexagon
-                          size={18}
-                          fillMaroon={!tab.isActive}
-                          strokeColor={tab.isActive ? "#DDB62B" : "#FAF7F2"}
-                          className="transition-transform duration-200"
-                        />
-                      </div>
-                    ) : (
-                      <Icon
-                        className={`w-4 h-4 transition-colors duration-200 ${
-                          tab.isActive ? "text-gold stroke-[2.2]" : "text-ivory/80 stroke-[1.7]"
-                        }`}
-                      />
-                    )}
-
-                    {/* Label */}
-                    <span
-                      className={`text-[9px] font-montserrat uppercase tracking-wider mt-1 transition-colors duration-200 font-medium ${
-                        tab.isActive ? "text-gold font-semibold" : "text-ivory/80"
+                  {/* Icon or Brand Mark */}
+                  {tab.id === "home" ? (
+                    <IntiossHexagon
+                      size={18}
+                      fillMaroon={!tab.isActive}
+                      strokeColor={tab.isActive ? "#DDB62B" : "#FAF7F2"}
+                      className="transition-transform duration-200"
+                    />
+                  ) : (
+                    <Icon
+                      className={`w-[18px] h-[18px] transition-colors duration-200 ${
+                        tab.isActive ? "text-gold stroke-[2.2]" : "text-ivory/85 stroke-[1.7]"
                       }`}
-                    >
-                      {tab.label}
-                    </span>
+                    />
+                  )}
 
-                    {/* Active dot */}
-                    {tab.isActive && (
-                      <motion.span
-                        layoutId="mobileDockDot"
-                        className="w-1 h-1 bg-gold rounded-full mt-0.5 shadow-[0_0_6px_#DDB62B]"
-                      />
-                    )}
-                  </motion.div>
+                  {/* Readable 11px Label */}
+                  <span
+                    className={`text-[11px] leading-none font-montserrat tracking-[0.06em] transition-colors duration-200 ${
+                      tab.isActive ? "text-gold font-semibold" : "text-ivory/85 font-medium"
+                    }`}
+                  >
+                    {tab.label}
+                  </span>
                 </Link>
               );
             })}
@@ -158,20 +144,12 @@ export function MobileAppDock({ onOpenMenu }: MobileAppDockProps) {
               type="button"
               onClick={onOpenMenu}
               aria-label="Open Navigation Menu"
-              className="relative flex-1 min-h-[46px] flex flex-col items-center justify-center py-1 group focus-visible:outline-none"
+              className="relative flex-1 min-w-[44px] min-h-[48px] flex flex-col items-center justify-center gap-1 focus-visible:outline-none active:scale-95 transition-transform cursor-pointer"
             >
-              <motion.div
-                whileTap={{ scale: 0.84 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="relative flex flex-col items-center justify-center"
-              >
-                <div className="w-7 h-7 rounded-full bg-[#DDB62B]/20 border border-[#DDB62B]/45 flex items-center justify-center text-gold">
-                  <Menu className="w-3.5 h-3.5 stroke-[2]" />
-                </div>
-                <span className="text-[9px] font-montserrat uppercase tracking-wider mt-0.5 text-gold font-medium">
-                  Menu
-                </span>
-              </motion.div>
+              <Menu className="w-[18px] h-[18px] text-gold stroke-[2]" />
+              <span className="text-[11px] leading-none font-montserrat tracking-[0.06em] text-gold font-medium">
+                Menu
+              </span>
             </button>
           </div>
         </motion.nav>

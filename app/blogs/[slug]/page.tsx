@@ -80,7 +80,7 @@ export default function BlogPostDetailPage({
   };
 
   return (
-    <article className="min-h-screen bg-ivory text-maroon pt-24 sm:pt-28 pb-32 relative overflow-hidden">
+    <article className="min-h-screen bg-ivory text-maroon pt-20 md:pt-28 pb-28 md:pb-32 relative overflow-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
@@ -89,7 +89,7 @@ export default function BlogPostDetailPage({
         {/* Back Link */}
         <Link
           href="/blogs"
-          className="inline-flex items-center gap-2 text-xs font-raleway uppercase tracking-[0.25em] text-grey hover:text-maroon transition-colors mb-8"
+          className="min-h-[44px] inline-flex items-center gap-2 text-xs font-raleway uppercase tracking-[0.25em] text-grey hover:text-maroon transition-colors mb-6 md:mb-8"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Essays</span>

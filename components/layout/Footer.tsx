@@ -5,22 +5,33 @@ import Link from "next/link";
 import { IntiossHexagon } from "@/components/brand/IntiossHexagon";
 import { IntiossPattern } from "@/components/brand/IntiossPattern";
 import { SITE_CONFIG, getWhatsAppUrl } from "@/lib/config";
-import { ExternalLink, Check, Instagram, Linkedin, Youtube } from "lucide-react";
+import { ExternalLink, Check, Instagram, Linkedin, Youtube, ChevronDown } from "lucide-react";
 
 export function Footer() {
   const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [openSection, setOpenSection] = useState<"products" | "services" | "locations" | null>("locations");
+
+  const toggleSection = (section: "products" | "services" | "locations") => {
+    setOpenSection((prev) => (prev === section ? null : section));
+  };
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email.trim()) {
-      setSubscribed(true);
-      setEmail("");
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailError("Please enter a valid email address.");
+      setSubscribed(false);
+      return;
     }
+    setEmailError("");
+    setSubscribed(true);
+    setEmail("");
   };
 
   return (
-    <footer className="relative bg-[#160409] text-ivory pt-16 md:pt-20 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-14 overflow-hidden border-t-2 border-[#DDB62B]/40">
+    <footer className="relative bg-[#160409] text-ivory pt-12 md:pt-20 pb-[calc(var(--mobile-content-bottom-offset,96px)+1rem)] md:pb-14 overflow-hidden border-t-2 border-[#DDB62B]/40">
       {/* Faint Hexagon Watermark Pattern (Simple, No Animation, No Motion) */}
       <IntiossPattern opacity={0.05} />
 
@@ -80,11 +91,24 @@ export function Footer() {
           </div>
 
           {/* Col 2: Products & Categories (2 Cols) */}
-          <div className="lg:col-span-2 space-y-4">
-            <h4 className="font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
+          <div className="lg:col-span-2 md:space-y-4 border-b border-gold/15 md:border-b-0 pb-3 md:pb-0">
+            <button
+              type="button"
+              onClick={() => toggleSection("products")}
+              aria-expanded={openSection === "products"}
+              className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left font-marcellus text-base uppercase tracking-wider text-gold"
+            >
+              <span>Products</span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  openSection === "products" ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            <h4 className="hidden md:block font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
               Products
             </h4>
-            <ul className="space-y-2.5 font-montserrat text-xs text-ivory/70">
+            <ul className={`${openSection === "products" ? "block mt-2" : "hidden"} md:block space-y-2.5 font-montserrat text-xs text-ivory/70`}>
               <li>
                 <Link href="/products?category=Natural Stones" className="hover:text-gold transition-colors">
                   Natural Stones
@@ -124,11 +148,24 @@ export function Footer() {
           </div>
 
           {/* Col 3: Services (3 Cols) */}
-          <div className="lg:col-span-3 space-y-4">
-            <h4 className="font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
+          <div className="lg:col-span-3 md:space-y-4 border-b border-gold/15 md:border-b-0 pb-3 md:pb-0">
+            <button
+              type="button"
+              onClick={() => toggleSection("services")}
+              aria-expanded={openSection === "services"}
+              className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left font-marcellus text-base uppercase tracking-wider text-gold"
+            >
+              <span>Services</span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  openSection === "services" ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            <h4 className="hidden md:block font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
               Services
             </h4>
-            <ul className="space-y-2.5 font-montserrat text-xs text-ivory/70">
+            <ul className={`${openSection === "services" ? "block mt-2" : "hidden"} md:block space-y-2.5 font-montserrat text-xs text-ivory/70`}>
               <li>
                 <Link href="/services#luxury-civil-contracting" className="hover:text-gold transition-colors">
                   Luxury Interior Civil Contracting
@@ -164,10 +201,23 @@ export function Footer() {
 
           {/* Col 4: Exactly Three Locations & Direct Line (3 Cols) */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
+            <button
+              type="button"
+              onClick={() => toggleSection("locations")}
+              aria-expanded={openSection === "locations"}
+              className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2"
+            >
+              <span>Locations</span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  openSection === "locations" ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            <h4 className="hidden md:block font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
               Locations
             </h4>
-            <ul className="flex flex-col gap-2 font-jost text-xs text-ivory/80 pt-1">
+            <ul className={`${openSection === "locations" ? "flex" : "hidden"} md:flex flex-col gap-2 font-jost text-xs text-ivory/80 pt-1`}>
               <li className="flex items-center gap-2.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold/70" />
                 <span>Mumbai</span>
@@ -192,7 +242,7 @@ export function Footer() {
             </div>
 
             {/* Newsletter input */}
-            <form onSubmit={handleSubscribe} className="pt-3">
+            <form onSubmit={handleSubscribe} noValidate className="pt-3">
               <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-ivory/85 block mb-2 font-medium">
                 Subscribe for Updates
               </span>
@@ -202,8 +252,12 @@ export function Footer() {
                   inputMode="email"
                   autoComplete="email"
                   enterKeyHint="send"
+                  aria-invalid={Boolean(emailError)}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (emailError) setEmailError("");
+                  }}
                   placeholder="Architect or Client Email"
                   required
                   className="bg-transparent px-3 py-2 min-h-[44px] sm:min-h-0 text-base sm:text-xs text-ivory placeholder:text-ivory/60 flex-1 min-w-0 focus:outline-none"
@@ -216,6 +270,16 @@ export function Footer() {
                   {subscribed ? <Check className="w-4 h-4" /> : "Subscribe"}
                 </button>
               </div>
+              {emailError && (
+                <p role="alert" className="mt-1.5 text-[11px] font-jost text-red-300">
+                  {emailError}
+                </p>
+              )}
+              {subscribed && !emailError && (
+                <p role="status" className="mt-1.5 text-[11px] font-jost text-gold">
+                  Thank you for subscribing to INTIOSS updates.
+                </p>
+              )}
             </form>
 
             {/* Social Channels after subscribe button */}

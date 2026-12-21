@@ -71,13 +71,12 @@ export function ProductCard({
     : getProductWhatsAppUrl(product.name);
 
   return (
-    <Link
-      href={`/products/${product.slug}`}
+    <article
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group relative flex flex-col bg-white border border-gold/25 hover:border-gold transition-all duration-500 shadow-sm hover:shadow-xl overflow-hidden cursor-pointer"
+      className="group relative flex flex-col bg-white border border-gold/25 hover:border-gold transition-all duration-500 shadow-sm hover:shadow-xl overflow-hidden"
     >
-      {/* Image / Bespoke Canvas Container */}
+      {/* Image / Bespoke Canvas Container wrapped in semantic Link */}
       <div
         onTouchStart={(e) => {
           if (images.length > 1) touchStartXRef.current = e.touches[0]?.clientX ?? null;
@@ -95,24 +94,28 @@ export function ProductCard({
         }}
         className={`relative w-full overflow-hidden bg-stone-100 ${density === "compact" ? "aspect-square" : "aspect-[4/3]"}`}
       >
-        {isOrderBasis ? (
-          <div className="absolute inset-0 bg-gradient-to-br from-maroon-deep via-maroon to-[#2b0f14] flex flex-col items-center justify-center p-6 text-center text-ivory">
-            <div className="w-10 h-10 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center mb-2">
-              <Sparkles className="w-5 h-5 text-gold" />
+        <Link
+          href={`/products/${product.slug}`}
+          aria-label={`View ${product.name}`}
+          className="absolute inset-0 block cursor-pointer"
+        >
+          {isOrderBasis ? (
+            <div className="absolute inset-0 bg-gradient-to-br from-maroon-deep via-maroon to-[#2b0f14] flex flex-col items-center justify-center p-6 text-center text-ivory">
+              <div className="w-10 h-10 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center mb-2">
+                <Sparkles className="w-5 h-5 text-gold" />
+              </div>
+              <span className="text-[10px] font-raleway uppercase tracking-[0.25em] text-gold font-medium mb-1">
+                Available on Request
+              </span>
+              <span className="font-marcellus text-sm text-ivory/95">
+                Bespoke Order Basis
+              </span>
+              <span className="text-[9px] font-montserrat text-ivory/60 mt-1 italic">
+                Photos updating soon
+              </span>
             </div>
-            <span className="text-[10px] font-raleway uppercase tracking-[0.25em] text-gold font-medium mb-1">
-              Available on Request
-            </span>
-            <span className="font-marcellus text-sm text-ivory/95">
-              Bespoke Order Basis
-            </span>
-            <span className="text-[9px] font-montserrat text-ivory/60 mt-1 italic">
-              Photos updating soon
-            </span>
-          </div>
-        ) : (
-          <>
-            {/* Active Slab Image with smooth transition */}
+          ) : (
+            /* Active Slab Image with smooth transition */
             <Image
               key={images[activeImageIdx]}
               src={images[activeImageIdx]}
@@ -121,42 +124,42 @@ export function ProductCard({
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover transition-all duration-500 group-hover:scale-105"
             />
+          )}
+        </Link>
 
-            {/* Scrollable Photo Arrows */}
-            {images.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={handlePrevImage}
-                  aria-label="Previous photo"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-7 sm:h-7 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md flex items-center justify-center border border-white/30 transition-all opacity-85 sm:opacity-0 group-hover:opacity-100 z-30 shadow-md active:scale-90"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNextImage}
-                  aria-label="Next photo"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-7 sm:h-7 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md flex items-center justify-center border border-white/30 transition-all opacity-85 sm:opacity-0 group-hover:opacity-100 z-30 shadow-md active:scale-90"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+        {/* Scrollable Photo Arrows (siblings of Link, never nested) */}
+        {!isOrderBasis && images.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={handlePrevImage}
+              aria-label="Previous photo"
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 md:w-7 md:h-7 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md flex items-center justify-center border border-white/30 transition-all opacity-90 md:opacity-0 group-hover:opacity-100 z-30 shadow-md active:scale-90 cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleNextImage}
+              aria-label="Next photo"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 md:w-7 md:h-7 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md flex items-center justify-center border border-white/30 transition-all opacity-90 md:opacity-0 group-hover:opacity-100 z-30 shadow-md active:scale-90 cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
 
-                {/* Photo Pagination Dot Indicators */}
-                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 z-20 pointer-events-none">
-                  {images.map((_, idx) => (
-                    <span
-                      key={idx}
-                      className={`transition-all duration-300 rounded-full ${
-                        activeImageIdx === idx
-                          ? "w-3 h-1 bg-gold shadow-sm"
-                          : "w-1 h-1 bg-white/70"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
+            {/* Photo Pagination Dot Indicators */}
+            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 z-20 pointer-events-none">
+              {images.map((_, idx) => (
+                <span
+                  key={idx}
+                  className={`transition-all duration-300 rounded-full ${
+                    activeImageIdx === idx
+                      ? "w-3 h-1 bg-gold shadow-sm"
+                      : "w-1 h-1 bg-white/70"
+                  }`}
+                />
+              ))}
+            </div>
           </>
         )}
 
@@ -177,16 +180,15 @@ export function ProductCard({
           )}
         </div>
 
-
-        {/* Quick Action Floating Bar: always accessible on mobile, slide up on desktop hover */}
+        {/* Desktop-only Quick Action Floating Bar (slab photo stays unobstructed on mobile < 768px) */}
         <div
-          className={`absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-3 sm:right-3 flex items-center justify-between gap-1.5 sm:gap-2 z-20 transition-all duration-300 ${
+          className={`hidden md:flex absolute bottom-3 left-3 right-3 items-center justify-between gap-2 z-20 transition-all duration-300 ${
             isHovered
               ? "opacity-100 translate-y-0"
-              : "opacity-95 sm:opacity-0 translate-y-0 sm:translate-y-3 sm:pointer-events-none"
+              : "opacity-0 translate-y-3 pointer-events-none"
           }`}
         >
-          {/* Book Match (Layers) - Button that navigates without nesting <a> */}
+          {/* Book Match (Layers) */}
           <button
             type="button"
             onClick={(e) => {
@@ -196,10 +198,10 @@ export function ProductCard({
             }}
             aria-label="Simulate Book Match"
             title="Simulate Mirror Book Match"
-            className="min-h-[40px] inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-none border border-[#DDB62B]/40 bg-white/95 hover:bg-gold text-maroon hover:text-maroon shadow-md backdrop-blur-md transition-all duration-200 active:scale-95 shrink-0 whitespace-nowrap group/btn"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none border border-[#DDB62B]/40 bg-white/95 hover:bg-gold text-maroon hover:text-maroon shadow-md backdrop-blur-md transition-all duration-200 active:scale-95 shrink-0 whitespace-nowrap group/btn cursor-pointer"
           >
             <Layers className="w-3.5 h-3.5 text-gold group-hover/btn:text-maroon shrink-0 transition-colors" />
-            <span className="text-[10px] sm:text-[11px] font-montserrat uppercase tracking-wider font-semibold whitespace-nowrap">
+            <span className="text-[11px] font-montserrat uppercase tracking-wider font-semibold whitespace-nowrap">
               Book Match
             </span>
           </button>
@@ -213,14 +215,14 @@ export function ProductCard({
               onToggleCompare(product);
             }}
             aria-label="Compare Stone"
-            className={`min-h-[40px] inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-none border shadow-md backdrop-blur-md transition-all duration-200 active:scale-95 shrink-0 whitespace-nowrap ${
+            className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none border shadow-md backdrop-blur-md transition-all duration-200 active:scale-95 shrink-0 whitespace-nowrap cursor-pointer ${
               isSelectedForCompare
                 ? "bg-gold text-maroon border-maroon font-semibold"
                 : "bg-white/95 text-maroon border-[#DDB62B]/40 hover:bg-white hover:text-gold"
             }`}
           >
             <Scale className="w-3.5 h-3.5 text-gold shrink-0" />
-            <span className="text-[10px] sm:text-[11px] font-montserrat uppercase tracking-wider font-medium whitespace-nowrap">
+            <span className="text-[11px] font-montserrat uppercase tracking-wider font-medium whitespace-nowrap">
               {isSelectedForCompare ? "Comparing" : "Compare"}
             </span>
           </button>
@@ -234,18 +236,21 @@ export function ProductCard({
               window.open(whatsappUrl, "_blank", "noopener,noreferrer");
             }}
             aria-label="Enquire on WhatsApp"
-            className="min-h-[40px] inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-none bg-maroon hover:bg-maroon-deep text-white border border-gold shadow-md transition-all duration-200 active:scale-95 shrink-0 whitespace-nowrap"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none bg-maroon hover:bg-maroon-deep text-white border border-gold shadow-md transition-all duration-200 active:scale-95 shrink-0 whitespace-nowrap cursor-pointer"
           >
             <MessageSquare className="w-3.5 h-3.5 text-gold shrink-0" />
-            <span className="text-[10px] sm:text-[11px] font-montserrat uppercase tracking-wider font-semibold whitespace-nowrap">
+            <span className="text-[11px] font-montserrat uppercase tracking-wider font-semibold whitespace-nowrap">
               Enquire
             </span>
           </button>
         </div>
       </div>
 
-      {/* Card Body - Entire box is clickable to open product page */}
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+      {/* Card Body - Semantic Link to Product Detail */}
+      <Link
+        href={`/products/${product.slug}`}
+        className="p-4 sm:p-5 flex-1 flex flex-col justify-between cursor-pointer"
+      >
         <div>
           <div className="flex items-center justify-between text-[11px] font-raleway uppercase tracking-wider text-stone-600 mb-1">
             <span className="truncate max-w-[65%] font-semibold text-gold-dark">
@@ -254,7 +259,7 @@ export function ProductCard({
             <span className="font-medium text-stone-700">{product.colorFamily}</span>
           </div>
 
-          <h3 className="font-marcellus text-xl text-maroon group-hover:text-gold transition-colors">
+          <h3 className="font-marcellus text-xl text-maroon group-hover:text-gold transition-colors break-words">
             {product.name}
           </h3>
 
@@ -279,8 +284,8 @@ export function ProductCard({
           </div>
         </div>
 
-        {/* Clean Luxury Footer without redundant "Details" button */}
-        <div className="mt-4 pt-3 border-t border-gold/15 flex items-center justify-between">
+        {/* Clean Luxury Footer */}
+        <div className="mt-4 pt-3 border-t border-gold/15 flex items-center justify-between gap-2">
           <span className="text-[10px] font-montserrat text-gold-dark font-semibold">
             {isOrderBasis ? "Available on Request" : ""}
           </span>
@@ -288,7 +293,45 @@ export function ProductCard({
             View Stone Collection →
           </span>
         </div>
+      </Link>
+
+      {/* Mobile-only (< 768px) Dedicated Action Row below product info (zero overlap over slab image) */}
+      <div className="md:hidden px-3.5 pb-3.5 pt-2.5 border-t border-gold/15 flex flex-wrap gap-2 bg-[#FAF7F2]/60">
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Enquire about ${product.name} on WhatsApp`}
+          className="min-h-[44px] flex-1 min-w-[116px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-maroon hover:bg-maroon-deep text-white border border-gold text-[11px] font-montserrat uppercase tracking-[0.12em] font-semibold active:scale-[0.98] transition-transform"
+        >
+          <MessageSquare className="w-3.5 h-3.5 text-gold shrink-0" />
+          <span>Enquire</span>
+        </a>
+
+        <Link
+          href={`/book-match?stone=${product.slug}`}
+          aria-label={`Book Match ${product.name}`}
+          className="min-h-[44px] flex-1 min-w-[116px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 bg-white text-maroon border border-[#DDB62B]/45 text-[11px] font-montserrat uppercase tracking-[0.1em] font-semibold active:scale-[0.98] transition-transform"
+        >
+          <Layers className="w-3.5 h-3.5 text-gold-dark shrink-0" />
+          <span>Book Match</span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => onToggleCompare(product)}
+          aria-pressed={isSelectedForCompare}
+          aria-label={`Compare ${product.name}`}
+          className={`min-h-[44px] flex-1 min-w-[110px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 border text-[11px] font-montserrat uppercase tracking-[0.1em] font-semibold active:scale-[0.98] transition-transform cursor-pointer ${
+            isSelectedForCompare
+              ? "bg-gold text-maroon border-maroon"
+              : "bg-white text-maroon border-[#DDB62B]/45"
+          }`}
+        >
+          <Scale className="w-3.5 h-3.5 text-gold-dark shrink-0" />
+          <span>{isSelectedForCompare ? "Comparing" : "Compare"}</span>
+        </button>
       </div>
-    </Link>
+    </article>
   );
 }

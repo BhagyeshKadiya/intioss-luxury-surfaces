@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { motion, useScroll, useTransform, useMotionValueEvent, AnimatePresence } from "motion/react";
-import { Volume2, VolumeX } from "lucide-react";
+import { Volume2, VolumeX, Pause, Play } from "lucide-react";
 import NextImage from "next/image";
 import Link from "next/link";
 
@@ -40,6 +40,7 @@ export function HeroSection() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isAutoPlayPaused, setIsAutoPlayPaused] = useState(false);
   // Section 11: Audio is strictly off by default. Only plays on explicit toggle.
   const userExplicitlyEnabled = useRef(false);
   const isOutOfHero = useRef(false);
@@ -80,9 +81,15 @@ export function HeroSection() {
 
   const currentItem = HERO_MEDIA[currentIndex] || HERO_MEDIA[0];
 
-  // Auto-advance timer
+  // Auto-advance timer (respects prefers-reduced-motion and manual pause)
   useEffect(() => {
-    if (HERO_MEDIA.length <= 1) return;
+    if (HERO_MEDIA.length <= 1 || isAutoPlayPaused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
 
     const duration = currentItem.duration || 5500;
     timerRef.current = setTimeout(() => {
@@ -94,7 +101,7 @@ export function HeroSection() {
         clearTimeout(timerRef.current);
       }
     };
-  }, [currentIndex, handleNextSlide, currentItem.duration]);
+  }, [currentIndex, handleNextSlide, currentItem.duration, isAutoPlayPaused]);
 
   // Stop ambient music
   const stopAudio = useCallback(() => {
@@ -267,10 +274,9 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.1, ease: "easeOut" }}
-              className="relative flex flex-col items-center px-6 sm:px-8 py-3.5 sm:py-4.5 rounded-[22px] sm:rounded-[26px] border border-white/50 shadow-[0_8px_32px_0_rgba(0,0,0,0.14)] ring-1 ring-white/30 backdrop-blur-xl select-none"
+              className="relative flex flex-col items-center w-[min(92vw,312px)] md:w-auto px-5 py-3.5 md:px-8 md:py-4.5 rounded-[22px] sm:rounded-[26px] border border-white/50 shadow-[0_8px_32px_0_rgba(0,0,0,0.14)] ring-1 ring-white/30 backdrop-blur-xl select-none bg-white/45 md:bg-white/[0.28]"
               style={{
                 opacity: taglineOpacity,
-                background: "rgba(255, 255, 255, 0.28)",
               }}
             >
               {/* Original Colored Logo (Maroon & Gold, Compact) - Clickable to Home / Scroll to Top */}
@@ -286,7 +292,7 @@ export function HeroSection() {
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }
                 }}
-                className="w-[210px] sm:w-[240px] md:w-[270px] lg:w-[300px] max-w-[300px] flex items-center justify-center cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                className="w-full max-w-[260px] sm:w-[240px] md:w-[270px] lg:w-[300px] md:max-w-[300px] flex items-center justify-center cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]"
                 aria-label="INTIOSS Luxury Surfaces - Return to Home"
               >
                 <NextImage
@@ -299,17 +305,15 @@ export function HeroSection() {
                 />
               </Link>
 
-              {/* Exclusive Hero Tagline - Aligned so 'B' aligns with 'I' and 'w' aligns with 'S' */}
+              {/* Exclusive Hero Tagline - Readable >= 11px on mobile, exact desktop alignment preserved */}
               <div
-                className="mt-2.5 sm:mt-3 w-[210px] sm:w-[240px] md:w-[270px] lg:w-[300px] max-w-[300px] flex items-center justify-center pointer-events-none"
-                style={{ paddingLeft: "2.5%", paddingRight: "3.0%" }}
+                className="mt-2.5 sm:mt-3 w-full md:w-[270px] lg:w-[300px] max-w-[300px] flex items-center justify-center pointer-events-none md:pl-[2.5%] md:pr-[3.0%]"
               >
                 <p
                   style={{
                     fontSynthesis: "none",
-                    letterSpacing: "0.0655em",
                   }}
-                  className="font-marcellus font-normal text-[8.8px] sm:text-[10px] md:text-[11.4px] lg:text-[12.6px] text-maroon-deep text-center whitespace-nowrap [text-transform:none]"
+                  className="font-marcellus font-normal text-[11px] leading-snug tracking-[0.03em] md:text-[11.4px] lg:text-[12.6px] md:tracking-[0.0655em] text-maroon-deep text-center md:whitespace-nowrap [text-transform:none]"
                 >
                   Breathtaking Stones For The Discerning Few
                 </p>
@@ -318,23 +322,37 @@ export function HeroSection() {
           </div>
         </motion.div>
 
-        {/* Mobile Swipe Hint Pill */}
+        {/* Mobile Swipe Hint Pill — outer scroll fade isolated from inner unified mount animation */}
         <motion.div
           style={{ opacity: taglineOpacity }}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.5 }}
-          className="sm:hidden max-lg:landscape:hidden mt-4 inline-flex items-center gap-2 px-3 py-1 bg-[#300C16]/75 backdrop-blur-md rounded-full border border-[#DDB62B]/40 text-[10px] font-montserrat uppercase tracking-wider text-ivory/90"
+          className="sm:hidden max-lg:landscape:hidden mt-4"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
-          <span>Slide {currentIndex + 1} / {HERO_MEDIA.length} · Swipe to explore</span>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.35 }}
+            className="flex items-center gap-2"
+          >
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#300C16]/80 backdrop-blur-md rounded-full border border-[#DDB62B]/40 text-[11px] font-montserrat tracking-wider text-ivory/95">
+              <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+              <span>Slide {currentIndex + 1} / {HERO_MEDIA.length} · Swipe to explore</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsAutoPlayPaused((prev) => !prev)}
+              aria-label={isAutoPlayPaused ? "Play slideshow" : "Pause slideshow"}
+              className="min-w-[44px] min-h-[44px] -my-2 flex items-center justify-center rounded-full bg-[#300C16]/80 border border-[#DDB62B]/40 text-gold active:scale-95 transition-transform"
+            >
+              {isAutoPlayPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+            </button>
+          </motion.div>
         </motion.div>
       </div>
 
       {/* Luxury Sound Controller */}
       <motion.div
         style={{ opacity: scrollCueOpacity }}
-        className="absolute bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] md:bottom-8 max-lg:landscape:bottom-3 left-4 sm:left-10 z-20 flex items-center gap-2"
+        className="absolute bottom-[calc(var(--mobile-dock-height,62px)+var(--mobile-safe-bottom,0px)+14px)] md:bottom-8 max-lg:landscape:bottom-3 left-3.5 sm:left-10 z-20 flex items-center gap-2"
       >
         <button
           type="button"

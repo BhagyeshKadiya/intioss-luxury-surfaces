@@ -364,13 +364,13 @@ export function CategoryShowcaseScroller() {
         {/* Centered Header Block: Luxury Eyebrow, Marcellus Heading & Subtitle */}
         <div className="flex flex-col items-center text-center max-w-6xl mx-auto mb-10 sm:mb-14">
           {/* Tag / Eyebrow - Centered */}
-          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/5 border border-gold/40 shadow-[0_2px_12px_rgba(221,182,43,0.15)] backdrop-blur-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/5 border border-gold/40 shadow-[0_2px_12px_rgba(221,182,43,0.15)] backdrop-blur-md max-w-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse shrink-0" />
             <IntiossHexagon size={14} useVector={true} enablePrismaticGlint={true} />
-            <span className="font-montserrat text-[9.5px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.25em] text-gold font-semibold whitespace-nowrap">
+            <span className="font-montserrat text-[9.5px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.25em] text-gold font-semibold text-center whitespace-normal sm:whitespace-nowrap">
               Curated Surfaces & Solutions
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse shrink-0" />
           </div>
 
           {/* Main Heading - Centered One-Liner on desktop, clean wrap on small mobile */}
@@ -480,6 +480,7 @@ export function CategoryShowcaseScroller() {
                 <motion.div
                   key={item.id}
                   data-item-id={item.id}
+                  aria-expanded={isExpanded}
                   onMouseEnter={() => !isMobile && setActiveId(item.id)}
                   onClick={() => {
                     if (isMobile) userPausedUntilRef.current = Date.now() + 10000;
@@ -500,8 +501,8 @@ export function CategoryShowcaseScroller() {
                   } ${
                     /* On mobile, unexpanded is compact card, expanded shows full details */
                     isExpanded
-                      ? "h-[380px] sm:h-[520px] lg:h-full"
-                      : "h-[76px] sm:h-[110px] lg:h-full"
+                      ? "h-[340px] sm:h-[520px] lg:h-full"
+                      : "h-[72px] sm:h-[110px] lg:h-full"
                   }`}
                 >
                   {/* Background Image (Pure & Unfaded) */}

@@ -79,6 +79,68 @@ function ProductsContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"featured" | "name-asc" | "name-desc">("featured");
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
+  const [restoredFromSession, setRestoredFromSession] = useState(false);
+
+  // Restore saved filter state, search, sort, and scroll position on back navigation (MOB-050)
+  useEffect(() => {
+    try {
+      const hasUrlParams =
+        Boolean(searchParams.get("category")) ||
+        Boolean(searchParams.get("subCategory") || searchParams.get("type")) ||
+        Boolean(searchParams.get("application")) ||
+        Boolean(searchParams.get("color") || searchParams.get("colorFamily"));
+      const raw = sessionStorage.getItem("intioss_catalog_return_v1");
+      if (raw && !hasUrlParams) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Date.now() - (parsed.timestamp || 0) < 30 * 60 * 1000) {
+          if (parsed.filterState) setFilterState(parsed.filterState);
+          if (typeof parsed.searchQuery === "string") setSearchQuery(parsed.searchQuery);
+          if (parsed.sortBy) setSortBy(parsed.sortBy);
+          if (typeof parsed.scrollY === "number" && parsed.scrollY > 0) {
+            window.setTimeout(() => {
+              window.scrollTo(0, parsed.scrollY);
+            }, 180);
+          }
+        }
+      } else if (raw && hasUrlParams) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Date.now() - (parsed.timestamp || 0) < 30 * 60 * 1000 && typeof parsed.scrollY === "number" && parsed.scrollY > 0) {
+          window.setTimeout(() => {
+            window.scrollTo(0, parsed.scrollY);
+          }, 180);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    } finally {
+      setRestoredFromSession(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persist filters, search, sort & scroll position continuously for reliable Back navigation
+  useEffect(() => {
+    if (!restoredFromSession) return;
+    const persist = () => {
+      try {
+        sessionStorage.setItem(
+          "intioss_catalog_return_v1",
+          JSON.stringify({
+            filterState,
+            searchQuery,
+            sortBy,
+            scrollY: window.scrollY || document.documentElement.scrollTop || 0,
+            timestamp: Date.now(),
+          })
+        );
+      } catch {
+        // ignore quota errors
+      }
+    };
+    persist();
+    window.addEventListener("scroll", persist, { passive: true });
+    return () => window.removeEventListener("scroll", persist);
+  }, [filterState, searchQuery, sortBy, restoredFromSession]);
 
   // Compare & Moodboard state
   const [compareList, setCompareList] = useState<StoneProduct[]>([]);
@@ -199,7 +261,7 @@ function ProductsContent() {
   }, [filterState, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-ivory text-maroon pt-[72px] sm:pt-[84px] pb-28 md:pb-16 relative">
+    <div className="min-h-screen bg-ivory text-maroon pt-[72px] md:pt-[84px] pb-28 md:pb-16 relative">
       {/* Compact Top Bar: Breadcrumb (Left) + Catalog Search Bar (Right, replacing title) */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mb-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-gold/30 pb-2.5">
@@ -220,7 +282,7 @@ function ProductsContent() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search stone, color, origin, or use case..."
               aria-label="Search stone catalog"
-              className="w-full h-11 sm:h-9 bg-white border border-[#DDB62B]/45 hover:border-gold pl-10 pr-11 sm:pr-9 text-base sm:text-xs font-montserrat text-maroon-deep placeholder:text-stone-400 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/25 transition-all rounded-full shadow-2xs"
+              className="w-full h-11 sm:h-9 bg-white border border-[#DDB62B]/45 hover:border-gold pl-10 pr-11 sm:pr-9 text-base max-lg:landscape:text-base lg:text-xs font-montserrat text-maroon-deep placeholder:text-stone-400 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/25 transition-all rounded-full shadow-2xs"
             />
             {searchQuery && (
               <button

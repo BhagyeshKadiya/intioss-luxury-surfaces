@@ -49,26 +49,94 @@ export function HoverMenu({
 }: HoverMenuProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const touchStartXRef = React.useRef<number | null>(null);
+  const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = React.useRef<HTMLButtonElement | null>(null);
+  const prevFocusedRef = React.useRef<HTMLElement | null>(null);
+  const pushedHistoryRef = React.useRef(false);
+  const closingViaNavRef = React.useRef(false);
+  const onCloseRef = React.useRef(onClose);
+  onCloseRef.current = onClose;
 
-  // Lock body scroll and support Escape key when menu is open
+  const handleNavClose = React.useCallback(() => {
+    closingViaNavRef.current = true;
+    onCloseRef.current();
+  }, []);
+
+  // Lock body scroll, coordinate mobile sheet class, focus trap, Escape & safe Back button
   React.useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") onClose();
-      };
-      window.addEventListener("keydown", onKeyDown);
-      return () => {
-        document.body.style.overflow = "";
-        window.removeEventListener("keydown", onKeyDown);
-      };
-    } else {
+    if (!isOpen) {
       document.body.style.overflow = "";
+      document.body.classList.remove("mobile-sheet-open");
+      return;
     }
-    return () => {
-      document.body.style.overflow = "";
+
+    closingViaNavRef.current = false;
+    prevFocusedRef.current = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = "hidden";
+    document.body.classList.add("mobile-sheet-open");
+
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 60);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onCloseRef.current();
+        return;
+      }
+      if (e.key === "Tab" && panelRef.current) {
+        const focusables = panelRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
-  }, [isOpen, onClose]);
+    window.addEventListener("keydown", onKeyDown);
+
+    const isMobileViewport = window.innerWidth < 768;
+    if (isMobileViewport && !pushedHistoryRef.current) {
+      try {
+        window.history.pushState({ intiossDrawer: true }, "");
+        pushedHistoryRef.current = true;
+      } catch {}
+    }
+
+    const onPopState = () => {
+      if (pushedHistoryRef.current) {
+        pushedHistoryRef.current = false;
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = "";
+      document.body.classList.remove("mobile-sheet-open");
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("popstate", onPopState);
+      if (pushedHistoryRef.current) {
+        pushedHistoryRef.current = false;
+        if (!closingViaNavRef.current) {
+          try {
+            if (window.history.state?.intiossDrawer) {
+              window.history.back();
+            }
+          } catch {}
+        }
+      }
+      prevFocusedRef.current?.focus?.();
+    };
+  }, [isOpen]);
 
   return (
     <AnimatePresence>
@@ -86,6 +154,7 @@ export function HoverMenu({
 
           {/* Expanded Menu Panel */}
           <motion.div
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-label="Navigation Menu"
@@ -127,6 +196,7 @@ export function HoverMenu({
                 </span>
               </div>
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
                 aria-label="Close Menu"
@@ -151,7 +221,7 @@ export function HoverMenu({
                     <Link
                       key={item.href}
                       href={item.href}
-                      onClick={onClose}
+                      onClick={handleNavClose}
                       className="min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-ivory hover:text-gold hover:bg-white/5 active:bg-white/10 active:scale-[0.98] transition-all"
                     >
                       <span className="font-marcellus text-lg">{item.title}</span>
@@ -178,7 +248,7 @@ export function HoverMenu({
                   >
                     <Link
                       href={item.href}
-                      onClick={onClose}
+                      onClick={handleNavClose}
                       className="block py-2.5 px-3 rounded-lg hover:bg-white/5 active:bg-white/10 active:scale-[0.98] transition-all focus-visible:outline-none"
                     >
                       <div className="flex items-center justify-between">

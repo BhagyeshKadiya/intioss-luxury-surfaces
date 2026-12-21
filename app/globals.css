@@ -207,6 +207,35 @@ body.lightbox-active .whatsapp-btn {
   display: none !important;
 }
 
+/* Mobile-only (< 768px) Centralized Shell Tokens, Keyboard & Sheet Coordination */
+@media (max-width: 767px) {
+  :root {
+    --mobile-header-height: 60px;
+    --mobile-dock-height: 62px;
+    --mobile-safe-top: env(safe-area-inset-top, 0px);
+    --mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --mobile-content-bottom-offset: calc(var(--mobile-dock-height) + var(--mobile-safe-bottom) + 16px);
+  }
+
+  /* Ensure soft keyboard never covers focused editable fields on mobile */
+  input:focus,
+  textarea:focus,
+  select:focus {
+    scroll-margin-bottom: 140px;
+    scroll-margin-top: 84px;
+  }
+
+  /* Coordinated suppression of bottom dock & floating WhatsApp during sheets or soft keyboard */
+  body.mobile-sheet-open .fixed-dock,
+  body.mobile-sheet-open .whatsapp-btn,
+  body.mobile-keyboard-open .fixed-dock,
+  body.mobile-keyboard-open .whatsapp-btn {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(120%) !important;
+  }
+}
+
 
 /* =========================================================================
    INTIOSS ENTERPRISE ASSET PROTECTION & ANTI-DOWNLOAD SECURITY PROTOCOLS

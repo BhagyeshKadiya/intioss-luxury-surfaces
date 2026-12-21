@@ -32,14 +32,14 @@ export function FaqSection() {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="text-center mb-14 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-3.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/80 border border-gold/50 shadow-xs backdrop-blur-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-maroon animate-pulse" />
+        <div className="text-center mb-10 sm:mb-16">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-3.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/80 border border-gold/50 shadow-xs backdrop-blur-md max-w-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-maroon animate-pulse shrink-0" />
             <IntiossHexagon size={14} useVector={true} enablePrismaticGlint={true} />
-            <span className="font-montserrat text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.25em] text-maroon-deep font-bold whitespace-nowrap">
+            <span className="font-montserrat text-[9.5px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.25em] text-maroon-deep font-bold text-center whitespace-normal sm:whitespace-nowrap">
               INTIOSS Advisory • Guidance & Standards
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-maroon animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-maroon animate-pulse shrink-0" />
           </div>
 
           <h2 className="font-marcellus text-[1.6rem] leading-[1.2] tracking-[0.01em] sm:text-[clamp(1.35rem,3.6vw,3.25rem)] sm:tracking-wide sm:whitespace-nowrap text-balance text-maroon-deep">
@@ -55,6 +55,8 @@ export function FaqSection() {
               <div key={faq.id} className="py-4 sm:py-6">
                 <button
                   type="button"
+                  id={`faq-trigger-${faq.id}`}
+                  aria-controls={`faq-panel-${faq.id}`}
                   onClick={() => toggleItem(faq.id)}
                   aria-expanded={isOpen}
                   className="w-full min-h-[44px] flex items-center justify-between gap-4 text-left group focus-visible:outline-none py-1 cursor-pointer"
@@ -82,10 +84,13 @@ export function FaqSection() {
                 <AnimatePresence>
                   {isOpen && (
                     <motion.div
+                      id={`faq-panel-${faq.id}`}
+                      role="region"
+                      aria-labelledby={`faq-trigger-${faq.id}`}
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
                       <p className="font-jost text-[15px] sm:text-sm text-stone-700 pt-3 sm:pt-4 leading-relaxed pr-2 sm:pr-8">

@@ -154,13 +154,13 @@ export function ColorStoneSelector() {
         {/* Centered Header Block */}
         <div className="flex flex-col items-center text-center max-w-6xl mx-auto mb-10 sm:mb-14">
           {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-3.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-maroon-deep/5 border border-gold/40 shadow-xs backdrop-blur-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse" />
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 mb-3 sm:mb-3.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-maroon-deep/5 border border-gold/40 shadow-xs backdrop-blur-md max-w-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse shrink-0" />
             <IntiossHexagon size={14} useVector={true} enablePrismaticGlint={true} />
-            <span className="font-montserrat text-[9.5px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.25em] text-maroon-deep font-semibold whitespace-nowrap">
+            <span className="font-montserrat text-[9.5px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.25em] text-maroon-deep font-semibold text-center whitespace-normal sm:whitespace-nowrap">
               SELECT BY COLOUR PALETTE
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-gold-dark animate-pulse shrink-0" />
           </div>
 
           {/* Main Heading - One-Liner on desktop, clean balance on mobile */}
@@ -170,20 +170,20 @@ export function ColorStoneSelector() {
         </div>
 
         {/* ONE-FRAME BALANCED RECTANGULAR COLOR GRID */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
           {COLOR_PALETTES.map((palette, idx) => (
             <motion.div
               key={palette.id}
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: idx * 0.05, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ delay: idx * 0.04, duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
               <Link
                 href={`/products?color=${palette.query}`}
                 aria-label={`Explore all ${palette.name} stones and marbles`}
                 style={{ backgroundColor: palette.solidColor }}
-                className="group relative flex flex-col justify-between p-3 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-gold/45 hover:border-gold transition-all duration-300 shadow-[0_6px_22px_rgba(84,27,42,0.08)] hover:shadow-[0_18px_38px_rgba(84,27,42,0.18)] hover:-translate-y-1 cursor-pointer overflow-hidden h-[175px] sm:h-[240px] lg:h-[260px]"
+                className="group relative flex flex-col justify-between p-2.5 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-gold/45 hover:border-gold transition-all duration-300 shadow-[0_6px_22px_rgba(84,27,42,0.08)] hover:shadow-[0_18px_38px_rgba(84,27,42,0.18)] hover:-translate-y-1 cursor-pointer overflow-hidden h-[160px] sm:h-[240px] lg:h-[260px]"
               >
                 {/* Zoomed Real Stone Texture */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">

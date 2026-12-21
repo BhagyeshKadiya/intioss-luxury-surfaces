@@ -307,8 +307,588 @@ export function TopLFilterBar({
     return map;
   }, [allProducts]);
 
+  // Unified mobile bottom sheet state (< 768px)
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const sheetDialogRef = React.useRef<HTMLDivElement | null>(null);
+  const sheetCloseBtnRef = React.useRef<HTMLButtonElement | null>(null);
+  const sheetTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const pushedSheetRef = React.useRef(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (!mobileSheetOpen) {
+      document.body.classList.remove("mobile-sheet-open");
+      return;
+    }
+    const prevOverflow = document.body.style.overflow;
+    const triggerEl = sheetTriggerRef.current;
+    document.body.style.overflow = "hidden";
+    document.body.classList.add("mobile-sheet-open");
+    const timer = window.setTimeout(() => sheetCloseBtnRef.current?.focus(), 60);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileSheetOpen(false);
+        return;
+      }
+      if (e.key === "Tab" && sheetDialogRef.current) {
+        const focusables = sheetDialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    if (window.innerWidth < 768 && !pushedSheetRef.current) {
+      try {
+        window.history.pushState({ intiossFilterSheet: true }, "");
+        pushedSheetRef.current = true;
+      } catch {}
+    }
+    const onPopState = () => {
+      if (pushedSheetRef.current) {
+        pushedSheetRef.current = false;
+        setMobileSheetOpen(false);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+
+    return () => {
+      window.clearTimeout(timer);
+      document.body.style.overflow = prevOverflow;
+      document.body.classList.remove("mobile-sheet-open");
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("popstate", onPopState);
+      if (pushedSheetRef.current) {
+        pushedSheetRef.current = false;
+        try {
+          if (window.history.state?.intiossFilterSheet) {
+            window.history.back();
+          }
+        } catch {}
+      }
+      triggerEl?.focus?.();
+    };
+  }, [mobileSheetOpen]);
+
+  // Dynamic Finish / Origin / Pattern counts for the unified mobile bottom sheet
+  const mobileFinishOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    allProducts.forEach((p) => {
+      (p.finishes || []).forEach((fin) => {
+        const clean = String(fin).trim();
+        if (clean) counts.set(clean, (counts.get(clean) || 0) + 1);
+      });
+    });
+    return Array.from(counts.entries()).map(([label, count]) => ({ label, count }));
+  }, [allProducts]);
+
+  const mobileOriginOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    allProducts.forEach((p) => {
+      if (!p.origin) return;
+      const label = extractOriginLabel(p.origin);
+      if (label) counts.set(label, (counts.get(label) || 0) + 1);
+    });
+    return Array.from(counts.entries()).map(([label, count]) => ({ label, count }));
+  }, [allProducts]);
+
+  const mobilePatternOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    allProducts.forEach((p) => {
+      const pat = (p.veining || "").trim();
+      if (pat) counts.set(pat, (counts.get(pat) || 0) + 1);
+    });
+    return Array.from(counts.entries()).map(([label, count]) => ({ label, count }));
+  }, [allProducts]);
+
+  const mobileAppOptions = useMemo(() => {
+    return APPLICATION_OPTIONS.map((app) => ({
+      label: app,
+      count: allProducts.filter((p) => matchesApplicationFilter(p, app)).length,
+    }));
+  }, [allProducts]);
+
+  const nonSearchActiveCount =
+    filterState.category.length +
+    filterState.subCategory.length +
+    filterState.colorFamily.length +
+    filterState.origin.length +
+    filterState.finishes.length +
+    filterState.applications.length +
+    filterState.veining.length;
+
   return (
-    <div className="bg-white border border-gold/50 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-[0_10px_32px_rgba(48,12,22,0.07)] relative z-40">
+    <>
+      {/* MOBILE COMPACT CATALOGUE TOOLBAR (< 768px only) */}
+      <div className="md:hidden bg-white border border-[#DDB62B]/45 rounded-2xl p-3 shadow-xs space-y-2.5">
+        <div className="flex items-center gap-2">
+          <button
+            ref={sheetTriggerRef}
+            type="button"
+            onClick={() => setMobileSheetOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={mobileSheetOpen}
+            className="min-h-[44px] flex-1 min-w-0 inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-maroon-deep text-ivory border border-gold rounded-xl text-xs font-montserrat uppercase tracking-[0.12em] font-semibold active:scale-[0.98] transition-transform cursor-pointer"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-gold shrink-0" />
+            <span className="truncate">
+              Filters{nonSearchActiveCount > 0 ? ` (${nonSearchActiveCount})` : ""}
+            </span>
+          </button>
+
+          <select
+            value={sortBy}
+            onChange={(e) => onSortChange(e.target.value as "featured" | "name-asc" | "name-desc")}
+            aria-label="Sort stones"
+            className="min-h-[44px] flex-1 min-w-0 bg-[#FAF7F2] border border-[#DDB62B]/45 text-base font-montserrat text-maroon py-2 px-3 rounded-xl focus:outline-none focus:border-gold cursor-pointer"
+          >
+            <option value="featured">Sort By</option>
+            <option value="name-asc">Name (A – Z)</option>
+            <option value="name-desc">Name (Z – A)</option>
+          </select>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-xs font-montserrat px-0.5">
+          <span className="text-stone-600 font-medium">
+            Showing <strong className="text-maroon-deep font-bold">{totalResults}</strong> of{" "}
+            {totalProducts}
+          </span>
+          {activeFiltersCount > 0 && (
+            <button
+              type="button"
+              onClick={onClearAll}
+              className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-maroon bg-[#DDB62B]/15 border border-[#DDB62B]/45 active:scale-95 cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3 text-gold-dark" />
+              <span>Reset ({activeFiltersCount})</span>
+            </button>
+          )}
+        </div>
+
+        {activeFiltersCount > 0 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide pb-0.5 -mx-0.5 px-0.5">
+            {searchQuery.trim() && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-[#FAF7F2] border border-[#DDB62B]/40 text-maroon rounded-full shrink-0">
+                <span>&ldquo;{searchQuery}&rdquo;</span>
+                <button
+                  type="button"
+                  onClick={() => onSearchChange("")}
+                  aria-label="Remove search filter"
+                  className="p-0.5 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+            {filterState.colorFamily.map((c) => (
+              <span key={`mc-${c}`} className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-maroon-deep text-ivory border border-gold rounded-full shrink-0">
+                <span>{c}</span>
+                <button type="button" onClick={() => onRemoveFilter("colorFamily", c)} aria-label={`Remove ${c}`} className="p-0.5 cursor-pointer">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            {filterState.category.map((cat) => (
+              <span key={`mcat-${cat}`} className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-maroon-deep text-ivory border border-gold rounded-full shrink-0">
+                <span>{cat.replace(" — Stone", "")}</span>
+                <button type="button" onClick={() => onRemoveFilter("category", cat)} aria-label={`Remove ${cat}`} className="p-0.5 cursor-pointer">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            {filterState.subCategory.map((sub) => (
+              <span key={`msub-${sub}`} className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-gold text-maroon font-semibold rounded-full shrink-0">
+                <span>{sub}</span>
+                <button type="button" onClick={() => onRemoveFilter("subCategory", sub)} aria-label={`Remove ${sub}`} className="p-0.5 cursor-pointer">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            {filterState.applications.map((app) => (
+              <span key={`mapp-${app}`} className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-[#FAF7F2] text-maroon border border-[#DDB62B]/40 rounded-full shrink-0">
+                <span>{app}</span>
+                <button type="button" onClick={() => onRemoveFilter("applications", app)} aria-label={`Remove ${app}`} className="p-0.5 cursor-pointer">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            {filterState.finishes.map((f) => (
+              <span key={`mf-${f}`} className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-[#FAF7F2] text-maroon border border-[#DDB62B]/40 rounded-full shrink-0">
+                <span>{f}</span>
+                <button type="button" onClick={() => onRemoveFilter("finishes", f)} aria-label={`Remove ${f}`} className="p-0.5 cursor-pointer">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            {filterState.origin.map((o) => (
+              <span key={`mo-${o}`} className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-[#FAF7F2] text-maroon border border-[#DDB62B]/40 rounded-full shrink-0">
+                <span>{o}</span>
+                <button type="button" onClick={() => onRemoveFilter("origin", o)} aria-label={`Remove ${o}`} className="p-0.5 cursor-pointer">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            {filterState.veining.map((v) => (
+              <span key={`mv-${v}`} className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-[#FAF7F2] text-maroon border border-[#DDB62B]/40 rounded-full shrink-0">
+                <span>{v}</span>
+                <button type="button" onClick={() => onRemoveFilter("veining", v)} aria-label={`Remove ${v}`} className="p-0.5 cursor-pointer">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* UNIFIED MOBILE FILTER BOTTOM SHEET (all 7 groups, populated first, 0-match grouped) */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {mobileSheetOpen && (
+              <>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  onClick={() => setMobileSheetOpen(false)}
+                  className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9998] md:hidden"
+                />
+                <motion.div
+                  ref={sheetDialogRef}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Filter stone catalogue"
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  exit={{ y: "100%" }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                  data-lenis-prevent="true"
+                  className="fixed inset-x-0 bottom-0 z-[9999] max-h-[88dvh] rounded-t-3xl bg-white border-t-2 border-[#DDB62B]/60 shadow-2xl flex flex-col overflow-hidden md:hidden"
+                >
+                  {/* Sheet Header */}
+                  <div className="pt-3 pb-3 px-4 border-b border-[#DDB62B]/25 shrink-0 bg-white">
+                    <div className="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-2.5" />
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <SlidersHorizontal className="w-4 h-4 text-gold-dark shrink-0" />
+                        <h2 className="font-marcellus text-lg text-maroon-deep truncate">
+                          Filter Surfaces
+                        </h2>
+                        {nonSearchActiveCount > 0 && (
+                          <span className="bg-maroon-deep text-gold px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0">
+                            {nonSearchActiveCount}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {activeFiltersCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={onClearAll}
+                            className="min-h-[44px] px-2.5 text-xs font-montserrat uppercase tracking-wider text-maroon underline cursor-pointer"
+                          >
+                            Reset
+                          </button>
+                        )}
+                        <button
+                          ref={sheetCloseBtnRef}
+                          type="button"
+                          onClick={() => setMobileSheetOpen(false)}
+                          aria-label="Close filters"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-stone-100 text-maroon-deep cursor-pointer"
+                        >
+                          <X className="w-5 h-5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Scrollable All-7-Groups Body */}
+                  <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-5 luxury-scrollbar">
+                    {/* 1. Color */}
+                    <section className="pb-4 border-b border-[#DDB62B]/20">
+                      <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold mb-2.5">
+                        Color
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {dynamicColorOptions
+                          .filter((s) => (colorCounts.get(s.name) ?? 0) > 0 || filterState.colorFamily.includes(s.name))
+                          .map((swatch) => {
+                            const selected = filterState.colorFamily.includes(swatch.name);
+                            const count = colorCounts.get(swatch.name) ?? 0;
+                            return (
+                              <button
+                                key={`ms-c-${swatch.name}`}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => toggleArrayFilter("colorFamily", swatch.name)}
+                                className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-montserrat transition-colors cursor-pointer ${
+                                  selected
+                                    ? "bg-maroon-deep text-ivory border-gold font-semibold"
+                                    : "bg-[#FAF7F2] text-stone-700 border-[#DDB62B]/35"
+                                }`}
+                              >
+                                <span
+                                  className="w-3.5 h-3.5 rounded-full border shrink-0"
+                                  style={{ background: swatch.bg, borderColor: selected ? "#DDB62B" : swatch.border }}
+                                />
+                                <span>{swatch.label}</span>
+                                <span className="text-[10px] font-mono opacity-75">({count})</span>
+                              </button>
+                            );
+                          })}
+                      </div>
+                      {dynamicColorOptions.some((s) => (colorCounts.get(s.name) ?? 0) === 0 && !filterState.colorFamily.includes(s.name)) && (
+                        <details className="mt-2.5">
+                          <summary className="text-[11px] font-montserrat text-stone-500 cursor-pointer py-1">
+                            Other Options (0 matches)
+                          </summary>
+                          <div className="flex flex-wrap gap-1.5 pt-2">
+                            {dynamicColorOptions
+                              .filter((s) => (colorCounts.get(s.name) ?? 0) === 0 && !filterState.colorFamily.includes(s.name))
+                              .map((swatch) => (
+                                <button
+                                  key={`ms-c0-${swatch.name}`}
+                                  type="button"
+                                  onClick={() => toggleArrayFilter("colorFamily", swatch.name)}
+                                  className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 text-xs font-montserrat text-stone-500 bg-stone-50 cursor-pointer"
+                                >
+                                  <span className="w-3 h-3 rounded-full border border-stone-300 shrink-0" style={{ background: swatch.bg }} />
+                                  <span>{swatch.label}</span>
+                                  <span className="text-[10px] font-mono">(0)</span>
+                                </button>
+                              ))}
+                          </div>
+                        </details>
+                      )}
+                    </section>
+
+                    {/* 2. Category */}
+                    <section className="pb-4 border-b border-[#DDB62B]/20">
+                      <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold mb-2.5">
+                        Category
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {PRIMARY_PRODUCTS.filter((p) => (categoryCounts.get(p.id) ?? 0) > 0 || filterState.category.includes(p.id)).map((prod) => {
+                          const selected = filterState.category.includes(prod.id);
+                          const count = categoryCounts.get(prod.id) ?? 0;
+                          return (
+                            <button
+                              key={`ms-cat-${prod.id}`}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => handleCategoryToggle(prod.id)}
+                              className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-montserrat transition-colors cursor-pointer ${
+                                selected
+                                  ? "bg-maroon-deep text-ivory border-gold font-semibold"
+                                  : "bg-[#FAF7F2] text-stone-700 border-[#DDB62B]/35"
+                              }`}
+                            >
+                              <span>{prod.shortName}</span>
+                              <span className="text-[10px] font-mono opacity-75">({count})</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {PRIMARY_PRODUCTS.some((p) => (categoryCounts.get(p.id) ?? 0) === 0 && !filterState.category.includes(p.id)) && (
+                        <details className="mt-2.5">
+                          <summary className="text-[11px] font-montserrat text-stone-500 cursor-pointer py-1">
+                            Other Options (0 matches)
+                          </summary>
+                          <div className="flex flex-wrap gap-1.5 pt-2">
+                            {PRIMARY_PRODUCTS.filter((p) => (categoryCounts.get(p.id) ?? 0) === 0 && !filterState.category.includes(p.id)).map((prod) => (
+                              <button
+                                key={`ms-cat0-${prod.id}`}
+                                type="button"
+                                onClick={() => handleCategoryToggle(prod.id)}
+                                className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 text-xs font-montserrat text-stone-500 bg-stone-50 cursor-pointer"
+                              >
+                                <span>{prod.shortName}</span>
+                                <span className="text-[10px] font-mono">(0)</span>
+                              </button>
+                            ))}
+                          </div>
+                        </details>
+                      )}
+                    </section>
+
+                    {/* 3. Product Type */}
+                    <section className="pb-4 border-b border-[#DDB62B]/20">
+                      <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold mb-2.5">
+                        Type
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {visibleSubCategories.filter((s) => s.count > 0 || filterState.subCategory.includes(s.name)).map(({ name: sub, count }) => {
+                          const selected = filterState.subCategory.includes(sub);
+                          return (
+                            <button
+                              key={`ms-sub-${sub}`}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => toggleArrayFilter("subCategory", sub)}
+                              className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-montserrat transition-colors cursor-pointer ${
+                                selected
+                                  ? "bg-gold text-maroon-deep border-maroon-deep/30 font-bold"
+                                  : "bg-[#FAF7F2] text-stone-700 border-[#DDB62B]/35"
+                              }`}
+                            >
+                              <span>{sub}</span>
+                              <span className="text-[10px] font-mono opacity-75">({count})</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {visibleSubCategories.some((s) => s.count === 0 && !filterState.subCategory.includes(s.name)) && (
+                        <details className="mt-2.5">
+                          <summary className="text-[11px] font-montserrat text-stone-500 cursor-pointer py-1">
+                            Other Options (0 matches)
+                          </summary>
+                          <div className="flex flex-wrap gap-1.5 pt-2">
+                            {visibleSubCategories.filter((s) => s.count === 0 && !filterState.subCategory.includes(s.name)).map(({ name: sub }) => (
+                              <button
+                                key={`ms-sub0-${sub}`}
+                                type="button"
+                                onClick={() => toggleArrayFilter("subCategory", sub)}
+                                className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 text-xs font-montserrat text-stone-500 bg-stone-50 cursor-pointer"
+                              >
+                                <span>{sub}</span>
+                                <span className="text-[10px] font-mono">(0)</span>
+                              </button>
+                            ))}
+                          </div>
+                        </details>
+                      )}
+                    </section>
+
+                    {/* 4. Application */}
+                    <section className="pb-4 border-b border-[#DDB62B]/20">
+                      <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold mb-2">
+                        Application
+                      </h3>
+                      <div className="space-y-0.5">
+                        {mobileAppOptions.filter((o) => o.count > 0 || filterState.applications.includes(o.label)).map(({ label, count }) => (
+                          <SideTickItem
+                            key={`ms-app-${label}`}
+                            checked={filterState.applications.includes(label)}
+                            onClick={() => toggleArrayFilter("applications", label)}
+                            label={label}
+                            count={count}
+                          />
+                        ))}
+                      </div>
+                      {mobileAppOptions.some((o) => o.count === 0 && !filterState.applications.includes(o.label)) && (
+                        <details className="mt-1.5">
+                          <summary className="text-[11px] font-montserrat text-stone-500 cursor-pointer py-1">
+                            Other Options (0 matches)
+                          </summary>
+                          <div className="space-y-0.5 pt-1">
+                            {mobileAppOptions.filter((o) => o.count === 0 && !filterState.applications.includes(o.label)).map(({ label }) => (
+                              <SideTickItem
+                                key={`ms-app0-${label}`}
+                                checked={false}
+                                onClick={() => toggleArrayFilter("applications", label)}
+                                label={label}
+                                count={0}
+                              />
+                            ))}
+                          </div>
+                        </details>
+                      )}
+                    </section>
+
+                    {/* 5. Finish */}
+                    <section className="pb-4 border-b border-[#DDB62B]/20">
+                      <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold mb-2">
+                        Finish
+                      </h3>
+                      <div className="space-y-0.5">
+                        {mobileFinishOptions.map(({ label, count }) => (
+                          <SideTickItem
+                            key={`ms-fin-${label}`}
+                            checked={filterState.finishes.includes(label)}
+                            onClick={() => toggleArrayFilter("finishes", label)}
+                            label={label}
+                            count={count}
+                          />
+                        ))}
+                      </div>
+                    </section>
+
+                    {/* 6. Origin */}
+                    <section className="pb-4 border-b border-[#DDB62B]/20">
+                      <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold mb-2">
+                        Origin
+                      </h3>
+                      <div className="space-y-0.5">
+                        {mobileOriginOptions.map(({ label, count }) => (
+                          <SideTickItem
+                            key={`ms-ori-${label}`}
+                            checked={filterState.origin.includes(label)}
+                            onClick={() => toggleArrayFilter("origin", label)}
+                            label={label}
+                            count={count}
+                          />
+                        ))}
+                      </div>
+                    </section>
+
+                    {/* 7. Pattern */}
+                    <section>
+                      <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold mb-2">
+                        Pattern
+                      </h3>
+                      <div className="space-y-0.5">
+                        {mobilePatternOptions.map(({ label, count }) => (
+                          <SideTickItem
+                            key={`ms-pat-${label}`}
+                            checked={filterState.veining.includes(label)}
+                            onClick={() => toggleArrayFilter("veining", label)}
+                            label={label}
+                            count={count}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  </div>
+
+                  {/* Sticky Footer CTA */}
+                  <div
+                    className="p-4 border-t border-[#DDB62B]/25 bg-[#FAF7F2] shrink-0"
+                    style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setMobileSheetOpen(false)}
+                      className="w-full min-h-[46px] bg-maroon-deep text-ivory border border-gold rounded-full font-montserrat text-xs uppercase tracking-[0.18em] font-semibold active:scale-[0.98] transition-transform cursor-pointer"
+                    >
+                      Show {totalResults} Results
+                    </button>
+                  </div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
+
+      {/* DESKTOP & TABLET L-SHAPE TOP BAR (>= 768px unchanged) */}
+      <div className="hidden md:block bg-white border border-gold/50 rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-[0_10px_32px_rgba(48,12,22,0.07)] relative z-40">
       {/* ROW 1: Single-Line Horizontal Scrollable Color Palette */}
       <div className="pb-2 border-b border-gold/20 flex items-center gap-2.5">
         <div className="flex items-center gap-1.5 shrink-0">
@@ -511,7 +1091,7 @@ export function TopLFilterBar({
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as "featured" | "name-asc" | "name-desc")}
             aria-label="Sort stones"
-            className="h-9 sm:h-auto bg-[#FAF7F2] border border-[#DDB62B]/40 text-base sm:text-xs font-montserrat text-maroon py-1 px-3 rounded-full focus:outline-none focus:border-gold cursor-pointer"
+            className="h-9 sm:h-auto bg-[#FAF7F2] border border-[#DDB62B]/40 text-base sm:text-xs max-lg:landscape:text-base font-montserrat text-maroon py-1 px-3 rounded-full focus:outline-none focus:border-gold cursor-pointer"
           >
             <option value="featured">Sort By</option>
             <option value="name-asc">Name (A – Z)</option>
@@ -637,6 +1217,7 @@ export function TopLFilterBar({
         </div>
       )}
     </div>
+    </>
   );
 }
 
@@ -855,8 +1436,8 @@ export function SideLFilterRail({
 
   return (
     <aside className="w-full lg:w-[270px] xl:w-[290px] shrink-0">
-      {/* Mobile Bottom Sheet Trigger & Drawer */}
-      <div className="lg:hidden mb-4">
+      {/* Tablet Bottom Sheet Trigger & Drawer (768px–1023px; < 768px uses unified sheet in TopLFilterBar) */}
+      <div className="hidden md:block lg:hidden mb-4">
         <button
           type="button"
           onClick={() => setMobileOpen(true)}

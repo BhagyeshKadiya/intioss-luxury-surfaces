@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function ServicesPage() {
   return (
-    <div className="min-h-screen bg-ivory text-maroon pt-24 sm:pt-28 pb-32 relative overflow-hidden">
+    <div className="min-h-screen bg-ivory text-maroon pt-20 md:pt-28 pb-28 md:pb-32 relative overflow-x-clip">
       {/* Luxury Animated Hexagon Background */}
       <HexagonBackground
         theme="light"
@@ -28,18 +28,34 @@ export default function ServicesPage() {
       />
 
       {/* Intro Header Strip */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-14 sm:mb-20 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 md:mb-20 relative z-10">
         <div className="text-center max-w-3xl mx-auto">
-          <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.3em] text-gold-dark mb-3 block">
+          <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.22em] md:tracking-[0.3em] text-gold-dark mb-2.5 md:mb-3 block">
             SOURCING · PROCESSING · INSTALLATION
           </span>
-          <h1 className="font-marcellus text-3xl sm:text-5xl lg:text-6xl text-maroon tracking-wide">
+          <h1 className="font-marcellus text-[1.85rem] leading-[1.18] sm:text-5xl lg:text-6xl text-maroon tracking-wide">
             Stone Services & Architectural Execution
           </h1>
-          <p className="font-jost text-sm sm:text-base text-stone-700 mt-5 leading-relaxed font-normal">
+          <p className="font-jost text-sm sm:text-base text-stone-700 mt-4 md:mt-5 leading-relaxed font-normal">
             INTIOSS delivers stone work end to end, through its in-house capability and its group companies, which handle luxury civil contracting and related work.
           </p>
         </div>
+
+        {/* Mobile-only Service Quick-Jump Anchor Bar */}
+        <nav
+          aria-label="Jump to architectural service"
+          className="md:hidden mt-6 flex items-center gap-2 overflow-x-auto scrollbar-hide snap-x pb-1 -mx-4 px-4"
+        >
+          {SERVICES.map((service, idx) => (
+            <a
+              key={`jump-${service.id}`}
+              href={`#${service.slug}`}
+              className="snap-start shrink-0 min-h-[44px] inline-flex items-center px-3.5 py-2 bg-white border border-[#DDB62B]/40 text-maroon text-[11px] font-montserrat font-semibold whitespace-nowrap active:scale-95 transition-transform"
+            >
+              0{idx + 1}. {service.title}
+            </a>
+          ))}
+        </nav>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -57,14 +73,14 @@ export default function ServicesPage() {
             </h2>
           </div>
 
-          <div className="space-y-24 sm:space-y-36">
+          <div className="space-y-12 md:space-y-24 lg:space-y-36">
             {SERVICES.map((service, index) => {
               const isEven = index % 2 === 0;
               return (
                 <section
                   key={service.id}
                   id={service.slug}
-                  className={`relative py-14 sm:py-16 scroll-mt-28 ${
+                  className={`relative py-8 md:py-14 lg:py-16 scroll-mt-20 md:scroll-mt-28 ${
                     index % 2 === 1
                       ? "bg-white border-y border-gold/20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 shadow-xs"
                       : "bg-transparent"
@@ -167,10 +183,10 @@ export default function ServicesPage() {
                         </div>
 
                         {/* CTA Strip */}
-                        <div className="mt-8 flex flex-wrap items-center gap-4">
+                        <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
                           <Link
                             href="/contact"
-                            className="inline-flex items-center gap-2 bg-maroon hover:bg-maroon-deep text-white px-6 py-3 font-montserrat text-xs uppercase tracking-[0.2em] font-semibold border border-gold transition-all duration-200 active:scale-95 shadow-sm"
+                            className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-maroon hover:bg-maroon-deep text-white px-6 py-3 font-montserrat text-xs uppercase tracking-[0.18em] sm:tracking-[0.2em] font-semibold border border-gold transition-all duration-200 active:scale-95 shadow-sm"
                           >
                             <Calendar className="w-3.5 h-3.5 text-gold" />
                             <span>Book Consultation</span>
@@ -180,7 +196,7 @@ export default function ServicesPage() {
                             href={getWhatsAppUrl(`Hello INTIOSS, I would like to inquire regarding ${service.title}.`)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 bg-white hover:bg-ivory text-maroon px-5 py-3 font-montserrat text-xs uppercase tracking-[0.18em] border border-gold/40 transition-all duration-200 active:scale-95 shadow-sm"
+                            className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-white hover:bg-ivory text-maroon px-5 py-3 font-montserrat text-xs uppercase tracking-[0.16em] sm:tracking-[0.18em] border border-gold/40 transition-all duration-200 active:scale-95 shadow-sm"
                           >
                             <MessageSquare className="w-3.5 h-3.5 text-gold" />
                             <span>Inquire on WhatsApp</span>

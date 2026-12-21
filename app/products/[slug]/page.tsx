@@ -313,7 +313,7 @@ export default function ProductDetailPage({
   ].includes(product.category);
 
   return (
-    <div className="min-h-screen bg-ivory text-maroon pt-24 sm:pt-28 md:pt-32 pb-28 overflow-x-hidden relative">
+    <div className="min-h-screen bg-ivory text-maroon pt-20 md:pt-32 pb-28 overflow-x-hidden relative">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
@@ -382,7 +382,7 @@ export default function ProductDetailPage({
               {product.subCategory ? ` · ${product.subCategory}` : ""}
             </span>
 
-            <h1 className="font-marcellus text-4xl sm:text-5xl text-maroon-deep mt-2 font-normal tracking-tight">
+            <h1 className="font-marcellus text-[1.95rem] leading-[1.15] sm:text-5xl text-maroon-deep mt-2 font-normal tracking-tight">
               {product.name}
             </h1>
 
@@ -434,20 +434,20 @@ export default function ProductDetailPage({
               </ul>
             </div>
 
-            {/* Two actions side-by-side */}
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            {/* Two actions side-by-side on tablet/desktop, full-width stacked on narrow phones */}
+            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] inline-flex items-center justify-center bg-maroon-deep hover:bg-maroon text-ivory px-6 py-3 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
+                className="min-h-[44px] inline-flex items-center justify-center text-center bg-maroon-deep hover:bg-maroon text-ivory px-6 py-3 text-xs font-montserrat uppercase tracking-[0.16em] sm:tracking-[0.18em] font-semibold transition-colors"
               >
                 Enquire About This Stone
               </a>
 
               <Link
                 href={`/contact?stone=${product.slug}`}
-                className="min-h-[44px] inline-flex items-center justify-center border border-maroon text-maroon bg-transparent hover:bg-maroon/5 px-6 py-3 text-xs font-montserrat uppercase tracking-[0.18em] font-semibold transition-colors"
+                className="min-h-[44px] inline-flex items-center justify-center text-center border border-maroon text-maroon bg-transparent hover:bg-maroon/5 px-6 py-3 text-xs font-montserrat uppercase tracking-[0.16em] sm:tracking-[0.18em] font-semibold transition-colors"
               >
                 Book a Private Viewing
               </Link>

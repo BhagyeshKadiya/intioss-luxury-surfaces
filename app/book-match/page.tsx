@@ -176,7 +176,7 @@ function BookMatchContent() {
       }`;
 
   return (
-    <div className="min-h-screen bg-ivory text-maroon pt-24 sm:pt-28 pb-32 relative overflow-hidden">
+    <div className="min-h-screen bg-ivory text-maroon pt-20 md:pt-28 pb-28 md:pb-32 relative overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">
@@ -374,11 +374,15 @@ function BookMatchContent() {
             </p>
           </div>
 
-          {/* Right Canvas Preview + 16 Geometric Presets (shown FIRST on mobile) */}
-          <div className="order-1 lg:order-2 lg:col-span-8 p-4 sm:p-6 bg-[#F8F5F0] flex flex-col justify-between gap-4">
-            <div className="relative bg-[#140A0E] border-2 border-[#DEB92D] p-1 shadow-xl">
+          {/* Right Canvas Preview + 16 Geometric Presets (shown FIRST & sticky in portrait on mobile) */}
+          <div className="order-1 lg:order-2 lg:col-span-8 p-3.5 sm:p-6 bg-[#F8F5F0] flex flex-col justify-between gap-3.5 sm:gap-4">
+            <div className="relative bg-[#140A0E] border-2 border-[#DEB92D] p-1 shadow-xl max-md:portrait:sticky max-md:portrait:top-[60px] max-md:portrait:z-20">
               <canvas ref={canvasRef} className="w-full h-auto block" />
-              <div className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate bg-[#300C16]/90 text-ivory text-[10px] font-montserrat uppercase tracking-widest px-3 py-1.5 border border-[#DDB62B]/50 backdrop-blur-sm">
+              <div className="hidden sm:block absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate bg-[#300C16]/90 text-ivory text-[10px] font-montserrat uppercase tracking-widest px-3 py-1.5 border border-[#DDB62B]/50 backdrop-blur-sm">
+                {selectedStone.name} · {activeModeLabel}
+                {isRendering ? " · Rendering..." : ""}
+              </div>
+              <div className="sm:hidden bg-[#300C16] text-ivory text-[10px] font-montserrat uppercase tracking-[0.12em] px-2.5 py-1.5 border-t border-[#DDB62B]/40 leading-snug">
                 {selectedStone.name} · {activeModeLabel}
                 {isRendering ? " · Rendering..." : ""}
               </div>
