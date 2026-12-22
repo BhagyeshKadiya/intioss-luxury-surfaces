@@ -5,7 +5,7 @@ import { PRODUCTS } from "@/data/products";
 export const metadata: Metadata = {
   title: "Surface Catalog | Italian Marble, Exotic Quartzite & Architectural Stone",
   description:
-    "Explore INTIOSS Luxury Surfaces' curated catalog of rare imported Italian marble, Mohs 7 exotic quartzite, semi-precious stones, and bookmatched architectural slabs across India.",
+    "Explore INTIOSS Luxury Surfaces' curated catalog of imported Italian marble, imported quartzite, semi-precious stones, and bookmatched architectural slabs across India.",
   alternates: {
     canonical: "/products",
   },

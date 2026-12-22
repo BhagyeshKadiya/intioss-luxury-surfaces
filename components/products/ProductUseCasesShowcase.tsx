@@ -77,12 +77,12 @@ export function ProductUseCasesShowcase({ product }: ProductUseCasesShowcaseProp
           title: "Chef's Kitchen Waterfall Island",
           subtitle: `Seamless mitered waterfall island & countertops in ${product.name}`,
           description:
-            "Mitered 45-degree edge profiles allow continuous veining to cascade from the horizontal prep surface down to the floor. Treated with breathable fluoropolymer sealers for everyday culinary heat and stain resistance.",
+            "Mitered edge profiles allow veining to continue from the horizontal worktop down the side of the island. Seal before use, wipe spills promptly, and use chopping boards and trivets during daily prep.",
           image: img,
           architecturalHighlights: [
-            "Seamless waterfall mitered returns",
-            "Under-mount sink and induction cooktop integration",
-            "Superior heat resistance up to 260°C (500°F)",
+            "Continuous veining on mitered waterfall returns",
+            "Under-mount sink and hob cutout options",
+            "Recommended sealing and prompt wiping of spills",
           ],
         });
       } else if (lower.includes("bath") || lower.includes("vanity") || lower.includes("spa")) {
@@ -93,12 +93,12 @@ export function ProductUseCasesShowcase({ product }: ProductUseCasesShowcaseProp
           title: "Master Spa Bathroom & Floating Vanity",
           subtitle: `Five-star master ensuite retreat in ${product.name}`,
           description:
-            "Transforms residential master bathrooms into boutique spa sanctuaries. Luminous crystalline background provides high reflectance in vanity settings while impermeable nano-sealers safeguard against steam and bath soaps.",
+            "Well suited to residential bathrooms and vanity walls. Seal before use, wipe spills and standing water promptly, and clean with a pH-neutral stone cleaner.",
           image: img,
           architecturalHighlights: [
-            "Floating cantilevered stone vanities",
-            "Bookmatched full-height shower enclosure walls",
-            "Moisture-impermeable crystalline structure",
+            "Floating and framed stone vanity options",
+            "Matched slab panels for bath and shower walls",
+            "Clean with pH-neutral stone cleaner and soft cloth",
           ],
         });
       } else if (lower.includes("table") || lower.includes("dining")) {
@@ -112,9 +112,9 @@ export function ProductUseCasesShowcase({ product }: ProductUseCasesShowcaseProp
             "Each dining and cocktail table top is precision-gangsawn from hand-selected slabs with custom chamfered, bullnose, or reverse shark-nose edge profiles, creating a timeless architectural focal point.",
           image: img,
           architecturalHighlights: [
-            "Architectural shark-nose and reverse-miter edge detailing",
-            "Stain-resistant fluoropolymer penetrating finish",
-            "Sculptural natural stone conversation centerpiece",
+            "Custom chamfered, bullnose or mitered edge options",
+            "Seal before use and re-seal as needed over time",
+            "Each cut highlights its own natural veining",
           ],
         });
       } else if (lower.includes("cladding") || lower.includes("feature-wall") || lower.includes("wall")) {

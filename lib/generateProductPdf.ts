@@ -294,7 +294,8 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
   doc.setTextColor(...MAROON);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
-  const originLabel = product.specs.countryOfOrigin || product.origin || "";
+  const rawOrigin = product.specs.countryOfOrigin || product.origin || "";
+  const originLabel = /exotic quarry/i.test(rawOrigin) ? "" : rawOrigin;
   const eyebrowParts = [
     product.category.toUpperCase(),
     (product.subCategory || "LUXURY STONE").toUpperCase(),
@@ -315,7 +316,7 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.text(
-    `Color: ${product.colorFamily}  ·  Pattern: ${product.veining}  ·  Availability: ${product.availability}`,
+    `Color: ${product.colorDisplay || product.colorFamily}  ·  Pattern: ${product.veining}  ·  Availability: ${product.availability}`,
     marginX,
     y
   );
@@ -342,13 +343,12 @@ export async function generateIntiossProductPdf(product: StoneProduct): Promise<
 
   // Technical Specifications Box
   const specRows: [string, string][] = [
-    ["Slab Dimensions", product.specs.dimensions || "Custom Calibrated"],
-    ["Thickness", product.thicknesses.join(", ") || "20mm"],
+    ["Slab Dimensions", product.specs.dimensions || "On request"],
+    ["Thickness", product.thicknesses.join(", ") || "On request"],
     ...(originLabel ? [["Origin", originLabel] as [string, string]] : []),
-    ...(product.specs.density
-      ? [["Density", product.specs.density] as [string, string]]
+    ...(product.finishes.length > 0
+      ? [["Available Finishes", product.finishes.join(", ")] as [string, string]]
       : []),
-    ["Available Finishes", (product.finishes || []).join(", ")],
     ["Applications", (product.applications || []).join(", ")],
   ];
   const specBoxH = 12 + specRows.length * 5.5 + 3;

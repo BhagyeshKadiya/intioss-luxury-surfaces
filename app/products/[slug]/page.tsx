@@ -75,26 +75,57 @@ function formatSlabSize(dimensions?: string): string {
   return dimensions.split("·")[0].trim();
 }
 
+function isDisplayableOrigin(origin?: string): boolean {
+  return Boolean(origin && !/exotic quarry/i.test(origin));
+}
+
 function getWhatToKnowBullets(product: StoneProduct): string[] {
   const sub = (product.subCategory || "").toLowerCase();
   const hasFinish = product.finishes.length > 0;
+  const isItalian = /italy|carrara|tuscany/i.test(product.origin || "");
 
   if (sub === "marble") {
     return [
       "This is a marble. It is softer than granite or quartzite and it needs more care.",
       "Acids mark it. Lemon, vinegar, wine and turmeric can leave dull patches on a polished surface.",
-      "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
-      "Most of our Italian slabs arrive in matched pairs, so two can be set side by side with the veins mirrored.",
+      "It should be sealed before use and re-sealed from time to time as needed.",
+      isItalian
+        ? "Most of our Italian slabs arrive in matched pairs, so two can be set side by side with the veins mirrored."
+        : "Consecutive slabs from the same block are often available in matched pairs, so two can be set side by side with the veins mirrored.",
       ...(hasFinish ? ["Supplied polished. Honed or leathered can be done on request."] : []),
     ];
   }
 
   if (sub === "quartzite") {
     return [
-      "This is a quartzite. It is harder than marble and stands up well to daily use.",
-      "It resists common kitchen acids better than marble, though wiping spills promptly is still good practice.",
-      "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
+      "This is a natural quartzite. It is denser than marble, and every slab has its own veining and tone.",
+      "Wipe spills promptly — including lemon, vinegar, wine, oils and spices — and use a chopping board and trivets for daily use.",
+      "It should be sealed before use and re-sealed from time to time as needed.",
       "Consecutive slabs from the same block can often be set side by side with the veins mirrored.",
+      ...(hasFinish
+        ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about other finish options before ordering.`]
+        : []),
+    ];
+  }
+
+  if (sub === "quartzine") {
+    return [
+      "This is a natural stone. Every slab has its own veining, tone and mineral pattern.",
+      "Wipe spills promptly — including lemon, vinegar, wine, oils and spices — and use a chopping board and trivets for daily use.",
+      "It should be sealed before use and re-sealed from time to time as needed.",
+      "Consecutive slabs from the same block can often be set side by side with the veins mirrored.",
+      ...(hasFinish
+        ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about other finish options before ordering.`]
+        : []),
+    ];
+  }
+
+  if (sub === "travertine") {
+    return [
+      "This is a travertine. It is a layered natural stone that naturally shows small pores across its face.",
+      "Clean with a pH-neutral stone cleaner and a soft cloth rather than acidic or abrasive products.",
+      "It should be sealed before use and re-sealed from time to time as needed.",
+      "Matched pairs may be available depending on the block; we show you the actual slabs before confirmation.",
       ...(hasFinish
         ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about other finish options before ordering.`]
         : []),
@@ -105,7 +136,7 @@ function getWhatToKnowBullets(product: StoneProduct): string[] {
     return [
       "This is an onyx. It is a softer decorative stone and is best kept for lower-wear vertical surfaces.",
       "Acids and harsh cleaners can dull the finish, so wipe spills promptly with a soft cloth.",
-      "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
+      "It should be sealed before use and re-sealed from time to time as needed.",
       "Matched pairs can often be arranged when available, with the veins mirrored side by side.",
       ...(hasFinish
         ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about lighting and backing requirements.`]
@@ -115,9 +146,9 @@ function getWhatToKnowBullets(product: StoneProduct): string[] {
 
   if (sub === "granite") {
     return [
-      "This is a granite. It is a dense natural stone suited to busy kitchens and high-traffic floors.",
-      "Wipe oil and coloured spills promptly to keep the surface looking its best over time.",
-      "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
+      "This is a granite. Every slab has its own natural grain and tonal variation.",
+      "Wipe oil and coloured spills promptly and clean with a pH-neutral stone cleaner and a soft cloth.",
+      "It should be sealed before use and re-sealed from time to time as needed.",
       "Matched pairs may be available depending on the block; ask to view the actual slabs before confirming.",
       ...(hasFinish
         ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about available finishes before ordering.`]
@@ -128,7 +159,7 @@ function getWhatToKnowBullets(product: StoneProduct): string[] {
   return [
     `This is a natural ${(product.subCategory || product.category).toLowerCase()} stone. Every slab has its own veining and tone.`,
     "Clean with a pH-neutral stone cleaner and a soft cloth rather than acidic or abrasive products.",
-    "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
+    "It should be sealed before use and re-sealed from time to time as needed.",
     "Matched pairs may be available depending on the block; we show you the actual slabs before confirmation.",
     ...(hasFinish
       ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about other finish options before ordering.`]
@@ -157,72 +188,48 @@ function getUseCaseCards(product: StoneProduct): UseCaseCard[] {
     return match || images[fallbackIndex % images.length] || product.primaryImage;
   };
 
-  // For newly supplied products without finishes/FAQs, strictly show only supplied applications.
-  if (product.finishes.length === 0 && product.applications.length > 0) {
-    const defs: { app: string; label: string; sentence: string; keys: string[] }[] = [
-      {
-        app: "Wall Cladding — Interior",
-        label: "Feature wall",
-        sentence: "Two matched slabs set side by side create a bold focal wall.",
-        keys: ["interior-cladding", "cladding", "feature-wall"],
-      },
-      {
-        app: "Kitchen Countertop",
-        label: "Kitchen island",
-        sentence: "Best for low-prep statement islands when sealed and wiped promptly.",
-        keys: ["kitchen", "island", "countertop"],
-      },
-      {
-        app: "Table Top",
-        label: "Table top",
-        sentence: "Each cut brings its own veining pattern to dining and centre tables.",
-        keys: ["table", "dining"],
-      },
-      {
-        app: "Flooring",
-        label: "Flooring",
-        sentence: "Large slabs give living spaces a calm, open stone finish underfoot.",
-        keys: ["interior-flooring", "flooring"],
-      },
-      {
-        app: "Bathroom",
-        label: "Bathroom",
-        sentence: "Brings continuous natural veining to vanities and bath walls.",
-        keys: ["bathroom", "bath"],
-      },
-    ];
-    return defs
-      .filter((d) => product.applications.includes(d.app as StoneProduct["applications"][number]))
-      .slice(0, 4)
-      .map((d, idx) => ({
-        label: d.label,
-        sentence: d.sentence,
-        image: findImage(d.keys, idx),
-      }));
-  }
-
-  return [
+  const defs: { apps: string[]; label: string; sentence: string; keys: string[] }[] = [
     {
+      apps: ["Feature Wall", "Wall Cladding — Interior"],
       label: "Feature wall",
       sentence: "Two matched slabs set side by side create a bold focal wall.",
-      image: findImage(["cladding", "feature-wall", "wall", "living"], 0),
+      keys: ["interior-cladding", "cladding", "feature-wall", "wall", "living"],
     },
     {
+      apps: ["Kitchen Countertop"],
       label: "Kitchen island",
-      sentence: "Best for low-prep statement islands when sealed and wiped promptly.",
-      image: findImage(["kitchen", "island", "countertop"], 1),
+      sentence: "Suitable for countertops and islands when sealed and wiped promptly.",
+      keys: ["kitchen", "island", "countertop"],
     },
     {
+      apps: ["Table Top"],
       label: "Table top",
       sentence: "Each cut brings its own veining pattern to dining and centre tables.",
-      image: findImage(["table", "dining"], 2),
+      keys: ["table", "dining"],
     },
     {
+      apps: ["Flooring"],
       label: "Flooring",
       sentence: "Large slabs give living spaces a calm, open stone finish underfoot.",
-      image: findImage(["floor", "flooring"], 3),
+      keys: ["interior-flooring", "flooring", "floor"],
+    },
+    {
+      apps: ["Bathroom"],
+      label: "Bathroom",
+      sentence: "Brings continuous natural veining to vanities and bath walls.",
+      keys: ["bathroom", "bath"],
     },
   ];
+
+  const matched = defs.filter((d) =>
+    d.apps.some((a) => product.applications.includes(a as StoneProduct["applications"][number]))
+  );
+
+  return matched.slice(0, 4).map((d, idx) => ({
+    label: d.label,
+    sentence: d.sentence,
+    image: findImage(d.keys, idx),
+  }));
 }
 
 export default function ProductDetailPage({
@@ -239,7 +246,7 @@ export default function ProductDetailPage({
   const hasFinish = product.finishes.length > 0;
   const primaryFinish = product.finishes[0] || "";
   const isMarble = (product.subCategory || "").toLowerCase() === "marble";
-  const originLabel = product.origin;
+  const originLabel = isDisplayableOrigin(product.origin) ? product.origin : "";
   const whatsappUrl = getProductWhatsAppUrl(product.name);
   const whatToKnow = getWhatToKnowBullets(product);
   const useCases = getUseCaseCards(product);
@@ -274,6 +281,27 @@ export default function ProductDetailPage({
     category: product.category,
     material: `Natural ${materialLabel}`,
     color: colourLabel,
+    additionalProperty: [
+      {
+        "@type": "PropertyValue",
+        name: "Slab Size",
+        value: slabSizeLabel,
+      },
+      {
+        "@type": "PropertyValue",
+        name: "Thickness",
+        value: thicknessLabel,
+      },
+      ...(originLabel
+        ? [
+            {
+              "@type": "PropertyValue",
+              name: "Country of Origin",
+              value: originLabel,
+            },
+          ]
+        : []),
+    ],
     brand: {
       "@type": "Brand",
       name: "INTIOSS Luxury Surfaces",

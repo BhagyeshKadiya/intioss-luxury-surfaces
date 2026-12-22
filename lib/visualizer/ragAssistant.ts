@@ -29,7 +29,7 @@ const SYNONYM_EXPANSION: Record<string, string[]> = {
   black: ["black", "panda", "spider", "obsidian", "dark"],
   bookmatch: ["bookmatch", "mirror", "butterfly", "sequential"],
   marble: ["marble", "statuario", "thassos", "pulchiano", "angelo", "spider"],
-  quartzite: ["quartzite", "mohs", "acid", "patagonia", "vatican", "golden sky", "amazon", "rhine", "tiffany", "panda", "sky mirror", "ocean", "light grey", "paunazo"],
+  quartzite: ["quartzite", "patagonia", "vatican", "golden sky", "amazon", "rhine", "tiffany", "panda", "sky mirror", "ocean", "light grey", "paunazo"],
 };
 
 /**
@@ -105,7 +105,7 @@ export function runGroundedStoneAssistant(query: string): AssistantResponse {
     // Application & material domain boosts
     if (normalized.includes("kitchen") && (stone.subCategory || "").toLowerCase() === "quartzite") {
       score += 5;
-      matchedReasons.push("Mohs 7 acid-resistant quartzite");
+      matchedReasons.push("Natural quartzite suited to kitchen countertops with routine sealing and care");
     }
     if (normalized.includes("bookmatch") && stone.bookmatchAvailable) {
       score += 4;
@@ -148,7 +148,7 @@ export function runGroundedStoneAssistant(query: string): AssistantResponse {
   const namesList = topMatches.map((m) => m.stone.name).join(", ");
   const isKitchenQuery = normalized.includes("kitchen") || normalized.includes("counter");
   const advisoryLine = isKitchenQuery
-    ? " For heavy-use kitchen countertops, INTIOSS highlights natural quartzites (Mohs 7) for acid and heat resilience, while curated marbles are paired with penetrating sealers."
+    ? " For kitchen countertops, routine sealing, prompt wiping of spills, and using chopping boards and trivets are recommended across natural stones."
     : "";
 
   const faqLine = matchingFaq ? ` Advisory note: ${matchingFaq.answer}` : "";

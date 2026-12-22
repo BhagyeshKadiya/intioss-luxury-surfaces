@@ -161,10 +161,12 @@ export function CompareDrawer({
 
                       {/* Specs List */}
                       <div className="mt-4 space-y-2 text-xs divide-y divide-gold/15">
-                        <div className="pt-2 flex justify-between">
-                          <span className="text-grey font-raleway uppercase">Origin:</span>
-                          <span className="font-montserrat font-medium text-maroon">{product.origin}</span>
-                        </div>
+                        {product.origin && !/exotic quarry/i.test(product.origin) && (
+                          <div className="pt-2 flex justify-between">
+                            <span className="text-grey font-raleway uppercase">Origin:</span>
+                            <span className="font-montserrat font-medium text-maroon">{product.origin}</span>
+                          </div>
+                        )}
                         <div className="pt-2 flex justify-between">
                           <span className="text-grey font-raleway uppercase">Veining:</span>
                           <span className="font-montserrat font-medium text-maroon">{product.veining}</span>
@@ -174,25 +176,27 @@ export function CompareDrawer({
                           <span className="font-montserrat font-medium text-maroon">{formatPriceTier(product.priceTier)}</span>
                         </div>
                         <div className="pt-2 flex justify-between">
-                          <span className="text-grey font-raleway uppercase">Density:</span>
-                          <span className="font-montserrat text-maroon">{product.specs.density || "2.7 g/cm³"}</span>
+                          <span className="text-grey font-raleway uppercase">Thickness:</span>
+                          <span className="font-montserrat text-maroon">{product.thicknesses.join(", ") || "On request"}</span>
                         </div>
                         {product.specs.dimensions && (
                           <div className="pt-2 flex justify-between">
                             <span className="text-grey font-raleway uppercase">Dimensions:</span>
-                            <span className="font-montserrat text-maroon">{product.specs.dimensions}</span>
+                            <span className="font-montserrat text-maroon">{product.specs.dimensions.split("·")[0].trim()}</span>
                           </div>
                         )}
-                        <div className="pt-2">
-                          <span className="text-grey font-raleway uppercase block mb-1">Finishes:</span>
-                          <div className="flex flex-wrap gap-1">
-                            {product.finishes.map((f) => (
-                              <span key={f} className="text-[10px] bg-ivory px-1.5 py-0.5 border border-gold/30">
-                                {f}
-                              </span>
-                            ))}
+                        {product.finishes.length > 0 && (
+                          <div className="pt-2">
+                            <span className="text-grey font-raleway uppercase block mb-1">Finishes:</span>
+                            <div className="flex flex-wrap gap-1">
+                              {product.finishes.map((f) => (
+                                <span key={f} className="text-[10px] bg-ivory px-1.5 py-0.5 border border-gold/30">
+                                  {f}
+                                </span>
+                              ))}
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
 
