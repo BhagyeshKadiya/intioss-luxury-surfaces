@@ -317,6 +317,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
   ];
 
   const activeMobileTile = tiles[mobileSlide];
+  const galleryCounterText = `${mobileSlide + 1} / ${tiles.length}`;
 
   const scrollToMobileSlide = (idx: number) => {
     const wrapped = (idx + tiles.length) % tiles.length;
@@ -364,7 +365,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                   onClick={() => setInspectorOpen(true)}
                   className="absolute bottom-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory border border-gold/50 px-3 py-1.5 rounded text-[11px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm transition-colors cursor-pointer"
                 >
-                  <Pipette className="w-3.5 h-3.5 text-gold shrink-0" />
+                  <Pipette className="w-3.5 h-3.5 text-gold shrink-0" aria-hidden="true" />
                   <span>Inspect Slab &amp; Color</span>
                 </button>
               )}
@@ -415,7 +416,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
               onClick={() => setInspectorOpen(true)}
               className="absolute bottom-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory border border-gold/50 px-3 py-1.5 rounded text-[11px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm transition-colors cursor-pointer"
             >
-              <Pipette className="w-3.5 h-3.5 text-gold shrink-0" />
+              <Pipette className="w-3.5 h-3.5 text-gold shrink-0" aria-hidden="true" />
               <span>Inspect Slab &amp; Color</span>
             </button>
           </div>
@@ -529,7 +530,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
           aria-label="Previous photo"
           className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 text-stone-800 flex items-center justify-center border border-stone-200 shadow-sm active:scale-95 transition-transform"
         >
-          <ChevronLeft className="w-5 h-5" />
+          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -537,7 +538,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
           aria-label="Next photo"
           className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 text-stone-800 flex items-center justify-center border border-stone-200 shadow-sm active:scale-95 transition-transform"
         >
-          <ChevronRight className="w-5 h-5" />
+          <ChevronRight className="w-5 h-5" aria-hidden="true" />
         </button>
         </div>
 
@@ -559,20 +560,18 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
               aria-label={`Inspect ${product.name} slab texture and color codes`}
               className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 bg-white hover:bg-stone-50 text-maroon-deep border border-maroon-deep/40 px-2.5 py-2 rounded text-[11px] font-montserrat uppercase tracking-[0.12em] font-semibold shadow-sm active:scale-95 transition-transform"
             >
-              <Pipette className="w-3.5 h-3.5 text-maroon-deep shrink-0" />
+              <Pipette className="w-3.5 h-3.5 text-maroon-deep shrink-0" aria-hidden="true" />
               <span>Inspect</span>
             </button>
             <button
               type="button"
               data-gallery-counter
               onClick={() => openLightbox(mobileSlide, "all")}
-              aria-label={`Open all ${tiles.length} photos (${mobileSlide + 1} of ${tiles.length})`}
+              aria-label={`${galleryCounterText} — Open all photos`}
               className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory px-3 py-2 rounded text-[11px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm active:scale-95 transition-transform"
             >
-              <Grid className="w-3.5 h-3.5" />
-              <span>
-                {mobileSlide + 1} / {tiles.length}
-              </span>
+              <Grid className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{galleryCounterText}</span>
             </button>
           </div>
         </div>

@@ -1089,9 +1089,9 @@ export function SlabInspectorModal({
                         type="button"
                         disabled={!activeColor}
                         onClick={() => pinColor(activeColor)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-xs bg-gold/95 hover:bg-gold text-maroon-deep text-[10px] font-montserrat uppercase tracking-wider font-semibold disabled:opacity-40 cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-xs bg-gold hover:bg-gold-light text-maroon-deep text-[10px] font-montserrat uppercase tracking-wider font-semibold disabled:opacity-40 cursor-pointer shrink-0"
                       >
-                        <Pin className="w-3 h-3" />
+                        <Pin className="w-3 h-3" aria-hidden="true" />
                         <span>Pin Tone</span>
                       </button>
                     </div>
