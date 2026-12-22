@@ -480,7 +480,6 @@ export function CategoryShowcaseScroller() {
                 <motion.div
                   key={item.id}
                   data-item-id={item.id}
-                  aria-expanded={isExpanded}
                   onMouseEnter={() => !isMobile && setActiveId(item.id)}
                   onClick={() => {
                     if (isMobile) userPausedUntilRef.current = Date.now() + 10000;
@@ -521,36 +520,54 @@ export function CategoryShowcaseScroller() {
 
                   {/* COLLAPSED HORIZONTAL TOP TITLE (Desktop Only, when not expanded) */}
                   {!isExpanded && (
-                    <div className="hidden lg:flex absolute inset-0 p-3.5 xl:p-4 flex-col justify-between z-10">
-                      <div className="w-full bg-maroon border border-gold/60 rounded-xl sm:rounded-2xl px-3 py-2.5 text-center shadow-md">
-                        <span className="font-marcellus text-sm xl:text-[15px] leading-snug tracking-wide text-ivory break-words block">
-                          {item.title}
-                        </span>
-                      </div>
+                    <button
+                      type="button"
+                      aria-expanded={false}
+                      aria-controls={`showcase-panel-${item.id}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveId(item.id);
+                      }}
+                      className="hidden lg:flex absolute inset-0 w-full h-full p-3.5 xl:p-4 flex-col justify-between z-10 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    >
+                      <span className="w-full bg-maroon border border-gold/60 rounded-xl sm:rounded-2xl px-3 py-2.5 text-center shadow-md font-marcellus text-sm xl:text-[15px] leading-snug tracking-wide text-ivory break-words block">
+                        {item.title}
+                      </span>
 
-                      <div className="w-8 h-8 rounded-full bg-maroon-deep border border-gold/60 flex items-center justify-center text-gold group-hover:border-gold group-hover:bg-maroon transition-all self-end">
+                      <span className="w-8 h-8 rounded-full bg-maroon-deep border border-gold/60 flex items-center justify-center text-gold group-hover:border-gold group-hover:bg-maroon transition-all self-end">
                         <ChevronRight className="w-4 h-4" />
-                      </div>
-                    </div>
+                      </span>
+                    </button>
                   )}
 
                   {/* COLLAPSED MOBILE ROW (Mobile Only, when not expanded) */}
                   {!isExpanded && (
-                    <div className="flex lg:hidden absolute inset-0 p-3.5 sm:p-5 items-center justify-between gap-3 z-10">
-                      <div className="bg-maroon border border-[#DDB62B]/60 rounded-xl px-3.5 py-2 shadow-md min-w-0">
-                        <h3 className="font-marcellus text-base sm:text-xl text-ivory leading-snug truncate">
-                          {item.title}
-                        </h3>
-                      </div>
-                      <div className="w-9 h-9 rounded-full bg-maroon-deep border border-[#DDB62B]/60 flex items-center justify-center text-gold shrink-0">
+                    <button
+                      type="button"
+                      aria-expanded={false}
+                      aria-controls={`showcase-panel-${item.id}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        userPausedUntilRef.current = Date.now() + 10000;
+                        setActiveId(item.id);
+                      }}
+                      className="flex lg:hidden absolute inset-0 w-full h-full p-3.5 sm:p-5 items-center justify-between gap-3 z-10 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    >
+                      <span className="bg-maroon border border-[#DDB62B]/60 rounded-xl px-3.5 py-2 shadow-md min-w-0 font-marcellus text-base sm:text-xl text-ivory leading-snug truncate">
+                        {item.title}
+                      </span>
+                      <span className="w-9 h-9 rounded-full bg-maroon-deep border border-[#DDB62B]/60 flex items-center justify-center text-gold shrink-0">
                         <ChevronRight className="w-4 h-4" />
-                      </div>
-                    </div>
+                      </span>
+                    </button>
                   )}
 
                   {/* FULL EXPANDED CONTENT: TOP MAGENTA BOX WITH HEADLINE + SUB-ITEMS */}
                   {isExpanded && (
                     <motion.div
+                      id={`showcase-panel-${item.id}`}
+                      role="region"
+                      aria-label={item.title}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
@@ -573,7 +590,13 @@ export function CategoryShowcaseScroller() {
                         )}
 
                         <h3 className="font-marcellus text-xl sm:text-4xl lg:text-5xl text-ivory font-normal leading-snug sm:leading-tight tracking-normal sm:tracking-wide">
-                          {item.title}
+                          <Link
+                            href={item.href}
+                            onClick={(e) => e.stopPropagation()}
+                            className="hover:text-gold transition-colors focus-visible:outline-none focus-visible:underline"
+                          >
+                            {item.title}
+                          </Link>
                         </h3>
 
                         <motion.div

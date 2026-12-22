@@ -135,7 +135,7 @@ function BookMatchContent() {
       <div className="min-h-screen bg-ivory text-maroon pt-24 sm:pt-28 pb-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
-            <span className="font-raleway font-semibold text-xs sm:text-sm uppercase tracking-[0.3em] text-gold-dark mb-3 block">
+            <span className="font-raleway font-semibold text-xs sm:text-sm uppercase tracking-[0.3em] text-maroon mb-3 block">
               Digital Dry-Lay Studio
             </span>
             <h1 className="font-marcellus text-3xl sm:text-5xl text-maroon">
@@ -180,7 +180,7 @@ function BookMatchContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <span className="font-raleway font-semibold text-xs sm:text-sm uppercase tracking-[0.3em] text-gold-dark mb-3 block">
+          <span className="font-raleway font-semibold text-xs sm:text-sm uppercase tracking-[0.3em] text-maroon mb-3 block">
             Digital Dry-Lay Studio
           </span>
           <h1 className="font-marcellus text-3xl sm:text-5xl text-maroon">
@@ -424,7 +424,7 @@ function BookMatchContent() {
         {/* CTA Bar */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 p-6 bg-white border border-gold/30 shadow-md">
           <div>
-            <span className="font-raleway text-[11px] uppercase tracking-wider text-gold block">
+            <span className="font-raleway text-[11px] uppercase tracking-wider text-maroon font-semibold block">
               Bespoke Quarry Block Hold
             </span>
             <h3 className="font-marcellus text-xl text-maroon mt-0.5">

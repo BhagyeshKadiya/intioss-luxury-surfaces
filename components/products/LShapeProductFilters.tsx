@@ -188,7 +188,7 @@ function SideTickItem({
           className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ml-2 shrink-0 ${
             checked
               ? "bg-maroon-deep text-gold font-bold"
-              : "bg-stone-100 text-stone-500 group-hover:bg-gold/20 group-hover:text-maroon-deep"
+              : "bg-stone-100 text-stone-600 group-hover:bg-gold/20 group-hover:text-maroon-deep"
           }`}
         >
           {count}
@@ -1055,7 +1055,7 @@ export function TopLFilterBar({
                 <span>{sub}</span>
                 <span
                   className={`text-[10px] font-mono px-1 rounded-full ${
-                    selected ? "bg-maroon-deep/15 text-maroon-deep" : "bg-stone-100 text-stone-500"
+                    selected ? "bg-maroon-deep/15 text-maroon-deep" : "bg-stone-100 text-stone-600"
                   }`}
                 >
                   {count}

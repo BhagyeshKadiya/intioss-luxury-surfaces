@@ -56,9 +56,10 @@ export function ProductStickyBar({ product }: ProductStickyBarProps) {
           href={getProductWhatsAppUrl(product.name)}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-h-[44px] inline-flex items-center justify-center text-center bg-maroon-deep hover:bg-maroon text-ivory px-3.5 sm:px-6 py-2 font-montserrat text-[10px] sm:text-[11px] leading-tight uppercase tracking-[0.1em] sm:tracking-[0.18em] font-semibold transition-colors shrink-0 max-w-[60%] sm:max-w-none active:scale-[0.98]"
+          className="min-h-[44px] inline-flex items-center justify-center bg-maroon-deep hover:bg-maroon text-ivory px-4 sm:px-6 py-2.5 font-montserrat text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] font-semibold transition-colors shrink-0 whitespace-nowrap active:scale-[0.98]"
         >
-          Enquire About This Stone
+          <span className="sm:hidden">Enquire Now</span>
+          <span className="hidden sm:inline">Enquire About This Stone</span>
         </a>
       </div>
     </div>

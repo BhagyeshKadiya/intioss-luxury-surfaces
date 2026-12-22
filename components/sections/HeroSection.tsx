@@ -357,7 +357,8 @@ export function HeroSection() {
         <button
           type="button"
           onClick={toggleSound}
-          aria-label={isPlaying ? "Mute ambient music" : "Play ambient music"}
+          aria-pressed={isPlaying}
+          aria-label={isPlaying ? "Sound On — Mute ambient music" : "Sound — Play ambient music"}
           className="group min-h-[44px] md:min-h-0 flex items-center gap-2 px-3.5 py-2 md:px-3 md:py-1.5 bg-[#300C16]/85 hover:bg-[#300C16]/95 border border-[#DDB62B]/45 hover:border-gold text-ivory/95 hover:text-gold transition-all duration-300 backdrop-blur-xl shadow-lg rounded-full cursor-pointer active:scale-90"
         >
           {isPlaying ? (

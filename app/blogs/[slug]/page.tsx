@@ -97,7 +97,7 @@ export default function BlogPostDetailPage({
 
         {/* Category & Title */}
         <div className="mb-8">
-          <div className="flex items-center gap-3 text-xs font-raleway uppercase tracking-wider text-gold mb-3">
+          <div className="flex items-center gap-3 text-xs font-raleway uppercase tracking-wider text-maroon font-semibold mb-3">
             <span>{post.category}</span>
             <span>·</span>
             <span>{post.readTime}</span>

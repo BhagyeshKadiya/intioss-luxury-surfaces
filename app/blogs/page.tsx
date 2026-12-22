@@ -20,7 +20,7 @@ export default function BlogsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="max-w-3xl mb-16">
-          <span className="font-raleway font-semibold text-xs sm:text-sm uppercase tracking-[0.3em] text-gold-dark mb-3 block">
+          <span className="font-raleway font-semibold text-xs sm:text-sm uppercase tracking-[0.3em] text-maroon mb-3 block">
             Architectural Journals
           </span>
           <h1 className="font-marcellus text-4xl sm:text-6xl text-maroon tracking-wide">
@@ -53,7 +53,7 @@ export default function BlogsPage() {
 
               <div className="lg:col-span-5 p-8 sm:p-12 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center gap-4 text-xs font-raleway uppercase tracking-wider text-gold-dark font-semibold mb-3">
+                  <div className="flex items-center gap-4 text-xs font-raleway uppercase tracking-wider text-maroon font-semibold mb-3">
                     <span>{featuredPost.category}</span>
                     <span>·</span>
                     <span className="flex items-center gap-1 text-stone-600">

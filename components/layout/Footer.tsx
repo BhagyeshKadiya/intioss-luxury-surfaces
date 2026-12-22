@@ -92,23 +92,26 @@ export function Footer() {
 
           {/* Col 2: Products & Categories (2 Cols) */}
           <div className="lg:col-span-2 md:space-y-4 border-b border-gold/15 md:border-b-0 pb-3 md:pb-0">
-            <button
-              type="button"
-              onClick={() => toggleSection("products")}
-              aria-expanded={openSection === "products"}
-              className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left font-marcellus text-base uppercase tracking-wider text-gold"
-            >
-              <span>Products</span>
-              <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  openSection === "products" ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-            <h4 className="hidden md:block font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
-              Products
-            </h4>
-            <ul className={`${openSection === "products" ? "block mt-2" : "hidden"} md:block space-y-2.5 font-montserrat text-xs text-ivory/70`}>
+            <div>
+              <button
+                type="button"
+                onClick={() => toggleSection("products")}
+                aria-expanded={openSection === "products"}
+                aria-controls="footer-products-list"
+                className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left font-marcellus text-base uppercase tracking-wider text-gold"
+              >
+                <span>Products</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${
+                    openSection === "products" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              <h4 className="hidden md:block font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
+                Products
+              </h4>
+            </div>
+            <ul id="footer-products-list" className={`${openSection === "products" ? "block mt-2" : "hidden"} md:block md:mt-0 space-y-2.5 font-montserrat text-xs text-ivory/70`}>
               <li>
                 <Link href="/products?category=Natural Stones" className="hover:text-gold transition-colors">
                   Natural Stones
@@ -149,23 +152,26 @@ export function Footer() {
 
           {/* Col 3: Services (3 Cols) */}
           <div className="lg:col-span-3 md:space-y-4 border-b border-gold/15 md:border-b-0 pb-3 md:pb-0">
-            <button
-              type="button"
-              onClick={() => toggleSection("services")}
-              aria-expanded={openSection === "services"}
-              className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left font-marcellus text-base uppercase tracking-wider text-gold"
-            >
-              <span>Services</span>
-              <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  openSection === "services" ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-            <h4 className="hidden md:block font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
-              Services
-            </h4>
-            <ul className={`${openSection === "services" ? "block mt-2" : "hidden"} md:block space-y-2.5 font-montserrat text-xs text-ivory/70`}>
+            <div>
+              <button
+                type="button"
+                onClick={() => toggleSection("services")}
+                aria-expanded={openSection === "services"}
+                aria-controls="footer-services-list"
+                className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left font-marcellus text-base uppercase tracking-wider text-gold"
+              >
+                <span>Services</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${
+                    openSection === "services" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              <h4 className="hidden md:block font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
+                Services
+              </h4>
+            </div>
+            <ul id="footer-services-list" className={`${openSection === "services" ? "block mt-2" : "hidden"} md:block md:mt-0 space-y-2.5 font-montserrat text-xs text-ivory/70`}>
               <li>
                 <Link href="/services#luxury-civil-contracting" className="hover:text-gold transition-colors">
                   Luxury Interior Civil Contracting
@@ -201,23 +207,26 @@ export function Footer() {
 
           {/* Col 4: Exactly Three Locations & Direct Line (3 Cols) */}
           <div className="lg:col-span-3 space-y-4">
-            <button
-              type="button"
-              onClick={() => toggleSection("locations")}
-              aria-expanded={openSection === "locations"}
-              className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2"
-            >
-              <span>Locations</span>
-              <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  openSection === "locations" ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-            <h4 className="hidden md:block font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
-              Locations
-            </h4>
-            <ul className={`${openSection === "locations" ? "flex" : "hidden"} md:flex flex-col gap-2 font-jost text-xs text-ivory/80 pt-1`}>
+            <div>
+              <button
+                type="button"
+                onClick={() => toggleSection("locations")}
+                aria-expanded={openSection === "locations"}
+                aria-controls="footer-locations-list"
+                className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2"
+              >
+                <span>Locations</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${
+                    openSection === "locations" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              <h4 className="hidden md:block font-marcellus text-base uppercase tracking-wider text-gold border-b border-gold/20 pb-2">
+                Locations
+              </h4>
+            </div>
+            <ul id="footer-locations-list" className={`${openSection === "locations" ? "flex" : "hidden"} md:flex flex-col gap-2 font-jost text-xs text-ivory/80 pt-1`}>
               <li className="flex items-center gap-2.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold/70" />
                 <span>Mumbai</span>
@@ -243,16 +252,21 @@ export function Footer() {
 
             {/* Newsletter input */}
             <form onSubmit={handleSubscribe} noValidate className="pt-3">
-              <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-ivory/85 block mb-2 font-medium">
+              <label
+                htmlFor="footer-newsletter-email"
+                className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-ivory/85 block mb-2 font-medium"
+              >
                 Subscribe for Updates
-              </span>
+              </label>
               <div className="flex items-center border border-[#DDB62B]/40 rounded-sm overflow-hidden bg-black/20">
                 <input
+                  id="footer-newsletter-email"
                   type="email"
                   inputMode="email"
                   autoComplete="email"
                   enterKeyHint="send"
                   aria-invalid={Boolean(emailError)}
+                  aria-describedby={emailError ? "footer-newsletter-error" : undefined}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
@@ -271,7 +285,7 @@ export function Footer() {
                 </button>
               </div>
               {emailError && (
-                <p role="alert" className="mt-1.5 text-[11px] font-jost text-red-300">
+                <p id="footer-newsletter-error" role="alert" className="mt-1.5 text-[11px] font-jost text-red-300">
                   {emailError}
                 </p>
               )}

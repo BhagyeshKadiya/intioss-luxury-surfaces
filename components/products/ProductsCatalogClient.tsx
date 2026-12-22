@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, Suspense } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Fuse from "fuse.js";
@@ -17,6 +17,40 @@ import { motion, AnimatePresence } from "motion/react";
 import { MessageSquare, Search, X } from "lucide-react";
 import { CATEGORY_TYPES_MAP } from "@/data/categoryTypes";
 import { filterCatalogProducts } from "@/lib/products/filterUtils";
+import {
+  loadCatalogSnapshot,
+  saveCatalogSnapshot,
+  type CatalogSnapshot,
+  type CatalogSort,
+  type CatalogDensity,
+} from "@/lib/catalogReturnState";
+import {
+  registerNavigationIntent,
+  wasRecentPopNavigation,
+  isDocumentReload,
+  readHistoryEntryId,
+  ensureFreshHistoryEntryId,
+} from "@/lib/navigationIntent";
+
+function filterStateFromParams(sp: { get(name: string): string | null }): FilterState {
+  const cat = sp.get("category");
+  const sub = sp.get("subCategory") || sp.get("type");
+  const app = sp.get("application");
+  const rawCol = sp.get("color") || sp.get("colorFamily");
+  const col = rawCol ? (rawCol.toLowerCase() === "gold" ? "Gold-Yellow" : rawCol) : null;
+  return {
+    category: cat ? [cat] : [],
+    subCategory: sub ? [sub] : [],
+    colorFamily: col ? [col] : [],
+    origin: [],
+    finishes: [],
+    applications: app ? [app] : [],
+    thicknesses: [],
+    veining: [],
+    priceTier: [],
+    availability: [],
+  };
+}
 
 const ORDER_BASIS_CATEGORIES = [
   "Exclusive Table Tops — Stone",
@@ -53,94 +87,218 @@ function ProductsContent() {
     availability: [],
   });
 
-  // Sync filters whenever searchParams update
-  useEffect(() => {
-    const cat = searchParams.get("category");
-    const sub = searchParams.get("subCategory") || searchParams.get("type");
-    const app = searchParams.get("application");
-    const rawCol = searchParams.get("color") || searchParams.get("colorFamily");
-    const col = rawCol
-      ? rawCol.toLowerCase() === "gold"
-        ? "Gold-Yellow"
-        : rawCol
-      : null;
-
-    if (cat || sub || app || col) {
-      setFilterState((prev) => ({
-        ...prev,
-        ...(cat ? { category: [cat] } : {}),
-        ...(sub ? { subCategory: [sub] } : {}),
-        ...(app ? { applications: [app] } : {}),
-        ...(col ? { colorFamily: [col] } : {}),
-      }));
-    }
-  }, [searchParams]);
-
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"featured" | "name-asc" | "name-desc">("featured");
-  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
-  const [restoredFromSession, setRestoredFromSession] = useState(false);
+  const [sortBy, setSortBy] = useState<CatalogSort>("featured");
+  const [density, setDensity] = useState<CatalogDensity>("comfortable");
+  const [restoreRevision, setRestoreRevision] = useState(0);
 
-  // Restore saved filter state, search, sort, and scroll position on back navigation (MOB-050)
+  // ---- Catalogue return-state (per-history-entry Back / Forward / reload restoration) ----
+  const urlKey = `/products${searchParams.toString() ? "?" + searchParams.toString() : ""}`;
+  const urlKeyRef = useRef(urlKey);
+  urlKeyRef.current = urlKey;
+  const entryIdRef = useRef<string>("");
+  const stateReadyRef = useRef(false);
+  const appliedUrlKeyRef = useRef(urlKey);
+  const gridContainerRef = useRef<HTMLDivElement>(null);
+  const isRestoringRef = useRef(false);
+  const [pendingRestore, setPendingRestore] = useState<CatalogSnapshot | null>(null);
+  const [stateReady, setStateReady] = useState(false);
+
+  // On mount decide: restore (Back/Forward/reload with existing history entryId) or start fresh.
   useEffect(() => {
-    try {
-      const hasUrlParams =
-        Boolean(searchParams.get("category")) ||
-        Boolean(searchParams.get("subCategory") || searchParams.get("type")) ||
-        Boolean(searchParams.get("application")) ||
-        Boolean(searchParams.get("color") || searchParams.get("colorFamily"));
-      const raw = sessionStorage.getItem("intioss_catalog_return_v1");
-      if (raw && !hasUrlParams) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Date.now() - (parsed.timestamp || 0) < 30 * 60 * 1000) {
-          if (parsed.filterState) setFilterState(parsed.filterState);
-          if (typeof parsed.searchQuery === "string") setSearchQuery(parsed.searchQuery);
-          if (parsed.sortBy) setSortBy(parsed.sortBy);
-          if (typeof parsed.scrollY === "number" && parsed.scrollY > 0) {
-            window.setTimeout(() => {
-              window.scrollTo(0, parsed.scrollY);
-            }, 180);
-          }
-        }
-      } else if (raw && hasUrlParams) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Date.now() - (parsed.timestamp || 0) < 30 * 60 * 1000 && typeof parsed.scrollY === "number" && parsed.scrollY > 0) {
-          window.setTimeout(() => {
-            window.scrollTo(0, parsed.scrollY);
-          }, 180);
-        }
+    registerNavigationIntent();
+    const shouldRestore = wasRecentPopNavigation() || isDocumentReload();
+    const existingEntryId = readHistoryEntryId();
+
+    if (shouldRestore && existingEntryId) {
+      const snap = loadCatalogSnapshot(existingEntryId, urlKeyRef.current);
+      if (snap) {
+        entryIdRef.current = existingEntryId;
+        isRestoringRef.current = true;
+        setFilterState(snap.filterState);
+        setSearchQuery(snap.searchQuery);
+        setSortBy(snap.sortBy);
+        setDensity(snap.density);
+        setRestoreRevision((r) => r + 1);
+        setPendingRestore(snap);
+        stateReadyRef.current = true;
+        setStateReady(true);
+        return;
       }
-    } catch {
-      // ignore storage errors
-    } finally {
-      setRestoredFromSession(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    // Fresh navigation (or reload/pop without a matching valid snapshot): allocate a new entryId
+    // so this history entry is isolated from any other `/products` visit.
+    entryIdRef.current = existingEntryId && shouldRestore ? existingEntryId : ensureFreshHistoryEntryId();
+    stateReadyRef.current = true;
+    setStateReady(true);
   }, []);
 
-  // Persist filters, search, sort & scroll position continuously for reliable Back navigation
+  // URL changes while this component remains mounted:
+  // - If Back/Forward (popstate), look up the snapshot for that entryId + urlKey.
+  // - If fresh category link click, allocate a new entryId and rebuild filters cleanly from URL.
   useEffect(() => {
-    if (!restoredFromSession) return;
-    const persist = () => {
-      try {
-        sessionStorage.setItem(
-          "intioss_catalog_return_v1",
-          JSON.stringify({
-            filterState,
-            searchQuery,
-            sortBy,
-            scrollY: window.scrollY || document.documentElement.scrollTop || 0,
-            timestamp: Date.now(),
-          })
-        );
-      } catch {
-        // ignore quota errors
+    if (!stateReadyRef.current) return;
+    if (appliedUrlKeyRef.current === urlKey) return;
+    appliedUrlKeyRef.current = urlKey;
+
+    if (wasRecentPopNavigation()) {
+      const existingEntryId = readHistoryEntryId();
+      if (existingEntryId) {
+        const snap = loadCatalogSnapshot(existingEntryId, urlKey);
+        if (snap) {
+          entryIdRef.current = existingEntryId;
+          setFilterState(snap.filterState);
+          setSearchQuery(snap.searchQuery);
+          setSortBy(snap.sortBy);
+          setDensity(snap.density);
+          setRestoreRevision((r) => r + 1);
+          setPendingRestore(snap);
+          return;
+        }
+        entryIdRef.current = existingEntryId;
+      }
+    } else {
+      entryIdRef.current = ensureFreshHistoryEntryId();
+    }
+
+    setFilterState(filterStateFromParams(searchParams));
+    setSearchQuery("");
+    setSortBy("featured");
+    setRestoreRevision((r) => r + 1);
+    setPendingRestore(null);
+  }, [urlKey, searchParams]);
+
+  // Restore scroll only AFTER the restored product list has been committed to the DOM.
+  useEffect(() => {
+    if (!pendingRestore) return;
+    const snap = pendingRestore;
+    let cancelled = false;
+    const interactionEvents = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    const cancel = () => {
+      cancelled = true;
+      isRestoringRef.current = false;
+      cleanup();
+    };
+    const scrollToY = (y: number) => {
+      const maxScroll = Math.max(
+        0,
+        Math.max(document.body.scrollHeight, document.documentElement.scrollHeight) - window.innerHeight
+      );
+      const target = Math.min(maxScroll, Math.max(0, Math.round(y)));
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (v: number, o: { immediate: boolean }) => void } }).__lenis;
+      if (lenis) lenis.scrollTo(target, { immediate: true });
+      window.scrollTo({ top: target, behavior: "instant" as ScrollBehavior });
+    };
+    const attempt = () => {
+      if (cancelled) return;
+      const el = snap.productSlug
+        ? document.querySelector<HTMLElement>(`[data-product-slug="${CSS.escape(snap.productSlug)}"]`)
+        : null;
+      if (el && typeof snap.cardTop === "number") {
+        const currentCardTop = el.getBoundingClientRect().top;
+        const delta = currentCardTop - snap.cardTop;
+        if (Math.abs(delta) > 2) {
+          scrollToY((window.scrollY || 0) + delta);
+        }
+      } else if (snap.scrollY > 0 && Math.abs((window.scrollY || 0) - snap.scrollY) > 2) {
+        scrollToY(snap.scrollY);
       }
     };
-    persist();
-    window.addEventListener("scroll", persist, { passive: true });
-    return () => window.removeEventListener("scroll", persist);
-  }, [filterState, searchQuery, sortBy, restoredFromSession]);
+    let ro: ResizeObserver | null = null;
+    let settleTimer = 0;
+    let hardCapTimer = 0;
+    const gridNode = gridContainerRef.current;
+    const onImgLoad = () => {
+      if (cancelled) return;
+      attempt();
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(cancel, 350);
+    };
+    const cleanup = () => {
+      interactionEvents.forEach((evt) => window.removeEventListener(evt, cancel));
+      gridNode?.removeEventListener("load", onImgLoad, true);
+      ro?.disconnect();
+      window.clearTimeout(settleTimer);
+      window.clearTimeout(hardCapTimer);
+    };
+    interactionEvents.forEach((evt) => window.addEventListener(evt, cancel, { passive: true }));
+    gridNode?.addEventListener("load", onImgLoad, true);
+
+    const raf = requestAnimationFrame(() => {
+      attempt();
+      if (typeof ResizeObserver !== "undefined") {
+        ro = new ResizeObserver(() => {
+          if (cancelled) return;
+          attempt();
+          window.clearTimeout(settleTimer);
+          settleTimer = window.setTimeout(cancel, 350);
+        });
+        ro.observe(document.body);
+      }
+      settleTimer = window.setTimeout(cancel, 350);
+      hardCapTimer = window.setTimeout(cancel, 1200);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      cancelled = true;
+      cleanup();
+    };
+  }, [pendingRestore]);
+
+  // Persist non-sensitive catalogue UI state when it changes (never on scroll events).
+  const filterStateRef = useRef(filterState);
+  const searchQueryRef = useRef(searchQuery);
+  const sortByRef = useRef(sortBy);
+  const densityRef = useRef(density);
+  filterStateRef.current = filterState;
+  searchQueryRef.current = searchQuery;
+  sortByRef.current = sortBy;
+  densityRef.current = density;
+
+  const persistNow = useCallback(
+    (extra?: { productSlug?: string; cardTop?: number }) => {
+      if (!stateReadyRef.current || !entryIdRef.current) return;
+      // Avoid overwriting the saved scrollY with 0 before pending scroll restoration completes.
+      if (isRestoringRef.current && !extra) return;
+      const previous = loadCatalogSnapshot(entryIdRef.current, urlKeyRef.current);
+      saveCatalogSnapshot({
+        v: 2,
+        entryId: entryIdRef.current,
+        urlKey: urlKeyRef.current,
+        filterState: filterStateRef.current,
+        searchQuery: searchQueryRef.current,
+        sortBy: sortByRef.current,
+        density: densityRef.current,
+        productSlug: extra ? extra.productSlug : previous?.productSlug,
+        cardTop: extra ? extra.cardTop : previous?.cardTop,
+        scrollY: Math.max(0, Math.round(window.scrollY || 0)),
+        savedAt: Date.now(),
+      });
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!stateReady) return;
+    persistNow();
+  }, [filterState, searchQuery, sortBy, density, stateReady, persistNow]);
+
+  // Save scroll for reloads / tab hides (single event, not continuous scroll tracking)
+  useEffect(() => {
+    const onHide = () => persistNow();
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
+  }, [persistNow]);
+
+  const handleBeforeProductNavigate = useCallback(
+    (slug: string) => {
+      const el = document.querySelector<HTMLElement>(`[data-product-slug="${CSS.escape(slug)}"]`);
+      const cardTop = el ? Math.round(el.getBoundingClientRect().top) : undefined;
+      persistNow({ productSlug: slug, cardTop });
+    },
+    [persistNow]
+  );
 
   // Compare & Moodboard state
   const [compareList, setCompareList] = useState<StoneProduct[]>([]);
@@ -270,7 +428,7 @@ function ProductsContent() {
               Home
             </Link>
             <span>/</span>
-            <span className="text-gold-dark font-semibold">Surface Catalog</span>
+            <span className="text-maroon font-semibold">Surface Catalog</span>
           </div>
 
           <div className="relative w-full sm:w-80 md:w-96">
@@ -341,7 +499,7 @@ function ProductsContent() {
 
             {filteredProducts.length === 0 ? (
               <div className="bg-white border border-gold/35 rounded-3xl p-12 sm:p-16 text-center shadow-sm">
-                <span className="font-jost text-xs uppercase tracking-[0.25em] text-gold-dark block mb-2 font-medium">
+                <span className="font-jost text-xs uppercase tracking-[0.25em] text-maroon block mb-2 font-medium">
                   Search & Filter
                 </span>
                 <h3 className="font-marcellus text-2xl sm:text-3xl text-maroon">
@@ -371,6 +529,8 @@ function ProductsContent() {
               </div>
             ) : (
               <motion.div
+                key={`grid-${restoreRevision}`}
+                ref={gridContainerRef}
                 layout
                 className={`grid gap-6 sm:gap-7 ${
                   density === "compact"
@@ -395,6 +555,7 @@ function ProductsContent() {
                         onToggleMoodboard={handleToggleMoodboard}
                         onToggleCompare={handleToggleCompare}
                         density={density}
+                        onBeforeNavigate={handleBeforeProductNavigate}
                       />
                     </motion.div>
                   ))}

@@ -62,8 +62,13 @@ export default function GalleryPage() {
   const [mobileDetailsOpen, setMobileDetailsOpen] = useState<boolean>(false);
   const lightboxTouchStartXRef = React.useRef<number | null>(null);
   const savedScrollYRef = React.useRef<number>(0);
+  const lightboxRef = React.useRef<HTMLDivElement>(null);
+  const mobileCloseBtnRef = React.useRef<HTMLButtonElement>(null);
+  const desktopCloseBtnRef = React.useRef<HTMLButtonElement>(null);
+  const prevFocusedRef = React.useRef<HTMLElement | null>(null);
 
   const openGalleryLightbox = (item: GalleryItem) => {
+    prevFocusedRef.current = document.activeElement as HTMLElement | null;
     savedScrollYRef.current = window.scrollY || document.documentElement.scrollTop || 0;
     if (typeof window !== "undefined" && (window as any).__lenis) {
       (window as any).__lenis.stop();
@@ -75,6 +80,7 @@ export default function GalleryPage() {
 
   const closeGalleryLightbox = useCallback(() => {
     const restoreY = savedScrollYRef.current;
+    const prevEl = prevFocusedRef.current;
     document.body.style.overflow = "";
     document.body.classList.remove("lightbox-active");
     document.body.classList.remove("mobile-sheet-open");
@@ -88,6 +94,7 @@ export default function GalleryPage() {
       } else {
         window.scrollTo({ top: restoreY, behavior: "instant" as ScrollBehavior });
       }
+      prevEl?.focus?.();
     });
   }, []);
 
@@ -253,13 +260,20 @@ export default function GalleryPage() {
     }
   }, [currentIndex, filteredItems]);
 
-  // Keyboard navigation + body scroll lock & chrome suppression while lightbox is open
+  // Keyboard navigation + focus trap + body scroll lock & chrome suppression while lightbox is open
   useEffect(() => {
     if (!activeItem) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     document.body.classList.add("lightbox-active");
     document.body.classList.add("mobile-sheet-open");
+    const focusTimer = window.setTimeout(() => {
+      if (window.innerWidth >= 1024) {
+        desktopCloseBtnRef.current?.focus();
+      } else {
+        mobileCloseBtnRef.current?.focus();
+      }
+    }, 50);
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         closeGalleryLightbox();
@@ -267,10 +281,27 @@ export default function GalleryPage() {
         handlePrev();
       } else if (e.key === "ArrowRight") {
         handleNext();
+      } else if (e.key === "Tab" && lightboxRef.current) {
+        const focusables = Array.from(
+          lightboxRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
       document.body.classList.remove("lightbox-active");
       document.body.classList.remove("mobile-sheet-open");
@@ -285,7 +316,7 @@ export default function GalleryPage() {
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <div className="inline-flex items-center gap-2 mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
-            <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.3em] text-gold-dark">
+            <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.3em] text-maroon">
               Architectural Portfolio & Gallery
             </span>
           </div>
@@ -321,7 +352,7 @@ export default function GalleryPage() {
                 <span>{cat}</span>
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-xs font-semibold ${
-                    isSelected ? "bg-gold/25 text-gold" : "bg-stone-100 text-stone-500"
+                    isSelected ? "bg-gold/25 text-gold" : "bg-stone-100 text-stone-600"
                   }`}
                 >
                   {count}
@@ -382,7 +413,7 @@ export default function GalleryPage() {
                 {/* Caption Bar */}
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <span className="font-raleway text-[10px] uppercase tracking-[0.2em] text-gold-dark font-semibold block">
+                    <span className="font-raleway text-[10px] uppercase tracking-[0.2em] text-maroon font-semibold block">
                       {item.stoneUsed}
                     </span>
                     <h3 className="font-marcellus text-lg text-maroon group-hover:text-gold-dark transition-colors mt-0.5">
@@ -407,6 +438,7 @@ export default function GalleryPage() {
           activeItem &&
           createPortal(
             <div
+              ref={lightboxRef}
               id="gallery-lightbox-overlay"
               role="dialog"
               aria-modal="true"
@@ -455,6 +487,7 @@ export default function GalleryPage() {
 
                   {/* Mobile Top-Right Close Button so photo is immediately dismissible */}
                   <button
+                    ref={mobileCloseBtnRef}
                     type="button"
                     onClick={closeGalleryLightbox}
                     aria-label="Close Lightbox"
@@ -523,6 +556,7 @@ export default function GalleryPage() {
                 <div className={`${mobileDetailsOpen ? "flex" : "hidden lg:flex"} relative lg:w-5/12 p-5 sm:p-8 flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#DDB62B]/30 bg-maroon-deep overflow-y-auto overscroll-contain max-h-[42dvh] lg:max-h-none`}>
                   {/* Desktop Close Button */}
                   <button
+                    ref={desktopCloseBtnRef}
                     type="button"
                     onClick={closeGalleryLightbox}
                     aria-label="Close Lightbox"
