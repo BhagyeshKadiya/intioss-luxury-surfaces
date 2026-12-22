@@ -45,8 +45,15 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     }
 
     // Sync Lenis scroll ticks with window scroll event for framer-motion and navbars
+    let dispatchingScroll = false;
     lenis.on("scroll", () => {
-      window.dispatchEvent(new Event("scroll"));
+      if (dispatchingScroll) return;
+      dispatchingScroll = true;
+      try {
+        window.dispatchEvent(new Event("scroll"));
+      } finally {
+        dispatchingScroll = false;
+      }
     });
 
     let rafId: number;
