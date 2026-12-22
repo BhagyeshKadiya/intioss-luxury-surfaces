@@ -11,23 +11,72 @@ export function Footer() {
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [statusKind, setStatusKind] = useState<"idle" | "success" | "unavailable">("idle");
   const [openSection, setOpenSection] = useState<"products" | "services" | "locations" | null>("locations");
 
   const toggleSection = (section: "products" | "services" | "locations") => {
     setOpenSection((prev) => (prev === section ? null : section));
   };
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     const trimmed = email.trim();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setEmailError("Please enter a valid email address.");
       setSubscribed(false);
+      setStatusMessage("");
+      setStatusKind("idle");
       return;
     }
+
+    const endpoint = process.env.NEXT_PUBLIC_NEWSLETTER_ENDPOINT?.trim();
+    if (!endpoint) {
+      setEmailError("");
+      setSubscribed(false);
+      setStatusKind("unavailable");
+      setStatusMessage(
+        "Updates signup is currently unavailable online. Please contact us at info@intioss.com or +91 99301 71094."
+      );
+      return;
+    }
+
     setEmailError("");
-    setSubscribed(true);
-    setEmail("");
+    setStatusMessage("");
+    setStatusKind("idle");
+    setSubscribed(false);
+    setSubmitting(true);
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed }),
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        setEmailError("Unable to complete signup right now. Please try again later.");
+        return;
+      }
+      setSubscribed(true);
+      setStatusKind("success");
+      setStatusMessage("Thank you for subscribing to INTIOSS updates.");
+      setEmail("");
+    } catch (err) {
+      const isAbort = err instanceof Error && err.name === "AbortError";
+      setEmailError(
+        isAbort
+          ? "Signup request timed out. Please try again."
+          : "Network error while submitting signup. Please try again."
+      );
+    } finally {
+      window.clearTimeout(timeoutId);
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -266,22 +315,36 @@ export function Footer() {
                   autoComplete="email"
                   enterKeyHint="send"
                   aria-invalid={Boolean(emailError)}
-                  aria-describedby={emailError ? "footer-newsletter-error" : undefined}
+                  aria-describedby={
+                    emailError
+                      ? "footer-newsletter-error"
+                      : statusMessage
+                      ? "footer-newsletter-status"
+                      : undefined
+                  }
                   value={email}
+                  disabled={submitting}
                   onChange={(e) => {
                     setEmail(e.target.value);
                     if (emailError) setEmailError("");
+                    if (statusMessage) {
+                      setStatusMessage("");
+                      setStatusKind("idle");
+                      setSubscribed(false);
+                    }
                   }}
                   placeholder="Architect or Client Email"
                   required
-                  className="bg-transparent px-3 py-2 min-h-[44px] sm:min-h-0 text-base sm:text-xs text-ivory placeholder:text-ivory/60 flex-1 min-w-0 focus:outline-none"
+                  className="bg-transparent px-3 py-2 min-h-[44px] sm:min-h-0 text-base sm:text-xs text-ivory placeholder:text-ivory/60 flex-1 min-w-0 focus:outline-none disabled:opacity-60"
                 />
                 <button
                   type="submit"
                   aria-label="Subscribe"
-                  className="bg-gold text-maroon px-4 sm:px-5 py-2.5 min-h-[44px] text-xs font-montserrat font-semibold hover:bg-gold-light transition-colors shrink-0 whitespace-nowrap flex items-center justify-center min-w-[96px] sm:min-w-[100px] active:scale-95 cursor-pointer"
+                  disabled={submitting}
+                  aria-busy={submitting}
+                  className="bg-gold text-maroon px-4 sm:px-5 py-2.5 min-h-[44px] text-xs font-montserrat font-semibold hover:bg-gold-light disabled:opacity-70 transition-colors shrink-0 whitespace-nowrap flex items-center justify-center min-w-[96px] sm:min-w-[100px] active:scale-95 cursor-pointer"
                 >
-                  {subscribed ? <Check className="w-4 h-4" /> : "Subscribe"}
+                  {submitting ? "Sending..." : subscribed ? <Check className="w-4 h-4" aria-hidden="true" /> : "Subscribe"}
                 </button>
               </div>
               {emailError && (
@@ -289,9 +352,16 @@ export function Footer() {
                   {emailError}
                 </p>
               )}
-              {subscribed && !emailError && (
-                <p role="status" className="mt-1.5 text-[11px] font-jost text-gold">
-                  Thank you for subscribing to INTIOSS updates.
+              {statusMessage && !emailError && (
+                <p
+                  id="footer-newsletter-status"
+                  role="status"
+                  data-newsletter-status={statusKind}
+                  className={`mt-1.5 text-[11px] font-jost ${
+                    statusKind === "success" ? "text-gold" : "text-ivory/90"
+                  }`}
+                >
+                  {statusMessage}
                 </p>
               )}
             </form>

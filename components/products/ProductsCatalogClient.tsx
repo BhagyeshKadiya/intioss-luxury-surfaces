@@ -111,6 +111,7 @@ function ProductsContent() {
     return Number.isInteger(p) && p >= 1 ? p : 1;
   });
   const [restoreRevision, setRestoreRevision] = useState(0);
+  const [skipRestoreAnimation, setSkipRestoreAnimation] = useState(false);
 
   // ---- Catalogue return-state (per-history-entry Back / Forward / reload restoration) ----
   const urlKey = `/products${searchParams.toString() ? "?" + searchParams.toString() : ""}`;
@@ -135,6 +136,7 @@ function ProductsContent() {
       if (snap) {
         entryIdRef.current = existingEntryId;
         isRestoringRef.current = true;
+        setSkipRestoreAnimation(true);
         setFilterState(snap.filterState);
         setSearchQuery(snap.searchQuery);
         setSortBy(snap.sortBy);
@@ -171,6 +173,7 @@ function ProductsContent() {
         if (snap) {
           entryIdRef.current = existingEntryId;
           isRestoringRef.current = true;
+          setSkipRestoreAnimation(true);
           setFilterState(snap.filterState);
           setSearchQuery(snap.searchQuery);
           setSortBy(snap.sortBy);
@@ -195,6 +198,7 @@ function ProductsContent() {
     setSortBy("featured");
     setCurrentPage(nextPage);
     prevQueryKeyRef.current = JSON.stringify([nextFilters, "", "featured"]);
+    setSkipRestoreAnimation(false);
     setRestoreRevision((r) => r + 1);
     setPendingRestore(null);
   }, [urlKey, searchParams]);
@@ -208,6 +212,7 @@ function ProductsContent() {
     const cancel = () => {
       cancelled = true;
       isRestoringRef.current = false;
+      setSkipRestoreAnimation(false);
       cleanup();
     };
     const scrollToY = (y: number) => {
@@ -257,6 +262,11 @@ function ProductsContent() {
 
     const raf = requestAnimationFrame(() => {
       attempt();
+      if (typeof document !== "undefined" && document.fonts?.ready) {
+        document.fonts.ready.then(() => {
+          if (!cancelled) attempt();
+        });
+      }
       if (typeof ResizeObserver !== "undefined") {
         ro = new ResizeObserver(() => {
           if (cancelled) return;
@@ -295,6 +305,7 @@ function ProductsContent() {
     if (prevQueryKeyRef.current === queryKey) return;
     prevQueryKeyRef.current = queryKey;
     if (isRestoringRef.current) return;
+    setSkipRestoreAnimation(false);
     setCurrentPage(1);
   }, [filterState, searchQuery, sortBy]);
 
@@ -432,6 +443,7 @@ function ProductsContent() {
       const target = Math.max(1, Math.min(totalPages, nextPage));
       if (target === safePage) return;
       isRestoringRef.current = false;
+      setSkipRestoreAnimation(false);
       setCurrentPage(target);
       requestAnimationFrame(() => {
         const el = gridContainerRef.current;
@@ -616,7 +628,7 @@ function ProductsContent() {
                 <motion.div
                   key={`grid-${restoreRevision}-p${safePage}`}
                   ref={gridContainerRef}
-                  layout
+                  layout={!skipRestoreAnimation}
                   className={`grid gap-6 sm:gap-7 ${
                     density === "compact"
                       ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
@@ -626,11 +638,11 @@ function ProductsContent() {
                   <AnimatePresence>
                     {paginatedProducts.map((product) => (
                       <motion.div
-                        layout
-                        initial={{ opacity: 0, scale: 0.96 }}
+                        layout={!skipRestoreAnimation}
+                        initial={skipRestoreAnimation ? false : { opacity: 0, scale: 0.96 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.3 }}
+                        transition={{ duration: skipRestoreAnimation ? 0 : 0.3 }}
                         key={product.id}
                       >
                         <ProductCard

@@ -1027,8 +1027,10 @@ export function SlabInspectorModal({
             <aside
               data-inspector-color-panel
               data-lenis-prevent="true"
+              tabIndex={0}
+              aria-label="Sampled color codes and palette"
               onWheel={(e) => e.stopPropagation()}
-              className="shrink-0 w-full lg:w-80 xl:w-[340px] max-h-[44dvh] lg:max-h-none bg-[#1B1215] border-t lg:border-t-0 lg:border-l border-gold/35 overflow-y-auto overscroll-contain luxury-scrollbar flex flex-col justify-between p-3 sm:p-4 gap-3"
+              className="shrink-0 w-full lg:w-80 xl:w-[340px] max-h-[44dvh] lg:max-h-none bg-[#1B1215] border-t lg:border-t-0 lg:border-l border-gold/35 overflow-y-auto overscroll-contain luxury-scrollbar flex flex-col justify-between p-3 sm:p-4 gap-3 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
             >
               <div className="space-y-3">
                 {/* Large Live Color Swatch */}
@@ -1089,9 +1091,9 @@ export function SlabInspectorModal({
                         type="button"
                         disabled={!activeColor}
                         onClick={() => pinColor(activeColor)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-xs bg-gold/95 hover:bg-gold text-maroon-deep text-[10px] font-montserrat uppercase tracking-wider font-semibold disabled:opacity-40 cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-xs bg-gold hover:bg-gold-light text-maroon-deep text-[10px] font-montserrat uppercase tracking-wider font-semibold disabled:opacity-40 cursor-pointer shrink-0"
                       >
-                        <Pin className="w-3 h-3" />
+                        <Pin className="w-3 h-3" aria-hidden="true" />
                         <span>Pin Tone</span>
                       </button>
                     </div>
