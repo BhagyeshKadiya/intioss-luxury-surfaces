@@ -97,7 +97,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Uniform",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/thassos/thassos-slab.png",
@@ -481,7 +481,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "16mm"
     ],
-    "veining": "Dramatic",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/super-spider/super-spider-slab.png",
@@ -558,7 +558,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Dramatic",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/montano-pulchiano/montano-pulchiano-slab.png",
@@ -636,7 +636,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Dramatic",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/montano-pulchiano-86978/montano-pulchiano-86978-slab.png",
@@ -714,7 +714,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Dramatic",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/michael-angelo/michael-angelo-slab.png",
@@ -792,7 +792,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Uniform",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/white-crystal-quartz/white-crystal-quartz-slab.png",
@@ -1160,7 +1160,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/golden-sky/golden-sky-slab.png",
@@ -1452,7 +1452,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/ocean-waves/ocean-waves-slab.png",
@@ -1525,7 +1525,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/amazon-green/amazon-green-slab.png",
@@ -1597,7 +1597,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "18mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/opera-grey-kr-99/opera-grey-kr-99-slab.webp",
@@ -1683,7 +1683,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "18mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/panda-white-6904/panda-white-6904-slab.webp",
@@ -1767,7 +1767,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/pentagonia-gold-di-149/pentagonia-gold-di-149-slab.webp",
@@ -1845,7 +1845,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "18mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/premium-grey-ils-369/premium-grey-ils-369-slab.webp",
@@ -1930,7 +1930,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "18mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/premium-grey-ils-800/premium-grey-ils-800-slab.webp",
@@ -2013,7 +2013,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/rosso-patagonia-1872/rosso-patagonia-1872-slab.webp",
@@ -2092,7 +2092,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "18mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/sienna-grey-ils-903/sienna-grey-ils-903-slab.webp",
@@ -2175,7 +2175,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/super-white-9237/super-white-9237-slab.webp",
@@ -2253,7 +2253,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/vienna-grey-ils-8058/vienna-grey-ils-8058-slab.webp",
@@ -2338,7 +2338,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "18mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/vienna-grey-ils-8060/vienna-grey-ils-8060-slab.webp",
@@ -2423,7 +2423,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "18mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/vienna-grey-ils-8061/vienna-grey-ils-8061-slab.webp",
@@ -2508,7 +2508,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "18mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/vienna-grey-ils-8062/vienna-grey-ils-8062-slab.webp",
@@ -2593,7 +2593,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/vienna-grey-ils-8063/vienna-grey-ils-8063-slab.webp",
@@ -2678,7 +2678,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "18mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/vienna-white-7797/vienna-white-7797-slab.webp",
@@ -2758,7 +2758,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "18mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/white-travertine/white-travertine-slab.webp",
@@ -2823,7 +2823,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "18mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/white-travertine-ils-9345/white-travertine-ils-9345-slab.webp",
@@ -2891,7 +2891,7 @@ export const PRODUCTS: StoneProduct[] = [
     "thicknesses": [
       "20mm"
     ],
-    "veining": "Veined",
+    "veining": "Bookmatch-ready",
     "priceTier": "tier_3",
     "availability": "Available on request",
     "primaryImage": "/images/stones/winter-forest/winter-forest-slab.webp",

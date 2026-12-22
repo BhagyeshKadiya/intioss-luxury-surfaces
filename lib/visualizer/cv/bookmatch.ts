@@ -249,17 +249,58 @@ export function createBookmatchTileCanvas(
     return canvas;
   }
 
-  // 4-Slab Quadrant modes
-  const invertAllV = bookmatch.mode === "4-slab-reverse-butterfly";
-  const invertAllH = bookmatch.mode === "4-slab-open-book";
-  const crossRot = bookmatch.mode === "4-slab-cross-book" || bookmatch.mode === "4-slab-diamond";
+  // 4-Slab Quadrant modes (5 distinct, mathematically seamless mirror matrices)
+  type QuadSpec = { x: number; y: number; fh: boolean; fv: boolean; rot: boolean };
+  let quads: QuadSpec[];
 
-  const quads = [
-    { x: 0, y: 0, fh: invertAllH, fv: invertAllV, rot: false },
-    { x: half, y: 0, fh: !invertAllH, fv: invertAllV, rot: crossRot },
-    { x: 0, y: half, fh: invertAllH, fv: !invertAllV, rot: crossRot },
-    { x: half, y: half, fh: !invertAllH, fv: !invertAllV, rot: false },
-  ];
+  switch (bookmatch.mode) {
+    case "4-slab-reverse-butterfly":
+      // Top-right corner of the slab meets at the center
+      quads = [
+        { x: 0, y: 0, fh: false, fv: true, rot: false },
+        { x: half, y: 0, fh: true, fv: true, rot: false },
+        { x: 0, y: half, fh: false, fv: false, rot: false },
+        { x: half, y: half, fh: true, fv: false, rot: false },
+      ];
+      break;
+    case "4-slab-open-book":
+      // Bottom-left corner of the slab meets at the center
+      quads = [
+        { x: 0, y: 0, fh: true, fv: false, rot: false },
+        { x: half, y: 0, fh: false, fv: false, rot: false },
+        { x: 0, y: half, fh: true, fv: true, rot: false },
+        { x: half, y: half, fh: false, fv: true, rot: false },
+      ];
+      break;
+    case "4-slab-diamond":
+      // Top-left corner of the slab meets at the center
+      quads = [
+        { x: 0, y: 0, fh: true, fv: true, rot: false },
+        { x: half, y: 0, fh: false, fv: true, rot: false },
+        { x: 0, y: half, fh: true, fv: false, rot: false },
+        { x: half, y: half, fh: false, fv: false, rot: false },
+      ];
+      break;
+    case "4-slab-cross-book":
+      // All four slabs rotated 90° and mirrored across both vertical & horizontal cross seams
+      quads = [
+        { x: 0, y: 0, fh: false, fv: false, rot: true },
+        { x: half, y: 0, fh: true, fv: false, rot: true },
+        { x: 0, y: half, fh: false, fv: true, rot: true },
+        { x: half, y: half, fh: true, fv: true, rot: true },
+      ];
+      break;
+    case "4-slab-butterfly":
+    default:
+      // Bottom-right corner of the slab meets at the center
+      quads = [
+        { x: 0, y: 0, fh: false, fv: false, rot: false },
+        { x: half, y: 0, fh: true, fv: false, rot: false },
+        { x: 0, y: half, fh: false, fv: true, rot: false },
+        { x: half, y: half, fh: true, fv: true, rot: false },
+      ];
+      break;
+  }
 
   quads.forEach((q, idx) => {
     const ordered = quads[bookmatch.slabOrder?.[idx] ?? idx] || q;

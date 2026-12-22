@@ -33,17 +33,13 @@ function parseThicknessNumbers(thicknesses: string[]): number[] {
 export function getExtendedCatalog(): CatalogStoneExtended[] {
   return PRODUCTS.map((p) => {
     const { widthMm, heightMm } = parseDimensionsToMm(p.specs?.dimensions);
-    const isMarbleOrQuartzite =
-      p.subCategory === "Marble" ||
-      p.subCategory === "Quartzite" ||
-      p.veining === "Bookmatch-ready";
     return {
       ...p,
       widthMm,
       heightMm,
       thicknessMm: parseThicknessNumbers(p.thicknesses),
       shade: deriveShade(p.colorFamily),
-      bookmatchAvailable: isMarbleOrQuartzite,
+      bookmatchAvailable: true,
     };
   });
 }
