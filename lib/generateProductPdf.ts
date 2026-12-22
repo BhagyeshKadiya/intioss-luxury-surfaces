@@ -1,6 +1,7 @@
 import { jsPDF, GState } from "jspdf";
 import { StoneProduct } from "@/lib/types";
 import { SITE_CONFIG } from "@/lib/config";
+import { extractPureSlabCanvas } from "@/lib/visualizer/cv/bookmatch";
 
 interface LoadedImage {
   dataUrl: string;
@@ -80,8 +81,9 @@ async function createBookmatchPreviewImage(
 ): Promise<LoadedImage | null> {
   try {
     const img = await loadImageElement(slabSrc);
+    const pureSlab = extractPureSlabCanvas(img);
     const halfW = Math.round(maxWidth / 2);
-    const h = Math.max(1, Math.round((img.height / img.width) * halfW));
+    const h = Math.max(1, Math.round((pureSlab.height / pureSlab.width) * halfW));
     const totalW = halfW * 2;
 
     const canvas = document.createElement("canvas");
@@ -90,14 +92,14 @@ async function createBookmatchPreviewImage(
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
 
-    // Left panel (original)
-    ctx.drawImage(img, 0, 0, halfW, h);
+    // Left panel (pure stone slab)
+    ctx.drawImage(pureSlab, 0, 0, halfW, h);
 
     // Right panel (mirrored horizontally for true bookmatch)
     ctx.save();
     ctx.translate(totalW, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(img, 0, 0, halfW, h);
+    ctx.drawImage(pureSlab, 0, 0, halfW, h);
     ctx.restore();
 
     // Fine gold bookmatch center seam line

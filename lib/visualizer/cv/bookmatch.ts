@@ -1,4 +1,5 @@
 import { BookmatchConfig, BookmatchVariantId } from "../types";
+import { getVerifiedSlabCropBox } from "./slabCropBoxes";
 
 export interface BookmatchVariantMeta {
   id: BookmatchVariantId;
@@ -59,7 +60,15 @@ export function extractPureSlabCanvas(img: HTMLImageElement): HTMLCanvasElement 
   let sw = iw;
   let sh = ih;
 
-  if (pctx) {
+  // 1. Authoritative lookup for all verified catalog slab photographs (zero background leakage).
+  const verifiedBox = getVerifiedSlabCropBox(img.src || img.getAttribute("src") || "");
+  if (verifiedBox) {
+    sx = Math.round(iw * verifiedBox.x);
+    sy = Math.round(ih * verifiedBox.y);
+    sw = Math.max(1, Math.round(iw * verifiedBox.w));
+    sh = Math.max(1, Math.round(ih * verifiedBox.h));
+  } else if (pctx) {
+    // 2. Upgraded 4-sided dynamic fallback heuristic for custom / uncatalogued stockyard photos.
     pctx.drawImage(img, 0, 0, probeW, probeH);
     const data = pctx.getImageData(0, 0, probeW, probeH).data;
 
@@ -79,14 +88,17 @@ export function extractPureSlabCanvas(img: HTMLImageElement): HTMLCanvasElement 
 
     const isStockyardUrl = /-slab\.(png|jpg|jpeg|webp)$/i.test(img.src || "");
     if (roofHits >= 2 || isStockyardUrl) {
-      // Sample multiple inner column bands to handle both head-on AND diagonally angled stockyard slabs (e.g. Thassos)
-      const colXs = [0.16, 0.28, 0.42, 0.54, 0.68, 0.80].map((f) => Math.round(probeW * f));
+      const lumAt = (x: number, y: number) => {
+        const idx = (y * probeW + x) * 4;
+        return 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+      };
 
+      // Dynamic TOP scan (no hard 0.24 cap so wide/low slabs like ILS-8058 stay completely clean)
+      const colXs = [0.22, 0.34, 0.46, 0.54, 0.66, 0.78].map((f) => Math.round(probeW * f));
       let detectedTopRow = 12;
       for (const cx of colXs) {
-        for (let y = 4; y <= 38; y++) {
-          const idx = (y * probeW + cx) * 4;
-          const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+        for (let y = 4; y <= Math.round(probeH * 0.4); y++) {
+          const lum = lumAt(cx, y);
           if (lum < 62 || lum > 240) {
             if (y + 1 > detectedTopRow) detectedTopRow = y + 1;
           } else if (y > 16) {
@@ -95,7 +107,44 @@ export function extractPureSlabCanvas(img: HTMLImageElement): HTMLCanvasElement 
         }
       }
 
-      // Compute concrete floor reference from bottom band and scan upward per column for concrete/wood blocks/shadow gaps
+      // Compute baseline horizontal stripe energy across slab interior (warehouse racks show repeating vertical stripes)
+      let midEnergy = 0;
+      let midCnt = 0;
+      for (let y = Math.round(probeH * 0.36); y < Math.round(probeH * 0.66); y++) {
+        for (let x = Math.round(probeW * 0.35); x < Math.round(probeW * 0.65); x++) {
+          midEnergy += Math.abs(lumAt(x + 1, y) - lumAt(x - 1, y));
+          midCnt++;
+        }
+      }
+      const stoneEdgeBase = midEnergy / Math.max(1, midCnt);
+
+      const colEnergy = (x: number) => {
+        let sum = 0;
+        let cnt = 0;
+        for (let y = Math.round(probeH * 0.34); y < Math.round(probeH * 0.68); y++) {
+          sum += Math.abs(lumAt(Math.min(probeW - 1, x + 1), y) - lumAt(Math.max(0, x - 1), y));
+          cnt++;
+        }
+        return sum / Math.max(1, cnt);
+      };
+
+      // Dynamic LEFT scan inward past rack aisles / steel pillars
+      let leftCol = Math.round(probeW * 0.12);
+      for (let x = 2; x <= Math.round(probeW * 0.28); x++) {
+        if (colEnergy(x) > Math.max(12, stoneEdgeBase * 1.85)) {
+          leftCol = Math.max(leftCol, x + 2);
+        }
+      }
+
+      // Dynamic RIGHT scan inward past rack aisles / steel pillars
+      let rightCol = Math.round(probeW * 0.88);
+      for (let x = probeW - 3; x >= Math.round(probeW * 0.72); x--) {
+        if (colEnergy(x) > Math.max(12, stoneEdgeBase * 1.85)) {
+          rightCol = Math.min(rightCol, x - 2);
+        }
+      }
+
+      // Compute concrete floor reference from bottom band and scan upward
       let floorR = 0;
       let floorG = 0;
       let floorB = 0;
@@ -111,11 +160,10 @@ export function extractPureSlabCanvas(img: HTMLImageElement): HTMLCanvasElement 
       floorG /= Math.max(1, floorCnt);
       floorB /= Math.max(1, floorCnt);
 
-      // Scan dense columns across central 70% to catch narrow wooden A-frame blocks AND slanted bottom corners
-      let minBotRow = Math.round(probeH * 0.82);
-      for (let cx = Math.round(probeW * 0.14); cx <= Math.round(probeW * 0.84); cx += 2) {
+      let minBotRow = Math.round(probeH * 0.84);
+      for (let cx = leftCol + 4; cx <= rightCol - 4; cx += 2) {
         let colBot = Math.round(probeH * 0.96);
-        for (let y = Math.round(probeH * 0.96); y >= Math.round(probeH * 0.68); y--) {
+        for (let y = Math.round(probeH * 0.96); y >= Math.round(probeH * 0.64); y--) {
           const idx = (y * probeW + cx) * 4;
           const r = data[idx];
           const g = data[idx + 1];
@@ -124,27 +172,23 @@ export function extractPureSlabCanvas(img: HTMLImageElement): HTMLCanvasElement 
           const sat = Math.max(r, g, b) - Math.min(r, g, b);
           const diffFloor =
             Math.abs(r - floorR) + Math.abs(g - floorG) + Math.abs(b - floorB);
-          // Catch concrete floor, brown/cool-lit wooden easel blocks, and dark under-slab shadow gap
           const isWoodBlock = r >= g && r - b >= 8 && lum < 165;
           const isFloorOrShadow =
             (diffFloor < 45 && sat < 22) ||
-            (y > Math.round(probeH * 0.72) && lum < 88);
+            (y > Math.round(probeH * 0.68) && lum < 88);
           if (isFloorOrShadow || isWoodBlock) {
             colBot = y;
           } else {
             break;
           }
         }
-        if (colBot < minBotRow) {
-          minBotRow = colBot;
-        }
+        if (colBot < minBotRow) minBotRow = colBot;
       }
 
-      // Safely inset inside stone boundaries so ceiling lamps, steel lip, wood easel blocks, and angled corners are removed cleanly
-      const topFrac = Math.min(0.24, Math.max(0.11, (detectedTopRow + 4) / probeH));
-      const botFrac = Math.max(topFrac + 0.42, Math.min(0.815, (minBotRow - 6) / probeH));
-      const leftFrac = 0.11;
-      const rightFrac = 0.86;
+      const topFrac = Math.min(0.38, Math.max(0.1, (detectedTopRow + 4) / probeH));
+      const botFrac = Math.max(topFrac + 0.36, Math.min(0.84, (minBotRow - 5) / probeH));
+      const leftFrac = Math.min(0.28, Math.max(0.1, leftCol / probeW + 0.02));
+      const rightFrac = Math.max(0.72, Math.min(0.9, rightCol / probeW - 0.02));
 
       sx = Math.round(iw * leftFrac);
       sy = Math.round(ih * topFrac);
