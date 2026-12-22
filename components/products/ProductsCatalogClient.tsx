@@ -14,7 +14,7 @@ import { MoodboardDrawer } from "@/components/products/MoodboardDrawer";
 import { BespokeOrderForm } from "@/components/products/BespokeOrderForm";
 import { getWhatsAppUrl } from "@/lib/config";
 import { motion, AnimatePresence } from "motion/react";
-import { MessageSquare, Search, X } from "lucide-react";
+import { MessageSquare, Search, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { CATEGORY_TYPES_MAP } from "@/data/categoryTypes";
 import { filterCatalogProducts } from "@/lib/products/filterUtils";
 import {
@@ -50,6 +50,22 @@ function filterStateFromParams(sp: { get(name: string): string | null }): Filter
     priceTier: [],
     availability: [],
   };
+}
+
+const ITEMS_PER_PAGE = 12;
+
+function getVisiblePageNumbers(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push("ellipsis");
+  for (let i = start; i <= end; i++) pages.push(i);
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
 }
 
 const ORDER_BASIS_CATEGORIES = [
@@ -90,6 +106,10 @@ function ProductsContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<CatalogSort>("featured");
   const [density, setDensity] = useState<CatalogDensity>("comfortable");
+  const [currentPage, setCurrentPage] = useState<number>(() => {
+    const p = Number(searchParams.get("page"));
+    return Number.isInteger(p) && p >= 1 ? p : 1;
+  });
   const [restoreRevision, setRestoreRevision] = useState(0);
 
   // ---- Catalogue return-state (per-history-entry Back / Forward / reload restoration) ----
@@ -119,6 +139,8 @@ function ProductsContent() {
         setSearchQuery(snap.searchQuery);
         setSortBy(snap.sortBy);
         setDensity(snap.density);
+        setCurrentPage(snap.page ?? 1);
+        prevQueryKeyRef.current = JSON.stringify([snap.filterState, snap.searchQuery, snap.sortBy]);
         setRestoreRevision((r) => r + 1);
         setPendingRestore(snap);
         stateReadyRef.current = true;
@@ -148,10 +170,13 @@ function ProductsContent() {
         const snap = loadCatalogSnapshot(existingEntryId, urlKey);
         if (snap) {
           entryIdRef.current = existingEntryId;
+          isRestoringRef.current = true;
           setFilterState(snap.filterState);
           setSearchQuery(snap.searchQuery);
           setSortBy(snap.sortBy);
           setDensity(snap.density);
+          setCurrentPage(snap.page ?? 1);
+          prevQueryKeyRef.current = JSON.stringify([snap.filterState, snap.searchQuery, snap.sortBy]);
           setRestoreRevision((r) => r + 1);
           setPendingRestore(snap);
           return;
@@ -162,9 +187,14 @@ function ProductsContent() {
       entryIdRef.current = ensureFreshHistoryEntryId();
     }
 
-    setFilterState(filterStateFromParams(searchParams));
+    const nextFilters = filterStateFromParams(searchParams);
+    const nextPageParam = Number(searchParams.get("page"));
+    const nextPage = Number.isInteger(nextPageParam) && nextPageParam >= 1 ? nextPageParam : 1;
+    setFilterState(nextFilters);
     setSearchQuery("");
     setSortBy("featured");
+    setCurrentPage(nextPage);
+    prevQueryKeyRef.current = JSON.stringify([nextFilters, "", "featured"]);
     setRestoreRevision((r) => r + 1);
     setPendingRestore(null);
   }, [urlKey, searchParams]);
@@ -251,10 +281,22 @@ function ProductsContent() {
   const searchQueryRef = useRef(searchQuery);
   const sortByRef = useRef(sortBy);
   const densityRef = useRef(density);
+  const currentPageRef = useRef(currentPage);
+  const prevQueryKeyRef = useRef(JSON.stringify([filterState, searchQuery, sortBy]));
   filterStateRef.current = filterState;
   searchQueryRef.current = searchQuery;
   sortByRef.current = sortBy;
   densityRef.current = density;
+  currentPageRef.current = currentPage;
+
+  // Reset to page 1 when the user changes filters, search query, or sort order (never during Back restore).
+  useEffect(() => {
+    const queryKey = JSON.stringify([filterState, searchQuery, sortBy]);
+    if (prevQueryKeyRef.current === queryKey) return;
+    prevQueryKeyRef.current = queryKey;
+    if (isRestoringRef.current) return;
+    setCurrentPage(1);
+  }, [filterState, searchQuery, sortBy]);
 
   const persistNow = useCallback(
     (extra?: { productSlug?: string; cardTop?: number }) => {
@@ -270,6 +312,7 @@ function ProductsContent() {
         searchQuery: searchQueryRef.current,
         sortBy: sortByRef.current,
         density: densityRef.current,
+        page: currentPageRef.current,
         productSlug: extra ? extra.productSlug : previous?.productSlug,
         cardTop: extra ? extra.cardTop : previous?.cardTop,
         scrollY: Math.max(0, Math.round(window.scrollY || 0)),
@@ -282,7 +325,7 @@ function ProductsContent() {
   useEffect(() => {
     if (!stateReady) return;
     persistNow();
-  }, [filterState, searchQuery, sortBy, density, stateReady, persistNow]);
+  }, [filterState, searchQuery, sortBy, density, currentPage, stateReady, persistNow]);
 
   // Save scroll for reloads / tab hides (single event, not continuous scroll tracking)
   useEffect(() => {
@@ -371,6 +414,47 @@ function ProductsContent() {
       return 0;
     });
   }, [filterState, searchQuery, sortBy, fuse]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginatedProducts = useMemo(
+    () => filteredProducts.slice(startIndex, startIndex + ITEMS_PER_PAGE),
+    [filteredProducts, startIndex]
+  );
+  const visiblePages = useMemo(
+    () => getVisiblePageNumbers(safePage, totalPages),
+    [safePage, totalPages]
+  );
+
+  const handlePageChange = useCallback(
+    (nextPage: number) => {
+      const target = Math.max(1, Math.min(totalPages, nextPage));
+      if (target === safePage) return;
+      isRestoringRef.current = false;
+      setCurrentPage(target);
+      requestAnimationFrame(() => {
+        const el = gridContainerRef.current;
+        const prefersReduced =
+          typeof window !== "undefined" &&
+          window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        const topY = el
+          ? Math.max(0, Math.round(el.getBoundingClientRect().top + (window.scrollY || 0) - 110))
+          : 0;
+        const lenis = (
+          window as unknown as {
+            __lenis?: { scrollTo: (v: number, o: { immediate: boolean }) => void };
+          }
+        ).__lenis;
+        if (lenis) {
+          lenis.scrollTo(topY, { immediate: Boolean(prefersReduced) });
+        } else {
+          window.scrollTo({ top: topY, behavior: prefersReduced ? "auto" : "smooth" });
+        }
+      });
+    },
+    [safePage, totalPages]
+  );
 
   const clearAllFilters = () => {
     setFilterState({
@@ -528,39 +612,105 @@ function ProductsContent() {
                 </div>
               </div>
             ) : (
-              <motion.div
-                key={`grid-${restoreRevision}`}
-                ref={gridContainerRef}
-                layout
-                className={`grid gap-6 sm:gap-7 ${
-                  density === "compact"
-                    ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
-                    : "grid-cols-1 sm:grid-cols-2"
-                }`}
-              >
-                <AnimatePresence>
-                  {filteredProducts.map((product) => (
-                    <motion.div
-                      layout
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.3 }}
-                      key={product.id}
-                    >
-                      <ProductCard
-                        product={product}
-                        isSavedToMoodboard={moodboard.some((p) => p.id === product.id)}
-                        isSelectedForCompare={compareList.some((p) => p.id === product.id)}
-                        onToggleMoodboard={handleToggleMoodboard}
-                        onToggleCompare={handleToggleCompare}
-                        density={density}
-                        onBeforeNavigate={handleBeforeProductNavigate}
-                      />
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </motion.div>
+              <>
+                <motion.div
+                  key={`grid-${restoreRevision}-p${safePage}`}
+                  ref={gridContainerRef}
+                  layout
+                  className={`grid gap-6 sm:gap-7 ${
+                    density === "compact"
+                      ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
+                      : "grid-cols-1 sm:grid-cols-2"
+                  }`}
+                >
+                  <AnimatePresence>
+                    {paginatedProducts.map((product) => (
+                      <motion.div
+                        layout
+                        initial={{ opacity: 0, scale: 0.96 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.3 }}
+                        key={product.id}
+                      >
+                        <ProductCard
+                          product={product}
+                          isSavedToMoodboard={moodboard.some((p) => p.id === product.id)}
+                          isSelectedForCompare={compareList.some((p) => p.id === product.id)}
+                          onToggleMoodboard={handleToggleMoodboard}
+                          onToggleCompare={handleToggleCompare}
+                          density={density}
+                          onBeforeNavigate={handleBeforeProductNavigate}
+                        />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
+
+                {totalPages > 1 && (
+                  <nav
+                    aria-label="Catalog pagination"
+                    className="mt-10 sm:mt-12 pt-6 border-t border-gold/30 flex flex-col sm:flex-row items-center justify-between gap-4"
+                  >
+                    <p className="font-montserrat text-[11px] uppercase tracking-[0.15em] text-stone-600 text-center sm:text-left">
+                      Showing {startIndex + 1}–
+                      {Math.min(startIndex + ITEMS_PER_PAGE, filteredProducts.length)} of{" "}
+                      {filteredProducts.length} surfaces · Page {safePage} of {totalPages}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handlePageChange(safePage - 1)}
+                        disabled={safePage === 1}
+                        aria-label="Previous page"
+                        className="min-w-[44px] min-h-[44px] px-3 inline-flex items-center justify-center gap-1 border border-gold/45 bg-white text-maroon hover:border-maroon hover:bg-maroon/5 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-montserrat uppercase tracking-[0.12em] font-medium transition-colors cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4 shrink-0" />
+                        <span className="hidden sm:inline">Prev</span>
+                      </button>
+
+                      {visiblePages.map((entry, idx) =>
+                        entry === "ellipsis" ? (
+                          <span
+                            key={`ellipsis-${idx}`}
+                            aria-hidden="true"
+                            className="min-w-[32px] min-h-[44px] inline-flex items-center justify-center text-stone-500 font-montserrat text-xs select-none"
+                          >
+                            …
+                          </span>
+                        ) : (
+                          <button
+                            key={entry}
+                            type="button"
+                            onClick={() => handlePageChange(entry)}
+                            aria-label={`Page ${entry}`}
+                            aria-current={entry === safePage ? "page" : undefined}
+                            className={`min-w-[44px] min-h-[44px] px-3 inline-flex items-center justify-center border text-xs font-montserrat font-medium transition-colors cursor-pointer ${
+                              entry === safePage
+                                ? "bg-maroon-deep text-ivory border-maroon-deep font-semibold"
+                                : "bg-white text-maroon border-gold/45 hover:border-maroon hover:bg-maroon/5"
+                            }`}
+                          >
+                            {entry}
+                          </button>
+                        )
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handlePageChange(safePage + 1)}
+                        disabled={safePage === totalPages}
+                        aria-label="Next page"
+                        className="min-w-[44px] min-h-[44px] px-3 inline-flex items-center justify-center gap-1 border border-gold/45 bg-white text-maroon hover:border-maroon hover:bg-maroon/5 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-montserrat uppercase tracking-[0.12em] font-medium transition-colors cursor-pointer"
+                      >
+                        <span className="hidden sm:inline">Next</span>
+                        <ChevronRight className="w-4 h-4 shrink-0" />
+                      </button>
+                    </div>
+                  </nav>
+                )}
+              </>
             )}
           </main>
         </div>

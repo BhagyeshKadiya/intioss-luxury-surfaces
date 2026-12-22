@@ -27,6 +27,7 @@ export interface CatalogSnapshot {
   searchQuery: string;
   sortBy: CatalogSort;
   density: CatalogDensity;
+  page?: number;
   productSlug?: string;
   cardTop?: number;
   scrollY: number;
@@ -82,6 +83,7 @@ function sanitize(raw: unknown, expectedEntryId: string, expectedUrlKey: string)
     searchQuery: typeof s.searchQuery === "string" ? s.searchQuery.slice(0, 200) : "",
     sortBy,
     density,
+    page: typeof s.page === "number" && Number.isInteger(s.page) && s.page >= 1 ? s.page : 1,
     productSlug: typeof s.productSlug === "string" ? s.productSlug : undefined,
     cardTop: typeof s.cardTop === "number" && Number.isFinite(s.cardTop) ? s.cardTop : undefined,
     scrollY: typeof s.scrollY === "number" && Number.isFinite(s.scrollY) && s.scrollY >= 0 ? s.scrollY : 0,
