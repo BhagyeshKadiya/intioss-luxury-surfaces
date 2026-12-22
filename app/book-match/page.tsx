@@ -152,346 +152,353 @@ function BookMatchContent() {
           </p>
         </div>
 
-        {/* Main Studio Grid: Side Product Selection Grid + Live Bookmatch Canvas & Controls */}
-        <div className="bg-white border border-gold/40 shadow-xl grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-          {/* Side Stone Selection Grid Panel */}
-          <aside
-            aria-label="Product selection grid"
-            className="order-2 lg:order-1 lg:col-span-4 bg-white border-t lg:border-t-0 lg:border-r border-[#E3DED7] p-4 sm:p-5 flex flex-col gap-3.5"
+        {/* Main Studio Shell: Top Controls Bar + (Side Product Grid | Live Bookmatch Canvas) */}
+        <div className="bg-white border border-gold/40 shadow-xl overflow-hidden">
+          {/* Top Full-Width Book Match Arrangement Controls Bar */}
+          <div
+            data-bookmatch-controls
+            className="bg-white border-b border-[#E3DED7] p-4 sm:p-5 space-y-4"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-montserrat text-xs uppercase tracking-wider text-maroon font-semibold">
-                Select Stone ({filteredStones.length} / {BOOKMATCH_STONES.length})
-              </span>
-              {(stoneQuery || materialFilter !== "All") && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStoneQuery("");
-                    setMaterialFilter("All");
-                  }}
-                  className="text-[10px] font-montserrat uppercase tracking-wider text-stone-600 hover:text-maroon underline cursor-pointer"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-stone-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                enterKeyHint="search"
-                value={stoneQuery}
-                onChange={(e) => setStoneQuery(e.target.value)}
-                placeholder="Search stone, colour, or type..."
-                aria-label="Search stones for book match"
-                className="w-full min-h-[44px] pl-9 pr-10 py-2 text-base sm:text-xs font-poppins bg-ivory border border-[#DDB62B]/40 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/25 text-maroon"
-              />
-              {stoneQuery && (
-                <button
-                  type="button"
-                  onClick={() => setStoneQuery("")}
-                  aria-label="Clear stone search"
-                  className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-stone-500 hover:text-maroon cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Material Filter Pills */}
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter stones by type">
-              {MATERIAL_FILTERS.map((filter) => {
-                const active = materialFilter === filter;
-                return (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              {/* 2-Slab vs 4-Slab Mode Switch */}
+              <div className="lg:col-span-3">
+                <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block mb-2">
+                  Slab Arrangement Mode
+                </span>
+                <div className="grid grid-cols-2 gap-2">
                   <button
-                    key={filter}
                     type="button"
-                    onClick={() => setMaterialFilter(filter)}
-                    aria-pressed={active}
-                    className={`min-h-[44px] sm:min-h-[34px] px-3 py-1 text-[11px] font-montserrat uppercase tracking-wider border transition-colors cursor-pointer ${
-                      active
-                        ? "bg-maroon-deep text-ivory border-maroon-deep font-semibold"
-                        : "bg-ivory text-stone-700 border-[#DDB62B]/35 hover:border-maroon hover:text-maroon"
+                    onClick={() =>
+                      setConfig({
+                        ...config,
+                        enabled: true,
+                        mode: config.mode === "2-slab-v" ? "2-slab-v" : "2-slab-h",
+                      })
+                    }
+                    className={`min-h-[44px] py-2 px-3 text-xs font-montserrat uppercase font-semibold border cursor-pointer transition-colors ${
+                      !isFourSlab
+                        ? "bg-[#5A1D2F] text-white border-[#DEB92D]"
+                        : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
                     }`}
                   >
-                    {filter}
+                    Two Slabs
                   </button>
-                );
-              })}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfig({
+                        ...config,
+                        enabled: true,
+                        mode: isFourSlab ? config.mode : "4-slab-butterfly",
+                      })
+                    }
+                    className={`min-h-[44px] py-2 px-3 text-xs font-montserrat uppercase font-semibold border cursor-pointer transition-colors ${
+                      isFourSlab
+                        ? "bg-[#5A1D2F] text-white border-[#DEB92D]"
+                        : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
+                    }`}
+                  >
+                    Four Slabs
+                  </button>
+                </div>
+              </div>
+
+              {/* Orientation / 4-Slab Modes */}
+              <div className="lg:col-span-9">
+                <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block mb-2">
+                  {isFourSlab ? "Four-Slab Symmetry Pattern" : "Two-Slab Orientation"}
+                </span>
+                {!isFourSlab ? (
+                  <div className="grid grid-cols-2 gap-2 lg:max-w-md">
+                    <button
+                      type="button"
+                      onClick={() => setConfig({ ...config, enabled: true, mode: "2-slab-h" })}
+                      className={`min-h-[44px] py-2 px-3 text-[11px] font-montserrat border cursor-pointer transition-colors ${
+                        config.mode === "2-slab-h"
+                          ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D] font-semibold"
+                          : "bg-[#F8F5F0] border-[#E3DED7] text-[#252525] hover:border-[#DEB92D]"
+                      }`}
+                    >
+                      Horizontal L | R
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfig({ ...config, enabled: true, mode: "2-slab-v" })}
+                      className={`min-h-[44px] py-2 px-3 text-[11px] font-montserrat border cursor-pointer transition-colors ${
+                        config.mode === "2-slab-v"
+                          ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D] font-semibold"
+                          : "bg-[#F8F5F0] border-[#E3DED7] text-[#252525] hover:border-[#DEB92D]"
+                      }`}
+                    >
+                      Vertical T / B
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                    {FOUR_SLAB_MODES.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        data-four-slab-mode={m.id}
+                        aria-pressed={config.mode === m.id}
+                        onClick={() => setConfig({ ...config, enabled: true, mode: m.id })}
+                        className={`min-h-[44px] px-3 py-2 text-xs font-montserrat border cursor-pointer transition-colors ${
+                          config.mode === m.id
+                            ? "bg-[#5A1D2F] text-white border-[#DEB92D] font-semibold"
+                            : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Scrollable Thumbnail Selection Grid */}
-            <div
-              data-lenis-prevent="true"
-              onWheel={(e) => e.stopPropagation()}
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5 max-h-[460px] lg:max-h-[700px] overflow-y-auto overscroll-contain pr-1 luxury-scrollbar"
+            {/* Action Row */}
+            <div className="pt-3 border-t border-[#E3DED7] flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setConfig({ ...config, enabled: true, flipHorizontal: !config.flipHorizontal })
+                }
+                aria-pressed={config.flipHorizontal}
+                className={`min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 border text-xs font-montserrat cursor-pointer transition-colors ${
+                  config.flipHorizontal
+                    ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D]"
+                    : "bg-white border-[#E3DED7] hover:border-[#DEB92D] text-[#252525]"
+                }`}
+              >
+                <FlipHorizontal className="w-3.5 h-3.5" />
+                <span>Flip H</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setConfig({ ...config, enabled: true, flipVertical: !config.flipVertical })
+                }
+                aria-pressed={config.flipVertical}
+                className={`min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 border text-xs font-montserrat cursor-pointer transition-colors ${
+                  config.flipVertical
+                    ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D]"
+                    : "bg-white border-[#E3DED7] hover:border-[#DEB92D] text-[#252525]"
+                }`}
+              >
+                <FlipVertical className="w-3.5 h-3.5" />
+                <span>Flip V</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfig(DEFAULT_BOOKMATCH_CONFIG)}
+                className="min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-montserrat border border-[#E3DED7] bg-white text-stone-700 hover:text-maroon hover:border-maroon cursor-pointer transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadPng}
+                className="min-h-[44px] w-full sm:w-auto sm:ml-auto px-5 py-2.5 text-xs font-montserrat uppercase font-semibold border border-[#DEB92D] bg-[#35121E] text-white hover:bg-[#5A1D2F] cursor-pointer flex items-center justify-center gap-2 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-[#DEB92D]" />
+                <span>Download Dry-Lay PNG</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Lower Split: Side Stone Selection Grid + Live Canvas Preview */}
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* Side Stone Selection Grid Panel */}
+            <aside
+              aria-label="Product selection grid"
+              className="order-2 lg:order-1 lg:col-span-4 bg-white border-t lg:border-t-0 lg:border-r border-[#E3DED7] p-4 sm:p-5 flex flex-col gap-3.5"
             >
-              {filteredStones.length === 0 ? (
-                <div className="col-span-full py-10 px-4 text-center bg-ivory border border-[#E3DED7]">
-                  <p className="font-poppins text-xs text-stone-600">
-                    No stones match &ldquo;{stoneQuery}&rdquo;.
-                  </p>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-montserrat text-xs uppercase tracking-wider text-maroon font-semibold">
+                  Select Stone ({filteredStones.length} / {BOOKMATCH_STONES.length})
+                </span>
+                {(stoneQuery || materialFilter !== "All") && (
                   <button
                     type="button"
                     onClick={() => {
                       setStoneQuery("");
                       setMaterialFilter("All");
                     }}
-                    className="mt-3 min-h-[44px] px-4 py-2 text-[11px] font-montserrat uppercase tracking-wider bg-white border border-[#DDB62B]/50 text-maroon hover:border-maroon cursor-pointer"
+                    className="text-[10px] font-montserrat uppercase tracking-wider text-stone-600 hover:text-maroon underline cursor-pointer"
                   >
-                    Clear search
+                    Reset
                   </button>
-                </div>
-              ) : (
-                filteredStones.map((stone) => {
-                  const isSelected = selectedStone.id === stone.id;
+                )}
+              </div>
+
+              {/* Search Input */}
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-stone-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  enterKeyHint="search"
+                  value={stoneQuery}
+                  onChange={(e) => setStoneQuery(e.target.value)}
+                  placeholder="Search stone, colour, or type..."
+                  aria-label="Search stones for book match"
+                  className="w-full min-h-[44px] pl-9 pr-10 py-2 text-base sm:text-xs font-poppins bg-ivory border border-[#DDB62B]/40 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/25 text-maroon"
+                />
+                {stoneQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setStoneQuery("")}
+                    aria-label="Clear stone search"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-stone-500 hover:text-maroon cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Material Filter Pills */}
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter stones by type">
+                {MATERIAL_FILTERS.map((filter) => {
+                  const active = materialFilter === filter;
                   return (
                     <button
-                      key={stone.id}
+                      key={filter}
                       type="button"
-                      data-bookmatch-stone={stone.slug}
-                      aria-pressed={isSelected}
-                      onClick={() => setSelectedStone(stone)}
-                      className={`group text-left border transition-all overflow-hidden flex flex-col cursor-pointer active:scale-[0.98] ${
-                        isSelected
-                          ? "border-maroon-deep ring-1 ring-gold bg-gold/10 shadow-sm"
-                          : "border-[#E3DED7] bg-ivory/60 hover:border-gold hover:bg-white"
+                      onClick={() => setMaterialFilter(filter)}
+                      aria-pressed={active}
+                      className={`min-h-[44px] sm:min-h-[34px] px-3 py-1 text-[11px] font-montserrat uppercase tracking-wider border transition-colors cursor-pointer ${
+                        active
+                          ? "bg-maroon-deep text-ivory border-maroon-deep font-semibold"
+                          : "bg-ivory text-stone-700 border-[#DDB62B]/35 hover:border-maroon hover:text-maroon"
                       }`}
                     >
-                      <div className="relative aspect-[16/10] w-full bg-stone-100 overflow-hidden">
-                        <Image
-                          src={stone.primaryImage}
-                          alt={stone.name}
-                          fill
-                          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 28vw, 180px"
-                          className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                        {isSelected && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute top-1.5 right-1.5 w-5 h-5 bg-maroon-deep text-gold border border-gold flex items-center justify-center shadow-sm"
-                          >
-                            <Check className="w-3 h-3 stroke-[2.5]" />
-                          </span>
-                        )}
-                      </div>
-                      <div className="p-2 flex flex-col gap-0.5 flex-1">
-                        <span className="font-marcellus text-xs text-maroon leading-snug line-clamp-2">
-                          {stone.name}
-                        </span>
-                        <span className="font-montserrat text-[9px] uppercase tracking-wider text-stone-600">
-                          {stone.subCategory || stone.category} · {stone.colorDisplay || stone.colorFamily}
-                        </span>
-                      </div>
+                      {filter}
                     </button>
                   );
-                })
-              )}
-            </div>
-          </aside>
-
-          {/* Right Live Preview, Arrangement Controls & 16 Presets */}
-          <div className="order-1 lg:order-2 lg:col-span-8 p-3.5 sm:p-6 bg-[#F8F5F0] flex flex-col gap-4 sm:gap-5">
-            {/* Live Canvas Preview */}
-            <div className="relative bg-[#140A0E] border-2 border-[#DEB92D] p-1 shadow-xl max-lg:portrait:sticky max-lg:portrait:top-[60px] max-lg:portrait:z-20">
-              <canvas ref={canvasRef} className="w-full h-auto block" />
-              <div className="hidden sm:block absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate bg-[#300C16]/90 text-ivory text-[10px] font-montserrat uppercase tracking-widest px-3 py-1.5 border border-[#DDB62B]/50 backdrop-blur-sm">
-                {selectedStone.name} · {activeModeLabel}
-                {isRendering ? " · Rendering..." : ""}
+                })}
               </div>
-              <div className="sm:hidden bg-[#300C16] text-ivory text-[10px] font-montserrat uppercase tracking-[0.12em] px-2.5 py-1.5 border-t border-[#DDB62B]/40 leading-snug">
-                {selectedStone.name} · {activeModeLabel}
-                {isRendering ? " · Rendering..." : ""}
-              </div>
-            </div>
 
-            {/* Arrangement Controls Card */}
-            <div className="bg-white border border-[#E3DED7] p-4 sm:p-5 space-y-4 shadow-sm">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                {/* 2-Slab vs 4-Slab Mode Switch */}
-                <div className="md:col-span-4">
-                  <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block mb-2">
-                    Slab Arrangement Mode
-                  </span>
-                  <div className="grid grid-cols-2 gap-2">
+              {/* Scrollable Thumbnail Selection Grid */}
+              <div
+                data-lenis-prevent="true"
+                onWheel={(e) => e.stopPropagation()}
+                className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 auto-rows-max items-start content-start gap-2.5 max-h-[480px] lg:max-h-[680px] overflow-y-auto overscroll-contain pr-1 luxury-scrollbar"
+              >
+                {filteredStones.length === 0 ? (
+                  <div className="col-span-full py-10 px-4 text-center bg-ivory border border-[#E3DED7]">
+                    <p className="font-poppins text-xs text-stone-600">
+                      No stones match &ldquo;{stoneQuery}&rdquo;.
+                    </p>
                     <button
                       type="button"
-                      onClick={() =>
-                        setConfig({
-                          ...config,
-                          enabled: true,
-                          mode: config.mode === "2-slab-v" ? "2-slab-v" : "2-slab-h",
-                        })
-                      }
-                      className={`min-h-[44px] py-2 px-3 text-xs font-montserrat uppercase font-semibold border cursor-pointer transition-colors ${
-                        !isFourSlab
-                          ? "bg-[#5A1D2F] text-white border-[#DEB92D]"
-                          : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
-                      }`}
+                      onClick={() => {
+                        setStoneQuery("");
+                        setMaterialFilter("All");
+                      }}
+                      className="mt-3 min-h-[44px] px-4 py-2 text-[11px] font-montserrat uppercase tracking-wider bg-white border border-[#DDB62B]/50 text-maroon hover:border-maroon cursor-pointer"
                     >
-                      Two Slabs
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setConfig({
-                          ...config,
-                          enabled: true,
-                          mode: isFourSlab ? config.mode : "4-slab-butterfly",
-                        })
-                      }
-                      className={`min-h-[44px] py-2 px-3 text-xs font-montserrat uppercase font-semibold border cursor-pointer transition-colors ${
-                        isFourSlab
-                          ? "bg-[#5A1D2F] text-white border-[#DEB92D]"
-                          : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
-                      }`}
-                    >
-                      Four Slabs
+                      Clear search
                     </button>
                   </div>
-                </div>
-
-                {/* Orientation / 4-Slab Modes */}
-                <div className="md:col-span-8">
-                  <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block mb-2">
-                    {isFourSlab ? "Four-Slab Symmetry Pattern" : "Two-Slab Orientation"}
-                  </span>
-                  {!isFourSlab ? (
-                    <div className="grid grid-cols-2 gap-2">
+                ) : (
+                  filteredStones.map((stone) => {
+                    const isSelected = selectedStone.id === stone.id;
+                    return (
                       <button
+                        key={stone.id}
                         type="button"
-                        onClick={() => setConfig({ ...config, enabled: true, mode: "2-slab-h" })}
-                        className={`min-h-[44px] py-2 px-3 text-[11px] font-montserrat border cursor-pointer transition-colors ${
-                          config.mode === "2-slab-h"
-                            ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D] font-semibold"
-                            : "bg-[#F8F5F0] border-[#E3DED7] text-[#252525] hover:border-[#DEB92D]"
+                        data-bookmatch-stone={stone.slug}
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedStone(stone)}
+                        className={`group text-left border transition-all overflow-hidden flex flex-col w-full h-full cursor-pointer active:scale-[0.98] ${
+                          isSelected
+                            ? "border-maroon-deep ring-1 ring-gold bg-gold/10 shadow-sm"
+                            : "border-[#E3DED7] bg-ivory/60 hover:border-gold hover:bg-white"
                         }`}
                       >
-                        Horizontal L | R
+                        <div className="relative w-full h-24 sm:h-28 shrink-0 bg-stone-100 overflow-hidden">
+                          <Image
+                            src={stone.primaryImage}
+                            alt={stone.name}
+                            width={320}
+                            height={200}
+                            sizes="(max-width: 640px) 45vw, (max-width: 1024px) 28vw, 180px"
+                            className="w-full h-full object-cover block group-hover:scale-105 transition-transform duration-300"
+                          />
+                          {isSelected && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-1.5 right-1.5 w-5 h-5 bg-maroon-deep text-gold border border-gold flex items-center justify-center shadow-sm"
+                            >
+                              <Check className="w-3 h-3 stroke-[2.5]" />
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-2 flex flex-col gap-0.5 flex-1">
+                          <span className="font-marcellus text-xs text-maroon leading-snug line-clamp-2">
+                            {stone.name}
+                          </span>
+                          <span className="font-montserrat text-[9px] uppercase tracking-wider text-stone-600">
+                            {stone.subCategory || stone.category} · {stone.colorDisplay || stone.colorFamily}
+                          </span>
+                        </div>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfig({ ...config, enabled: true, mode: "2-slab-v" })}
-                        className={`min-h-[44px] py-2 px-3 text-[11px] font-montserrat border cursor-pointer transition-colors ${
-                          config.mode === "2-slab-v"
-                            ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D] font-semibold"
-                            : "bg-[#F8F5F0] border-[#E3DED7] text-[#252525] hover:border-[#DEB92D]"
-                        }`}
-                      >
-                        Vertical T / B
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {FOUR_SLAB_MODES.map((m) => (
-                        <button
-                          key={m.id}
-                          type="button"
-                          data-four-slab-mode={m.id}
-                          aria-pressed={config.mode === m.id}
-                          onClick={() => setConfig({ ...config, enabled: true, mode: m.id })}
-                          className={`min-h-[44px] px-3 py-2 text-xs font-montserrat border cursor-pointer transition-colors ${
-                            config.mode === m.id
-                              ? "bg-[#5A1D2F] text-white border-[#DEB92D] font-semibold"
-                              : "bg-[#F8F5F0] text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
-                          }`}
-                        >
-                          {m.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                    );
+                  })
+                )}
+              </div>
+            </aside>
+
+            {/* Right Live Preview & 16 Presets */}
+            <div className="order-1 lg:order-2 lg:col-span-8 p-3.5 sm:p-6 bg-[#F8F5F0] flex flex-col gap-4 sm:gap-5">
+              {/* Live Canvas Preview */}
+              <div className="relative bg-[#140A0E] border-2 border-[#DEB92D] p-1 shadow-xl max-lg:portrait:sticky max-lg:portrait:top-[60px] max-lg:portrait:z-20">
+                <canvas ref={canvasRef} className="w-full h-auto block" />
+                <div className="hidden sm:block absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate bg-[#300C16]/90 text-ivory text-[10px] font-montserrat uppercase tracking-widest px-3 py-1.5 border border-[#DDB62B]/50 backdrop-blur-sm">
+                  {selectedStone.name} · {activeModeLabel}
+                  {isRendering ? " · Rendering..." : ""}
+                </div>
+                <div className="sm:hidden bg-[#300C16] text-ivory text-[10px] font-montserrat uppercase tracking-[0.12em] px-2.5 py-1.5 border-t border-[#DDB62B]/40 leading-snug">
+                  {selectedStone.name} · {activeModeLabel}
+                  {isRendering ? " · Rendering..." : ""}
                 </div>
               </div>
 
-              {/* Action Row */}
-              <div className="pt-3 border-t border-[#E3DED7] flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setConfig({ ...config, enabled: true, flipHorizontal: !config.flipHorizontal })
-                  }
-                  aria-pressed={config.flipHorizontal}
-                  className={`min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 border text-xs font-montserrat cursor-pointer transition-colors ${
-                    config.flipHorizontal
-                      ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D]"
-                      : "bg-white border-[#E3DED7] hover:border-[#DEB92D] text-[#252525]"
-                  }`}
-                >
-                  <FlipHorizontal className="w-3.5 h-3.5" />
-                  <span>Flip H</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setConfig({ ...config, enabled: true, flipVertical: !config.flipVertical })
-                  }
-                  aria-pressed={config.flipVertical}
-                  className={`min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 border text-xs font-montserrat cursor-pointer transition-colors ${
-                    config.flipVertical
-                      ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D]"
-                      : "bg-white border-[#E3DED7] hover:border-[#DEB92D] text-[#252525]"
-                  }`}
-                >
-                  <FlipVertical className="w-3.5 h-3.5" />
-                  <span>Flip V</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfig(DEFAULT_BOOKMATCH_CONFIG)}
-                  className="min-h-[44px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-montserrat border border-[#E3DED7] bg-white text-stone-700 hover:text-maroon hover:border-maroon cursor-pointer transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadPng}
-                  className="min-h-[44px] w-full sm:w-auto sm:ml-auto px-5 py-2.5 text-xs font-montserrat uppercase font-semibold border border-[#DEB92D] bg-[#35121E] text-white hover:bg-[#5A1D2F] cursor-pointer flex items-center justify-center gap-2 transition-colors"
-                >
-                  <Download className="w-3.5 h-3.5 text-[#DEB92D]" />
-                  <span>Download Dry-Lay PNG</span>
-                </button>
+              {/* Bottom Scrollable 16 Two-Slab Geometric Presets */}
+              <div>
+                <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block mb-2">
+                  {BOOKMATCH_VARIANTS.length} Geometrically Distinct 2-Slab Presets
+                </span>
+                <div className="flex overflow-x-auto scrollbar-hide snap-x gap-2 pb-2">
+                  {BOOKMATCH_VARIANTS.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() =>
+                        setConfig({
+                          ...config,
+                          enabled: true,
+                          mode: "2-slab-h",
+                          variantId: v.id,
+                        })
+                      }
+                      className={`snap-start shrink-0 min-h-[44px] px-3 py-2 text-left border text-[11px] font-montserrat cursor-pointer transition-colors ${
+                        config.variantId === v.id && !isFourSlab
+                          ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D] font-semibold"
+                          : "bg-white text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
+                      }`}
+                    >
+                      <div className="whitespace-nowrap">{v.label}</div>
+                      <div className="text-[9px] opacity-75 whitespace-nowrap">{v.description}</div>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Bottom Scrollable 16 Two-Slab Geometric Presets */}
-            <div>
-              <span className="text-[10px] font-montserrat uppercase tracking-wider text-[#585858] font-semibold block mb-2">
-                {BOOKMATCH_VARIANTS.length} Geometrically Distinct 2-Slab Presets
-              </span>
-              <div className="flex overflow-x-auto scrollbar-hide snap-x gap-2 pb-2">
-                {BOOKMATCH_VARIANTS.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() =>
-                      setConfig({
-                        ...config,
-                        enabled: true,
-                        mode: "2-slab-h",
-                        variantId: v.id,
-                      })
-                    }
-                    className={`snap-start shrink-0 min-h-[44px] px-3 py-2 text-left border text-[11px] font-montserrat cursor-pointer transition-colors ${
-                      config.variantId === v.id && !isFourSlab
-                        ? "bg-[#35121E] text-[#DEB92D] border-[#DEB92D] font-semibold"
-                        : "bg-white text-[#252525] border-[#E3DED7] hover:border-[#DEB92D]"
-                    }`}
-                  >
-                    <div className="whitespace-nowrap">{v.label}</div>
-                    <div className="text-[9px] opacity-75 whitespace-nowrap">{v.description}</div>
-                  </button>
-                ))}
-              </div>
+              <p className="text-[10px] font-poppins text-amber-800 bg-amber-50 border border-amber-200 p-2.5 leading-relaxed">
+                Simulated Bookmatch Notice: Mirrors the selected primary slab mathematically after removing stockyard framing. Actual consecutive quarry slabs should be verified via live dry-lay inspection at our studio before confirming.
+              </p>
             </div>
-
-            <p className="text-[10px] font-poppins text-amber-800 bg-amber-50 border border-amber-200 p-2.5 leading-relaxed">
-              Simulated Bookmatch Notice: Mirrors the selected primary slab mathematically after removing stockyard framing. Actual consecutive quarry slabs should be verified via live dry-lay inspection at our studio before confirming.
-            </p>
           </div>
         </div>
 
