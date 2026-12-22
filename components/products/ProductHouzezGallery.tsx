@@ -187,23 +187,27 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
 
   // Lightbox State
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [lightboxMode, setLightboxMode] = useState<"single" | "all">("single");
   const [zoomLevel, setZoomLevel] = useState(1);
   const [mobileSlide, setMobileSlide] = useState(0);
   const [mounted, setMounted] = useState(false);
   const mobileTrackRef = React.useRef<HTMLDivElement>(null);
   const lightboxTouchStartXRef = React.useRef<number | null>(null);
+  const lastWheelNavRef = React.useRef<number>(0);
   const savedScrollYRef = React.useRef<number>(0);
   const lightboxDialogRef = React.useRef<HTMLDivElement>(null);
   const lightboxCloseBtnRef = React.useRef<HTMLButtonElement>(null);
   const prevFocusedRef = React.useRef<HTMLElement | null>(null);
+  const thumbRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  const openLightbox = (index: number) => {
+  const openLightbox = (index: number, mode: "single" | "all" = "single") => {
     prevFocusedRef.current = document.activeElement as HTMLElement | null;
     savedScrollYRef.current = window.scrollY || document.documentElement.scrollTop || 0;
+    setLightboxMode(mode);
     setLightboxIndex(index);
     setZoomLevel(1);
   };
@@ -212,6 +216,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
     const restoreY = savedScrollYRef.current;
     const prevEl = prevFocusedRef.current;
     setLightboxIndex(null);
+    setLightboxMode("single");
     setZoomLevel(1);
     window.requestAnimationFrame(() => {
       const lenis = (window as unknown as { __lenis?: { scrollTo: (v: number, o: { immediate: boolean }) => void } }).__lenis;
@@ -235,6 +240,16 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
     setZoomLevel(1);
   }, [tiles.length]);
 
+  // Auto-scroll active thumbnail into view when stepping through images in single view
+  useEffect(() => {
+    if (lightboxIndex === null || lightboxMode !== "single") return;
+    thumbRefs.current[lightboxIndex]?.scrollIntoView({
+      inline: "center",
+      block: "nearest",
+      behavior: "smooth",
+    });
+  }, [lightboxIndex, lightboxMode]);
+
   // Keyboard navigation + focus trap for lightbox
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -242,8 +257,8 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
       lightboxCloseBtnRef.current?.focus();
     }, 50);
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") prevLightbox();
-      if (e.key === "ArrowRight") nextLightbox();
+      if (lightboxMode === "single" && e.key === "ArrowLeft") prevLightbox();
+      if (lightboxMode === "single" && e.key === "ArrowRight") nextLightbox();
       if (e.key === "Escape") closeLightbox();
       if (e.key === "Tab" && lightboxDialogRef.current) {
         const focusables = Array.from(
@@ -269,19 +284,22 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
       window.removeEventListener("keydown", handleKeyDown);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lightboxIndex, prevLightbox, nextLightbox]);
+  }, [lightboxIndex, lightboxMode, prevLightbox, nextLightbox]);
 
-  // Lock body scroll and mark lightbox active to hide background header
+  // Lock body scroll (and Lenis smooth scroll) while lightbox is open
   useEffect(() => {
     if (lightboxIndex !== null) {
       const originalOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       document.body.classList.add("lightbox-active");
       document.body.classList.add("mobile-sheet-open");
+      const lenis = (window as unknown as { __lenis?: { stop?: () => void; start?: () => void } }).__lenis;
+      lenis?.stop?.();
       return () => {
         document.body.style.overflow = originalOverflow;
         document.body.classList.remove("lightbox-active");
         document.body.classList.remove("mobile-sheet-open");
+        lenis?.start?.();
       };
     }
   }, [lightboxIndex]);
@@ -339,7 +357,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
               {idx === 1 && (
                 <button
                   type="button"
-                  onClick={() => openLightbox(0)}
+                  onClick={() => openLightbox(0, "all")}
                   className="absolute bottom-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory px-3.5 py-1.5 rounded text-[10px] font-montserrat uppercase tracking-[0.16em] font-semibold shadow-sm transition-colors cursor-pointer"
                 >
                   <span>View All ({tiles.length})</span>
@@ -416,7 +434,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
               {isFourthRoom && (
                 <button
                   type="button"
-                  onClick={() => openLightbox(0)}
+                  onClick={() => openLightbox(0, "all")}
                   className="absolute bottom-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory px-3.5 py-1.5 rounded text-[10px] font-montserrat uppercase tracking-[0.16em] font-semibold shadow-sm transition-colors cursor-pointer"
                 >
                   <span>View All ({tiles.length})</span>
@@ -511,8 +529,8 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
           <button
             type="button"
             data-gallery-counter
-            onClick={() => openLightbox(mobileSlide)}
-            aria-label={`Open full screen gallery (${mobileSlide + 1} of ${tiles.length})`}
+            onClick={() => openLightbox(mobileSlide, "all")}
+            aria-label={`Open all ${tiles.length} photos (${mobileSlide + 1} of ${tiles.length})`}
             className="min-w-[44px] min-h-[44px] ml-auto inline-flex items-center justify-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory px-3.5 py-2 rounded text-[11px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm active:scale-95 transition-transform"
           >
             <Grid className="w-3.5 h-3.5" />
@@ -565,41 +583,64 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                   {/* Center Title & Counter */}
                   <div className="hidden sm:block text-center flex-1 px-4 truncate">
                     <span className="text-[10px] font-montserrat uppercase tracking-[0.2em] text-gold block">
-                      {tiles[lightboxIndex].category} · {product.name}
+                      {lightboxMode === "all"
+                        ? `All Photos · ${product.name}`
+                        : `${tiles[lightboxIndex].category} · ${product.name}`}
                     </span>
                     <h3 className="font-marcellus text-base sm:text-lg text-white truncate max-w-md mx-auto">
-                      {tiles[lightboxIndex].title} ({lightboxIndex + 1}/
-                      {tiles.length})
+                      {lightboxMode === "all"
+                        ? `${tiles.length} Photos & Applications`
+                        : `${tiles[lightboxIndex].title} (${lightboxIndex + 1}/${tiles.length})`}
                     </h3>
                   </div>
 
-                  {/* Right Controls: Zoom & Close Button */}
+                  {/* Right Controls: All Photos toggle, Zoom & Close Button */}
                   <div className="flex items-center gap-1.5 sm:gap-2">
                     <button
                       type="button"
-                      onClick={() =>
-                        setZoomLevel((z) => Math.max(1, z - 0.25))
-                      }
-                      disabled={zoomLevel <= 1}
-                      aria-label="Zoom out"
-                      className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 bg-stone-900 hover:bg-stone-800 disabled:opacity-40 text-white rounded border border-white/20 transition-colors"
-                      title="Zoom Out"
+                      data-lightbox-mode-toggle
+                      onClick={() => {
+                        setZoomLevel(1);
+                        setLightboxMode((m) => (m === "all" ? "single" : "all"));
+                      }}
+                      className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 bg-stone-900 hover:bg-stone-800 text-white hover:text-gold rounded border border-[#DDB62B]/40 text-[11px] sm:text-xs font-montserrat uppercase tracking-wider font-semibold transition-colors cursor-pointer shrink-0"
+                      title={lightboxMode === "all" ? "View Single Image" : `View All ${tiles.length} Photos`}
                     >
-                      <ZoomOut className="w-4 h-4" />
+                      <Grid className="w-4 h-4 text-gold shrink-0" />
+                      <span className="hidden sm:inline">
+                        {lightboxMode === "all" ? "Single View" : `All Photos (${tiles.length})`}
+                      </span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setZoomLevel((z) => Math.min(2.5, z + 0.25))
-                      }
-                      disabled={zoomLevel >= 2.5}
-                      aria-label="Zoom in"
-                      className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 bg-stone-900 hover:bg-stone-800 disabled:opacity-40 text-white rounded border border-white/20 transition-colors"
-                      title="Zoom In"
-                    >
-                      <ZoomIn className="w-4 h-4 text-gold" />
-                    </button>
+                    {lightboxMode === "single" && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setZoomLevel((z) => Math.max(1, z - 0.25))
+                          }
+                          disabled={zoomLevel <= 1}
+                          aria-label="Zoom out"
+                          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 bg-stone-900 hover:bg-stone-800 disabled:opacity-40 text-white rounded border border-white/20 transition-colors"
+                          title="Zoom Out"
+                        >
+                          <ZoomOut className="w-4 h-4" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setZoomLevel((z) => Math.min(2.5, z + 0.25))
+                          }
+                          disabled={zoomLevel >= 2.5}
+                          aria-label="Zoom in"
+                          className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 bg-stone-900 hover:bg-stone-800 disabled:opacity-40 text-white rounded border border-white/20 transition-colors"
+                          title="Zoom In"
+                        >
+                          <ZoomIn className="w-4 h-4 text-gold" />
+                        </button>
+                      </>
+                    )}
 
                     <button
                       type="button"
@@ -614,115 +655,197 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                   </div>
                 </div>
 
-                {/* Main Stage Image (Swipe left/right on touch devices) */}
-                <div
-                  className="relative flex-1 flex items-center justify-center my-3 sm:my-4 overflow-hidden cursor-zoom-out"
-                  onTouchStart={(e) => {
-                    if (zoomLevel <= 1) lightboxTouchStartXRef.current = e.touches[0]?.clientX ?? null;
-                  }}
-                  onTouchEnd={(e) => {
-                    if (lightboxTouchStartXRef.current === null || zoomLevel > 1) return;
-                    const dx = (e.changedTouches[0]?.clientX ?? 0) - lightboxTouchStartXRef.current;
-                    lightboxTouchStartXRef.current = null;
-                    if (dx < -45) nextLightbox();
-                    else if (dx > 45) prevLightbox();
-                  }}
-                  onClick={(e) => {
-                    if (e.target === e.currentTarget) closeLightbox();
-                  }}
-                >
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={tiles[lightboxIndex].src}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: zoomLevel }}
-                      exit={{ opacity: 0, scale: 1.05 }}
-                      transition={{ duration: 0.3 }}
-                      className="relative w-full h-full max-w-6xl max-h-[75vh] cursor-default"
-                      onClick={(e) => e.stopPropagation()}
+                {lightboxMode === "all" ? (
+                  /* ALL PHOTOS VERTICALLY SCROLLABLE VIEW (shows every slab + use-case image!) */
+                  <div
+                    data-lightbox-all-grid
+                    data-lenis-prevent="true"
+                    onWheel={(e) => e.stopPropagation()}
+                    className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-4 px-1 sm:px-4 luxury-scrollbar"
+                  >
+                    <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 pb-6">
+                      {tiles.map((tile, idx) => {
+                        const isSlab = Boolean(tile.isSlab || idx === 0);
+                        return (
+                          <button
+                            key={`${tile.src}-${idx}`}
+                            type="button"
+                            data-lightbox-all-item
+                            onClick={() => {
+                              setLightboxIndex(idx);
+                              setLightboxMode("single");
+                              setZoomLevel(1);
+                            }}
+                            className={`group text-left bg-stone-900 border border-[#DDB62B]/35 hover:border-gold rounded-xs overflow-hidden transition-all cursor-pointer flex flex-col ${
+                              isSlab ? "md:col-span-2" : ""
+                            }`}
+                          >
+                            <div
+                              className={`relative w-full overflow-hidden ${
+                                isSlab
+                                  ? "aspect-[16/10] max-h-[60vh] bg-[#F3EDE4]"
+                                  : "aspect-[16/10] bg-stone-950"
+                              }`}
+                            >
+                              <Image
+                                src={tile.src}
+                                alt={
+                                  product.galleryAlts?.[tile.src] ||
+                                  `${product.name} - ${tile.title}`
+                                }
+                                fill
+                                sizes={isSlab ? "(max-width: 1024px) 100vw, 1024px" : "(max-width: 768px) 100vw, 512px"}
+                                className={
+                                  isSlab
+                                    ? "object-contain p-2 group-hover:scale-[1.02] transition-transform duration-300"
+                                    : "object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                                }
+                              />
+                              <span className="absolute top-2.5 left-2.5 bg-black/75 text-gold border border-[#DDB62B]/50 px-2.5 py-1 text-[10px] font-montserrat uppercase tracking-[0.14em] font-semibold">
+                                {idx + 1} / {tiles.length} · {tile.badge}
+                              </span>
+                            </div>
+                            <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 bg-stone-950/90 border-t border-white/10">
+                              <span className="font-marcellus text-sm text-ivory">
+                                {tile.title}
+                              </span>
+                              <span className="font-montserrat text-[10px] uppercase tracking-wider text-gold shrink-0">
+                                Inspect →
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {/* Main Stage Image (Swipe left/right on touch OR scroll wheel/trackpad to step through all images) */}
+                    <div
+                      className="relative flex-1 flex items-center justify-center my-3 sm:my-4 overflow-hidden cursor-zoom-out"
+                      data-lenis-prevent="true"
+                      onWheel={(e) => {
+                        e.stopPropagation();
+                        if (zoomLevel > 1) return;
+                        const now = Date.now();
+                        if (now - lastWheelNavRef.current < 280) return;
+                        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+                        if (Math.abs(delta) < 12) return;
+                        lastWheelNavRef.current = now;
+                        if (delta > 0) nextLightbox();
+                        else prevLightbox();
+                      }}
+                      onTouchStart={(e) => {
+                        if (zoomLevel <= 1) lightboxTouchStartXRef.current = e.touches[0]?.clientX ?? null;
+                      }}
+                      onTouchEnd={(e) => {
+                        if (lightboxTouchStartXRef.current === null || zoomLevel > 1) return;
+                        const dx = (e.changedTouches[0]?.clientX ?? 0) - lightboxTouchStartXRef.current;
+                        lightboxTouchStartXRef.current = null;
+                        if (dx < -45) nextLightbox();
+                        else if (dx > 45) prevLightbox();
+                      }}
+                      onClick={(e) => {
+                        if (e.target === e.currentTarget) closeLightbox();
+                      }}
                     >
-                      <Image
-                        src={tiles[lightboxIndex].src}
-                        alt={product.galleryAlts?.[tiles[lightboxIndex].src] || `${product.name} - ${tiles[lightboxIndex].title}`}
-                        fill
-                        sizes="100vw"
-                        className="object-contain drop-shadow-2xl"
-                        priority
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-
-                  <button
-                    type="button"
-                    aria-label="Previous Image"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      prevLightbox();
-                    }}
-                    className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/90 text-white hover:text-gold border border-white/20 hover:border-gold flex items-center justify-center backdrop-blur-sm transition-all"
-                    title="Previous Image"
-                  >
-                    <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-label="Next Image"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      nextLightbox();
-                    }}
-                    className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/90 text-white hover:text-gold border border-white/20 hover:border-gold flex items-center justify-center backdrop-blur-sm transition-all"
-                    title="Next Image"
-                  >
-                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
-                  </button>
-                </div>
-
-                {/* Bottom Thumbnails Strip */}
-                <div className="z-20 border-t border-gold/25 pt-2.5 sm:pt-3 flex items-center justify-between gap-3 overflow-x-auto pb-1">
-                  <button
-                    type="button"
-                    onClick={closeLightbox}
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-stone-200 hover:text-white border border-white/25 text-[11px] font-montserrat uppercase tracking-wider rounded-xs shrink-0 transition-colors"
-                  >
-                    <ArrowLeft className="w-3 h-3 text-gold" />
-                    <span>Return to Page</span>
-                  </button>
-
-                  <div className="flex items-center justify-center gap-2 mx-auto overflow-x-auto py-1">
-                    {tiles.map((tile, idx) => {
-                      const isActive = idx === lightboxIndex;
-                      return (
-                        <button
-                          key={tile.src}
-                          type="button"
-                          onClick={() => {
-                            setLightboxIndex(idx);
-                            setZoomLevel(1);
-                          }}
-                          className={`relative w-14 h-10 sm:w-20 sm:h-14 rounded-xs overflow-hidden shrink-0 border transition-all ${
-                            isActive
-                              ? "border-gold ring-2 ring-gold/50 scale-105"
-                              : "border-white/20 opacity-60 hover:opacity-100"
-                          }`}
+                      <AnimatePresence mode="wait">
+                        <motion.div
+                          key={tiles[lightboxIndex].src}
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: zoomLevel }}
+                          exit={{ opacity: 0, scale: 1.05 }}
+                          transition={{ duration: 0.3 }}
+                          className="relative w-full h-full max-w-6xl max-h-[75vh] cursor-default"
+                          onClick={(e) => e.stopPropagation()}
                         >
                           <Image
-                            src={tile.src}
-                            alt={tile.title}
+                            src={tiles[lightboxIndex].src}
+                            alt={product.galleryAlts?.[tiles[lightboxIndex].src] || `${product.name} - ${tiles[lightboxIndex].title}`}
                             fill
-                            sizes="80px"
-                            className="object-cover"
+                            sizes="100vw"
+                            className="object-contain drop-shadow-2xl"
+                            priority
                           />
-                        </button>
-                      );
-                    })}
-                  </div>
+                        </motion.div>
+                      </AnimatePresence>
 
-                  <span className="hidden sm:block text-[10px] font-montserrat uppercase text-stone-400 tracking-wider shrink-0">
-                    Esc to Exit
-                  </span>
-                </div>
+                      <button
+                        type="button"
+                        aria-label="Previous Image"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          prevLightbox();
+                        }}
+                        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/90 text-white hover:text-gold border border-white/20 hover:border-gold flex items-center justify-center backdrop-blur-sm transition-all"
+                        title="Previous Image"
+                      >
+                        <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label="Next Image"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          nextLightbox();
+                        }}
+                        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/90 text-white hover:text-gold border border-white/20 hover:border-gold flex items-center justify-center backdrop-blur-sm transition-all"
+                        title="Next Image"
+                      >
+                        <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                      </button>
+                    </div>
+
+                    {/* Bottom Thumbnails Strip (all tiles.length images) */}
+                    <div className="z-20 border-t border-gold/25 pt-2.5 sm:pt-3 flex items-center justify-between gap-3 overflow-x-auto pb-1">
+                      <button
+                        type="button"
+                        onClick={closeLightbox}
+                        className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-stone-200 hover:text-white border border-white/25 text-[11px] font-montserrat uppercase tracking-wider rounded-xs shrink-0 transition-colors"
+                      >
+                        <ArrowLeft className="w-3 h-3 text-gold" />
+                        <span>Return to Page</span>
+                      </button>
+
+                      <div className="flex items-center justify-center gap-2 mx-auto overflow-x-auto py-1">
+                        {tiles.map((tile, idx) => {
+                          const isActive = idx === lightboxIndex;
+                          return (
+                            <button
+                              key={tile.src}
+                              ref={(el) => {
+                                thumbRefs.current[idx] = el;
+                              }}
+                              type="button"
+                              onClick={() => {
+                                setLightboxIndex(idx);
+                                setZoomLevel(1);
+                              }}
+                              className={`relative w-14 h-10 sm:w-20 sm:h-14 rounded-xs overflow-hidden shrink-0 border transition-all ${
+                                isActive
+                                  ? "border-gold ring-2 ring-gold/50 scale-105"
+                                  : "border-white/20 opacity-60 hover:opacity-100"
+                              }`}
+                            >
+                              <Image
+                                src={tile.src}
+                                alt={tile.title}
+                                fill
+                                sizes="80px"
+                                className="object-cover"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <span className="hidden sm:block text-[10px] font-montserrat uppercase text-stone-400 tracking-wider shrink-0">
+                        Scroll or Esc
+                      </span>
+                    </div>
+                  </>
+                )}
               </motion.div>
             )}
           </AnimatePresence>,

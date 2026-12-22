@@ -219,13 +219,25 @@ function getUseCaseCards(product: StoneProduct): UseCaseCard[] {
       sentence: "Brings continuous natural veining to vanities and bath walls.",
       keys: ["bathroom", "bath"],
     },
+    {
+      apps: ["Exterior Flooring"],
+      label: "Exterior flooring",
+      sentence: "Matched slabs extend natural veining onto covered terraces and outdoor walkways.",
+      keys: ["exterior-floor", "exterior-flooring"],
+    },
+    {
+      apps: ["Wall Cladding — Exterior"],
+      label: "Exterior cladding",
+      sentence: "Large-format slabs bring natural stone character to architectural facades.",
+      keys: ["exterior-cladding", "exterior"],
+    },
   ];
 
   const matched = defs.filter((d) =>
     d.apps.some((a) => product.applications.includes(a as StoneProduct["applications"][number]))
   );
 
-  return matched.slice(0, 4).map((d, idx) => ({
+  return matched.map((d, idx) => ({
     label: d.label,
     sentence: d.sentence,
     image: findImage(d.keys, idx),
@@ -638,9 +650,18 @@ export default function ProductDetailPage({
             Where this stone is used
           </h2>
 
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div
+            data-usecase-grid
+            className={`mt-8 grid gap-6 ${
+              useCases.length >= 5
+                ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                : useCases.length === 1
+                  ? "grid-cols-1 max-w-md"
+                  : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+            }`}
+          >
             {useCases.map((item) => (
-              <div key={item.label}>
+              <div key={item.label} data-usecase-card>
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100 border border-stone-200">
                   <Image
                     src={item.image}
