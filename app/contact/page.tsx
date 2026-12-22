@@ -26,7 +26,7 @@ export default function ContactPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 md:mb-16 relative z-10">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-8 md:mb-16">
-          <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.22em] md:tracking-[0.3em] text-gold-dark mb-2.5 md:mb-3 block">
+          <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.22em] md:tracking-[0.3em] text-maroon mb-2.5 md:mb-3 block">
             Private Concierge
           </span>
           <h1 className="font-marcellus text-[2rem] leading-[1.15] sm:text-6xl text-maroon">
@@ -45,7 +45,7 @@ export default function ContactPage() {
               className="bg-white border border-[#DDB62B]/30 p-5 sm:p-8 shadow-sm flex flex-col justify-between"
             >
               <div>
-                <span className="font-montserrat text-[10px] uppercase tracking-[0.25em] text-gold-dark block mb-1 font-semibold">
+                <span className="font-montserrat text-[10px] uppercase tracking-[0.25em] text-maroon block mb-1 font-semibold">
                   Location 0{idx + 1}
                 </span>
                 <h3 className="font-marcellus text-2xl text-maroon">
@@ -102,7 +102,7 @@ export default function ContactPage() {
 
         {/* Studio Locations Overview */}
         <div className="mb-20 border border-gold/40 shadow-sm bg-white p-8 sm:p-12 text-center">
-          <span className="font-montserrat text-xs uppercase tracking-widest text-gold-dark block mb-2 font-semibold">
+          <span className="font-montserrat text-xs uppercase tracking-widest text-maroon block mb-2 font-semibold">
             Physical Presence
           </span>
           <h2 className="font-marcellus text-2xl sm:text-3xl text-maroon mb-4">

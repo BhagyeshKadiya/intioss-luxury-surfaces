@@ -29,7 +29,7 @@ export default function AboutPage() {
             Home
           </Link>
           <span>/</span>
-          <span className="text-gold-dark font-semibold">Our Provenance</span>
+          <span className="text-maroon font-semibold">Our Provenance</span>
         </div>
 
         {/* Main Editorial Presentation */}
@@ -37,7 +37,7 @@ export default function AboutPage() {
           {/* Left Column: Narrative Content */}
           <div className="lg:col-span-7 space-y-6 sm:space-y-8">
             <div className="space-y-3">
-              <span className="inline-block font-raleway font-semibold text-xs sm:text-sm uppercase tracking-[0.35em] text-gold-dark">
+              <span className="inline-block font-raleway font-semibold text-xs sm:text-sm uppercase tracking-[0.35em] text-maroon">
                 Our Provenance
               </span>
               <h1 className="font-marcellus text-[1.85rem] leading-[1.18] sm:text-5xl lg:text-6xl text-maroon font-normal tracking-wide sm:leading-[1.15]">

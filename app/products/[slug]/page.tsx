@@ -323,7 +323,7 @@ export default function ProductDetailPage({
         {/* 1. Breadcrumb */}
         <nav
           aria-label="Breadcrumbs"
-          className="flex items-center gap-2 text-[11px] font-montserrat uppercase tracking-[0.2em] text-stone-500 mb-6 flex-wrap"
+          className="flex items-center gap-2 text-[11px] font-montserrat uppercase tracking-[0.2em] text-stone-600 mb-6 flex-wrap"
         >
           <Link href="/products" className="hover:text-maroon transition-colors">
             Catalogue
@@ -364,7 +364,7 @@ export default function ProductDetailPage({
               <ProductHouzezGallery product={product} />
             </div>
             {/* 3. Quiet variation line directly under photographs */}
-            <p className="mt-3 text-xs font-jost text-stone-500 leading-relaxed">
+            <p className="mt-3 text-xs font-jost text-stone-600 leading-relaxed">
               Note: Images are for representation only. As a natural material,
               every slab is unique, and colour, veining and pattern may differ
               from what you see on screen. Slabs can be inspected in person
@@ -377,7 +377,7 @@ export default function ProductDetailPage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* Left Column */}
           <div className="lg:col-span-7">
-            <span className="font-montserrat text-[11px] uppercase tracking-[0.22em] text-stone-500 block">
+            <span className="font-montserrat text-[11px] uppercase tracking-[0.22em] text-stone-600 block">
               {product.category}
               {product.subCategory ? ` · ${product.subCategory}` : ""}
             </span>
@@ -393,7 +393,7 @@ export default function ProductDetailPage({
             {/* SUITABLE FOR pills */}
             {product.applications && product.applications.length > 0 && (
               <div className="mt-6">
-                <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-500 font-semibold block mb-2.5">
+                <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-600 font-semibold block mb-2.5">
                   Suitable For
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -416,7 +416,7 @@ export default function ProductDetailPage({
 
             {/* WHAT TO KNOW (em-dash bullets) */}
             <div className="mt-8 pt-6 border-t border-gold/25">
-              <h2 className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-500 font-semibold mb-4">
+              <h2 className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-600 font-semibold mb-4">
                 What to Know
               </h2>
               <ul className="space-y-2.5 font-jost text-sm text-stone-700 leading-relaxed">
@@ -460,51 +460,51 @@ export default function ProductDetailPage({
             <div className="bg-white p-6 border border-gold/30">
               <dl className="divide-y divide-stone-200 text-xs sm:text-sm font-jost">
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-stone-500 shrink-0">Collection</dt>
+                  <dt className="text-stone-600 shrink-0">Collection</dt>
                   <dd className="font-montserrat font-medium text-maroon-deep text-right">
                     {product.category}
                     {product.subCategory ? ` · ${product.subCategory}` : ""}
                   </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-stone-500 shrink-0">Colour</dt>
+                  <dt className="text-stone-600 shrink-0">Colour</dt>
                   <dd className="font-montserrat font-medium text-maroon-deep text-right">
                     {colourLabel}
                   </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-stone-500 shrink-0">Stone origin</dt>
+                  <dt className="text-stone-600 shrink-0">Stone origin</dt>
                   <dd className="font-montserrat font-medium text-maroon-deep text-right">
                     {originLabel}
                   </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-stone-500 shrink-0">Finish</dt>
+                  <dt className="text-stone-600 shrink-0">Finish</dt>
                   <dd className="text-right">
                     <span className="font-montserrat font-medium text-maroon-deep block">
                       {primaryFinish}
                     </span>
                     {isMarble && (
-                      <span className="text-[11px] font-jost text-stone-500 block mt-0.5">
+                      <span className="text-[11px] font-jost text-stone-600 block mt-0.5">
                         Honed or leathered on request
                       </span>
                     )}
                   </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-stone-500 shrink-0">Slab size</dt>
+                  <dt className="text-stone-600 shrink-0">Slab size</dt>
                   <dd className="font-montserrat font-medium text-maroon-deep text-right">
                     {slabSizeLabel}
                   </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-stone-500 shrink-0">Thickness</dt>
+                  <dt className="text-stone-600 shrink-0">Thickness</dt>
                   <dd className="font-montserrat font-medium text-maroon-deep text-right">
                     {thicknessLabel}
                   </dd>
                 </div>
                 <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-stone-500 shrink-0">Book match</dt>
+                  <dt className="text-stone-600 shrink-0">Book match</dt>
                   <dd className="font-montserrat font-medium text-maroon-deep text-right">
                     Supplied in matched pairs where available
                   </dd>
@@ -544,7 +544,7 @@ export default function ProductDetailPage({
 
         {/* 5. WHERE IT WORKS / Where this stone is used */}
         <section className="mt-20 pt-12 border-t border-gold/25">
-          <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-500 font-semibold block">
+          <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-600 font-semibold block">
             Where It Works
           </span>
           <h2 className="font-marcellus text-2xl sm:text-3xl text-maroon-deep mt-1.5 font-normal">
@@ -580,7 +580,7 @@ export default function ProductDetailPage({
             id="architectural-faq"
             className="mt-20 pt-12 border-t border-gold/25"
           >
-            <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-500 font-semibold block">
+            <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-600 font-semibold block">
               Questions
             </span>
             <h2 className="font-marcellus text-2xl sm:text-3xl text-maroon-deep mt-1.5 font-normal">
@@ -636,7 +636,7 @@ export default function ProductDetailPage({
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
-                  <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-stone-500 block mt-3">
+                  <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-stone-600 block mt-3">
                     {p.category}
                   </span>
                   <h3 className="font-marcellus text-lg text-maroon-deep group-hover:text-maroon transition-colors mt-0.5 font-normal">

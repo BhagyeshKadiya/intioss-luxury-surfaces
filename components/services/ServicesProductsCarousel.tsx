@@ -356,7 +356,7 @@ export function ServicesProductsCarousel() {
         <div>
           <div className="inline-flex items-center gap-2 mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
-            <span className="font-montserrat text-[11px] uppercase tracking-[0.25em] text-gold-dark font-semibold">
+            <span className="font-montserrat text-[11px] uppercase tracking-[0.25em] text-maroon font-semibold">
               Materials Transformed Through Our Services
             </span>
           </div>
@@ -577,7 +577,7 @@ export function ServicesProductsCarousel() {
                     </p>
 
                     {/* Highlight Feature Chip */}
-                    <div className="mt-3.5 inline-flex items-center gap-1.5 text-[11px] font-montserrat text-gold-dark font-medium">
+                    <div className="mt-3.5 inline-flex items-center gap-1.5 text-[11px] font-montserrat text-gold font-medium">
                       <span className="w-1 h-1 rounded-full bg-gold" />
                       <span>{item.highlight}</span>
                     </div>

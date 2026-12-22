@@ -161,12 +161,16 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
   const mobileTrackRef = React.useRef<HTMLDivElement>(null);
   const lightboxTouchStartXRef = React.useRef<number | null>(null);
   const savedScrollYRef = React.useRef<number>(0);
+  const lightboxDialogRef = React.useRef<HTMLDivElement>(null);
+  const lightboxCloseBtnRef = React.useRef<HTMLButtonElement>(null);
+  const prevFocusedRef = React.useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   const openLightbox = (index: number) => {
+    prevFocusedRef.current = document.activeElement as HTMLElement | null;
     savedScrollYRef.current = window.scrollY || document.documentElement.scrollTop || 0;
     setLightboxIndex(index);
     setZoomLevel(1);
@@ -174,10 +178,14 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
 
   const closeLightbox = () => {
     const restoreY = savedScrollYRef.current;
+    const prevEl = prevFocusedRef.current;
     setLightboxIndex(null);
     setZoomLevel(1);
     window.requestAnimationFrame(() => {
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (v: number, o: { immediate: boolean }) => void } }).__lenis;
+      if (lenis) lenis.scrollTo(restoreY, { immediate: true });
       window.scrollTo(0, restoreY);
+      prevEl?.focus?.();
     });
   };
 
@@ -195,16 +203,40 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
     setZoomLevel(1);
   }, [tiles.length]);
 
-  // Keyboard navigation for lightbox
+  // Keyboard navigation + focus trap for lightbox
   useEffect(() => {
+    if (lightboxIndex === null) return;
+    const focusTimer = window.setTimeout(() => {
+      lightboxCloseBtnRef.current?.focus();
+    }, 50);
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (lightboxIndex === null) return;
       if (e.key === "ArrowLeft") prevLightbox();
       if (e.key === "ArrowRight") nextLightbox();
       if (e.key === "Escape") closeLightbox();
+      if (e.key === "Tab" && lightboxDialogRef.current) {
+        const focusables = Array.from(
+          lightboxDialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lightboxIndex, prevLightbox, nextLightbox]);
 
   // Lock body scroll and mark lightbox active to hide background header
@@ -248,21 +280,25 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
       <div className="hidden md:grid grid-cols-4 grid-rows-2 gap-3 sm:gap-3.5 lg:gap-4 h-[450px] lg:h-[510px] xl:h-[550px] rounded-xs bg-transparent">
         {/* 1. Large Main Slab Photo (Left Side: Col 1-2, Row 1-2) */}
         {mainHero && (
-          <div
-            onClick={() => openLightbox(0)}
-            className="col-span-2 row-span-2 relative overflow-hidden group cursor-pointer bg-stone-100 rounded-xs border border-stone-200/80 shadow-sm transition-all duration-500 hover:ring-2 hover:ring-gold/80"
-          >
-            <Image
-              src={mainHero.src}
-              alt={`${product.name} - ${mainHero.title}`}
-              fill
-              priority
-              sizes="(max-width: 1024px) 50vw, 600px"
-              className="object-cover group-hover:scale-105 transition-transform duration-700 ease-[0.16,1,0.3,1]"
-            />
+          <div className="col-span-2 row-span-2 relative overflow-hidden group bg-stone-100 rounded-xs border border-stone-200/80 shadow-sm transition-all duration-500 hover:ring-2 hover:ring-gold/80">
+            <button
+              type="button"
+              onClick={() => openLightbox(0)}
+              aria-label={`Open full screen gallery: ${product.name} - ${mainHero.title}`}
+              className="absolute inset-0 w-full h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold z-0"
+            >
+              <Image
+                src={mainHero.src}
+                alt={`${product.name} - ${mainHero.title}`}
+                fill
+                priority
+                sizes="(max-width: 1024px) 50vw, 600px"
+                className="object-cover group-hover:scale-105 transition-transform duration-700 ease-[0.16,1,0.3,1]"
+              />
+            </button>
 
             {/* Bottom-Left White Slab Size + Thickness Pill */}
-            <div className="absolute bottom-3.5 left-3.5 z-10">
+            <div className="absolute bottom-3.5 left-3.5 z-10 pointer-events-none">
               <span className="inline-block bg-white/95 text-stone-800 border border-stone-200/80 px-3 py-1.5 rounded text-xs font-montserrat font-medium tracking-wide shadow-sm">
                 {slabPillText}
               </span>
@@ -275,36 +311,40 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
           if (!tile) return null;
           const tileIndex = idx + 1;
           const isFourthRoom = idx === 3;
+          const targetIdx = tileIndex < tiles.length ? tileIndex : 0;
 
           return (
             <div
               key={`${tile.src}-${idx}`}
-              onClick={() => openLightbox(tileIndex < tiles.length ? tileIndex : 0)}
-              className="col-span-1 row-span-1 relative overflow-hidden group cursor-pointer bg-stone-100 rounded-xs border border-stone-200/80 shadow-sm transition-all duration-500 hover:ring-2 hover:ring-gold/80"
+              className="col-span-1 row-span-1 relative overflow-hidden group bg-stone-100 rounded-xs border border-stone-200/80 shadow-sm transition-all duration-500 hover:ring-2 hover:ring-gold/80"
             >
-              <Image
-                src={tile.src}
-                alt={`${product.name} - ${tile.title}`}
-                fill
-                sizes="(max-width: 1024px) 25vw, 300px"
-                className="object-cover group-hover:scale-105 transition-transform duration-700 ease-[0.16,1,0.3,1]"
-              />
+              <button
+                type="button"
+                onClick={() => openLightbox(targetIdx)}
+                aria-label={`Open full screen gallery: ${product.name} - ${tile.title}`}
+                className="absolute inset-0 w-full h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold z-0"
+              >
+                <Image
+                  src={tile.src}
+                  alt={`${product.name} - ${tile.title}`}
+                  fill
+                  sizes="(max-width: 1024px) 25vw, 300px"
+                  className="object-cover group-hover:scale-105 transition-transform duration-700 ease-[0.16,1,0.3,1]"
+                />
+              </button>
 
               {/* Top-Left White Space Pill */}
-              <div className="absolute top-2.5 left-2.5 z-10">
+              <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none">
                 <span className="inline-block bg-white/95 text-stone-700 border border-stone-200/80 px-2.5 py-1 rounded text-[10px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm">
                   {tile.badge}
                 </span>
               </div>
 
-              {/* Bottom-Right VIEW ALL (N) Badge on 4th Room Photo */}
+              {/* Bottom-Right VIEW ALL (N) Badge on 4th Room Photo (sibling button, never nested) */}
               {isFourthRoom && (
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openLightbox(0);
-                  }}
+                  onClick={() => openLightbox(0)}
                   className="absolute bottom-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory px-3.5 py-1.5 rounded text-[10px] font-montserrat uppercase tracking-[0.16em] font-semibold shadow-sm transition-colors cursor-pointer"
                 >
                   <span>View All ({tiles.length})</span>
@@ -316,9 +356,23 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
       </div>
 
       {/* MOBILE NATIVE SCROLL-SNAP CAROUSEL (screens < 768px) */}
-      <div className="block md:hidden relative w-full h-[320px] bg-[#F3EDE4] border border-stone-200/80 rounded-xs overflow-hidden shadow-sm">
+      <div className="block md:hidden relative w-full bg-[#F3EDE4] border border-stone-200/80 rounded-xs overflow-hidden shadow-sm">
+        <div className="relative w-full h-[300px]">
         <div
           ref={mobileTrackRef}
+          tabIndex={0}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={`${product.name} photographs`}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") {
+              e.preventDefault();
+              scrollToMobileSlide(mobileSlide + 1);
+            } else if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              scrollToMobileSlide(mobileSlide - 1);
+            }
+          }}
           onScroll={(e) => {
             const el = e.currentTarget;
             if (el.clientWidth <= 0) return;
@@ -347,21 +401,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                   sizes="100vw"
                   className={isPrimarySlab ? "object-contain p-1" : "object-cover"}
                 />
-
-              {tile.isSlab || idx === 0 ? (
-                <div className="absolute bottom-3 left-3 z-10">
-                  <span className="inline-block bg-white/95 text-stone-800 border border-stone-200/80 px-3 py-1.5 rounded text-xs font-montserrat font-medium tracking-wide shadow-sm">
-                    {slabPillText}
-                  </span>
-                </div>
-              ) : (
-                <div className="absolute top-3 left-3 z-10">
-                  <span className="inline-block bg-white/95 text-stone-700 border border-stone-200/80 px-2.5 py-1 rounded text-[10px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm">
-                    {tile.badge}
-                  </span>
-                </div>
-              )}
-            </div>
+              </div>
             );
           })}
         </div>
@@ -383,16 +423,26 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
         >
           <ChevronRight className="w-5 h-5" />
         </button>
+        </div>
 
-        {/* Mobile View All / Counter Pill */}
-        <div className="absolute bottom-3 right-3 z-20">
+        {/* Gallery information bar: reserves its own space so specifications and the counter never overlap */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 bg-white border-t border-stone-200/80">
+          <span
+            data-gallery-measure
+            className="min-w-0 flex-1 basis-[12rem] text-[12px] leading-snug font-montserrat font-medium tracking-wide text-stone-800"
+          >
+            {activeMobileTile && (activeMobileTile.isSlab || mobileSlide === 0)
+              ? slabPillText
+              : activeMobileTile?.badge}
+          </span>
           <button
             type="button"
+            data-gallery-counter
             onClick={() => openLightbox(mobileSlide)}
             aria-label={`Open full screen gallery (${mobileSlide + 1} of ${tiles.length})`}
-            className="min-h-[38px] inline-flex items-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory px-3 py-1.5 rounded text-[10px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm active:scale-95 transition-transform"
+            className="min-w-[44px] min-h-[44px] ml-auto inline-flex items-center justify-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory px-3.5 py-2 rounded text-[11px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm active:scale-95 transition-transform"
           >
-            <Grid className="w-3 h-3" />
+            <Grid className="w-3.5 h-3.5" />
             <span>
               {mobileSlide + 1} / {tiles.length}
             </span>
@@ -406,6 +456,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
           <AnimatePresence>
             {lightboxIndex !== null && (
               <motion.div
+                ref={lightboxDialogRef}
                 role="dialog"
                 aria-modal="true"
                 aria-label={`${product.name} Image Gallery`}
@@ -426,6 +477,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                 {/* Top Toolbar with High-Affordance Back & Close Buttons */}
                 <div className="flex items-center justify-between z-20 border-b border-[#DDB62B]/30 pb-3 gap-2">
                   <button
+                    ref={lightboxCloseBtnRef}
                     type="button"
                     onClick={closeLightbox}
                     className="min-h-[44px] inline-flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-maroon-deep hover:bg-maroon text-ivory border border-[#DDB62B]/70 shadow-2xl text-[11px] sm:text-xs font-montserrat uppercase tracking-wider font-semibold backdrop-blur-md transition-all hover:scale-105 active:scale-95 shrink-0 rounded-xs ring-1 ring-[#DDB62B]/40 hover:ring-gold"

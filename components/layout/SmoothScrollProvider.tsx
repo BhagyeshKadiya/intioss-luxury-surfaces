@@ -3,10 +3,21 @@
 import React, { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
+import {
+  registerNavigationIntent,
+  wasRecentPopNavigation,
+  markClientNavigation,
+} from "@/lib/navigationIntent";
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
+  const firstPathRunRef = useRef(true);
+
+  // Record popstate (Back/Forward) as early as possible so pages can restore state
+  useEffect(() => {
+    registerNavigationIntent();
+  }, []);
 
   useEffect(() => {
     // Respect prefers-reduced-motion and keep native 120Hz touch scrolling on coarse mobile pointers
@@ -59,6 +70,23 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   // When navigating to any page, ensure scroll always resets to the top unless an anchor hash is present
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    if (firstPathRunRef.current) {
+      firstPathRunRef.current = false;
+    } else {
+      markClientNavigation();
+    }
+
+    // Browser Back/Forward: let the destination page restore its own scroll position.
+    if (wasRecentPopNavigation()) return;
+
+    // Mobile private-viewing deep link (/contact?stone=...): the consultation section
+    // validates the stone and positions the form itself, so do not force the top here.
+    const isMobileStoneDeepLink =
+      window.innerWidth < 768 &&
+      window.location.pathname === "/contact" &&
+      new URLSearchParams(window.location.search).has("stone");
+    if (isMobileStoneDeepLink && !window.location.hash) return;
 
     const scrollToTopOrHash = () => {
       const hash = window.location.hash;

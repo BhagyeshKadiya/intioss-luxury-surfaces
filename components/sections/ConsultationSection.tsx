@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useState, useRef, useEffect, useId, Suspense } from "react";
+import { useSearchParams, usePathname } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
 import { IntiossHexagon } from "@/components/brand/IntiossHexagon";
@@ -9,6 +9,7 @@ import { HexagonBackground } from "@/components/brand/HexagonBackground";
 import { CATEGORY_TYPES_MAP } from "@/data/categoryTypes";
 import { APPLICATION_SPACES } from "@/data/applications";
 import { PRODUCTS } from "@/data/products";
+import { wasRecentPopNavigation } from "@/lib/navigationIntent";
 import {
   CONSULT_TIME_SLOTS,
   CLOSED_HOLIDAYS,
@@ -174,26 +175,32 @@ const TIME_SLOTS = CONSULT_TIME_SLOTS;
 const USE_CASE_OPTIONS: string[] = APPLICATION_SPACES.map((space) => space.title);
 
 function StoneContextSync({
-  onStoneDetected,
+  onStoneChange,
 }: {
-  onStoneDetected: (stoneName: string, subCategory?: string) => void;
+  onStoneChange: (slug: string | null, pathname: string) => void;
 }) {
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const stoneSlug = searchParams.get("stone");
 
   useEffect(() => {
-    if (!stoneSlug) return;
-    const match = PRODUCTS.find((p) => p.slug === stoneSlug);
-    if (match) {
-      onStoneDetected(match.name, match.subCategory);
-    }
-  }, [stoneSlug, onStoneDetected]);
+    onStoneChange(stoneSlug, pathname);
+  }, [stoneSlug, pathname, onStoneChange]);
 
   return null;
 }
 
 export function ConsultationSection() {
+  const idPrefix = useId();
   const [selectedStoneContext, setSelectedStoneContext] = useState<string | null>(null);
+  const lastAutoMessageRef = useRef<string | null>(null);
+  const lastAutoSubCategoryRef = useRef<string | null>(null);
+  const lastScrolledStoneRef = useRef<string | null>(null);
+  const cleanupStoneScrollRef = useRef<(() => void) | null>(null);
+  const formCardRef = useRef<HTMLDivElement>(null);
+  const productTriggerRef = useRef<HTMLButtonElement>(null);
+  const useCaseTriggerRef = useRef<HTMLButtonElement>(null);
+  const submittingRef = useRef(false);
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
@@ -246,7 +253,7 @@ export function ConsultationSection() {
     });
   }, [isKishangarhSelected]);
 
-  // Close dropdowns on outside click
+  // Close dropdowns on outside click or Escape key
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (cityWrapperRef.current && !cityWrapperRef.current.contains(event.target as Node)) {
@@ -259,9 +266,27 @@ export function ConsultationSection() {
         setIsUseCaseDropdownOpen(false);
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      if (isProductDropdownOpen) {
+        setIsProductDropdownOpen(false);
+        productTriggerRef.current?.focus();
+      }
+      if (isUseCaseDropdownOpen) {
+        setIsUseCaseDropdownOpen(false);
+        useCaseTriggerRef.current?.focus();
+      }
+      if (isCitySuggestionsOpen) {
+        setIsCitySuggestionsOpen(false);
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isProductDropdownOpen, isUseCaseDropdownOpen, isCitySuggestionsOpen]);
 
   const selectCity = (city: string) => {
     setFormData((prev) => ({ ...prev, city }));
@@ -335,25 +360,114 @@ export function ConsultationSection() {
     return errs;
   };
 
-  const handleStoneDetected = React.useCallback((stoneName: string, subCategory?: string) => {
-    setSelectedStoneContext(stoneName);
-    setFormData((prev) => ({
-      ...prev,
-      message: prev.message.trim()
-        ? prev.message
-        : `Interested in private viewing / availability for ${stoneName}.`,
-      interestedIn:
-        subCategory &&
-        PRODUCT_INTEREST_OPTIONS.includes(subCategory) &&
-        !prev.interestedIn.includes(subCategory)
-          ? [...prev.interestedIn, subCategory]
-          : prev.interestedIn,
-    }));
+  const handleStoneChange = React.useCallback((stoneSlug: string | null, pathname: string) => {
+    const match = stoneSlug ? PRODUCTS.find((p) => p.slug === stoneSlug) : undefined;
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+
+    if (!match) {
+      setSelectedStoneContext(null);
+      if (lastAutoMessageRef.current !== null) {
+        const prevAutoMsg = lastAutoMessageRef.current;
+        lastAutoMessageRef.current = null;
+        setFormData((prev) => (prev.message === prevAutoMsg ? { ...prev, message: "" } : prev));
+      }
+      if (lastAutoSubCategoryRef.current !== null) {
+        const prevAutoSub = lastAutoSubCategoryRef.current;
+        lastAutoSubCategoryRef.current = null;
+        setFormData((prev) => ({
+          ...prev,
+          interestedIn: prev.interestedIn.filter((item) => item !== prevAutoSub),
+        }));
+      }
+      lastScrolledStoneRef.current = null;
+      return;
+    }
+
+    setSelectedStoneContext(match.name);
+    const nextAutoMsg = `Interested in private viewing / availability for ${match.name}.`;
+    const prevAutoMsg = lastAutoMessageRef.current;
+    const prevAutoSub = lastAutoSubCategoryRef.current;
+    const nextSub =
+      isMobile && match.subCategory && PRODUCT_INTEREST_OPTIONS.includes(match.subCategory)
+        ? match.subCategory
+        : null;
+
+    setFormData((prev) => {
+      const shouldReplaceMessage =
+        !prev.message.trim() || (prevAutoMsg !== null && prev.message === prevAutoMsg);
+      let nextInterested = prev.interestedIn;
+      if (isMobile) {
+        if (prevAutoSub && prevAutoSub !== nextSub) {
+          nextInterested = nextInterested.filter((i) => i !== prevAutoSub);
+        }
+        if (nextSub && !nextInterested.includes(nextSub)) {
+          nextInterested = [...nextInterested, nextSub];
+        }
+      }
+      return {
+        ...prev,
+        message: shouldReplaceMessage ? nextAutoMsg : prev.message,
+        interestedIn: nextInterested,
+      };
+    });
+    lastAutoMessageRef.current = nextAutoMsg;
+    if (isMobile) {
+      lastAutoSubCategoryRef.current = nextSub;
+    }
+
+    // Intentional mobile Book a Private Viewing deep link (/contact?stone=<valid>):
+    // bring the selected-stone context and start of the existing form into view below
+    // the fixed header WITHOUT focusing any editable input or opening the keyboard.
+    if (
+      isMobile &&
+      pathname === "/contact" &&
+      !wasRecentPopNavigation() &&
+      lastScrolledStoneRef.current !== match.slug
+    ) {
+      lastScrolledStoneRef.current = match.slug;
+      let cancelled = false;
+      const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+      const cleanup = () => {
+        cancelled = true;
+        events.forEach((evt) => window.removeEventListener(evt, cleanup));
+        ro?.disconnect();
+        window.clearTimeout(timer);
+      };
+      const positionForm = () => {
+        if (cancelled || !formCardRef.current) return;
+        const headerOffset = 68; // 60px fixed mobile header + 8px breathing room
+        const rect = formCardRef.current.getBoundingClientRect();
+        const targetY = Math.max(0, Math.round(window.scrollY + rect.top - headerOffset));
+        if (Math.abs(window.scrollY - targetY) > 4) {
+          window.scrollTo({ top: targetY, behavior: "instant" as ScrollBehavior });
+        }
+      };
+      let ro: ResizeObserver | null = null;
+      let timer = 0;
+      cleanupStoneScrollRef.current?.();
+      cleanupStoneScrollRef.current = cleanup;
+      events.forEach((evt) => window.addEventListener(evt, cleanup, { passive: true }));
+      const raf = window.requestAnimationFrame(() => {
+        positionForm();
+        if (typeof ResizeObserver !== "undefined") {
+          ro = new ResizeObserver(positionForm);
+          ro.observe(document.body);
+        }
+        timer = window.setTimeout(cleanup, 600);
+      });
+      void raf;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      cleanupStoneScrollRef.current?.();
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.honeypot) return;
+    if (formData.honeypot || submittingRef.current) return;
 
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
@@ -369,6 +483,7 @@ export function ConsultationSection() {
     }
 
     setErrors({});
+    submittingRef.current = true;
     setIsSubmitting(true);
 
     try {
@@ -394,6 +509,7 @@ export function ConsultationSection() {
     } catch {
       setErrors({ general: "Network error. Please contact us directly on WhatsApp." });
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -401,7 +517,7 @@ export function ConsultationSection() {
   return (
     <section id="consultation" className="relative py-20 sm:py-28 bg-maroon-deep text-ivory overflow-hidden border-t border-b border-gold/30">
       <Suspense fallback={null}>
-        <StoneContextSync onStoneDetected={handleStoneDetected} />
+        <StoneContextSync onStoneChange={handleStoneChange} />
       </Suspense>
       {/* Luxury Animated Hexagon Background in Dark Theme */}
       <HexagonBackground
@@ -474,7 +590,7 @@ export function ConsultationSection() {
           </div>
 
           {/* Right Column (Bottom seamless form body on mobile): Brand Magenta Private Appointment Form Container (7 cols) */}
-          <div className="lg:col-span-7 bg-[#24060E] lg:bg-[#24060E]/95 p-5 pt-4 sm:p-8 lg:p-12 lg:border lg:border-[#DDB62B]/40 lg:shadow-2xl relative lg:rounded-3xl text-ivory lg:backdrop-blur-md">
+          <div ref={formCardRef} className="lg:col-span-7 bg-[#24060E] lg:bg-[#24060E]/95 p-5 pt-4 sm:p-8 lg:p-12 lg:border lg:border-[#DDB62B]/40 lg:shadow-2xl relative lg:rounded-3xl text-ivory lg:backdrop-blur-md">
             <AnimatePresence mode="wait">
               {submittedWhatsAppUrl ? (
                 // Success State with Hexagon Animation & WhatsApp Continue Button
@@ -531,13 +647,18 @@ export function ConsultationSection() {
                   </div>
 
                   {/* Top Consultation Mode Toggle Buttons (segmented pill bar on mobile) */}
-                  <div className="grid grid-cols-2 p-1 bg-[#140308] border border-[#DDB62B]/35 rounded-xl gap-1.5 lg:p-0 lg:bg-transparent lg:border-0 lg:gap-3">
+                  <div
+                    role="group"
+                    aria-label="Consultation Mode"
+                    className="grid grid-cols-2 p-1 bg-[#140308] border border-[#DDB62B]/35 rounded-xl gap-1.5 lg:p-0 lg:bg-transparent lg:border-0 lg:gap-3"
+                  >
                     {(["Personal Store Visit", "Request Call Back"] as const).map((mode) => {
                       const active = formData.consultationMode === mode;
                       return (
                         <button
                           key={mode}
                           type="button"
+                          aria-pressed={active}
                           onClick={() =>
                             setFormData((prev) => ({
                               ...prev,
@@ -574,11 +695,19 @@ export function ConsultationSection() {
                         className="overflow-hidden"
                       >
                         <div className="pt-1" data-field="storeLocation">
-                          <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
+                          <label
+                            htmlFor={`${idPrefix}-store-location`}
+                            className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5"
+                          >
                             Location (Stock Yard / Experience Centre) *
                           </label>
                           <div className="relative">
                             <select
+                              id={`${idPrefix}-store-location`}
+                              required
+                              aria-required="true"
+                              aria-invalid={Boolean(errors.storeLocation)}
+                              aria-describedby={errors.storeLocation ? `${idPrefix}-store-location-err` : undefined}
                               value={formData.storeLocation}
                               onChange={(e) => {
                                 const loc = e.target.value;
@@ -608,7 +737,7 @@ export function ConsultationSection() {
                             <ChevronDown className="w-4 h-4 text-gold absolute right-3 top-3 pointer-events-none" />
                           </div>
                           {errors.storeLocation && (
-                            <span className="text-[10px] text-red-400 mt-1 block">
+                            <span id={`${idPrefix}-store-location-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">
                               {errors.storeLocation}
                             </span>
                           )}
@@ -618,7 +747,10 @@ export function ConsultationSection() {
                   </AnimatePresence>
 
                   {selectedStoneContext && (
-                    <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#DDB62B]/15 border border-[#DDB62B]/45 text-xs font-montserrat text-gold">
+                    <div
+                      data-selected-stone-banner
+                      className="flex md:hidden items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#DDB62B]/15 border border-[#DDB62B]/45 text-xs font-montserrat text-gold"
+                    >
                       <Sparkles className="w-4 h-4 shrink-0" />
                       <span>
                         Selected Stone: <strong className="text-ivory font-semibold">{selectedStoneContext}</strong>
@@ -653,12 +785,16 @@ export function ConsultationSection() {
                   {/* Row 1: Full Name & Phone */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="relative" data-field="fullName">
-                      <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
+                      <label htmlFor={`${idPrefix}-full-name`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
                         Full Name *
                       </label>
                       <input
+                        id={`${idPrefix}-full-name`}
                         type="text"
                         required
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.fullName)}
+                        aria-describedby={errors.fullName ? `${idPrefix}-full-name-err` : undefined}
                         autoComplete="name"
                         enterKeyHint="next"
                         value={formData.fullName}
@@ -667,27 +803,31 @@ export function ConsultationSection() {
                         className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-xl lg:rounded-none lg:rounded-t-sm"
                       />
                       {errors.fullName && (
-                        <span className="text-[10px] text-red-400 mt-1 block">{errors.fullName}</span>
+                        <span id={`${idPrefix}-full-name-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.fullName}</span>
                       )}
                     </div>
 
                     <div className="relative" data-field="phone">
-                      <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
+                      <label htmlFor={`${idPrefix}-phone`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
                         Phone (+91) *
                       </label>
                       <input
+                        id={`${idPrefix}-phone`}
                         type="tel"
                         inputMode="tel"
                         autoComplete="tel"
                         enterKeyHint="next"
                         required
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? `${idPrefix}-phone-err` : undefined}
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         placeholder="+91 98200 XXXXX"
                         className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-xl lg:rounded-none lg:rounded-t-sm"
                       />
                       {errors.phone && (
-                        <span className="text-[10px] text-red-400 mt-1 block">{errors.phone}</span>
+                        <span id={`${idPrefix}-phone-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.phone}</span>
                       )}
                     </div>
                   </div>
@@ -695,35 +835,43 @@ export function ConsultationSection() {
                   {/* Row 2: Email & City (With All India Autocomplete) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="relative" data-field="email">
-                      <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
+                      <label htmlFor={`${idPrefix}-email`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
                         Email Address *
                       </label>
                       <input
+                        id={`${idPrefix}-email`}
                         type="email"
                         inputMode="email"
                         autoComplete="email"
                         enterKeyHint="next"
                         required
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? `${idPrefix}-email-err` : undefined}
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="rahul@example.com"
                         className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-xl lg:rounded-none lg:rounded-t-sm"
                       />
                       {errors.email && (
-                        <span className="text-[10px] text-red-400 mt-1 block">{errors.email}</span>
+                        <span id={`${idPrefix}-email-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.email}</span>
                       )}
                     </div>
 
                     {/* City Autocomplete Field */}
                     <div className="relative" ref={cityWrapperRef} data-field="city">
-                      <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
+                      <label htmlFor={`${idPrefix}-city`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
                         <span>City / Location *</span>
-                        <span className="text-[10px] text-ivory/40 font-normal lowercase">(all india)</span>
+                        <span className="text-[10px] text-ivory/70 font-normal lowercase">(all india)</span>
                       </label>
                       <div className="relative">
                         <input
+                          id={`${idPrefix}-city`}
                           type="text"
                           required
+                          aria-required="true"
+                          aria-invalid={Boolean(errors.city)}
+                          aria-describedby={errors.city ? `${idPrefix}-city-err` : undefined}
                           autoComplete="address-level2"
                           enterKeyHint="next"
                           value={formData.city}
@@ -774,7 +922,7 @@ export function ConsultationSection() {
                       </AnimatePresence>
 
                       {errors.city && (
-                        <span className="text-[10px] text-red-400 mt-1 block">{errors.city}</span>
+                        <span id={`${idPrefix}-city-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.city}</span>
                       )}
                     </div>
                   </div>
@@ -790,11 +938,16 @@ export function ConsultationSection() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
                     {/* Who You Are ? (Dropdown) */}
                     <div className="relative" data-field="userRole">
-                      <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
+                      <label htmlFor={`${idPrefix}-user-role`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
                         Who You Are ? *
                       </label>
                       <div className="relative">
                         <select
+                          id={`${idPrefix}-user-role`}
+                          required
+                          aria-required="true"
+                          aria-invalid={Boolean(errors.userRole)}
+                          aria-describedby={errors.userRole ? `${idPrefix}-user-role-err` : undefined}
                           value={formData.userRole}
                           onChange={(e) => {
                             setFormData({ ...formData, userRole: e.target.value });
@@ -820,17 +973,18 @@ export function ConsultationSection() {
                         <ChevronDown className="w-4 h-4 text-gold absolute right-2.5 top-3.5 pointer-events-none" />
                       </div>
                       {errors.userRole && (
-                        <span className="text-[10px] text-red-400 mt-1 block">{errors.userRole}</span>
+                        <span id={`${idPrefix}-user-role-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.userRole}</span>
                       )}
                     </div>
 
                     {/* Approx. Area (Dropdown) */}
                     <div className="relative">
-                      <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
+                      <label htmlFor={`${idPrefix}-approx-area`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
                         Area (Sq Ft) *
                       </label>
                       <div className="relative">
                         <select
+                          id={`${idPrefix}-approx-area`}
                           value={formData.approxArea}
                           onChange={(e) => setFormData({ ...formData, approxArea: e.target.value })}
                           className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/40 hover:border-gold py-2.5 px-3.5 lg:px-3 pr-8 text-base lg:text-sm font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none rounded-xl lg:rounded-lg"
@@ -849,14 +1003,15 @@ export function ConsultationSection() {
 
                   {/* Project Type (3 Full-Width Toggle Buttons: RESIDENTIAL, COMMERCIAL, HOSPITALITY) */}
                   <div>
-                    <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
+                    <span id={`${idPrefix}-project-type-label`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
                       Project Type
-                    </label>
-                    <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                    </span>
+                    <div role="group" aria-labelledby={`${idPrefix}-project-type-label`} className="grid grid-cols-3 gap-2 sm:gap-3">
                       {PROJECT_TYPES.map((type) => (
                         <button
                           key={type}
                           type="button"
+                          aria-pressed={formData.projectType === type}
                           onClick={() => setFormData({ ...formData, projectType: type })}
                           className={`min-h-[44px] py-2.5 px-1.5 sm:px-3 text-[11px] sm:text-xs font-montserrat uppercase tracking-normal sm:tracking-wider text-center border rounded-lg transition-all active:scale-95 cursor-pointer ${
                             formData.projectType === type
@@ -875,7 +1030,7 @@ export function ConsultationSection() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {/* Multi-Select Product Category Dropdown */}
                       <div className="relative" ref={productDropdownRef}>
-                        <label className="flex items-center justify-between gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
+                        <label htmlFor={`${idPrefix}-product-category`} className="flex items-center justify-between gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
                           <span className="flex items-center gap-1.5">
                             <Layers className="w-3.5 h-3.5 text-gold" />
                             <span>Product Category *</span>
@@ -887,7 +1042,13 @@ export function ConsultationSection() {
                           )}
                         </label>
                         <button
+                          ref={productTriggerRef}
+                          id={`${idPrefix}-product-category`}
                           type="button"
+                          aria-haspopup="listbox"
+                          aria-expanded={isProductDropdownOpen}
+                          aria-controls={`${idPrefix}-product-category-list`}
+                          aria-describedby={errors.interestedIn ? `${idPrefix}-interested-in-err` : undefined}
                           onClick={() => setIsProductDropdownOpen((prev) => !prev)}
                           className="w-full min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/45 hover:border-gold py-2.5 px-3 text-sm sm:text-xs font-montserrat text-ivory flex items-center justify-between rounded-lg transition-colors cursor-pointer"
                         >
@@ -908,6 +1069,10 @@ export function ConsultationSection() {
                         <AnimatePresence>
                           {isProductDropdownOpen && (
                             <motion.div
+                              id={`${idPrefix}-product-category-list`}
+                              role="listbox"
+                              aria-multiselectable="true"
+                              aria-label="Product Category Options"
                               data-lenis-prevent="true"
                               onWheel={(e) => e.stopPropagation()}
                               initial={{ opacity: 0, y: -4 }}
@@ -922,6 +1087,8 @@ export function ConsultationSection() {
                                   <button
                                     key={prod}
                                     type="button"
+                                    role="option"
+                                    aria-selected={checked}
                                     onClick={() => {
                                       toggleInterest(prod);
                                       if (errors.interestedIn) {
@@ -958,13 +1125,14 @@ export function ConsultationSection() {
 
                       {/* Services Dropdown (Optional) */}
                       <div className="relative">
-                        <label className="flex items-center gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
+                        <label htmlFor={`${idPrefix}-service`} className="flex items-center gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
                           <Wrench className="w-3.5 h-3.5 text-gold" />
                           <span>Architectural Service</span>
-                          <span className="text-[10px] text-ivory/40 font-normal lowercase">(optional)</span>
+                          <span className="text-[10px] text-ivory/70 font-normal lowercase">(optional)</span>
                         </label>
                         <div className="relative">
                           <select
+                            id={`${idPrefix}-service`}
                             defaultValue=""
                             onChange={(e) => {
                               const val = e.target.value;
@@ -1020,22 +1188,27 @@ export function ConsultationSection() {
                     )}
 
                     {errors.interestedIn && (
-                      <span className="text-[10px] text-red-400 mt-1 block">{errors.interestedIn}</span>
+                      <span id={`${idPrefix}-interested-in-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.interestedIn}</span>
                     )}
                   </div>
 
                   {/* Use Cases / Applications (Multi-Select Dropdown) */}
                   <div className="space-y-3">
                     <div className="relative" ref={useCaseDropdownRef}>
-                      <label className="flex items-center justify-between gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
+                      <label htmlFor={`${idPrefix}-use-cases`} className="flex items-center justify-between gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
                         <span className="flex items-center gap-1.5">
                           <Sparkles className="w-3.5 h-3.5 text-gold" />
                           <span>Use Cases / Applications</span>
                         </span>
-                        <span className="text-[10px] text-ivory/40 font-normal lowercase">(optional)</span>
+                        <span className="text-[10px] text-ivory/70 font-normal lowercase">(optional)</span>
                       </label>
                       <button
+                        ref={useCaseTriggerRef}
+                        id={`${idPrefix}-use-cases`}
                         type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded={isUseCaseDropdownOpen}
+                        aria-controls={`${idPrefix}-use-cases-list`}
                         onClick={() => setIsUseCaseDropdownOpen((prev) => !prev)}
                         className="w-full min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/45 hover:border-gold py-2.5 px-3 text-sm sm:text-xs font-montserrat text-ivory flex items-center justify-between rounded-lg transition-colors cursor-pointer"
                       >
@@ -1054,6 +1227,10 @@ export function ConsultationSection() {
                       <AnimatePresence>
                         {isUseCaseDropdownOpen && (
                           <motion.div
+                            id={`${idPrefix}-use-cases-list`}
+                            role="listbox"
+                            aria-multiselectable="true"
+                            aria-label="Use Case Options"
                             data-lenis-prevent="true"
                             onWheel={(e) => e.stopPropagation()}
                             initial={{ opacity: 0, y: -4 }}
@@ -1068,8 +1245,10 @@ export function ConsultationSection() {
                                 <button
                                   key={useCase}
                                   type="button"
+                                  role="option"
+                                  aria-selected={checked}
                                   onClick={() => toggleUseCase(useCase)}
-                                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-montserrat text-left transition-colors cursor-pointer ${
+                                  className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-montserrat text-left transition-colors cursor-pointer ${
                                     checked
                                       ? "bg-gold/15 text-gold font-semibold"
                                       : "text-ivory/90 hover:bg-white/[0.06] hover:text-gold"
@@ -1129,13 +1308,16 @@ export function ConsultationSection() {
 
                   {/* Row 4: Preferred Date & Preferred Time Slots */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="relative">
-                      <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
+                    <div className="relative" data-field="preferredDate">
+                      <label htmlFor={`${idPrefix}-preferred-date`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
                         <span>Preferred Date</span>
-                        <span className="text-[10px] text-ivory/40 font-normal lowercase">(optional)</span>
+                        <span className="text-[10px] text-ivory/70 font-normal lowercase">(optional)</span>
                       </label>
                       <input
+                        id={`${idPrefix}-preferred-date`}
                         type="date"
+                        aria-invalid={Boolean(errors.preferredDate)}
+                        aria-describedby={errors.preferredDate ? `${idPrefix}-preferred-date-err` : `${idPrefix}-preferred-date-hint`}
                         min={new Date().toISOString().split("T")[0]}
                         value={formData.preferredDate}
                         onChange={(e) => {
@@ -1158,23 +1340,24 @@ export function ConsultationSection() {
                         className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors cursor-pointer rounded-xl lg:rounded-none lg:rounded-t-sm [color-scheme:dark]"
                       />
                       {errors.preferredDate ? (
-                        <span className="text-[11px] text-red-400 mt-1.5 block">
+                        <span id={`${idPrefix}-preferred-date-err`} role="alert" className="text-[11px] text-red-300 mt-1.5 block">
                           {errors.preferredDate}
                         </span>
                       ) : (
-                        <span className="text-[10px] text-ivory/50 mt-1.5 block">
+                        <span id={`${idPrefix}-preferred-date-hint`} className="text-[10px] text-ivory/75 mt-1.5 block">
                           Open Monday – Saturday (closed on Sundays &amp; public holidays).
                         </span>
                       )}
                     </div>
 
                     <div className="relative">
-                      <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
+                      <label htmlFor={`${idPrefix}-preferred-time`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
                         <span>Preferred Time Slot</span>
-                        <span className="text-[10px] text-ivory/40 font-normal lowercase">(optional)</span>
+                        <span className="text-[10px] text-ivory/70 font-normal lowercase">(optional)</span>
                       </label>
                       <div className="relative">
                         <select
+                          id={`${idPrefix}-preferred-time`}
                           value={formData.preferredTime}
                           onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
                           className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none pr-8 rounded-xl lg:rounded-none lg:rounded-t-sm"
@@ -1193,10 +1376,11 @@ export function ConsultationSection() {
 
                   {/* Message */}
                   <div className="relative">
-                    <label className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
+                    <label htmlFor={`${idPrefix}-message`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
                       Project Notes or Specific Stones Needed
                     </label>
                     <textarea
+                      id={`${idPrefix}-message`}
                       rows={3}
                       enterKeyHint="done"
                       value={formData.message}

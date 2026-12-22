@@ -15,6 +15,8 @@ interface ProductCardProps {
   onToggleMoodboard: (product: StoneProduct) => void;
   onToggleCompare: (product: StoneProduct) => void;
   density?: "comfortable" | "compact";
+  /** Called just before navigating to the product page (used to save catalogue return state). */
+  onBeforeNavigate?: (slug: string) => void;
 }
 
 export function ProductCard({
@@ -24,6 +26,7 @@ export function ProductCard({
   onToggleMoodboard,
   onToggleCompare,
   density = "comfortable",
+  onBeforeNavigate,
 }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
@@ -72,6 +75,7 @@ export function ProductCard({
 
   return (
     <article
+      data-product-slug={product.slug}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className="group relative flex flex-col bg-white border border-gold/25 hover:border-gold transition-all duration-500 shadow-sm hover:shadow-xl overflow-hidden"
@@ -97,6 +101,7 @@ export function ProductCard({
         <Link
           href={`/products/${product.slug}`}
           aria-label={`View ${product.name}`}
+          onClick={() => onBeforeNavigate?.(product.slug)}
           className="absolute inset-0 block cursor-pointer"
         >
           {isOrderBasis ? (
@@ -249,11 +254,12 @@ export function ProductCard({
       {/* Card Body - Semantic Link to Product Detail */}
       <Link
         href={`/products/${product.slug}`}
+        onClick={() => onBeforeNavigate?.(product.slug)}
         className="p-4 sm:p-5 flex-1 flex flex-col justify-between cursor-pointer"
       >
         <div>
           <div className="flex items-center justify-between text-[11px] font-raleway uppercase tracking-wider text-stone-600 mb-1">
-            <span className="truncate max-w-[65%] font-semibold text-gold-dark">
+            <span className="truncate max-w-[65%] font-semibold text-maroon">
               {product.subCategory || product.category}
             </span>
             <span className="font-medium text-stone-700">{product.colorFamily}</span>
@@ -286,7 +292,7 @@ export function ProductCard({
 
         {/* Clean Luxury Footer */}
         <div className="mt-4 pt-3 border-t border-gold/15 flex items-center justify-between gap-2">
-          <span className="text-[10px] font-montserrat text-gold-dark font-semibold">
+          <span className="text-[10px] font-montserrat text-maroon font-semibold">
             {isOrderBasis ? "Available on Request" : ""}
           </span>
           <span className="text-[10px] font-montserrat uppercase tracking-wider text-maroon/80 group-hover:text-gold transition-colors font-semibold">

@@ -30,7 +30,7 @@ export default function ServicesPage() {
       {/* Intro Header Strip */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 md:mb-20 relative z-10">
         <div className="text-center max-w-3xl mx-auto">
-          <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.22em] md:tracking-[0.3em] text-gold-dark mb-2.5 md:mb-3 block">
+          <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.22em] md:tracking-[0.3em] text-maroon mb-2.5 md:mb-3 block">
             SOURCING · PROCESSING · INSTALLATION
           </span>
           <h1 className="font-marcellus text-[1.85rem] leading-[1.18] sm:text-5xl lg:text-6xl text-maroon tracking-wide">
@@ -65,7 +65,7 @@ export default function ServicesPage() {
         {/* 2. Detailed Disciplines & Technical Execution Protocols */}
         <div className="pt-12 border-t border-gold/25 mb-16">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="font-montserrat text-xs uppercase tracking-[0.25em] text-gold-dark font-semibold block mb-2">
+            <span className="font-montserrat text-xs uppercase tracking-[0.25em] text-maroon font-semibold block mb-2">
               In-Depth Specifications
             </span>
             <h2 className="font-marcellus text-2xl sm:text-4xl text-maroon">
@@ -80,7 +80,7 @@ export default function ServicesPage() {
                 <section
                   key={service.id}
                   id={service.slug}
-                  className={`relative py-8 md:py-14 lg:py-16 scroll-mt-20 md:scroll-mt-28 ${
+                  className={`relative py-8 md:py-12 lg:py-16 scroll-mt-20 md:scroll-mt-28 ${
                     index % 2 === 1
                       ? "bg-white border-y border-gold/20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 shadow-xs"
                       : "bg-transparent"
@@ -132,7 +132,7 @@ export default function ServicesPage() {
                           isEven ? "lg:order-2" : "lg:order-1"
                         }`}
                       >
-                        <span className="font-montserrat text-xs uppercase tracking-[0.25em] text-gold-dark font-semibold">
+                        <span className="font-montserrat text-xs uppercase tracking-[0.25em] text-maroon font-semibold">
                           Architectural Discipline 0{index + 1}
                         </span>
                         <h2 className="font-marcellus text-2xl sm:text-4xl text-maroon mt-1">
@@ -168,7 +168,7 @@ export default function ServicesPage() {
                                 key={step.stepNumber}
                                 className="bg-paper p-3 border border-gold/30 flex flex-col shadow-xs"
                               >
-                                <span className="font-montserrat text-[10px] text-gold-dark font-bold">
+                                <span className="font-montserrat text-[10px] text-maroon font-bold">
                                   Step {step.stepNumber}
                                 </span>
                                 <span className="font-marcellus text-xs text-maroon font-semibold mt-1">

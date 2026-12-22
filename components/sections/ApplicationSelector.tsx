@@ -136,24 +136,34 @@ export function ApplicationSelector() {
 
                   {/* COLLAPSED VERTICAL SLAT (When not expanded on Desktop) */}
                   {!isExpanded && (
-                    <div className="absolute inset-0 p-3 flex flex-col justify-between z-10">
+                    <button
+                      type="button"
+                      aria-expanded={false}
+                      aria-controls={`app-desktop-panel-${space.id}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveId(space.id);
+                      }}
+                      className="absolute inset-0 w-full h-full p-3 flex flex-col justify-between z-10 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    >
                       {/* Horizontal Top Brand Magenta Box (Headline Only) */}
-                      <div className="w-full bg-maroon border border-gold/60 rounded-xl sm:rounded-2xl px-2.5 py-2.5 text-center shadow-md">
-                        <span className="font-marcellus text-xs xl:text-sm leading-snug text-ivory group-hover:text-gold transition-colors block break-words">
-                          {space.title}
-                        </span>
-                      </div>
+                      <span className="w-full bg-maroon border border-gold/60 rounded-xl sm:rounded-2xl px-2.5 py-2.5 text-center shadow-md font-marcellus text-xs xl:text-sm leading-snug text-ivory group-hover:text-gold transition-colors block break-words">
+                        {space.title}
+                      </span>
 
-                      <div className="w-8 h-8 rounded-full bg-maroon-deep border border-gold/60 flex items-center justify-center text-gold group-hover:bg-maroon group-hover:border-gold transition-all self-end shadow-md">
+                      <span className="w-8 h-8 rounded-full bg-maroon-deep border border-gold/60 flex items-center justify-center text-gold group-hover:bg-maroon group-hover:border-gold transition-all self-end shadow-md">
                         <ChevronRight className="w-4 h-4" />
-                      </div>
-                    </div>
+                      </span>
+                    </button>
                   )}
 
                   {/* EXPANDED VIEW CONTENT: ONLY APPLICATION NAME + CURATED TAB */}
                   <AnimatePresence>
                     {isExpanded && (
                       <motion.div
+                        id={`app-desktop-panel-${space.id}`}
+                        role="region"
+                        aria-label={space.title}
                         initial={{ opacity: 0, y: -12 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
@@ -163,7 +173,13 @@ export function ApplicationSelector() {
                         {/* Unified Brand Magenta Box: Application Name + Curated Stones */}
                         <div className="inline-block max-w-xl bg-maroon border border-gold/60 rounded-2xl p-4 sm:p-5 shadow-[0_14px_36px_rgba(0,0,0,0.45)] space-y-3">
                           <h3 className="font-marcellus text-2xl sm:text-3xl lg:text-4xl text-ivory tracking-wide">
-                            {space.title}
+                            <Link
+                              href={`/products?application=${encodeURIComponent(space.title)}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="hover:text-gold transition-colors focus-visible:outline-none focus-visible:underline"
+                            >
+                              {space.title}
+                            </Link>
                           </h3>
 
                           {space.recommendedStones && space.recommendedStones.length > 0 && (
@@ -209,7 +225,6 @@ export function ApplicationSelector() {
               return (
                 <motion.div
                   key={space.id}
-                  aria-expanded={isExpanded}
                   onClick={() => {
                     userPausedUntilRef.current = Date.now() + 10000;
                     if (!isExpanded) {
@@ -243,22 +258,33 @@ export function ApplicationSelector() {
 
                   {/* Collapsed Mobile Bar */}
                   {!isExpanded && (
-                    <div className="absolute inset-0 p-3.5 sm:p-4 flex items-center justify-between gap-3 z-10">
-                      <div className="bg-maroon border border-[#DDB62B]/60 rounded-xl px-3.5 py-2 shadow-md">
-                        <h3 className="font-marcellus text-[15px] sm:text-lg text-ivory group-hover:text-gold transition-colors leading-snug">
-                          {space.title}
-                        </h3>
-                      </div>
-                      <div className="w-8 h-8 rounded-full bg-maroon-deep border border-[#DDB62B]/60 flex items-center justify-center text-gold shrink-0 shadow-md">
+                    <button
+                      type="button"
+                      aria-expanded={false}
+                      aria-controls={`app-mobile-panel-${space.id}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        userPausedUntilRef.current = Date.now() + 10000;
+                        setActiveId(space.id);
+                      }}
+                      className="absolute inset-0 w-full h-full p-3.5 sm:p-4 flex items-center justify-between gap-3 z-10 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                    >
+                      <span className="bg-maroon border border-[#DDB62B]/60 rounded-xl px-3.5 py-2 shadow-md font-marcellus text-[15px] sm:text-lg text-ivory group-hover:text-gold transition-colors leading-snug">
+                        {space.title}
+                      </span>
+                      <span className="w-8 h-8 rounded-full bg-maroon-deep border border-[#DDB62B]/60 flex items-center justify-center text-gold shrink-0 shadow-md">
                         <ChevronRight className="w-4 h-4" />
-                      </div>
-                    </div>
+                      </span>
+                    </button>
                   )}
 
                   {/* Expanded Mobile View: ONLY Application Name + Curated Tab */}
                   <AnimatePresence>
                     {isExpanded && (
                       <motion.div
+                        id={`app-mobile-panel-${space.id}`}
+                        role="region"
+                        aria-label={space.title}
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
@@ -279,7 +305,13 @@ export function ApplicationSelector() {
                           )}
 
                           <h3 className="font-marcellus text-xl sm:text-3xl text-ivory leading-snug">
-                            {space.title}
+                            <Link
+                              href={`/products?application=${encodeURIComponent(space.title)}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="hover:text-gold transition-colors focus-visible:outline-none focus-visible:underline"
+                            >
+                              {space.title}
+                            </Link>
                           </h3>
 
                           {space.recommendedStones && space.recommendedStones.length > 0 && (
