@@ -77,6 +77,7 @@ function formatSlabSize(dimensions?: string): string {
 
 function getWhatToKnowBullets(product: StoneProduct): string[] {
   const sub = (product.subCategory || "").toLowerCase();
+  const hasFinish = product.finishes.length > 0;
 
   if (sub === "marble") {
     return [
@@ -84,7 +85,7 @@ function getWhatToKnowBullets(product: StoneProduct): string[] {
       "Acids mark it. Lemon, vinegar, wine and turmeric can leave dull patches on a polished surface.",
       "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
       "Most of our Italian slabs arrive in matched pairs, so two can be set side by side with the veins mirrored.",
-      "Supplied polished. Honed or leathered can be done on request.",
+      ...(hasFinish ? ["Supplied polished. Honed or leathered can be done on request."] : []),
     ];
   }
 
@@ -94,7 +95,9 @@ function getWhatToKnowBullets(product: StoneProduct): string[] {
       "It resists common kitchen acids better than marble, though wiping spills promptly is still good practice.",
       "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
       "Consecutive slabs from the same block can often be set side by side with the veins mirrored.",
-      `Supplied ${(product.finishes[0] || "polished").toLowerCase()}. Ask our team about other finish options before ordering.`,
+      ...(hasFinish
+        ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about other finish options before ordering.`]
+        : []),
     ];
   }
 
@@ -104,7 +107,9 @@ function getWhatToKnowBullets(product: StoneProduct): string[] {
       "Acids and harsh cleaners can dull the finish, so wipe spills promptly with a soft cloth.",
       "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
       "Matched pairs can often be arranged when available, with the veins mirrored side by side.",
-      `Supplied ${(product.finishes[0] || "polished").toLowerCase()}. Ask our team about lighting and backing requirements.`,
+      ...(hasFinish
+        ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about lighting and backing requirements.`]
+        : []),
     ];
   }
 
@@ -114,7 +119,9 @@ function getWhatToKnowBullets(product: StoneProduct): string[] {
       "Wipe oil and coloured spills promptly to keep the surface looking its best over time.",
       "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
       "Matched pairs may be available depending on the block; ask to view the actual slabs before confirming.",
-      `Supplied ${(product.finishes[0] || "polished").toLowerCase()}. Ask our team about available finishes before ordering.`,
+      ...(hasFinish
+        ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about available finishes before ordering.`]
+        : []),
     ];
   }
 
@@ -123,7 +130,9 @@ function getWhatToKnowBullets(product: StoneProduct): string[] {
     "Clean with a pH-neutral stone cleaner and a soft cloth rather than acidic or abrasive products.",
     "It should be sealed before use and re-sealed from time to time. [interval — to be confirmed]",
     "Matched pairs may be available depending on the block; we show you the actual slabs before confirmation.",
-    `Supplied ${(product.finishes[0] || "polished").toLowerCase()}. Ask our team about other finish options before ordering.`,
+    ...(hasFinish
+      ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about other finish options before ordering.`]
+      : []),
   ];
 }
 
@@ -147,6 +156,50 @@ function getUseCaseCards(product: StoneProduct): UseCaseCard[] {
     });
     return match || images[fallbackIndex % images.length] || product.primaryImage;
   };
+
+  // For newly supplied products without finishes/FAQs, strictly show only supplied applications.
+  if (product.finishes.length === 0 && product.applications.length > 0) {
+    const defs: { app: string; label: string; sentence: string; keys: string[] }[] = [
+      {
+        app: "Wall Cladding — Interior",
+        label: "Feature wall",
+        sentence: "Two matched slabs set side by side create a bold focal wall.",
+        keys: ["interior-cladding", "cladding", "feature-wall"],
+      },
+      {
+        app: "Kitchen Countertop",
+        label: "Kitchen island",
+        sentence: "Best for low-prep statement islands when sealed and wiped promptly.",
+        keys: ["kitchen", "island", "countertop"],
+      },
+      {
+        app: "Table Top",
+        label: "Table top",
+        sentence: "Each cut brings its own veining pattern to dining and centre tables.",
+        keys: ["table", "dining"],
+      },
+      {
+        app: "Flooring",
+        label: "Flooring",
+        sentence: "Large slabs give living spaces a calm, open stone finish underfoot.",
+        keys: ["interior-flooring", "flooring"],
+      },
+      {
+        app: "Bathroom",
+        label: "Bathroom",
+        sentence: "Brings continuous natural veining to vanities and bath walls.",
+        keys: ["bathroom", "bath"],
+      },
+    ];
+    return defs
+      .filter((d) => product.applications.includes(d.app as StoneProduct["applications"][number]))
+      .slice(0, 4)
+      .map((d, idx) => ({
+        label: d.label,
+        sentence: d.sentence,
+        image: findImage(d.keys, idx),
+      }));
+  }
 
   return [
     {
@@ -180,10 +233,11 @@ export default function ProductDetailPage({
   const product = PRODUCTS.find((p) => p.slug === params.slug);
   if (!product) notFound();
 
-  const colourLabel = formatColourLabel(product.colorFamily);
+  const colourLabel = product.colorDisplay || formatColourLabel(product.colorFamily);
   const slabSizeLabel = formatSlabSize(product.specs?.dimensions);
   const thicknessLabel = product.thicknesses[0] || "20 mm";
-  const primaryFinish = product.finishes[0] || "Polished";
+  const hasFinish = product.finishes.length > 0;
+  const primaryFinish = product.finishes[0] || "";
   const isMarble = (product.subCategory || "").toLowerCase() === "marble";
   const originLabel = product.origin;
   const whatsappUrl = getProductWhatsAppUrl(product.name);
@@ -387,7 +441,7 @@ export default function ProductDetailPage({
             </h1>
 
             <p className="font-jost text-sm sm:text-base text-stone-600 mt-1.5">
-              {colourLabel} · {originLabel}
+              {originLabel ? `${colourLabel} · ${originLabel}` : colourLabel}
             </p>
 
             {/* SUITABLE FOR pills */}
@@ -472,25 +526,29 @@ export default function ProductDetailPage({
                     {colourLabel}
                   </dd>
                 </div>
-                <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-stone-600 shrink-0">Stone origin</dt>
-                  <dd className="font-montserrat font-medium text-maroon-deep text-right">
-                    {originLabel}
-                  </dd>
-                </div>
-                <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-stone-600 shrink-0">Finish</dt>
-                  <dd className="text-right">
-                    <span className="font-montserrat font-medium text-maroon-deep block">
-                      {primaryFinish}
-                    </span>
-                    {isMarble && (
-                      <span className="text-[11px] font-jost text-stone-600 block mt-0.5">
-                        Honed or leathered on request
+                {originLabel && (
+                  <div className="py-2.5 flex justify-between gap-4">
+                    <dt className="text-stone-600 shrink-0">Stone origin</dt>
+                    <dd className="font-montserrat font-medium text-maroon-deep text-right">
+                      {originLabel}
+                    </dd>
+                  </div>
+                )}
+                {hasFinish && (
+                  <div className="py-2.5 flex justify-between gap-4">
+                    <dt className="text-stone-600 shrink-0">Finish</dt>
+                    <dd className="text-right">
+                      <span className="font-montserrat font-medium text-maroon-deep block">
+                        {primaryFinish}
                       </span>
-                    )}
-                  </dd>
-                </div>
+                      {isMarble && (
+                        <span className="text-[11px] font-jost text-stone-600 block mt-0.5">
+                          Honed or leathered on request
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                )}
                 <div className="py-2.5 flex justify-between gap-4">
                   <dt className="text-stone-600 shrink-0">Slab size</dt>
                   <dd className="font-montserrat font-medium text-maroon-deep text-right">
@@ -511,11 +569,12 @@ export default function ProductDetailPage({
                 </div>
               </dl>
 
-              <p className="mt-4 pt-4 border-t border-stone-200 text-xs font-jost text-stone-600 leading-relaxed">
-                <strong className="font-semibold text-maroon-deep">Care.</strong>{" "}
-                {product.specs.recommendedCare ||
-                  "Clean with a pH-neutral stone cleaner and a soft cloth."}
-              </p>
+              {product.specs.recommendedCare && (
+                <p className="mt-4 pt-4 border-t border-stone-200 text-xs font-jost text-stone-600 leading-relaxed">
+                  <strong className="font-semibold text-maroon-deep">Care.</strong>{" "}
+                  {product.specs.recommendedCare}
+                </p>
+              )}
             </div>
 
             {/* Gold Book Match Studio panel */}

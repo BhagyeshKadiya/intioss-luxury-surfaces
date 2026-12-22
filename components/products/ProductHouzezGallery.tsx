@@ -67,6 +67,38 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
           isSlab: true,
         };
       }
+      if (lower.includes("exterior-floor")) {
+        return {
+          src,
+          title: "Exterior Flooring",
+          category: "Exterior Flooring",
+          badge: "EXTERIOR FLOORING",
+        };
+      }
+      if (lower.includes("exterior-cladding")) {
+        return {
+          src,
+          title: "Exterior Wall Cladding",
+          category: "Exterior Wall Cladding",
+          badge: "EXTERIOR WALL CLADDING",
+        };
+      }
+      if (lower.includes("interior-floor")) {
+        return {
+          src,
+          title: "Interior Flooring",
+          category: "Interior Flooring",
+          badge: "INTERIOR FLOORING",
+        };
+      }
+      if (lower.includes("interior-cladding")) {
+        return {
+          src,
+          title: "Interior Wall Cladding",
+          category: "Interior Wall Cladding",
+          badge: "INTERIOR WALL CLADDING",
+        };
+      }
       if (
         lower.includes("kitchen") ||
         lower.includes("island") ||
@@ -150,7 +182,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
       added.add(product.veinCloseUpImage);
     }
 
-    return list.slice(0, 5);
+    return list;
   }, [product, slabPillText]);
 
   // Lightbox State
@@ -276,7 +308,47 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
 
   return (
     <div className="w-full mb-12 lg:mb-16 select-none">
-      {/* DESKTOP & TABLET 5-IMAGE BENTO GRID */}
+      {/* DESKTOP & TABLET BENTO GRID */}
+      {tiles.length === 2 ? (
+        <div className="hidden md:grid grid-cols-2 grid-rows-1 gap-3 sm:gap-3.5 lg:gap-4 h-[450px] lg:h-[510px] xl:h-[550px] rounded-xs bg-transparent">
+          {tiles.map((tile, idx) => (
+            <div
+              key={`${tile.src}-${idx}`}
+              className="col-span-1 row-span-1 relative overflow-hidden group bg-stone-100 rounded-xs border border-stone-200/80 shadow-sm transition-all duration-500 hover:ring-2 hover:ring-gold/80"
+            >
+              <button
+                type="button"
+                onClick={() => openLightbox(idx)}
+                aria-label={`Open full screen gallery: ${product.name} - ${tile.title}`}
+                className="absolute inset-0 w-full h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold z-0"
+              >
+                <Image
+                  src={tile.src}
+                  alt={product.galleryAlts?.[tile.src] || `${product.name} - ${tile.title}`}
+                  fill
+                  priority={idx === 0}
+                  sizes="50vw"
+                  className={idx === 0 ? "object-contain p-2 bg-[#F3EDE4] group-hover:scale-105 transition-transform duration-700 ease-[0.16,1,0.3,1]" : "object-cover group-hover:scale-105 transition-transform duration-700 ease-[0.16,1,0.3,1]"}
+                />
+              </button>
+              <div className={`absolute ${idx === 0 ? "bottom-3.5 left-3.5" : "top-2.5 left-2.5"} z-10 pointer-events-none`}>
+                <span className={`inline-block bg-white/95 border border-stone-200/80 font-montserrat font-medium shadow-sm rounded ${idx === 0 ? "text-stone-800 px-3 py-1.5 text-xs tracking-wide" : "text-stone-700 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] font-semibold"}`}>
+                  {idx === 0 ? slabPillText : tile.badge}
+                </span>
+              </div>
+              {idx === 1 && (
+                <button
+                  type="button"
+                  onClick={() => openLightbox(0)}
+                  className="absolute bottom-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory px-3.5 py-1.5 rounded text-[10px] font-montserrat uppercase tracking-[0.16em] font-semibold shadow-sm transition-colors cursor-pointer"
+                >
+                  <span>View All ({tiles.length})</span>
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      ) : (
       <div className="hidden md:grid grid-cols-4 grid-rows-2 gap-3 sm:gap-3.5 lg:gap-4 h-[450px] lg:h-[510px] xl:h-[550px] rounded-xs bg-transparent">
         {/* 1. Large Main Slab Photo (Left Side: Col 1-2, Row 1-2) */}
         {mainHero && (
@@ -289,7 +361,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
             >
               <Image
                 src={mainHero.src}
-                alt={`${product.name} - ${mainHero.title}`}
+                alt={product.galleryAlts?.[mainHero.src] || `${product.name} - ${mainHero.title}`}
                 fill
                 priority
                 sizes="(max-width: 1024px) 50vw, 600px"
@@ -326,7 +398,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
               >
                 <Image
                   src={tile.src}
-                  alt={`${product.name} - ${tile.title}`}
+                  alt={product.galleryAlts?.[tile.src] || `${product.name} - ${tile.title}`}
                   fill
                   sizes="(max-width: 1024px) 25vw, 300px"
                   className="object-cover group-hover:scale-105 transition-transform duration-700 ease-[0.16,1,0.3,1]"
@@ -354,6 +426,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
           );
         })}
       </div>
+      )}
 
       {/* MOBILE NATIVE SCROLL-SNAP CAROUSEL (screens < 768px) */}
       <div className="block md:hidden relative w-full bg-[#F3EDE4] border border-stone-200/80 rounded-xs overflow-hidden shadow-sm">
@@ -395,7 +468,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
               >
                 <Image
                   src={tile.src}
-                  alt={`${product.name} - ${tile.title}`}
+                  alt={product.galleryAlts?.[tile.src] || `${product.name} - ${tile.title}`}
                   fill
                   priority={idx === 0}
                   sizes="100vw"
@@ -570,7 +643,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                     >
                       <Image
                         src={tiles[lightboxIndex].src}
-                        alt={`${product.name} - ${tiles[lightboxIndex].title}`}
+                        alt={product.galleryAlts?.[tiles[lightboxIndex].src] || `${product.name} - ${tiles[lightboxIndex].title}`}
                         fill
                         sizes="100vw"
                         className="object-contain drop-shadow-2xl"

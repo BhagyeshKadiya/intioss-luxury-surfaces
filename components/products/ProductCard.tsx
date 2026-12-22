@@ -170,9 +170,11 @@ export function ProductCard({
 
         {/* Top Badges */}
         <div className="absolute top-3 left-3 flex flex-col items-start gap-1 z-10 pointer-events-none">
-          <span className="bg-[#300C16]/90 text-ivory text-[9px] font-montserrat uppercase tracking-wider px-2 py-0.5 border border-[#DDB62B]/40 backdrop-blur-sm">
-            {product.origin}
-          </span>
+          {product.origin && (
+            <span className="bg-[#300C16]/90 text-ivory text-[9px] font-montserrat uppercase tracking-wider px-2 py-0.5 border border-[#DDB62B]/40 backdrop-blur-sm">
+              {product.origin}
+            </span>
+          )}
           {product.specs?.dimensions && (
             <span className="bg-black/80 text-white text-[8px] font-mono tracking-wider px-1.5 py-0.5 border border-white/20 backdrop-blur-sm">
               {product.specs.dimensions.split("·")[0].trim()}
@@ -262,7 +264,7 @@ export function ProductCard({
             <span className="truncate max-w-[65%] font-semibold text-maroon">
               {product.subCategory || product.category}
             </span>
-            <span className="font-medium text-stone-700">{product.colorFamily}</span>
+            <span className="font-medium text-stone-700">{product.colorDisplay || product.colorFamily}</span>
           </div>
 
           <h3 className="font-marcellus text-xl text-maroon group-hover:text-gold transition-colors break-words">

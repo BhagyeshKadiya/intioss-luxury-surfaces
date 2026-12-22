@@ -86,6 +86,8 @@ export interface StoneProduct {
   category: StoneCategory;
   subCategory?: string;
   colorFamily: ColorFamily;
+  /** Optional display label when supplied wording differs from the filter family (e.g. "Black and white", "Golden"). */
+  colorDisplay?: string;
   origin: string;
   finishes: FinishType[];
   applications: ApplicationArea[];
@@ -96,6 +98,8 @@ export interface StoneProduct {
   primaryImage: string;
   veinCloseUpImage: string;
   galleryImages: string[];
+  /** Optional per-image alt text supplied with the product photography. */
+  galleryAlts?: Record<string, string>;
   description: string;
   bestSuitedFor: string[];
   specs: {
