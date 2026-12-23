@@ -10,7 +10,7 @@ export interface NormalizedCropBox {
 }
 
 /**
- * Visually verified inner pure-stone crop rectangles for all 38 catalog slab photographs.
+ * Visually verified inner pure-stone crop rectangles for all 46 catalog slab photographs.
  * Removes warehouse ceiling trusses, LED lights, side slab racks, steel pillars, concrete floor,
  * timber support blocks, tilted corners, corner notches, and top-edge lot stickers so every
  * 2-slab and 4-slab Book Match render is 100% natural stone edge-to-edge.
@@ -54,6 +54,14 @@ export const SLAB_CROP_BOXES: Record<string, NormalizedCropBox> = {
   "/images/stones/white-travertine/white-travertine-slab.webp": { x: 0.11, y: 0.085, w: 0.78, h: 0.735 },
   "/images/stones/white-travertine-ils-9345/white-travertine-ils-9345-slab.webp": { x: 0.11, y: 0.29, w: 0.78, h: 0.44 },
   "/images/stones/winter-forest/winter-forest-slab.webp": { x: 0.125, y: 0.125, w: 0.74, h: 0.7 },
+  "/images/stones/covelano-bianco-10110/covelano-bianco-10110-slab.webp": { x: 0.095, y: 0.125, w: 0.805, h: 0.72 },
+  "/images/stones/covelano-bianco-10167/covelano-bianco-10167-slab.webp": { x: 0.095, y: 0.125, w: 0.805, h: 0.72 },
+  "/images/stones/crystal-quartz-11288/crystal-quartz-11288-slab.webp": { x: 0.12, y: 0.13, w: 0.76, h: 0.715 },
+  "/images/stones/danish-creama-3488/danish-creama-3488-slab.webp": { x: 0.15, y: 0.15, w: 0.695, h: 0.665 },
+  "/images/stones/golden-sunrise-9071/golden-sunrise-9071-slab.webp": { x: 0.11, y: 0.125, w: 0.775, h: 0.715 },
+  "/images/stones/iceberg-ils-2573/iceberg-ils-2573-slab.webp": { x: 0.17, y: 0.155, w: 0.66, h: 0.64 },
+  "/images/stones/kopen-hegan-a-9816/kopen-hegan-a-9816-slab.webp": { x: 0.12, y: 0.125, w: 0.755, h: 0.715 },
+  "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-slab.webp": { x: 0.168, y: 0.155, w: 0.656, h: 0.645 },
 };
 
 /**
