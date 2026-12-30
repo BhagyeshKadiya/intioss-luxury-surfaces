@@ -46,7 +46,7 @@ const DEFAULT_BOOKMATCH_CONFIG: BookmatchConfig = {
 function matchesMaterial(subCategory: string | undefined, filter: MaterialFilter): boolean {
   if (filter === "All") return true;
   const sub = (subCategory || "").toLowerCase();
-  if (filter === "Quartzite") return sub.includes("quartz");
+  if (filter === "Quartzite") return sub === "quartzite" || sub === "quartzine";
   return sub === filter.toLowerCase();
 }
 

@@ -49,12 +49,12 @@ export function matchesCategoryFilter(product: StoneProduct, category: string): 
 export function matchesSubCategoryFilter(product: StoneProduct, sub: string): boolean {
   const s = sub.toLowerCase().replace(/[\s-]/g, "");
   const prodSub = (product.subCategory || "").toLowerCase().replace(/[\s-]/g, "");
-  const prodName = product.name.toLowerCase().replace(/[\s-]/g, "");
   if (!s) return true;
-  return (
-    (prodSub.length > 0 && (prodSub.includes(s) || s.includes(prodSub))) ||
-    prodName.includes(s)
-  );
+  if (prodSub.length > 0) {
+    return prodSub === s;
+  }
+  const prodName = product.name.toLowerCase().replace(/[\s-]/g, "");
+  return prodName.includes(s);
 }
 
 export function matchesApplicationFilter(product: StoneProduct, filterApp: string): boolean {

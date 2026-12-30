@@ -39,7 +39,7 @@ export const PRIMARY_PRODUCTS = [
     name: "Semi-Precious Stones",
     shortName: "Semi-Precious",
     categoryTag: "PRECIOUS",
-    subtitle: "Gemstones, Agate, Quartz, Jasper, Mother of Pearl",
+    subtitle: "Crystal, Gemstones, Agate, Jasper, Mother of Pearl",
   },
   {
     id: "Exclusive Table Tops — Stone",

@@ -3597,7 +3597,7 @@ export const PRODUCTS: StoneProduct[] = [
     "slug": "african-rose-quartz",
     "name": "African Rose Quartz",
     "category": "Semi-Precious Stones",
-    "subCategory": "Quartz",
+    "subCategory": "Crystal",
     "colorFamily": "Pink",
     "colorDisplay": "Rose Pink",
     "origin": "",
@@ -3648,7 +3648,7 @@ export const PRODUCTS: StoneProduct[] = [
         "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-04-jewellery-display-off.webp": "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-04-jewellery-display-on.webp"
       }
     },
-    "description": "African Rose Quartz is a rose pink quartz semi-precious surface crafted to order in custom dimensions for applications such as bedroom headboard, spa reception desk, and jewellery display. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "description": "African Rose Quartz is a rose pink semi-precious crystal surface crafted to order in custom dimensions for applications such as bedroom headboard, spa reception desk, and jewellery display. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
     "bestSuitedFor": [
       "Bedroom headboard",
       "Spa reception desk",
@@ -3661,7 +3661,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is African Rose Quartz and what colours does it show?",
-        "answer": "African Rose Quartz is a quartz surface in the Semi-Precious Stones collection, showing rose pink tones across its natural crystalline or banded pattern."
+        "answer": "African Rose Quartz is a natural crystal surface in the Semi-Precious Stones collection, showing rose pink tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Can African Rose Quartz be backlit?",
@@ -3678,6 +3678,10 @@ export const PRODUCTS: StoneProduct[] = [
       {
         "question": "How should I care for it?",
         "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
       }
     ],
     "pairsWithSlugs": [
@@ -3691,7 +3695,7 @@ export const PRODUCTS: StoneProduct[] = [
     "slug": "crystal-quartz",
     "name": "Crystal Quartz",
     "category": "Semi-Precious Stones",
-    "subCategory": "Quartz",
+    "subCategory": "Crystal",
     "colorFamily": "White",
     "colorDisplay": "Crystal White & Grey",
     "origin": "",
@@ -3740,7 +3744,7 @@ export const PRODUCTS: StoneProduct[] = [
         "/images/stones/semi-precious/crystal-quartz/crystal-quartz-04-staircase-partition-off.webp": "/images/stones/semi-precious/crystal-quartz/crystal-quartz-04-staircase-partition-on.webp"
       }
     },
-    "description": "Crystal Quartz is a crystal white & grey quartz semi-precious surface crafted to order in custom dimensions for applications such as prayer room backdrop, cocktail counter, and staircase partition. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "description": "Crystal Quartz is a crystal white & grey semi-precious crystal surface crafted to order in custom dimensions for applications such as prayer room backdrop, cocktail counter, and staircase partition. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
     "bestSuitedFor": [
       "Prayer room backdrop",
       "Cocktail counter",
@@ -3753,7 +3757,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Crystal Quartz and what colours does it show?",
-        "answer": "Crystal Quartz is a quartz surface in the Semi-Precious Stones collection, showing crystal white & grey tones across its natural crystalline or banded pattern."
+        "answer": "Crystal Quartz is a natural crystal surface in the Semi-Precious Stones collection, showing crystal white & grey tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Can Crystal Quartz be backlit?",
@@ -3770,6 +3774,10 @@ export const PRODUCTS: StoneProduct[] = [
       {
         "question": "How should I care for it?",
         "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
       }
     ],
     "pairsWithSlugs": [
@@ -3783,7 +3791,7 @@ export const PRODUCTS: StoneProduct[] = [
     "slug": "emerald-quartz",
     "name": "Emerald Quartz",
     "category": "Semi-Precious Stones",
-    "subCategory": "Quartz",
+    "subCategory": "Crystal",
     "colorFamily": "Green",
     "colorDisplay": "Deep Emerald Green",
     "origin": "",
@@ -3833,7 +3841,7 @@ export const PRODUCTS: StoneProduct[] = [
         "/images/stones/semi-precious/emerald-quartz/emerald-quartz-04-conservatory-coffee-table-off.webp": "/images/stones/semi-precious/emerald-quartz/emerald-quartz-04-conservatory-coffee-table-on.webp"
       }
     },
-    "description": "Emerald Quartz is a deep emerald green quartz semi-precious surface crafted to order in custom dimensions for applications such as whisky bar, lift lobby wall, and conservatory coffee table. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "description": "Emerald Quartz is a deep emerald green semi-precious crystal surface crafted to order in custom dimensions for applications such as whisky bar, lift lobby wall, and conservatory coffee table. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
     "bestSuitedFor": [
       "Whisky bar",
       "Lift lobby wall",
@@ -3846,7 +3854,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Emerald Quartz and what colours does it show?",
-        "answer": "Emerald Quartz is a quartz surface in the Semi-Precious Stones collection, showing deep emerald green tones across its natural crystalline or banded pattern."
+        "answer": "Emerald Quartz is a natural crystal surface in the Semi-Precious Stones collection, showing deep emerald green tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Can Emerald Quartz be backlit?",
@@ -3863,6 +3871,10 @@ export const PRODUCTS: StoneProduct[] = [
       {
         "question": "How should I care for it?",
         "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
       }
     ],
     "pairsWithSlugs": [
@@ -3876,7 +3888,7 @@ export const PRODUCTS: StoneProduct[] = [
     "slug": "hematite-crystal",
     "name": "Hematite Crystal",
     "category": "Semi-Precious Stones",
-    "subCategory": "Quartz",
+    "subCategory": "Crystal",
     "colorFamily": "Brown",
     "colorDisplay": "Reddish Brown & White",
     "origin": "",
@@ -3925,7 +3937,7 @@ export const PRODUCTS: StoneProduct[] = [
         "/images/stones/semi-precious/hematite-crystal/hematite-crystal-04-sculpture-plinths-off.webp": "/images/stones/semi-precious/hematite-crystal/hematite-crystal-04-sculpture-plinths-on.webp"
       }
     },
-    "description": "Hematite Crystal is a reddish brown & white quartz semi-precious surface crafted to order in custom dimensions for applications such as entrance wall inset, chef’s table backdrop, and sculpture plinths. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "description": "Hematite Crystal is a reddish brown & white semi-precious crystal surface crafted to order in custom dimensions for applications such as entrance wall inset, chef’s table backdrop, and sculpture plinths. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
     "bestSuitedFor": [
       "Entrance wall inset",
       "Chef’s table backdrop",
@@ -3938,7 +3950,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Hematite Crystal and what colours does it show?",
-        "answer": "Hematite Crystal is a quartz surface in the Semi-Precious Stones collection, showing reddish brown & white tones across its natural crystalline or banded pattern."
+        "answer": "Hematite Crystal is a natural crystal surface in the Semi-Precious Stones collection, showing reddish brown & white tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Can Hematite Crystal be backlit?",
@@ -3955,6 +3967,10 @@ export const PRODUCTS: StoneProduct[] = [
       {
         "question": "How should I care for it?",
         "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
       }
     ],
     "pairsWithSlugs": [
@@ -3968,7 +3984,7 @@ export const PRODUCTS: StoneProduct[] = [
     "slug": "rose-quartz-light",
     "name": "Rose Quartz Light",
     "category": "Semi-Precious Stones",
-    "subCategory": "Quartz",
+    "subCategory": "Crystal",
     "colorFamily": "Pink",
     "colorDisplay": "Soft Rose Pink",
     "origin": "",
@@ -4005,7 +4021,7 @@ export const PRODUCTS: StoneProduct[] = [
       "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-03-round-coffee-table.webp": "Rose Quartz Light — Round coffee table",
       "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-04-vanity-cabinet.webp": "Rose Quartz Light — Vanity cabinet"
     },
-    "description": "Rose Quartz Light is a soft rose pink quartz semi-precious surface crafted to order in custom dimensions for interior applications such as bridal fitting room, round coffee table, and vanity cabinet. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "description": "Rose Quartz Light is a soft rose pink semi-precious crystal surface crafted to order in custom dimensions for interior applications such as bridal fitting room, round coffee table, and vanity cabinet. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
     "bestSuitedFor": [
       "Bridal fitting room",
       "Round coffee table",
@@ -4018,7 +4034,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Rose Quartz Light and what colours does it show?",
-        "answer": "Rose Quartz Light is a quartz surface in the Semi-Precious Stones collection, showing soft rose pink tones across its natural crystalline or banded pattern."
+        "answer": "Rose Quartz Light is a natural crystal surface in the Semi-Precious Stones collection, showing soft rose pink tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Where is Rose Quartz Light typically used?",
@@ -4048,7 +4064,7 @@ export const PRODUCTS: StoneProduct[] = [
     "slug": "smoky-quartz",
     "name": "Smoky Quartz",
     "category": "Semi-Precious Stones",
-    "subCategory": "Quartz",
+    "subCategory": "Crystal",
     "colorFamily": "Grey",
     "colorDisplay": "Smoky Grey",
     "origin": "",
@@ -4084,7 +4100,7 @@ export const PRODUCTS: StoneProduct[] = [
       "/images/stones/semi-precious/smoky-quartz/smoky-quartz-03-wine-tasting-pedestal.webp": "Smoky Quartz — Wine tasting pedestal",
       "/images/stones/semi-precious/smoky-quartz/smoky-quartz-04-gallery-wall.webp": "Smoky Quartz — Gallery wall"
     },
-    "description": "Smoky Quartz is a smoky grey quartz semi-precious surface crafted to order in custom dimensions for interior applications such as writing desk, wine tasting pedestal, and gallery wall. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "description": "Smoky Quartz is a smoky grey semi-precious crystal surface crafted to order in custom dimensions for interior applications such as writing desk, wine tasting pedestal, and gallery wall. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
     "bestSuitedFor": [
       "Writing desk",
       "Wine tasting pedestal",
@@ -4097,7 +4113,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Smoky Quartz and what colours does it show?",
-        "answer": "Smoky Quartz is a quartz surface in the Semi-Precious Stones collection, showing smoky grey tones across its natural crystalline or banded pattern."
+        "answer": "Smoky Quartz is a natural crystal surface in the Semi-Precious Stones collection, showing smoky grey tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Where is Smoky Quartz typically used?",
@@ -4127,7 +4143,7 @@ export const PRODUCTS: StoneProduct[] = [
     "slug": "white-quartz",
     "name": "White Quartz",
     "category": "Semi-Precious Stones",
-    "subCategory": "Quartz",
+    "subCategory": "Crystal",
     "colorFamily": "White",
     "colorDisplay": "White",
     "origin": "",
@@ -4163,7 +4179,7 @@ export const PRODUCTS: StoneProduct[] = [
       "/images/stones/semi-precious/white-quartz/white-quartz-03-island-cladding.webp": "White Quartz — Island cladding",
       "/images/stones/semi-precious/white-quartz/white-quartz-04-perfume-display.webp": "White Quartz — Perfume display"
     },
-    "description": "White Quartz is a white quartz semi-precious surface crafted to order in custom dimensions for interior applications such as prayer alcove, island cladding, and perfume display. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "description": "White Quartz is a white semi-precious crystal surface crafted to order in custom dimensions for interior applications such as prayer alcove, island cladding, and perfume display. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
     "bestSuitedFor": [
       "Prayer alcove",
       "Island cladding",
@@ -4176,7 +4192,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is White Quartz and what colours does it show?",
-        "answer": "White Quartz is a quartz surface in the Semi-Precious Stones collection, showing white tones across its natural crystalline or banded pattern."
+        "answer": "White Quartz is a natural crystal surface in the Semi-Precious Stones collection, showing white tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Where is White Quartz typically used?",
@@ -4365,6 +4381,10 @@ export const PRODUCTS: StoneProduct[] = [
       {
         "question": "How should I care for it?",
         "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
       }
     ],
     "pairsWithSlugs": [
@@ -5140,7 +5160,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Brazilian Crystal Agate and what colours does it show?",
-        "answer": "Brazilian Crystal Agate is a agate surface in the Semi-Precious Stones collection, showing crystal white tones across its natural crystalline or banded pattern."
+        "answer": "Brazilian Crystal Agate is an agate surface in the Semi-Precious Stones collection, showing crystal white tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Where is Brazilian Crystal Agate typically used?",
@@ -5220,7 +5240,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Brown Agate and what colours does it show?",
-        "answer": "Brown Agate is a agate surface in the Semi-Precious Stones collection, showing warm brown & cream tones across its natural crystalline or banded pattern."
+        "answer": "Brown Agate is an agate surface in the Semi-Precious Stones collection, showing warm brown & cream tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Where is Brown Agate typically used?",
@@ -5301,7 +5321,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Crystal Agate and what colours does it show?",
-        "answer": "Crystal Agate is a agate surface in the Semi-Precious Stones collection, showing white & silver tones across its natural crystalline or banded pattern."
+        "answer": "Crystal Agate is an agate surface in the Semi-Precious Stones collection, showing white & silver tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Where is Crystal Agate typically used?",
@@ -5393,7 +5413,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Earth Agate and what colours does it show?",
-        "answer": "Earth Agate is a agate surface in the Semi-Precious Stones collection, showing beige, brown & grey tones across its natural crystalline or banded pattern."
+        "answer": "Earth Agate is an agate surface in the Semi-Precious Stones collection, showing beige, brown & grey tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Can Earth Agate be backlit?",
@@ -5410,6 +5430,10 @@ export const PRODUCTS: StoneProduct[] = [
       {
         "question": "How should I care for it?",
         "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
       }
     ],
     "pairsWithSlugs": [
@@ -5473,7 +5497,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Grey Agate and what colours does it show?",
-        "answer": "Grey Agate is a agate surface in the Semi-Precious Stones collection, showing smoky grey & white tones across its natural crystalline or banded pattern."
+        "answer": "Grey Agate is an agate surface in the Semi-Precious Stones collection, showing smoky grey & white tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Where is Grey Agate typically used?",
@@ -5554,7 +5578,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Indian Blue Agate and what colours does it show?",
-        "answer": "Indian Blue Agate is a agate surface in the Semi-Precious Stones collection, showing cobalt & ice blue tones across its natural crystalline or banded pattern."
+        "answer": "Indian Blue Agate is an agate surface in the Semi-Precious Stones collection, showing cobalt & ice blue tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Where is Indian Blue Agate typically used?",
@@ -5634,7 +5658,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Moss Agate and what colours does it show?",
-        "answer": "Moss Agate is a agate surface in the Semi-Precious Stones collection, showing deep moss green & white tones across its natural crystalline or banded pattern."
+        "answer": "Moss Agate is an agate surface in the Semi-Precious Stones collection, showing deep moss green & white tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Where is Moss Agate typically used?",
@@ -5728,7 +5752,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Natural Black Agate and what colours does it show?",
-        "answer": "Natural Black Agate is a agate surface in the Semi-Precious Stones collection, showing black & amber tones across its natural crystalline or banded pattern."
+        "answer": "Natural Black Agate is an agate surface in the Semi-Precious Stones collection, showing black & amber tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Can Natural Black Agate be backlit?",
@@ -5745,6 +5769,10 @@ export const PRODUCTS: StoneProduct[] = [
       {
         "question": "How should I care for it?",
         "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
       }
     ],
     "pairsWithSlugs": [
@@ -5821,7 +5849,7 @@ export const PRODUCTS: StoneProduct[] = [
     "faqs": [
       {
         "question": "What is Ruby Agate and what colours does it show?",
-        "answer": "Ruby Agate is a agate surface in the Semi-Precious Stones collection, showing ruby red & brown tones across its natural crystalline or banded pattern."
+        "answer": "Ruby Agate is an agate surface in the Semi-Precious Stones collection, showing ruby red & brown tones across its natural crystalline or banded pattern."
       },
       {
         "question": "Can Ruby Agate be backlit?",
@@ -5838,6 +5866,10 @@ export const PRODUCTS: StoneProduct[] = [
       {
         "question": "How should I care for it?",
         "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
       }
     ],
     "pairsWithSlugs": [

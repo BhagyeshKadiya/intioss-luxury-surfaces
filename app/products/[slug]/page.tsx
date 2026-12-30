@@ -79,103 +79,36 @@ function isDisplayableOrigin(origin?: string): boolean {
   return Boolean(origin && !/exotic quarry/i.test(origin));
 }
 
-function getWhatToKnowBullets(product: StoneProduct): string[] {
-  const sub = (product.subCategory || "").toLowerCase();
-  const hasFinish = product.finishes.length > 0;
-  const isItalian = /italy|carrara|tuscany/i.test(product.origin || "");
+function getProductFaqs(product: StoneProduct): { question: string; answer: string }[] {
+  const baseFaqs = [...(product.faqs || [])];
 
-  if (sub === "marble") {
-    return [
-      "This is a marble. It is softer than granite or quartzite and it needs more care.",
-      "Acids mark it. Lemon, vinegar, wine and turmeric can leave dull patches on a polished surface.",
-      "It should be sealed before use and re-sealed from time to time as needed.",
-      isItalian
-        ? "Most of our Italian slabs arrive in matched pairs, so two can be set side by side with the veins mirrored."
-        : "Consecutive slabs from the same block are often available in matched pairs, so two can be set side by side with the veins mirrored.",
-      ...(hasFinish ? ["Supplied polished. Honed or leathered can be done on request."] : []),
-    ];
+  if (product.category === "Natural Stones") {
+    const hasBookMatchFaq = baseFaqs.some((f) =>
+      /book\s*match|matched\s*pair/i.test(f.question)
+    );
+    if (!hasBookMatchFaq) {
+      const isItalian = /italy|carrara|tuscany/i.test(product.origin || "");
+      baseFaqs.push({
+        question: "Can these slabs be book matched in consecutive pairs?",
+        answer: isItalian
+          ? "Consecutive Italian slabs from the same block are often available in matched pairs, allowing two slabs to be placed side by side with mirrored veining, subject to lot availability. You can also preview mirrored layouts in our Book Match Studio."
+          : "Consecutive slabs from the same block may be available in matched pairs, allowing two slabs to be placed side by side with mirrored veining, subject to lot availability. You can also preview mirrored layouts in our Book Match Studio.",
+      });
+    }
+
+    const hasFinishFaq = baseFaqs.some((f) => /finish/i.test(f.question));
+    if (product.finishes.length > 0 && !hasFinishFaq) {
+      const isMarble = (product.subCategory || "").toLowerCase() === "marble";
+      baseFaqs.push({
+        question: "What surface finishes are available?",
+        answer: isMarble
+          ? "This lot is supplied polished, and alternative finishes such as honed or leathered can be discussed with our team on request before ordering."
+          : `This lot is supplied ${product.finishes[0].toLowerCase()}, and other finish options can be discussed with our team before ordering.`,
+      });
+    }
   }
 
-  if (sub === "quartzite") {
-    return [
-      "This is a natural quartzite. It is denser than marble, and every slab has its own veining and tone.",
-      "Wipe spills promptly — including lemon, vinegar, wine, oils and spices — and use a chopping board and trivets for daily use.",
-      "It should be sealed before use and re-sealed from time to time as needed.",
-      "Consecutive slabs from the same block can often be set side by side with the veins mirrored.",
-      ...(hasFinish
-        ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about other finish options before ordering.`]
-        : []),
-    ];
-  }
-
-  if (sub === "quartzine") {
-    return [
-      "This is a natural stone. Every slab has its own veining, tone and mineral pattern.",
-      "Wipe spills promptly — including lemon, vinegar, wine, oils and spices — and use a chopping board and trivets for daily use.",
-      "It should be sealed before use and re-sealed from time to time as needed.",
-      "Consecutive slabs from the same block can often be set side by side with the veins mirrored.",
-      ...(hasFinish
-        ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about other finish options before ordering.`]
-        : []),
-    ];
-  }
-
-  if (sub === "travertine") {
-    return [
-      "This is a travertine. It is a layered natural stone that naturally shows small pores across its face.",
-      "Clean with a pH-neutral stone cleaner and a soft cloth rather than acidic or abrasive products.",
-      "It should be sealed before use and re-sealed from time to time as needed.",
-      "Matched pairs may be available depending on the block; we show you the actual slabs before confirmation.",
-      ...(hasFinish
-        ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about other finish options before ordering.`]
-        : []),
-    ];
-  }
-
-  if (sub === "onyx") {
-    return [
-      "This is an onyx. It is a softer decorative stone and is best kept for lower-wear vertical surfaces.",
-      "Acids and harsh cleaners can dull the finish, so wipe spills promptly with a soft cloth.",
-      "It should be sealed before use and re-sealed from time to time as needed.",
-      "Matched pairs can often be arranged when available, with the veins mirrored side by side.",
-      ...(hasFinish
-        ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about lighting and backing requirements.`]
-        : []),
-    ];
-  }
-
-  if (sub === "granite") {
-    return [
-      "This is a granite. Every slab has its own natural grain and tonal variation.",
-      "Wipe oil and coloured spills promptly and clean with a pH-neutral stone cleaner and a soft cloth.",
-      "It should be sealed before use and re-sealed from time to time as needed.",
-      "Matched pairs may be available depending on the block; ask to view the actual slabs before confirming.",
-      ...(hasFinish
-        ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about available finishes before ordering.`]
-        : []),
-    ];
-  }
-
-  if (product.category === "Semi-Precious Stones") {
-    return [
-      `This is a ${(product.subCategory || "semi-precious").toLowerCase()} surface in the Semi-Precious Stones collection. Every piece is made to order (Order Basis) in custom dimensions.`,
-      "Natural colour, crystal pattern, and tonal variation occur across slabs. Ask to view the actual material or sample before confirming your order.",
-      ...(product.backlight?.enabled
-        ? ["This stone supports optional backlighting. Use the Light ON / OFF toggle above the gallery to compare natural light and illuminated views."]
-        : []),
-      "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products and wipe spills promptly.",
-    ];
-  }
-
-  return [
-    `This is a natural ${(product.subCategory || product.category).toLowerCase()} stone. Every slab has its own veining and tone.`,
-    "Clean with a pH-neutral stone cleaner and a soft cloth rather than acidic or abrasive products.",
-    "It should be sealed before use and re-sealed from time to time as needed.",
-    "Matched pairs may be available depending on the block; we show you the actual slabs before confirmation.",
-    ...(hasFinish
-      ? [`Supplied ${product.finishes[0].toLowerCase()}. Ask our team about other finish options before ordering.`]
-      : []),
-  ];
+  return baseFaqs;
 }
 
 interface UseCaseCard {
@@ -284,7 +217,7 @@ export default function ProductDetailPage({
   const isMarble = (product.subCategory || "").toLowerCase() === "marble";
   const originLabel = isDisplayableOrigin(product.origin) ? product.origin : "";
   const whatsappUrl = getProductWhatsAppUrl(product.name);
-  const whatToKnow = getWhatToKnowBullets(product);
+  const resolvedFaqs = getProductFaqs(product);
   const useCases = getUseCaseCards(product);
 
   // Similar stones: 3 cards from product.pairsWithSlugs, fallback to other products
@@ -363,11 +296,11 @@ export default function ProductDetailPage({
   };
 
   const faqSchema =
-    product.faqs && product.faqs.length > 0
+    resolvedFaqs.length > 0
       ? {
           "@type": "FAQPage",
           "@id": `https://intioss.com/products/${product.slug}#faq`,
-          mainEntity: product.faqs.map((f) => ({
+          mainEntity: resolvedFaqs.map((f) => ({
             "@type": "Question",
             name: f.question,
             acceptedAnswer: {
@@ -528,32 +461,12 @@ export default function ProductDetailPage({
             )}
 
             {/* Plain description */}
-            <p className="font-jost text-[15px] sm:text-base text-stone-700 leading-relaxed mt-6">
+            <p className="font-jost text-[15px] sm:text-[16.5px] text-stone-700 leading-[1.75] mt-6 max-w-2xl">
               {product.description}
             </p>
 
-            {/* WHAT TO KNOW (em-dash bullets) */}
-            <div className="mt-8 pt-6 border-t border-gold/25">
-              <h2 className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-600 font-semibold mb-4">
-                What to Know
-              </h2>
-              <ul className="space-y-2.5 font-jost text-sm text-stone-700 leading-relaxed">
-                {whatToKnow.map((point, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="text-gold-dark shrink-0 select-none"
-                    >
-                      —
-                    </span>
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
             {/* Two actions side-by-side on tablet/desktop, full-width stacked on narrow phones */}
-            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+            <div className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
               <a
                 href={whatsappUrl}
                 target="_blank"
@@ -570,12 +483,31 @@ export default function ProductDetailPage({
                 Book a Private Viewing
               </Link>
             </div>
+
+            {resolvedFaqs.length > 0 && (
+              <div className="mt-8 pt-5 border-t border-gold/25 flex flex-wrap items-center justify-between gap-2 text-xs font-jost text-stone-600">
+                <span>
+                  {product.category === "Semi-Precious Stones"
+                    ? "Questions on bespoke sizing, lighting, or care?"
+                    : "Questions on sizing, finishes, or day-to-day care?"}
+                </span>
+                <a
+                  href="#architectural-faq"
+                  className="font-montserrat text-[11px] uppercase tracking-[0.16em] text-maroon hover:text-maroon-deep font-semibold underline underline-offset-4 decoration-gold/60 hover:decoration-maroon transition-colors"
+                >
+                  Read FAQs ↓
+                </a>
+              </div>
+            )}
           </div>
 
           {/* Right Column */}
           <div className="lg:col-span-5 flex flex-col gap-5">
             {/* Specification box */}
             <div className="bg-white p-6 border border-gold/30">
+              <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-600 font-semibold mb-3 block">
+                Specifications
+              </span>
               <dl className="divide-y divide-stone-200 text-xs sm:text-sm font-jost">
                 <div className="py-2.5 flex justify-between gap-4">
                   <dt className="text-stone-600 shrink-0">Collection</dt>
@@ -625,12 +557,14 @@ export default function ProductDetailPage({
                     {thicknessLabel}
                   </dd>
                 </div>
-                <div className="py-2.5 flex justify-between gap-4">
-                  <dt className="text-stone-600 shrink-0">Book match</dt>
-                  <dd className="font-montserrat font-medium text-maroon-deep text-right">
-                    Supplied in matched pairs where available
-                  </dd>
-                </div>
+                {product.category !== "Semi-Precious Stones" && (
+                  <div className="py-2.5 flex justify-between gap-4">
+                    <dt className="text-stone-600 shrink-0">Book match</dt>
+                    <dd className="font-montserrat font-medium text-maroon-deep text-right">
+                      Supplied in matched pairs where available
+                    </dd>
+                  </div>
+                )}
                 {product.availability === "Bespoke Made to Order" && (
                   <div className="py-2.5 flex justify-between gap-4">
                     <dt className="text-stone-600 shrink-0">Availability</dt>
@@ -723,10 +657,10 @@ export default function ProductDetailPage({
         </section>
 
         {/* 6. QUESTIONS / Questions people ask about this stone */}
-        {product.faqs && product.faqs.length > 0 && (
+        {resolvedFaqs.length > 0 && (
           <section
             id="architectural-faq"
-            className="mt-20 pt-12 border-t border-gold/25"
+            className="mt-20 pt-12 border-t border-gold/25 scroll-mt-28"
           >
             <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-600 font-semibold block">
               Questions
@@ -734,9 +668,14 @@ export default function ProductDetailPage({
             <h2 className="font-marcellus text-2xl sm:text-3xl text-maroon-deep mt-1.5 font-normal">
               Questions people ask about this stone
             </h2>
+            <p className="font-jost text-sm text-stone-600 mt-2 max-w-2xl leading-relaxed">
+              {product.category === "Semi-Precious Stones"
+                ? "Practical details on appearance, bespoke sizing, lighting, and day-to-day care."
+                : "Practical details on appearance, sizing, matched pairs, finishes, and day-to-day care."}
+            </p>
 
             <div className="mt-8 divide-y divide-stone-200 border-t border-b border-stone-200">
-              {product.faqs.map((faq, idx) => (
+              {resolvedFaqs.map((faq, idx) => (
                 <details
                   key={faq.question}
                   open={idx === 0}

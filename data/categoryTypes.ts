@@ -10,7 +10,7 @@ export const CATEGORY_TYPES_MAP: Record<string, string[]> = {
     "Basalt",
   ],
   "Semi-Precious Stones": [
-    "Quartz",
+    "Crystal",
     "Gemstones",
     "Agate",
     "Jasper",
