@@ -12,60 +12,106 @@ import {
   ChevronLeft,
   ChevronRight,
   Maximize2,
-  Sparkles,
   PhoneCall,
-  CheckCircle2,
+  Lightbulb,
 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
 import { PRODUCTS } from "@/data/products";
 import { getWhatsAppUrl } from "@/lib/config";
+import {
+  buildGalleryItems,
+  interleaveGalleryItems,
+  GALLERY_CATEGORIES,
+  GALLERY_MATERIAL_FILTERS,
+  GalleryCategory,
+  GalleryItem,
+  GalleryMaterialFilter,
+} from "@/lib/gallery/buildGalleryItems";
 
-// Active status to display all curated realisations
-const GALLERY_STATUS: "active" | "pending" = "active";
+const ITEMS_PER_PAGE = 24;
 
-export type GalleryCategory =
-  | "All"
-  | "Flooring"
-  | "Kitchen"
-  | "Bath"
-  | "Table Tops"
-  | "Wall Cladding"
-  | "Quarry Slabs";
-
-interface GalleryItem {
-  id: string;
-  category: GalleryCategory;
-  title: string;
-  stoneUsed: string;
-  location: string;
-  projectType: string;
-  image: string;
-  productSlug?: string;
-  dimensions?: string;
+function getPageNumbers(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push("ellipsis");
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
 }
 
-const CATEGORIES: GalleryCategory[] = [
-  "All",
-  "Flooring",
-  "Kitchen",
-  "Bath",
-  "Table Tops",
-  "Wall Cladding",
-  "Quarry Slabs",
-];
-
 export default function GalleryPage() {
+  const [selectedMaterial, setSelectedMaterial] = useState<GalleryMaterialFilter>("All");
   const [selectedCategory, setSelectedCategory] = useState<GalleryCategory>("All");
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [mounted, setMounted] = useState<boolean>(false);
   const [mobileDetailsOpen, setMobileDetailsOpen] = useState<boolean>(false);
+
   const lightboxTouchStartXRef = React.useRef<number | null>(null);
   const savedScrollYRef = React.useRef<number>(0);
   const lightboxRef = React.useRef<HTMLDivElement>(null);
   const mobileCloseBtnRef = React.useRef<HTMLButtonElement>(null);
   const desktopCloseBtnRef = React.useRef<HTMLButtonElement>(null);
   const prevFocusedRef = React.useRef<HTMLElement | null>(null);
+  const gridTopRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Build complete gallery inventory from all 91 products (46 Natural + 45 Semi-Precious incl. backlit ON) + specialty
+  const allItems = useMemo(() => buildGalleryItems(PRODUCTS), []);
+
+  // Material-scoped list used for accurate category badge counts
+  const materialItems = useMemo(() => {
+    if (selectedMaterial === "All") return allItems;
+    return allItems.filter((item) => item.materialGroup === selectedMaterial);
+  }, [allItems, selectedMaterial]);
+
+  // Deterministically interleave filtered list so similar stones/colors/use-cases never sit adjacent
+  const filteredItems = useMemo(() => {
+    const scoped =
+      selectedCategory === "All"
+        ? materialItems
+        : materialItems.filter((item) => item.category === selectedCategory);
+    return interleaveGalleryItems(scoped);
+  }, [materialItems, selectedCategory]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+  const pageItems = useMemo(
+    () => filteredItems.slice(startIndex, startIndex + ITEMS_PER_PAGE),
+    [filteredItems, startIndex]
+  );
+
+  const handleMaterialChange = (next: GalleryMaterialFilter) => {
+    setSelectedMaterial(next);
+    setCurrentPage(1);
+  };
+
+  const handleCategoryChange = (next: GalleryCategory) => {
+    setSelectedCategory(next);
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (page: number) => {
+    const target = Math.max(1, Math.min(totalPages, page));
+    setCurrentPage(target);
+    window.requestAnimationFrame(() => {
+      if (gridTopRef.current) {
+        const top = gridTopRef.current.getBoundingClientRect().top + window.scrollY - 96;
+        if (typeof window !== "undefined" && (window as any).__lenis) {
+          (window as any).__lenis.scrollTo(Math.max(0, top), { immediate: true });
+        } else {
+          window.scrollTo({ top: Math.max(0, top), behavior: "instant" as ScrollBehavior });
+        }
+      }
+    });
+  };
 
   const openGalleryLightbox = (item: GalleryItem) => {
     prevFocusedRef.current = document.activeElement as HTMLElement | null;
@@ -98,166 +144,27 @@ export default function GalleryPage() {
     });
   }, []);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Build the complete list of gallery items automatically from all products
-  const galleryItems: GalleryItem[] = useMemo(() => {
-    const list: GalleryItem[] = [];
-
-    // 1. Process all product use-case photos
-    PRODUCTS.forEach((product) => {
-      const images = product.galleryImages || [product.primaryImage];
-
-      images.forEach((img, idx) => {
-        const lower = img.toLowerCase();
-
-        if (lower.includes("floor") || lower.includes("flooring")) {
-          list.push({
-            id: `${product.id}-flooring`,
-            category: "Flooring",
-            title: `${product.name} Architectural Flooring`,
-            stoneUsed: product.name,
-            location: "High-Rise Penthouse & Villa Salon",
-            projectType: "Monolithic Living Room & Salon Flooring",
-            image: img,
-            productSlug: product.slug,
-            dimensions: product.specs.dimensions,
-          });
-        } else if (lower.includes("kitchen") || lower.includes("island") || lower.includes("countertop")) {
-          list.push({
-            id: `${product.id}-kitchen`,
-            category: "Kitchen",
-            title: `${product.name} Waterfall Island & Countertop`,
-            stoneUsed: product.name,
-            location: "Private Residence Culinary Suite",
-            projectType: "Chef's Kitchen Waterfall Island",
-            image: img,
-            productSlug: product.slug,
-            dimensions: product.specs.dimensions,
-          });
-        } else if (lower.includes("bath") || lower.includes("vanity") || lower.includes("spa")) {
-          list.push({
-            id: `${product.id}-bath`,
-            category: "Bath",
-            title: `${product.name} Master Spa Bathroom`,
-            stoneUsed: product.name,
-            location: "Master Ensuite Sanctuary",
-            projectType: "Master Spa Vanity & Bookmatch Cladding",
-            image: img,
-            productSlug: product.slug,
-            dimensions: product.specs.dimensions,
-          });
-        } else if (lower.includes("table") || lower.includes("dining")) {
-          list.push({
-            id: `${product.id}-table`,
-            category: "Table Tops",
-            title: `${product.name} Bespoke Dining Table`,
-            stoneUsed: product.name,
-            location: "Private Dining Salon",
-            projectType: "Monolithic Sawn Dining & Center Table",
-            image: img,
-            productSlug: product.slug,
-            dimensions: product.specs.dimensions,
-          });
-        } else if (lower.includes("cladding") || lower.includes("feature-wall") || lower.includes("wall")) {
-          list.push({
-            id: `${product.id}-cladding`,
-            category: "Wall Cladding",
-            title: `${product.name} Interior Accent Wall`,
-            stoneUsed: product.name,
-            location: "Double-Height Atrium Lounge",
-            projectType: "Interior Feature Wall & Fireplace Cladding",
-            image: img,
-            productSlug: product.slug,
-            dimensions: product.specs.dimensions,
-          });
-        } else if (lower.includes("slab")) {
-          list.push({
-            id: `${product.id}-slab`,
-            category: "Quarry Slabs",
-            title: `${product.name} Monolithic Quarry Slab`,
-            stoneUsed: product.name,
-            location: "INTIOSS Curated Gallery Reserve",
-            projectType: product.specs.dimensions || "Monolithic Slab 20mm Profile",
-            image: img,
-            productSlug: product.slug,
-            dimensions: product.specs.dimensions,
-          });
-        }
-      });
-    });
-
-    // 2. Specialty installations
-    list.push(
-      {
-        id: "spec-emerald-onyx",
-        category: "Wall Cladding",
-        title: "Backlit Emerald Onyx Cocktail Feature Bar",
-        stoneUsed: "Emerald Green Onyx",
-        location: "Mumbai",
-        projectType: "Private Executive Lounge",
-        image: "/images/stones/emerald-green-onyx.jpg",
-      },
-      {
-        id: "spec-tiger-eye",
-        category: "Wall Cladding",
-        title: "Grand Entrance Vestibule Feature Wall",
-        stoneUsed: "Tiger Eye Gold Gemstone",
-        location: "Kishangarh",
-        projectType: "Corporate Headquarters",
-        image: "/images/usecases/Intioss_Tiger-Eye_Entrance-Feature-Wall_04.png",
-      },
-      {
-        id: "spec-petrified-wood",
-        category: "Table Tops",
-        title: "Fossilised Wood Mosaic Boardroom Table",
-        stoneUsed: "Petrified Wood Mosaic 20mm",
-        location: "Mumbai",
-        projectType: "Family Office Headquarters",
-        image: "/images/usecases/Intioss_Petrified-Wood-Mosaic_Dining-Table-Top_04.png",
-      },
-      {
-        id: "spec-patagonia",
-        category: "Wall Cladding",
-        title: "Luminous Crystalline Quartzite Reception",
-        stoneUsed: "Patagonia Quartzite Translucent",
-        location: "Silvassa",
-        projectType: "Boutique Hotel Atrium",
-        image: "/images/stones/patagonia-quartzite.jpg",
-      }
-    );
-
-    return list;
-  }, []);
-
-  const filteredItems = useMemo(() => {
-    if (selectedCategory === "All") return galleryItems;
-    return galleryItems.filter((item) => item.category === selectedCategory);
-  }, [galleryItems, selectedCategory]);
-
-  // Lightbox index tracking
+  // Lightbox index tracking across the full filtered list
   const currentIndex = activeItem ? filteredItems.findIndex((it) => it.id === activeItem.id) : -1;
 
   const handlePrev = useCallback(() => {
+    if (filteredItems.length === 0) return;
     if (currentIndex > 0) {
       setActiveItem(filteredItems[currentIndex - 1]);
-      setZoomLevel(1);
     } else {
       setActiveItem(filteredItems[filteredItems.length - 1]);
-      setZoomLevel(1);
     }
+    setZoomLevel(1);
   }, [currentIndex, filteredItems]);
 
   const handleNext = useCallback(() => {
+    if (filteredItems.length === 0) return;
     if (currentIndex < filteredItems.length - 1) {
       setActiveItem(filteredItems[currentIndex + 1]);
-      setZoomLevel(1);
     } else {
       setActiveItem(filteredItems[0]);
-      setZoomLevel(1);
     }
+    setZoomLevel(1);
   }, [currentIndex, filteredItems]);
 
   // Keyboard navigation + focus trap + body scroll lock & chrome suppression while lightbox is open
@@ -309,11 +216,13 @@ export default function GalleryPage() {
     };
   }, [activeItem, handlePrev, handleNext, closeGalleryLightbox]);
 
+  const pageNumbers = useMemo(() => getPageNumbers(safePage, totalPages), [safePage, totalPages]);
+
   return (
-    <div className="min-h-screen bg-ivory text-maroon pt-24 sm:pt-28 md:pt-32 pb-32 select-none relative overflow-hidden">
+    <div className="min-h-screen bg-ivory text-maroon pt-24 sm:pt-28 md:pt-32 pb-32 select-none relative overflow-x-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
           <div className="inline-flex items-center gap-2 mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
             <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.3em] text-maroon">
@@ -324,35 +233,40 @@ export default function GalleryPage() {
             Curated Stone Installations
           </h1>
           <p className="font-poppins text-xs sm:text-sm text-stone-700 mt-4 leading-relaxed">
-            Explore authentic installations of monolithic marble, exotic quartzite, and architectural surfaces across residential floorings, chef&apos;s kitchen islands, spa ensuites, bespoke dining tables, and full-height bookmatched cladding.
+            Explore curated visualisations and slabs across marble, quartzite, travertine, and semi-precious gemstones — mixed across flooring, kitchens, bathrooms, table tops, wall cladding, and hospitality interiors.
           </p>
         </div>
 
-        {/* Filter Pills (horizontal scroll-snap on mobile, wrapped centered on tablet/desktop) */}
-        <div className="flex flex-nowrap overflow-x-auto scrollbar-hide snap-x justify-start sm:flex-wrap sm:justify-center gap-2 pb-2 sm:pb-0 mb-10 sm:mb-14">
-          {CATEGORIES.map((cat) => {
+        {/* Material Filter Row */}
+        <div
+          ref={gridTopRef}
+          className="flex flex-wrap justify-center gap-2 mb-4"
+          role="group"
+          aria-label="Filter gallery by material collection"
+        >
+          {GALLERY_MATERIAL_FILTERS.map((mat) => {
             const count =
-              cat === "All"
-                ? galleryItems.length
-                : galleryItems.filter((i) => i.category === cat).length;
-
-            const isSelected = selectedFilterCategory(selectedCategory, cat);
-
+              mat.id === "All"
+                ? allItems.length
+                : allItems.filter((i) => i.materialGroup === mat.id).length;
+            const isSelected = selectedMaterial === mat.id;
             return (
               <button
-                key={cat}
+                key={mat.id}
                 type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`snap-start shrink-0 min-h-[44px] sm:min-h-0 px-3.5 sm:px-4 py-2 text-xs font-montserrat uppercase tracking-[0.14em] border transition-all duration-200 active:scale-95 rounded-xs flex items-center gap-1.5 whitespace-nowrap ${
+                data-gallery-material-filter={mat.id}
+                aria-pressed={isSelected}
+                onClick={() => handleMaterialChange(mat.id)}
+                className={`min-h-[44px] sm:min-h-[38px] px-4 py-2 text-xs font-montserrat uppercase tracking-[0.14em] border transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap ${
                   isSelected
-                    ? "bg-maroon text-gold border-gold font-semibold shadow-xs"
-                    : "bg-white text-stone-700 font-medium border-[#DDB62B]/35 hover:border-gold hover:text-maroon"
+                    ? "bg-maroon-deep text-ivory border-gold font-semibold shadow-xs"
+                    : "bg-ivory text-maroon border-[#DDB62B]/40 hover:border-maroon"
                 }`}
               >
-                <span>{cat}</span>
+                <span>{mat.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-xs font-semibold ${
-                    isSelected ? "bg-gold/25 text-gold" : "bg-stone-100 text-stone-600"
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded-xs font-semibold ${
+                    isSelected ? "bg-gold/25 text-gold" : "bg-stone-200/70 text-stone-700"
                   }`}
                 >
                   {count}
@@ -362,76 +276,224 @@ export default function GalleryPage() {
           })}
         </div>
 
-        {/* Masonry / Grid */}
-        <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          <AnimatePresence>
-            {filteredItems.map((item) => (
-              <motion.div
-                layout
-                key={item.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.35 }}
-                onClick={() => openGalleryLightbox(item)}
-                className="group relative bg-white border border-gold/30 rounded-xs overflow-hidden cursor-pointer shadow-sm hover:border-gold hover:shadow-xl transition-all duration-500 flex flex-col"
+        {/* Use-Case Category Pills */}
+        <div
+          className="flex flex-nowrap overflow-x-auto scrollbar-hide snap-x justify-start sm:flex-wrap sm:justify-center gap-2 pb-2 sm:pb-0 mb-8 sm:mb-10"
+          role="group"
+          aria-label="Filter gallery by use case"
+        >
+          {GALLERY_CATEGORIES.map((cat) => {
+            const count =
+              cat === "All"
+                ? materialItems.length
+                : materialItems.filter((i) => i.category === cat).length;
+
+            const isSelected = selectedCategory === cat;
+
+            return (
+              <button
+                key={cat}
+                type="button"
+                data-gallery-category-filter={cat}
+                aria-pressed={isSelected}
+                onClick={() => handleCategoryChange(cat)}
+                className={`snap-start shrink-0 min-h-[44px] sm:min-h-0 px-3.5 sm:px-4 py-2 text-xs font-montserrat uppercase tracking-[0.14em] border transition-colors active:scale-95 rounded-xs flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  isSelected
+                    ? "bg-maroon text-gold border-gold font-semibold shadow-xs"
+                    : "bg-white text-stone-700 font-medium border-[#DDB62B]/35 hover:border-gold hover:text-maroon"
+                }`}
               >
-                {/* Image Container with Zoom Motion */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-900">
-                  <Image
-                    src={item.image}
-                    alt={item.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-700 ease-[0.16,1,0.3,1] group-hover:scale-108 group-hover:brightness-105"
-                  />
-                  {/* Subtle Gradient Scrim */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-65 group-hover:opacity-85 transition-opacity duration-300" />
+                <span>{cat}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded-xs font-semibold ${
+                    isSelected ? "bg-gold/25 text-gold" : "bg-stone-100 text-stone-700"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-                  {/* Zoom Badge */}
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10">
-                    <div className="w-11 h-11 rounded-full bg-black/80 text-gold border border-gold/60 backdrop-blur-md flex items-center justify-center shadow-xl translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                      <ZoomIn className="w-5 h-5 text-gold" />
+        {/* Summary Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-6 text-xs font-montserrat text-stone-700">
+          <span data-gallery-summary>
+            Showing{" "}
+            <strong className="text-maroon-deep">
+              {filteredItems.length === 0 ? 0 : startIndex + 1}–
+              {Math.min(startIndex + ITEMS_PER_PAGE, filteredItems.length)}
+            </strong>{" "}
+            of <strong className="text-maroon-deep">{filteredItems.length}</strong> curated views
+          </span>
+          {(selectedCategory !== "All" || selectedMaterial !== "All") && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedMaterial("All");
+                setSelectedCategory("All");
+                setCurrentPage(1);
+              }}
+              className="text-[11px] uppercase tracking-wider text-maroon hover:text-maroon-deep underline underline-offset-4 cursor-pointer"
+            >
+              Reset filters
+            </button>
+          )}
+        </div>
+
+        {/* Clean Native CSS Grid (no layout animation orphans / zero blank holes) */}
+        {pageItems.length === 0 ? (
+          <div className="py-16 px-6 text-center bg-white border border-gold/30">
+            <p className="font-poppins text-sm text-stone-700">
+              No gallery views match the selected filter combination.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedMaterial("All");
+                setSelectedCategory("All");
+                setCurrentPage(1);
+              }}
+              className="mt-4 min-h-[44px] px-5 py-2.5 bg-maroon-deep text-ivory border border-gold text-xs font-montserrat uppercase tracking-[0.16em] font-semibold cursor-pointer"
+            >
+              Show All Surfaces
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {pageItems.map((item, idx) => (
+              <article
+                key={item.id}
+                data-gallery-card
+                data-gallery-category={item.category}
+                data-gallery-material={item.materialGroup}
+                data-gallery-slug={item.productSlug || ""}
+                className="group relative bg-white border border-gold/30 rounded-xs overflow-hidden shadow-sm hover:border-gold hover:shadow-xl transition-all duration-300 flex flex-col"
+              >
+                <button
+                  type="button"
+                  onClick={() => openGalleryLightbox(item)}
+                  aria-label={`Inspect ${item.title}`}
+                  className="text-left flex flex-col flex-1 w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                >
+                  {/* Image Container */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-900">
+                    <Image
+                      src={item.image}
+                      alt={item.title}
+                      fill
+                      priority={safePage === 1 && idx < 3}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-700 ease-[0.16,1,0.3,1] group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-300" />
+
+                    {/* Hover Zoom Badge */}
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10">
+                      <div className="w-11 h-11 rounded-full bg-black/80 text-gold border border-gold/60 backdrop-blur-md flex items-center justify-center shadow-xl">
+                        <ZoomIn className="w-5 h-5 text-gold" />
+                      </div>
+                    </div>
+
+                    {/* Top Category & Optional Backlit Badge */}
+                    <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
+                      <span className="bg-[#300C16]/90 text-gold text-[10px] font-montserrat uppercase tracking-wider px-2.5 py-1 border border-[#DDB62B]/40 backdrop-blur-xs font-semibold shadow-xs">
+                        {item.category}
+                      </span>
+                      {item.isBacklit && (
+                        <span className="inline-flex items-center gap-1 bg-gold text-maroon-deep text-[10px] font-montserrat uppercase tracking-wider px-2 py-1 border border-maroon-deep/30 font-semibold shadow-xs">
+                          <Lightbulb className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>Backlit</span>
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Maximize Icon */}
+                    {!item.isBacklit && (
+                      <div className="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                        <div className="p-1.5 rounded-full bg-black/60 text-white border border-white/20 backdrop-blur-sm">
+                          <Maximize2 className="w-3.5 h-3.5 text-gold" />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Caption Bar */}
+                  <div className="p-5 flex-1 flex flex-col justify-between w-full">
+                    <div>
+                      <span className="font-raleway text-[10px] uppercase tracking-[0.2em] text-maroon font-semibold block">
+                        {item.stoneUsed}
+                      </span>
+                      <h2 className="font-marcellus text-lg text-maroon group-hover:text-maroon-deep transition-colors mt-0.5 leading-snug">
+                        {item.title}
+                      </h2>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-gold/15 flex items-center justify-between gap-3 text-[11px] font-poppins text-stone-700 w-full">
+                      <span className="truncate">{item.location}</span>
+                      <span className="font-montserrat text-[10px] text-maroon font-semibold uppercase tracking-wider shrink-0 text-right max-w-[50%] truncate">
+                        {item.projectType.split("&")[0].trim()}
+                      </span>
                     </div>
                   </div>
-
-                  {/* Top Category Badge */}
-                  <div className="absolute top-3 left-3 z-10">
-                    <span className="bg-[#300C16]/90 text-gold text-[9px] font-montserrat uppercase tracking-wider px-2.5 py-1 border border-[#DDB62B]/40 backdrop-blur-xs font-semibold shadow-xs">
-                      {item.category}
-                    </span>
-                  </div>
-
-                  {/* Maximize Icon */}
-                  <div className="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <div className="p-1.5 rounded-full bg-black/60 text-white border border-white/20 hover:border-gold backdrop-blur-sm">
-                      <Maximize2 className="w-3.5 h-3.5 text-gold" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Caption Bar */}
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <span className="font-raleway text-[10px] uppercase tracking-[0.2em] text-maroon font-semibold block">
-                      {item.stoneUsed}
-                    </span>
-                    <h3 className="font-marcellus text-lg text-maroon group-hover:text-gold-dark transition-colors mt-0.5">
-                      {item.title}
-                    </h3>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-gold/15 flex items-center justify-between text-[11px] font-poppins text-stone-600">
-                    <span className="truncate max-w-[170px]">{item.location}</span>
-                    <span className="font-montserrat text-[10px] text-maroon font-semibold uppercase tracking-wider">
-                      {item.projectType.split("&")[0].trim()}
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
+                </button>
+              </article>
             ))}
-          </AnimatePresence>
-        </motion.div>
+          </div>
+        )}
+
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <nav
+            aria-label="Gallery pages"
+            className="mt-12 flex flex-wrap items-center justify-center gap-2"
+          >
+            <button
+              type="button"
+              onClick={() => handlePageChange(safePage - 1)}
+              disabled={safePage === 1}
+              aria-label="Previous gallery page"
+              className="min-h-[44px] px-4 py-2 border border-[#DDB62B]/40 bg-white text-maroon font-montserrat text-xs uppercase tracking-wider font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:border-maroon cursor-pointer inline-flex items-center gap-1"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span className="hidden sm:inline">Prev</span>
+            </button>
+
+            {pageNumbers.map((p, idx) =>
+              p === "ellipsis" ? (
+                <span key={`e-${idx}`} className="px-2 text-stone-600 select-none">
+                  …
+                </span>
+              ) : (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => handlePageChange(p)}
+                  aria-label={`Page ${p}`}
+                  aria-current={safePage === p ? "page" : undefined}
+                  className={`min-w-[44px] min-h-[44px] px-3 py-2 border font-montserrat text-xs font-semibold cursor-pointer transition-colors ${
+                    safePage === p
+                      ? "bg-maroon-deep text-gold border-gold"
+                      : "bg-white text-maroon border-[#DDB62B]/35 hover:border-maroon"
+                  }`}
+                >
+                  {p}
+                </button>
+              )
+            )}
+
+            <button
+              type="button"
+              onClick={() => handlePageChange(safePage + 1)}
+              disabled={safePage === totalPages}
+              aria-label="Next gallery page"
+              className="min-h-[44px] px-4 py-2 border border-[#DDB62B]/40 bg-white text-maroon font-montserrat text-xs uppercase tracking-wider font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:border-maroon cursor-pointer inline-flex items-center gap-1"
+            >
+              <span className="hidden sm:inline">Next</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </nav>
+        )}
 
         {/* Full-Screen Lightbox Modal */}
         {mounted &&
@@ -451,10 +513,7 @@ export default function GalleryPage() {
               className="fixed inset-0 flex items-center justify-center p-3 sm:p-6 lg:p-8 bg-black/92 backdrop-blur-md select-none"
             >
               {/* Backdrop click to close */}
-              <div
-                className="absolute inset-0 cursor-pointer"
-                onClick={closeGalleryLightbox}
-              />
+              <div className="absolute inset-0 cursor-pointer" onClick={closeGalleryLightbox} />
 
               <div className="relative z-10 max-w-5xl w-full bg-maroon-deep text-ivory border-2 border-gold shadow-2xl overflow-hidden rounded-xs flex flex-col lg:flex-row max-h-[92dvh]">
                 {/* Image Section (Left) — swipe left/right on touch devices */}
@@ -485,7 +544,7 @@ export default function GalleryPage() {
                     />
                   </div>
 
-                  {/* Mobile Top-Right Close Button so photo is immediately dismissible */}
+                  {/* Mobile Top-Right Close Button */}
                   <button
                     ref={mobileCloseBtnRef}
                     type="button"
@@ -533,7 +592,7 @@ export default function GalleryPage() {
                     {mobileDetailsOpen ? "Hide Details" : "Details & Enquiry"}
                   </button>
 
-                  {/* Left / Right Nav Arrows (44×44 touch targets) */}
+                  {/* Left / Right Nav Arrows */}
                   <button
                     type="button"
                     onClick={handlePrev}
@@ -552,8 +611,12 @@ export default function GalleryPage() {
                   </button>
                 </div>
 
-                {/* Metadata & Actions (Collapsible on mobile, always visible on lg+) */}
-                <div className={`${mobileDetailsOpen ? "flex" : "hidden lg:flex"} relative lg:w-5/12 p-5 sm:p-8 flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#DDB62B]/30 bg-maroon-deep overflow-y-auto overscroll-contain max-h-[42dvh] lg:max-h-none`}>
+                {/* Metadata & Actions */}
+                <div
+                  className={`${
+                    mobileDetailsOpen ? "flex" : "hidden lg:flex"
+                  } relative lg:w-5/12 p-5 sm:p-8 flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#DDB62B]/30 bg-maroon-deep overflow-y-auto overscroll-contain max-h-[42dvh] lg:max-h-none`}
+                >
                   {/* Desktop Close Button */}
                   <button
                     ref={desktopCloseBtnRef}
@@ -566,10 +629,16 @@ export default function GalleryPage() {
                   </button>
 
                   <div>
-                    <div className="flex items-center gap-2 mb-2">
+                    <div className="flex flex-wrap items-center gap-2 mb-2 pr-12">
                       <span className="px-2.5 py-0.5 bg-gold/20 text-gold text-[10px] font-montserrat uppercase tracking-[0.16em] font-semibold border border-gold/40">
                         {activeItem.category}
                       </span>
+                      {activeItem.isBacklit && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-gold text-maroon-deep text-[10px] font-montserrat uppercase tracking-[0.14em] font-semibold">
+                          <Lightbulb className="w-3 h-3" aria-hidden="true" />
+                          Backlit
+                        </span>
+                      )}
                       <span className="text-[11px] font-montserrat text-stone-300">
                         {currentIndex + 1} of {filteredItems.length}
                       </span>
@@ -581,28 +650,31 @@ export default function GalleryPage() {
 
                     <div className="mt-6 space-y-3 font-poppins text-xs divide-y divide-gold/20">
                       <div className="pt-2">
-                        <span className="font-raleway text-ivory/60 uppercase block text-[10px]">
-                          Natural Stone Specified:
+                        <span className="font-raleway text-ivory/70 uppercase block text-[10px]">
+                          Collection / Stone:
                         </span>
-                        <span className="font-montserrat font-medium text-gold text-sm">
+                        <span className="font-montserrat font-medium text-gold text-sm block">
                           {activeItem.stoneUsed}
+                        </span>
+                        <span className="text-ivory/80 text-[11px]">
+                          {activeItem.materialGroup} · {activeItem.subCategory}
                         </span>
                       </div>
                       <div className="pt-2">
-                        <span className="font-raleway text-ivory/60 uppercase block text-[10px]">
+                        <span className="font-raleway text-ivory/70 uppercase block text-[10px]">
                           Location / Context:
                         </span>
                         <span className="text-ivory">{activeItem.location}</span>
                       </div>
                       <div className="pt-2">
-                        <span className="font-raleway text-ivory/60 uppercase block text-[10px]">
+                        <span className="font-raleway text-ivory/70 uppercase block text-[10px]">
                           Architectural Scope:
                         </span>
                         <span className="text-ivory">{activeItem.projectType}</span>
                       </div>
                       {activeItem.dimensions && (
                         <div className="pt-2">
-                          <span className="font-raleway text-ivory/60 uppercase block text-[10px]">
+                          <span className="font-raleway text-ivory/70 uppercase block text-[10px]">
                             Slab Dimensions & Profile:
                           </span>
                           <span className="text-gold font-medium">{activeItem.dimensions}</span>
@@ -617,29 +689,29 @@ export default function GalleryPage() {
                       <Link
                         href={`/products/${activeItem.productSlug}`}
                         onClick={() => setActiveItem(null)}
-                        className="w-full inline-flex items-center justify-center gap-2 bg-gold hover:bg-gold-light text-maroon font-montserrat uppercase tracking-[0.16em] text-xs font-semibold py-3 px-4 border border-gold transition-all duration-200 shadow-sm active:scale-98"
+                        className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-gold hover:bg-gold-light text-maroon-deep font-montserrat uppercase tracking-[0.16em] text-xs font-semibold py-3 px-4 border border-gold transition-colors"
                       >
-                        <span>Explore {activeItem.stoneUsed} Slabs</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-maroon" />
+                        <span>Explore {activeItem.stoneUsed}</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-maroon-deep" />
                       </Link>
                     )}
 
                     <a
                       href={getWhatsAppUrl(
-                        `Hello INTIOSS, I saw the ${activeItem.title} installation in your gallery and would like to discuss a similar execution for my project.`
+                        `Hello INTIOSS, I saw the ${activeItem.title} in your gallery and would like to discuss a similar execution for my project.`
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 bg-maroon-light/60 hover:bg-maroon-light text-ivory hover:text-gold font-montserrat uppercase tracking-[0.16em] text-xs font-semibold py-2.5 px-4 border border-gold/40 transition-all duration-200"
+                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-maroon-light/60 hover:bg-maroon-light text-ivory hover:text-gold font-montserrat uppercase tracking-[0.16em] text-xs font-semibold py-2.5 px-4 border border-gold/40 transition-colors"
                     >
                       <PhoneCall className="w-3.5 h-3.5 text-gold" />
-                      <span>Inquire for This Space on WhatsApp</span>
+                      <span>Inquire on WhatsApp</span>
                     </a>
 
                     <button
                       type="button"
                       onClick={closeGalleryLightbox}
-                      className="w-full min-h-[44px] text-center text-xs font-montserrat uppercase tracking-wider text-stone-400 hover:text-white py-1 transition-colors"
+                      className="w-full min-h-[44px] text-center text-xs font-montserrat uppercase tracking-wider text-stone-300 hover:text-white py-1 transition-colors cursor-pointer"
                     >
                       &larr; Back to Gallery
                     </button>
@@ -652,8 +724,4 @@ export default function GalleryPage() {
       </div>
     </div>
   );
-}
-
-function selectedFilterCategory(current: GalleryCategory, target: GalleryCategory): boolean {
-  return current === target;
 }
