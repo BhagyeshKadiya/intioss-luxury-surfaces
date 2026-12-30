@@ -62,6 +62,7 @@ export type ThicknessOption =
   | "18mm"
   | "20mm"
   | "30mm"
+  | "Order Basis"
   | "Solid Monolithic Block"
   | "Custom Precision Calibrated";
 
@@ -100,6 +101,14 @@ export interface StoneProduct {
   galleryImages: string[];
   /** Optional per-image alt text supplied with the product photography. */
   galleryAlts?: Record<string, string>;
+  /** Optional per-image display title supplied with the product photography. */
+  galleryTitles?: Record<string, string>;
+  /** Optional backlit photography mapping (OFF image path -> ON image path) for translucent semi-precious slabs. */
+  backlight?: {
+    enabled: true;
+    onImages: Record<string, string>;
+    note?: string;
+  };
   description: string;
   bestSuitedFor: string[];
   specs: {

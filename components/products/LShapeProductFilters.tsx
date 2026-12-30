@@ -892,7 +892,7 @@ export function TopLFilterBar({
       {/* ROW 1: Single-Line Horizontal Scrollable Color Palette */}
       <div className="pb-2 border-b border-gold/20 flex items-center gap-2.5">
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-[10px] font-montserrat uppercase tracking-[0.18em] text-gold-dark font-bold">
+          <span className="text-[10px] font-montserrat uppercase tracking-[0.18em] text-maroon font-bold">
             Color
           </span>
           {filterState.colorFamily.length > 0 && (
@@ -917,7 +917,7 @@ export function TopLFilterBar({
               className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
                 filterState.colorFamily.length === 0
                   ? "bg-gold/20 text-gold font-bold"
-                  : "bg-stone-200/70 text-stone-500"
+                  : "bg-stone-200/70 text-stone-700"
               }`}
             >
               {allProducts.length}
@@ -959,7 +959,7 @@ export function TopLFilterBar({
                 <span>{swatch.label}</span>
                 <span
                   className={`text-[10px] font-mono px-1 py-0.5 rounded-full ${
-                    selected ? "bg-gold/20 text-gold font-bold" : "bg-stone-200/70 text-stone-500"
+                    selected ? "bg-gold/20 text-gold font-bold" : "bg-stone-200/70 text-stone-700"
                   }`}
                 >
                   {count}
@@ -974,7 +974,7 @@ export function TopLFilterBar({
       <div className="py-2 border-b border-gold/20 flex items-center gap-2.5">
         <div className="flex items-center gap-1 shrink-0">
           <Layers className="w-3 h-3 text-gold-dark" />
-          <span className="text-[10px] font-montserrat uppercase tracking-[0.18em] text-gold-dark font-bold">
+          <span className="text-[10px] font-montserrat uppercase tracking-[0.18em] text-maroon font-bold">
             Category
           </span>
         </div>
@@ -994,7 +994,7 @@ export function TopLFilterBar({
               className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
                 isAllCategories
                   ? "bg-gold/20 text-gold font-bold"
-                  : "bg-stone-200/70 text-stone-500"
+                  : "bg-stone-200/70 text-stone-700"
               }`}
             >
               {allProducts.length}
@@ -1018,7 +1018,7 @@ export function TopLFilterBar({
                 <span>{prod.shortName}</span>
                 <span
                   className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                    selected ? "bg-gold/20 text-gold font-bold" : "bg-stone-200/70 text-stone-500"
+                    selected ? "bg-gold/20 text-gold font-bold" : "bg-stone-200/70 text-stone-700"
                   }`}
                 >
                   {count}
@@ -1033,7 +1033,7 @@ export function TopLFilterBar({
       <div className="py-2 border-b border-gold/20 flex items-start gap-2.5">
         <div className="flex items-center gap-1 shrink-0 pt-1">
           <Sparkles className="w-3 h-3 text-gold-dark" />
-          <span className="text-[10px] font-montserrat uppercase tracking-[0.18em] text-gold-dark font-bold">
+          <span className="text-[10px] font-montserrat uppercase tracking-[0.18em] text-maroon font-bold">
             Type
           </span>
         </div>
@@ -1126,13 +1126,13 @@ export function TopLFilterBar({
       {/* Optional Active Pills */}
       {activeFiltersCount > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 pt-2.5 mt-2.5 border-t border-gold/20">
-          <span className="text-[10px] font-raleway uppercase tracking-[0.2em] text-stone-500 mr-1 font-semibold">
+          <span className="text-[10px] font-raleway uppercase tracking-[0.2em] text-stone-700 mr-1 font-semibold">
             Active:
           </span>
           {searchQuery.trim() && (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] bg-[#FAF7F2] border border-gold/40 text-maroon rounded-full">
               <span>&ldquo;{searchQuery}&rdquo;</span>
-              <button onClick={() => onSearchChange("")} className="hover:text-gold cursor-pointer">
+              <button type="button" onClick={() => onSearchChange("")} aria-label="Clear search" className="hover:text-gold cursor-pointer">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -1143,7 +1143,7 @@ export function TopLFilterBar({
               className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] bg-maroon-deep text-ivory border border-gold rounded-full"
             >
               <span>{c}</span>
-              <button onClick={() => onRemoveFilter("colorFamily", c)} className="hover:text-gold cursor-pointer">
+              <button type="button" onClick={() => onRemoveFilter("colorFamily", c)} aria-label={`Remove ${c}`} className="hover:text-gold cursor-pointer">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -1154,7 +1154,7 @@ export function TopLFilterBar({
               className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] bg-maroon-deep text-ivory border border-gold rounded-full"
             >
               <span>{cat.replace(" — Stone", "")}</span>
-              <button onClick={() => onRemoveFilter("category", cat)} className="hover:text-gold cursor-pointer">
+              <button type="button" onClick={() => onRemoveFilter("category", cat)} aria-label={`Remove ${cat}`} className="hover:text-gold cursor-pointer">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -1165,7 +1165,7 @@ export function TopLFilterBar({
               className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] bg-gold text-maroon font-semibold rounded-full"
             >
               <span>{sub}</span>
-              <button onClick={() => onRemoveFilter("subCategory", sub)} className="hover:text-maroon-deep cursor-pointer">
+              <button type="button" onClick={() => onRemoveFilter("subCategory", sub)} aria-label={`Remove ${sub}`} className="hover:text-maroon-deep cursor-pointer">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -1176,7 +1176,7 @@ export function TopLFilterBar({
               className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] bg-[#FAF7F2] text-maroon border border-gold/40 rounded-full"
             >
               <span>{app}</span>
-              <button onClick={() => onRemoveFilter("applications", app)} className="hover:text-gold cursor-pointer">
+              <button type="button" onClick={() => onRemoveFilter("applications", app)} aria-label={`Remove ${app}`} className="hover:text-gold cursor-pointer">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -1187,7 +1187,7 @@ export function TopLFilterBar({
               className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] bg-[#FAF7F2] text-maroon border border-gold/40 rounded-full"
             >
               <span>{f}</span>
-              <button onClick={() => onRemoveFilter("finishes", f)} className="hover:text-gold cursor-pointer">
+              <button type="button" onClick={() => onRemoveFilter("finishes", f)} aria-label={`Remove ${f}`} className="hover:text-gold cursor-pointer">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -1198,7 +1198,7 @@ export function TopLFilterBar({
               className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] bg-[#FAF7F2] text-maroon border border-gold/40 rounded-full"
             >
               <span>{o}</span>
-              <button onClick={() => onRemoveFilter("origin", o)} className="hover:text-gold cursor-pointer">
+              <button type="button" onClick={() => onRemoveFilter("origin", o)} aria-label={`Remove ${o}`} className="hover:text-gold cursor-pointer">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -1209,7 +1209,7 @@ export function TopLFilterBar({
               className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] bg-[#FAF7F2] text-maroon border border-gold/40 rounded-full"
             >
               <span>{v}</span>
-              <button onClick={() => onRemoveFilter("veining", v)} className="hover:text-gold cursor-pointer">
+              <button type="button" onClick={() => onRemoveFilter("veining", v)} aria-label={`Remove ${v}`} className="hover:text-gold cursor-pointer">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -1534,7 +1534,7 @@ export function SideLFilterRail({
       {/* Desktop Sticky Vertical Arm of the L-Shape */}
       <div className="hidden lg:block sticky top-24 bg-white border border-gold/45 rounded-3xl p-4 sm:p-5 shadow-[0_12px_36px_rgba(48,12,22,0.06)]">
         <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-gold/25">
-          <span className="font-raleway text-[10px] uppercase tracking-[0.22em] text-gold-dark font-bold">
+          <span className="font-raleway text-[10px] uppercase tracking-[0.22em] text-maroon font-bold">
             Refine Specifications
           </span>
           {sideActiveCount > 0 && (

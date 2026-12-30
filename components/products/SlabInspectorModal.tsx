@@ -21,6 +21,7 @@ import {
   Check,
   Pin,
   Trash2,
+  Lightbulb,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -28,6 +29,7 @@ interface SlabInspectorModalProps {
   product: StoneProduct;
   isOpen: boolean;
   onClose: () => void;
+  initialBacklightOn?: boolean;
 }
 
 interface SampledColor {
@@ -135,11 +137,21 @@ export function SlabInspectorModal({
   product,
   isOpen,
   onClose,
+  initialBacklightOn = false,
 }: SlabInspectorModalProps) {
   const [mounted, setMounted] = useState(false);
   const [sourceMode, setSourceMode] = useState<SourceMode>("pure");
+  const [backlightOn, setBacklightOn] = useState(Boolean(initialBacklightOn));
   const [sampleKernel, setSampleKernel] = useState<SampleKernel>(1);
   const [touchMode, setTouchMode] = useState<TouchMode>("pick");
+
+  const hasBacklightSlab = Boolean(
+    product.backlight?.enabled && product.backlight.onImages?.[product.primaryImage]
+  );
+  const activeSlabSrc =
+    hasBacklightSlab && backlightOn
+      ? product.backlight!.onImages[product.primaryImage]
+      : product.primaryImage;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [naturalDims, setNaturalDims] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
@@ -368,7 +380,12 @@ export function SlabInspectorModal({
     };
   }, [isOpen]);
 
-  // Reset transient state and load primary image when opened
+  // Sync backlight mode when modal opens
+  useEffect(() => {
+    if (isOpen) setBacklightOn(Boolean(initialBacklightOn));
+  }, [isOpen, initialBacklightOn]);
+
+  // Reset transient state and load primary image when opened or backlight changes
   useEffect(() => {
     if (!isOpen) return;
     let cancelled = false;
@@ -396,14 +413,14 @@ export function SlabInspectorModal({
       setLoadError("Unable to load the full-resolution slab photograph.");
       setLoading(false);
     };
-    img.src = product.primaryImage;
+    img.src = activeSlabSrc;
 
     return () => {
       cancelled = true;
     };
     // Intentionally omit sourceMode so switching mode reuses imgRef without refetching
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, product.primaryImage]);
+  }, [isOpen, activeSlabSrc]);
 
   // Re-render when toggling Pure Stone / Full Photo once image is loaded
   useEffect(() => {
@@ -773,8 +790,25 @@ export function SlabInspectorModal({
               </div>
             </div>
 
-            {/* Source Mode & Sample Kernel Toggles */}
+            {/* Source Mode, Backlight & Sample Kernel Toggles */}
             <div className="flex items-center gap-1.5 sm:gap-2 order-3 lg:order-2 w-full lg:w-auto justify-between lg:justify-center overflow-x-auto scrollbar-hide">
+              {hasBacklightSlab && (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={backlightOn}
+                  data-inspector-backlight-toggle
+                  onClick={() => setBacklightOn((prev) => !prev)}
+                  className={`min-h-[36px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border text-[10px] font-montserrat uppercase tracking-wider font-semibold transition-colors cursor-pointer shrink-0 ${
+                    backlightOn
+                      ? "bg-gold text-maroon-deep border-gold"
+                      : "bg-black/25 text-ivory/90 border-gold/40 hover:border-gold"
+                  }`}
+                >
+                  <Lightbulb className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{backlightOn ? "Light ON" : "Light OFF"}</span>
+                </button>
+              )}
               <div
                 className="inline-flex rounded-xs border border-gold/40 overflow-hidden shrink-0"
                 role="group"

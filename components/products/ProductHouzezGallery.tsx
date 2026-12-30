@@ -13,6 +13,7 @@ import {
   ZoomOut,
   ArrowLeft,
   Pipette,
+  Lightbulb,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { SlabInspectorModal } from "./SlabInspectorModal";
@@ -59,6 +60,16 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
     const added = new Set<string>();
 
     const resolveTile = (src: string, index: number): GalleryTile => {
+      const suppliedTitle = product.galleryTitles?.[src];
+      if (suppliedTitle) {
+        return {
+          src,
+          title: suppliedTitle,
+          category: suppliedTitle,
+          badge: index === 0 ? slabPillText : suppliedTitle.toUpperCase(),
+          isSlab: index === 0,
+        };
+      }
       const lower = src.toLowerCase();
       if (index === 0 || lower.includes("slab")) {
         return {
@@ -187,13 +198,32 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
     return list;
   }, [product, slabPillText]);
 
-  // Lightbox State
+  // Lightbox & Backlight State
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxMode, setLightboxMode] = useState<"single" | "all">("single");
   const [zoomLevel, setZoomLevel] = useState(1);
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [backlightOn, setBacklightOn] = useState(false);
   const [mobileSlide, setMobileSlide] = useState(0);
   const [mounted, setMounted] = useState(false);
+
+  const hasBacklight = Boolean(
+    product.backlight?.enabled &&
+      Object.keys(product.backlight.onImages || {}).length > 0
+  );
+  const resolveDisplaySrc = useCallback(
+    (baseSrc: string): string => {
+      if (hasBacklight && backlightOn && product.backlight?.onImages[baseSrc]) {
+        return product.backlight.onImages[baseSrc];
+      }
+      return baseSrc;
+    },
+    [hasBacklight, backlightOn, product.backlight]
+  );
+  const displayedTiles: GalleryTile[] = React.useMemo(
+    () => tiles.map((t) => ({ ...t, src: resolveDisplaySrc(t.src) })),
+    [tiles, resolveDisplaySrc]
+  );
   const mobileTrackRef = React.useRef<HTMLDivElement>(null);
   const lightboxTouchStartXRef = React.useRef<number | null>(null);
   const lastWheelNavRef = React.useRef<number>(0);
@@ -308,19 +338,19 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
   }, [lightboxIndex]);
 
   // Fallbacks if fewer than 5 images
-  const mainHero = tiles[0];
+  const mainHero = displayedTiles[0];
   const roomTiles = [
-    tiles[1] || tiles[0],
-    tiles[2] || tiles[0],
-    tiles[3] || tiles[1] || tiles[0],
-    tiles[4] || tiles[2] || tiles[0],
+    displayedTiles[1] || displayedTiles[0],
+    displayedTiles[2] || displayedTiles[0],
+    displayedTiles[3] || displayedTiles[1] || displayedTiles[0],
+    displayedTiles[4] || displayedTiles[2] || displayedTiles[0],
   ];
 
-  const activeMobileTile = tiles[mobileSlide];
-  const galleryCounterText = `${mobileSlide + 1} / ${tiles.length}`;
+  const activeMobileTile = displayedTiles[mobileSlide];
+  const galleryCounterText = `${mobileSlide + 1} / ${displayedTiles.length}`;
 
   const scrollToMobileSlide = (idx: number) => {
-    const wrapped = (idx + tiles.length) % tiles.length;
+    const wrapped = (idx + displayedTiles.length) % displayedTiles.length;
     setMobileSlide(wrapped);
     const el = mobileTrackRef.current;
     if (el) {
@@ -330,10 +360,134 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
 
   return (
     <div className="w-full mb-12 lg:mb-16 select-none">
+      {/* BACKLIGHT ON / OFF TOGGLE BAR (only for translucent backlit semi-precious stones) */}
+      {hasBacklight && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 bg-white border border-gold/40 rounded-xs shadow-sm">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                backlightOn
+                  ? "bg-gold text-maroon-deep"
+                  : "bg-stone-100 text-stone-600"
+              }`}
+            >
+              <Lightbulb className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <span className="block font-montserrat text-[11px] uppercase tracking-[0.14em] font-semibold text-maroon-deep leading-tight">
+                {backlightOn ? "Backlight: ON" : "Backlight: OFF"}
+              </span>
+              <span className="block font-jost text-xs text-stone-600 leading-snug">
+                {backlightOn
+                  ? "Viewing illuminated translucent backlighting."
+                  : product.backlight?.note || "Viewing in natural ambient light."}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={backlightOn}
+            data-backlight-toggle
+            onClick={() => setBacklightOn((prev) => !prev)}
+            className={`min-h-[44px] inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full border text-[11px] font-montserrat uppercase tracking-[0.14em] font-semibold transition-colors cursor-pointer shrink-0 ${
+              backlightOn
+                ? "bg-maroon-deep text-ivory border-gold"
+                : "bg-[#FAF7F2] text-maroon-deep border-stone-300 hover:border-maroon"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`relative inline-flex h-5 w-9 shrink-0 rounded-full p-0.5 transition-colors ${
+                backlightOn ? "bg-gold" : "bg-stone-400"
+              }`}
+            >
+              <span
+                className={`block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                  backlightOn ? "translate-x-4" : "translate-x-0"
+                }`}
+              />
+            </span>
+            <span>{backlightOn ? "Light ON" : "Light OFF"}</span>
+          </button>
+        </div>
+      )}
+
       {/* DESKTOP & TABLET BENTO GRID */}
-      {tiles.length === 2 ? (
+      {displayedTiles.length === 4 ? (
+        <div className="hidden md:grid grid-cols-4 grid-rows-2 gap-3 sm:gap-3.5 lg:gap-4 h-[450px] lg:h-[510px] xl:h-[550px] rounded-xs bg-transparent">
+          {displayedTiles.map((tile, idx) => {
+            const isMain = idx === 0;
+            const isWide = idx === 1;
+            const isLast = idx === 3;
+            return (
+              <div
+                key={`4tile-${idx}`}
+                className={`${
+                  isMain
+                    ? "col-span-2 row-span-2"
+                    : isWide
+                    ? "col-span-2 row-span-1"
+                    : "col-span-1 row-span-1"
+                } relative overflow-hidden group bg-stone-100 rounded-xs border border-stone-200/80 shadow-sm transition-all duration-500 hover:ring-2 hover:ring-gold/80`}
+              >
+                <button
+                  type="button"
+                  onClick={() => openLightbox(idx)}
+                  aria-label={`Open full screen gallery: ${product.name} - ${tile.title}`}
+                  className="absolute inset-0 w-full h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold z-0"
+                >
+                  <Image
+                    src={tile.src}
+                    alt={product.galleryAlts?.[tile.src] || `${product.name} - ${tile.title}`}
+                    fill
+                    priority={isMain}
+                    sizes={isMain || isWide ? "50vw" : "25vw"}
+                    className={
+                      isMain
+                        ? "object-contain p-2 bg-[#F3EDE4] group-hover:scale-105 transition-transform duration-700 ease-[0.16,1,0.3,1]"
+                        : "object-cover group-hover:scale-105 transition-transform duration-700 ease-[0.16,1,0.3,1]"
+                    }
+                  />
+                </button>
+                <div className={`absolute ${isMain ? "bottom-3.5 left-3.5" : "top-2.5 left-2.5"} z-10 pointer-events-none`}>
+                  <span
+                    className={`inline-block bg-white/95 border border-stone-200/80 font-montserrat font-medium shadow-sm rounded ${
+                      isMain
+                        ? "text-stone-800 px-3 py-1.5 text-xs tracking-wide"
+                        : "text-stone-700 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] font-semibold"
+                    }`}
+                  >
+                    {isMain ? slabPillText : tile.badge}
+                  </span>
+                </div>
+                {isMain && (
+                  <button
+                    type="button"
+                    data-open-slab-inspector
+                    onClick={() => setInspectorOpen(true)}
+                    className="absolute bottom-3.5 right-3.5 z-20 inline-flex items-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory border border-gold/50 px-3 py-1.5 rounded text-[11px] font-montserrat uppercase tracking-[0.14em] font-semibold shadow-sm transition-colors cursor-pointer"
+                  >
+                    <Pipette className="w-3.5 h-3.5 text-gold shrink-0" aria-hidden="true" />
+                    <span>Inspect Slab &amp; Color</span>
+                  </button>
+                )}
+                {isLast && (
+                  <button
+                    type="button"
+                    onClick={() => openLightbox(0, "all")}
+                    className="absolute bottom-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 bg-maroon-deep hover:bg-maroon text-ivory px-3.5 py-1.5 rounded text-[10px] font-montserrat uppercase tracking-[0.16em] font-semibold shadow-sm transition-colors cursor-pointer"
+                  >
+                    <span>View All ({displayedTiles.length})</span>
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : displayedTiles.length === 2 ? (
         <div className="hidden md:grid grid-cols-2 grid-rows-1 gap-3 sm:gap-3.5 lg:gap-4 h-[450px] lg:h-[510px] xl:h-[550px] rounded-xs bg-transparent">
-          {tiles.map((tile, idx) => (
+          {displayedTiles.map((tile, idx) => (
             <div
               key={`${tile.src}-${idx}`}
               className="col-span-1 row-span-1 relative overflow-hidden group bg-stone-100 rounded-xs border border-stone-200/80 shadow-sm transition-all duration-500 hover:ring-2 hover:ring-gold/80"
@@ -500,11 +654,11 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
           }}
           className="flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide"
         >
-          {tiles.map((tile, idx) => {
+          {displayedTiles.map((tile, idx) => {
             const isPrimarySlab = Boolean(tile.isSlab || idx === 0);
             return (
               <div
-                key={`${tile.src}-${idx}`}
+                key={`mob-${idx}`}
                 onClick={() => openLightbox(idx)}
                 className={`relative w-full h-full shrink-0 snap-center cursor-pointer ${
                   isPrimarySlab ? "bg-[#F3EDE4]" : "bg-stone-100"
@@ -621,17 +775,38 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                     <span className="text-[10px] font-montserrat uppercase tracking-[0.2em] text-gold block">
                       {lightboxMode === "all"
                         ? `All Photos · ${product.name}`
-                        : `${tiles[lightboxIndex].category} · ${product.name}`}
+                        : `${displayedTiles[lightboxIndex].category} · ${product.name}`}
                     </span>
                     <h3 className="font-marcellus text-base sm:text-lg text-white truncate max-w-md mx-auto">
                       {lightboxMode === "all"
-                        ? `${tiles.length} Photos & Applications`
-                        : `${tiles[lightboxIndex].title} (${lightboxIndex + 1}/${tiles.length})`}
+                        ? `${displayedTiles.length} Photos & Applications`
+                        : `${displayedTiles[lightboxIndex].title} (${lightboxIndex + 1}/${displayedTiles.length})`}
                     </h3>
                   </div>
 
-                  {/* Right Controls: Inspect Slab, All Photos toggle, Zoom & Close Button */}
+                  {/* Right Controls: Backlight toggle, Inspect Slab, All Photos toggle, Zoom & Close Button */}
                   <div className="flex items-center gap-1.5 sm:gap-2">
+                    {hasBacklight && (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={backlightOn}
+                        data-lightbox-backlight-toggle
+                        onClick={() => setBacklightOn((prev) => !prev)}
+                        className={`min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded border text-[11px] sm:text-xs font-montserrat uppercase tracking-wider font-semibold transition-colors cursor-pointer shrink-0 ${
+                          backlightOn
+                            ? "bg-gold text-maroon-deep border-gold"
+                            : "bg-stone-900 hover:bg-stone-800 text-white border-[#DDB62B]/40"
+                        }`}
+                        title={backlightOn ? "Switch to Natural Light (OFF)" : "Switch to Backlight (ON)"}
+                      >
+                        <Lightbulb className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span className="hidden sm:inline">
+                          {backlightOn ? "Light ON" : "Light OFF"}
+                        </span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       data-lightbox-open-inspector
@@ -716,11 +891,11 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                     className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-4 px-1 sm:px-4 luxury-scrollbar"
                   >
                     <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 pb-6">
-                      {tiles.map((tile, idx) => {
+                      {displayedTiles.map((tile, idx) => {
                         const isSlab = Boolean(tile.isSlab || idx === 0);
                         return (
                           <button
-                            key={`${tile.src}-${idx}`}
+                            key={`all-${idx}`}
                             type="button"
                             data-lightbox-all-item
                             onClick={() => {
@@ -803,7 +978,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                     >
                       <AnimatePresence mode="wait">
                         <motion.div
-                          key={tiles[lightboxIndex].src}
+                          key={displayedTiles[lightboxIndex].src}
                           initial={{ opacity: 0, scale: 0.95 }}
                           animate={{ opacity: 1, scale: zoomLevel }}
                           exit={{ opacity: 0, scale: 1.05 }}
@@ -812,8 +987,8 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Image
-                            src={tiles[lightboxIndex].src}
-                            alt={product.galleryAlts?.[tiles[lightboxIndex].src] || `${product.name} - ${tiles[lightboxIndex].title}`}
+                            src={displayedTiles[lightboxIndex].src}
+                            alt={product.galleryAlts?.[displayedTiles[lightboxIndex].src] || `${product.name} - ${displayedTiles[lightboxIndex].title}`}
                             fill
                             sizes="100vw"
                             className="object-contain drop-shadow-2xl"
@@ -861,11 +1036,11 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
                       </button>
 
                       <div className="flex items-center justify-center gap-2 mx-auto overflow-x-auto py-1">
-                        {tiles.map((tile, idx) => {
+                        {displayedTiles.map((tile, idx) => {
                           const isActive = idx === lightboxIndex;
                           return (
                             <button
-                              key={tile.src}
+                              key={`thumb-${idx}`}
                               ref={(el) => {
                                 thumbRefs.current[idx] = el;
                               }}
@@ -909,6 +1084,7 @@ export function ProductHouzezGallery({ product }: ProductHouzezGalleryProps) {
         product={product}
         isOpen={inspectorOpen}
         onClose={() => setInspectorOpen(false)}
+        initialBacklightOn={backlightOn}
       />
     </div>
   );

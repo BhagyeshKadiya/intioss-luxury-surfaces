@@ -3591,5 +3591,3687 @@ export const PRODUCTS: StoneProduct[] = [
       "rosso-patagonia-1872",
       "danish-creama-3488"
     ]
+  },
+  {
+    "id": "p-african-rose-quartz",
+    "slug": "african-rose-quartz",
+    "name": "African Rose Quartz",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Quartz",
+    "colorFamily": "Pink",
+    "colorDisplay": "Rose Pink",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top",
+      "Countertop",
+      "Bathroom"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-01-slab-off.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-02-bedroom-headboard-off.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-01-slab-off.webp",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-02-bedroom-headboard-off.webp",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-03-spa-reception-desk-off.webp",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-04-jewellery-display-off.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-01-slab-off.webp": "Slab",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-02-bedroom-headboard-off.webp": "Bedroom headboard",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-03-spa-reception-desk-off.webp": "Spa reception desk",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-04-jewellery-display-off.webp": "Jewellery display"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-01-slab-off.webp": "African Rose Quartz — Slab (natural light / Light OFF)",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-01-slab-on.webp": "African Rose Quartz — Slab (backlit / Light ON)",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-02-bedroom-headboard-off.webp": "African Rose Quartz — Bedroom headboard (natural light / Light OFF)",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-02-bedroom-headboard-on.webp": "African Rose Quartz — Bedroom headboard (backlit / Light ON)",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-03-spa-reception-desk-off.webp": "African Rose Quartz — Spa reception desk (natural light / Light OFF)",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-03-spa-reception-desk-on.webp": "African Rose Quartz — Spa reception desk (backlit / Light ON)",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-04-jewellery-display-off.webp": "African Rose Quartz — Jewellery display (natural light / Light OFF)",
+      "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-04-jewellery-display-on.webp": "African Rose Quartz — Jewellery display (backlit / Light ON)"
+    },
+    "backlight": {
+      "enabled": true,
+      "onImages": {
+        "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-01-slab-off.webp": "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-01-slab-on.webp",
+        "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-02-bedroom-headboard-off.webp": "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-02-bedroom-headboard-on.webp",
+        "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-03-spa-reception-desk-off.webp": "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-03-spa-reception-desk-on.webp",
+        "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-04-jewellery-display-off.webp": "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-04-jewellery-display-on.webp"
+      }
+    },
+    "description": "African Rose Quartz is a rose pink quartz semi-precious surface crafted to order in custom dimensions for applications such as bedroom headboard, spa reception desk, and jewellery display. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "bestSuitedFor": [
+      "Bedroom headboard",
+      "Spa reception desk",
+      "Jewellery display"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is African Rose Quartz and what colours does it show?",
+        "answer": "African Rose Quartz is a quartz surface in the Semi-Precious Stones collection, showing rose pink tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Can African Rose Quartz be backlit?",
+        "answer": "Yes. African Rose Quartz is photographed in both natural light and backlit states. Use the Light ON / OFF toggle above the gallery to compare how it appears with and without backlighting, and confirm final lighting with a physical sample."
+      },
+      {
+        "question": "Where is African Rose Quartz typically used?",
+        "answer": "Illustrated design applications include bedroom headboard, spa reception desk, jewellery display. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      }
+    ],
+    "pairsWithSlugs": [
+      "crystal-quartz",
+      "emerald-quartz",
+      "hematite-crystal"
+    ]
+  },
+  {
+    "id": "p-crystal-quartz",
+    "slug": "crystal-quartz",
+    "name": "Crystal Quartz",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Quartz",
+    "colorFamily": "White",
+    "colorDisplay": "Crystal White & Grey",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Countertop"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/crystal-quartz/crystal-quartz-01-slab-off.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/crystal-quartz/crystal-quartz-02-prayer-room-backdrop-off.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-01-slab-off.webp",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-02-prayer-room-backdrop-off.webp",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-03-cocktail-counter-off.webp",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-04-staircase-partition-off.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-01-slab-off.webp": "Slab",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-02-prayer-room-backdrop-off.webp": "Prayer room backdrop",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-03-cocktail-counter-off.webp": "Cocktail counter",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-04-staircase-partition-off.webp": "Staircase partition"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-01-slab-off.webp": "Crystal Quartz — Slab (natural light / Light OFF)",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-01-slab-on.webp": "Crystal Quartz — Slab (backlit / Light ON)",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-02-prayer-room-backdrop-off.webp": "Crystal Quartz — Prayer room backdrop (natural light / Light OFF)",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-02-prayer-room-backdrop-on.webp": "Crystal Quartz — Prayer room backdrop (backlit / Light ON)",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-03-cocktail-counter-off.webp": "Crystal Quartz — Cocktail counter (natural light / Light OFF)",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-03-cocktail-counter-on.webp": "Crystal Quartz — Cocktail counter (backlit / Light ON)",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-04-staircase-partition-off.webp": "Crystal Quartz — Staircase partition (natural light / Light OFF)",
+      "/images/stones/semi-precious/crystal-quartz/crystal-quartz-04-staircase-partition-on.webp": "Crystal Quartz — Staircase partition (backlit / Light ON)"
+    },
+    "backlight": {
+      "enabled": true,
+      "onImages": {
+        "/images/stones/semi-precious/crystal-quartz/crystal-quartz-01-slab-off.webp": "/images/stones/semi-precious/crystal-quartz/crystal-quartz-01-slab-on.webp",
+        "/images/stones/semi-precious/crystal-quartz/crystal-quartz-02-prayer-room-backdrop-off.webp": "/images/stones/semi-precious/crystal-quartz/crystal-quartz-02-prayer-room-backdrop-on.webp",
+        "/images/stones/semi-precious/crystal-quartz/crystal-quartz-03-cocktail-counter-off.webp": "/images/stones/semi-precious/crystal-quartz/crystal-quartz-03-cocktail-counter-on.webp",
+        "/images/stones/semi-precious/crystal-quartz/crystal-quartz-04-staircase-partition-off.webp": "/images/stones/semi-precious/crystal-quartz/crystal-quartz-04-staircase-partition-on.webp"
+      }
+    },
+    "description": "Crystal Quartz is a crystal white & grey quartz semi-precious surface crafted to order in custom dimensions for applications such as prayer room backdrop, cocktail counter, and staircase partition. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "bestSuitedFor": [
+      "Prayer room backdrop",
+      "Cocktail counter",
+      "Staircase partition"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Crystal Quartz and what colours does it show?",
+        "answer": "Crystal Quartz is a quartz surface in the Semi-Precious Stones collection, showing crystal white & grey tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Can Crystal Quartz be backlit?",
+        "answer": "Yes. Crystal Quartz is photographed in both natural light and backlit states. Use the Light ON / OFF toggle above the gallery to compare how it appears with and without backlighting, and confirm final lighting with a physical sample."
+      },
+      {
+        "question": "Where is Crystal Quartz typically used?",
+        "answer": "Illustrated design applications include prayer room backdrop, cocktail counter, staircase partition. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      }
+    ],
+    "pairsWithSlugs": [
+      "african-rose-quartz",
+      "emerald-quartz",
+      "hematite-crystal"
+    ]
+  },
+  {
+    "id": "p-emerald-quartz",
+    "slug": "emerald-quartz",
+    "name": "Emerald Quartz",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Quartz",
+    "colorFamily": "Green",
+    "colorDisplay": "Deep Emerald Green",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Countertop",
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/emerald-quartz/emerald-quartz-01-slab-off.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/emerald-quartz/emerald-quartz-02-whisky-bar-off.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-01-slab-off.webp",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-02-whisky-bar-off.webp",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-03-lift-lobby-wall-off.webp",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-04-conservatory-coffee-table-off.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-01-slab-off.webp": "Slab",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-02-whisky-bar-off.webp": "Whisky bar",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-03-lift-lobby-wall-off.webp": "Lift lobby wall",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-04-conservatory-coffee-table-off.webp": "Conservatory coffee table"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-01-slab-off.webp": "Emerald Quartz — Slab (natural light / Light OFF)",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-01-slab-on.webp": "Emerald Quartz — Slab (backlit / Light ON)",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-02-whisky-bar-off.webp": "Emerald Quartz — Whisky bar (natural light / Light OFF)",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-02-whisky-bar-on.webp": "Emerald Quartz — Whisky bar (backlit / Light ON)",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-03-lift-lobby-wall-off.webp": "Emerald Quartz — Lift lobby wall (natural light / Light OFF)",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-03-lift-lobby-wall-on.webp": "Emerald Quartz — Lift lobby wall (backlit / Light ON)",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-04-conservatory-coffee-table-off.webp": "Emerald Quartz — Conservatory coffee table (natural light / Light OFF)",
+      "/images/stones/semi-precious/emerald-quartz/emerald-quartz-04-conservatory-coffee-table-on.webp": "Emerald Quartz — Conservatory coffee table (backlit / Light ON)"
+    },
+    "backlight": {
+      "enabled": true,
+      "onImages": {
+        "/images/stones/semi-precious/emerald-quartz/emerald-quartz-01-slab-off.webp": "/images/stones/semi-precious/emerald-quartz/emerald-quartz-01-slab-on.webp",
+        "/images/stones/semi-precious/emerald-quartz/emerald-quartz-02-whisky-bar-off.webp": "/images/stones/semi-precious/emerald-quartz/emerald-quartz-02-whisky-bar-on.webp",
+        "/images/stones/semi-precious/emerald-quartz/emerald-quartz-03-lift-lobby-wall-off.webp": "/images/stones/semi-precious/emerald-quartz/emerald-quartz-03-lift-lobby-wall-on.webp",
+        "/images/stones/semi-precious/emerald-quartz/emerald-quartz-04-conservatory-coffee-table-off.webp": "/images/stones/semi-precious/emerald-quartz/emerald-quartz-04-conservatory-coffee-table-on.webp"
+      }
+    },
+    "description": "Emerald Quartz is a deep emerald green quartz semi-precious surface crafted to order in custom dimensions for applications such as whisky bar, lift lobby wall, and conservatory coffee table. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "bestSuitedFor": [
+      "Whisky bar",
+      "Lift lobby wall",
+      "Conservatory coffee table"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Emerald Quartz and what colours does it show?",
+        "answer": "Emerald Quartz is a quartz surface in the Semi-Precious Stones collection, showing deep emerald green tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Can Emerald Quartz be backlit?",
+        "answer": "Yes. Emerald Quartz is photographed in both natural light and backlit states. Use the Light ON / OFF toggle above the gallery to compare how it appears with and without backlighting, and confirm final lighting with a physical sample."
+      },
+      {
+        "question": "Where is Emerald Quartz typically used?",
+        "answer": "Illustrated design applications include whisky bar, lift lobby wall, conservatory coffee table. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      }
+    ],
+    "pairsWithSlugs": [
+      "african-rose-quartz",
+      "crystal-quartz",
+      "hematite-crystal"
+    ]
+  },
+  {
+    "id": "p-hematite-crystal",
+    "slug": "hematite-crystal",
+    "name": "Hematite Crystal",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Quartz",
+    "colorFamily": "Brown",
+    "colorDisplay": "Reddish Brown & White",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/hematite-crystal/hematite-crystal-01-slab-off.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/hematite-crystal/hematite-crystal-02-entrance-wall-inset-off.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-01-slab-off.webp",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-02-entrance-wall-inset-off.webp",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-03-chefs-table-backdrop-off.webp",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-04-sculpture-plinths-off.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-01-slab-off.webp": "Slab",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-02-entrance-wall-inset-off.webp": "Entrance wall inset",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-03-chefs-table-backdrop-off.webp": "Chef’s table backdrop",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-04-sculpture-plinths-off.webp": "Sculpture plinths"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-01-slab-off.webp": "Hematite Crystal — Slab (natural light / Light OFF)",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-01-slab-on.webp": "Hematite Crystal — Slab (backlit / Light ON)",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-02-entrance-wall-inset-off.webp": "Hematite Crystal — Entrance wall inset (natural light / Light OFF)",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-02-entrance-wall-inset-on.webp": "Hematite Crystal — Entrance wall inset (backlit / Light ON)",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-03-chefs-table-backdrop-off.webp": "Hematite Crystal — Chef’s table backdrop (natural light / Light OFF)",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-03-chefs-table-backdrop-on.webp": "Hematite Crystal — Chef’s table backdrop (backlit / Light ON)",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-04-sculpture-plinths-off.webp": "Hematite Crystal — Sculpture plinths (natural light / Light OFF)",
+      "/images/stones/semi-precious/hematite-crystal/hematite-crystal-04-sculpture-plinths-on.webp": "Hematite Crystal — Sculpture plinths (backlit / Light ON)"
+    },
+    "backlight": {
+      "enabled": true,
+      "onImages": {
+        "/images/stones/semi-precious/hematite-crystal/hematite-crystal-01-slab-off.webp": "/images/stones/semi-precious/hematite-crystal/hematite-crystal-01-slab-on.webp",
+        "/images/stones/semi-precious/hematite-crystal/hematite-crystal-02-entrance-wall-inset-off.webp": "/images/stones/semi-precious/hematite-crystal/hematite-crystal-02-entrance-wall-inset-on.webp",
+        "/images/stones/semi-precious/hematite-crystal/hematite-crystal-03-chefs-table-backdrop-off.webp": "/images/stones/semi-precious/hematite-crystal/hematite-crystal-03-chefs-table-backdrop-on.webp",
+        "/images/stones/semi-precious/hematite-crystal/hematite-crystal-04-sculpture-plinths-off.webp": "/images/stones/semi-precious/hematite-crystal/hematite-crystal-04-sculpture-plinths-on.webp"
+      }
+    },
+    "description": "Hematite Crystal is a reddish brown & white quartz semi-precious surface crafted to order in custom dimensions for applications such as entrance wall inset, chef’s table backdrop, and sculpture plinths. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "bestSuitedFor": [
+      "Entrance wall inset",
+      "Chef’s table backdrop",
+      "Sculpture plinths"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Hematite Crystal and what colours does it show?",
+        "answer": "Hematite Crystal is a quartz surface in the Semi-Precious Stones collection, showing reddish brown & white tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Can Hematite Crystal be backlit?",
+        "answer": "Yes. Hematite Crystal is photographed in both natural light and backlit states. Use the Light ON / OFF toggle above the gallery to compare how it appears with and without backlighting, and confirm final lighting with a physical sample."
+      },
+      {
+        "question": "Where is Hematite Crystal typically used?",
+        "answer": "Illustrated design applications include entrance wall inset, chef’s table backdrop, sculpture plinths. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      }
+    ],
+    "pairsWithSlugs": [
+      "african-rose-quartz",
+      "crystal-quartz",
+      "emerald-quartz"
+    ]
+  },
+  {
+    "id": "p-rose-quartz-light",
+    "slug": "rose-quartz-light",
+    "name": "Rose Quartz Light",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Quartz",
+    "colorFamily": "Pink",
+    "colorDisplay": "Soft Rose Pink",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top",
+      "Bathroom"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-02-bridal-fitting-room.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-01-slab.webp",
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-02-bridal-fitting-room.webp",
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-03-round-coffee-table.webp",
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-04-vanity-cabinet.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-02-bridal-fitting-room.webp": "Bridal fitting room",
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-03-round-coffee-table.webp": "Round coffee table",
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-04-vanity-cabinet.webp": "Vanity cabinet"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-01-slab.webp": "Rose Quartz Light — Slab",
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-02-bridal-fitting-room.webp": "Rose Quartz Light — Bridal fitting room",
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-03-round-coffee-table.webp": "Rose Quartz Light — Round coffee table",
+      "/images/stones/semi-precious/rose-quartz-light/rose-quartz-light-04-vanity-cabinet.webp": "Rose Quartz Light — Vanity cabinet"
+    },
+    "description": "Rose Quartz Light is a soft rose pink quartz semi-precious surface crafted to order in custom dimensions for interior applications such as bridal fitting room, round coffee table, and vanity cabinet. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Bridal fitting room",
+      "Round coffee table",
+      "Vanity cabinet"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Rose Quartz Light and what colours does it show?",
+        "answer": "Rose Quartz Light is a quartz surface in the Semi-Precious Stones collection, showing soft rose pink tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Rose Quartz Light typically used?",
+        "answer": "Illustrated design applications include bridal fitting room, round coffee table, vanity cabinet. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "african-rose-quartz",
+      "crystal-quartz",
+      "emerald-quartz"
+    ]
+  },
+  {
+    "id": "p-smoky-quartz",
+    "slug": "smoky-quartz",
+    "name": "Smoky Quartz",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Quartz",
+    "colorFamily": "Grey",
+    "colorDisplay": "Smoky Grey",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Table Top",
+      "Wall Cladding — Interior",
+      "Feature Wall"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/smoky-quartz/smoky-quartz-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/smoky-quartz/smoky-quartz-02-writing-desk.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-01-slab.webp",
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-02-writing-desk.webp",
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-03-wine-tasting-pedestal.webp",
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-04-gallery-wall.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-02-writing-desk.webp": "Writing desk",
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-03-wine-tasting-pedestal.webp": "Wine tasting pedestal",
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-04-gallery-wall.webp": "Gallery wall"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-01-slab.webp": "Smoky Quartz — Slab",
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-02-writing-desk.webp": "Smoky Quartz — Writing desk",
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-03-wine-tasting-pedestal.webp": "Smoky Quartz — Wine tasting pedestal",
+      "/images/stones/semi-precious/smoky-quartz/smoky-quartz-04-gallery-wall.webp": "Smoky Quartz — Gallery wall"
+    },
+    "description": "Smoky Quartz is a smoky grey quartz semi-precious surface crafted to order in custom dimensions for interior applications such as writing desk, wine tasting pedestal, and gallery wall. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Writing desk",
+      "Wine tasting pedestal",
+      "Gallery wall"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Smoky Quartz and what colours does it show?",
+        "answer": "Smoky Quartz is a quartz surface in the Semi-Precious Stones collection, showing smoky grey tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Smoky Quartz typically used?",
+        "answer": "Illustrated design applications include writing desk, wine tasting pedestal, gallery wall. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "african-rose-quartz",
+      "crystal-quartz",
+      "emerald-quartz"
+    ]
+  },
+  {
+    "id": "p-white-quartz",
+    "slug": "white-quartz",
+    "name": "White Quartz",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Quartz",
+    "colorFamily": "White",
+    "colorDisplay": "White",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Countertop"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/white-quartz/white-quartz-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/white-quartz/white-quartz-02-prayer-alcove.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/white-quartz/white-quartz-01-slab.webp",
+      "/images/stones/semi-precious/white-quartz/white-quartz-02-prayer-alcove.webp",
+      "/images/stones/semi-precious/white-quartz/white-quartz-03-island-cladding.webp",
+      "/images/stones/semi-precious/white-quartz/white-quartz-04-perfume-display.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/white-quartz/white-quartz-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/white-quartz/white-quartz-02-prayer-alcove.webp": "Prayer alcove",
+      "/images/stones/semi-precious/white-quartz/white-quartz-03-island-cladding.webp": "Island cladding",
+      "/images/stones/semi-precious/white-quartz/white-quartz-04-perfume-display.webp": "Perfume display"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/white-quartz/white-quartz-01-slab.webp": "White Quartz — Slab",
+      "/images/stones/semi-precious/white-quartz/white-quartz-02-prayer-alcove.webp": "White Quartz — Prayer alcove",
+      "/images/stones/semi-precious/white-quartz/white-quartz-03-island-cladding.webp": "White Quartz — Island cladding",
+      "/images/stones/semi-precious/white-quartz/white-quartz-04-perfume-display.webp": "White Quartz — Perfume display"
+    },
+    "description": "White Quartz is a white quartz semi-precious surface crafted to order in custom dimensions for interior applications such as prayer alcove, island cladding, and perfume display. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Prayer alcove",
+      "Island cladding",
+      "Perfume display"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is White Quartz and what colours does it show?",
+        "answer": "White Quartz is a quartz surface in the Semi-Precious Stones collection, showing white tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is White Quartz typically used?",
+        "answer": "Illustrated design applications include prayer alcove, island cladding, perfume display. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "african-rose-quartz",
+      "crystal-quartz",
+      "emerald-quartz"
+    ]
+  },
+  {
+    "id": "p-amazonite",
+    "slug": "amazonite",
+    "name": "Amazonite",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Gemstones",
+    "colorFamily": "Green",
+    "colorDisplay": "Mint Green & Blue",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Table Top",
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Bathroom"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/amazonite/amazonite-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/amazonite/amazonite-02-coastal-dining-table.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/amazonite/amazonite-01-slab.webp",
+      "/images/stones/semi-precious/amazonite/amazonite-02-coastal-dining-table.webp",
+      "/images/stones/semi-precious/amazonite/amazonite-03-twin-vanity-fronts.webp",
+      "/images/stones/semi-precious/amazonite/amazonite-04-staircase-wall.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/amazonite/amazonite-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/amazonite/amazonite-02-coastal-dining-table.webp": "Coastal dining table",
+      "/images/stones/semi-precious/amazonite/amazonite-03-twin-vanity-fronts.webp": "Twin vanity fronts",
+      "/images/stones/semi-precious/amazonite/amazonite-04-staircase-wall.webp": "Staircase wall"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/amazonite/amazonite-01-slab.webp": "Amazonite — Slab",
+      "/images/stones/semi-precious/amazonite/amazonite-02-coastal-dining-table.webp": "Amazonite — Coastal dining table",
+      "/images/stones/semi-precious/amazonite/amazonite-03-twin-vanity-fronts.webp": "Amazonite — Twin vanity fronts",
+      "/images/stones/semi-precious/amazonite/amazonite-04-staircase-wall.webp": "Amazonite — Staircase wall"
+    },
+    "description": "Amazonite is a mint green & blue gemstones semi-precious surface crafted to order in custom dimensions for interior applications such as coastal dining table, twin vanity fronts, and staircase wall. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Coastal dining table",
+      "Twin vanity fronts",
+      "Staircase wall"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Amazonite and what colours does it show?",
+        "answer": "Amazonite is a gemstones surface in the Semi-Precious Stones collection, showing mint green & blue tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Amazonite typically used?",
+        "answer": "Illustrated design applications include coastal dining table, twin vanity fronts, staircase wall. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "amethyst",
+      "apatite",
+      "black-obsidian-with-golden"
+    ]
+  },
+  {
+    "id": "p-amethyst",
+    "slug": "amethyst",
+    "name": "Amethyst",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Gemstones",
+    "colorFamily": "Multi",
+    "colorDisplay": "Deep Purple",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Feature Wall"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/amethyst/amethyst-01-slab-off.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/amethyst/amethyst-02-spa-relaxation-room-off.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/amethyst/amethyst-01-slab-off.webp",
+      "/images/stones/semi-precious/amethyst/amethyst-02-spa-relaxation-room-off.webp",
+      "/images/stones/semi-precious/amethyst/amethyst-03-dj-booth-off.webp",
+      "/images/stones/semi-precious/amethyst/amethyst-04-fragrance-stands-off.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/amethyst/amethyst-01-slab-off.webp": "Slab",
+      "/images/stones/semi-precious/amethyst/amethyst-02-spa-relaxation-room-off.webp": "Spa relaxation room",
+      "/images/stones/semi-precious/amethyst/amethyst-03-dj-booth-off.webp": "DJ booth",
+      "/images/stones/semi-precious/amethyst/amethyst-04-fragrance-stands-off.webp": "Fragrance stands"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/amethyst/amethyst-01-slab-off.webp": "Amethyst — Slab (natural light / Light OFF)",
+      "/images/stones/semi-precious/amethyst/amethyst-01-slab-on.webp": "Amethyst — Slab (backlit / Light ON)",
+      "/images/stones/semi-precious/amethyst/amethyst-02-spa-relaxation-room-off.webp": "Amethyst — Spa relaxation room (natural light / Light OFF)",
+      "/images/stones/semi-precious/amethyst/amethyst-02-spa-relaxation-room-on.webp": "Amethyst — Spa relaxation room (backlit / Light ON)",
+      "/images/stones/semi-precious/amethyst/amethyst-03-dj-booth-off.webp": "Amethyst — DJ booth (natural light / Light OFF)",
+      "/images/stones/semi-precious/amethyst/amethyst-03-dj-booth-on.webp": "Amethyst — DJ booth (backlit / Light ON)",
+      "/images/stones/semi-precious/amethyst/amethyst-04-fragrance-stands-off.webp": "Amethyst — Fragrance stands (natural light / Light OFF)",
+      "/images/stones/semi-precious/amethyst/amethyst-04-fragrance-stands-on.webp": "Amethyst — Fragrance stands (backlit / Light ON)"
+    },
+    "backlight": {
+      "enabled": true,
+      "onImages": {
+        "/images/stones/semi-precious/amethyst/amethyst-01-slab-off.webp": "/images/stones/semi-precious/amethyst/amethyst-01-slab-on.webp",
+        "/images/stones/semi-precious/amethyst/amethyst-02-spa-relaxation-room-off.webp": "/images/stones/semi-precious/amethyst/amethyst-02-spa-relaxation-room-on.webp",
+        "/images/stones/semi-precious/amethyst/amethyst-03-dj-booth-off.webp": "/images/stones/semi-precious/amethyst/amethyst-03-dj-booth-on.webp",
+        "/images/stones/semi-precious/amethyst/amethyst-04-fragrance-stands-off.webp": "/images/stones/semi-precious/amethyst/amethyst-04-fragrance-stands-on.webp"
+      }
+    },
+    "description": "Amethyst is a deep purple gemstones semi-precious surface crafted to order in custom dimensions for applications such as spa relaxation room, dj booth, and fragrance stands. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "bestSuitedFor": [
+      "Spa relaxation room",
+      "DJ booth",
+      "Fragrance stands"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Amethyst and what colours does it show?",
+        "answer": "Amethyst is a gemstones surface in the Semi-Precious Stones collection, showing deep purple tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Can Amethyst be backlit?",
+        "answer": "Yes. Amethyst is photographed in both natural light and backlit states. Use the Light ON / OFF toggle above the gallery to compare how it appears with and without backlighting, and confirm final lighting with a physical sample."
+      },
+      {
+        "question": "Where is Amethyst typically used?",
+        "answer": "Illustrated design applications include spa relaxation room, dj booth, fragrance stands. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      }
+    ],
+    "pairsWithSlugs": [
+      "amazonite",
+      "apatite",
+      "black-obsidian-with-golden"
+    ]
+  },
+  {
+    "id": "p-apatite",
+    "slug": "apatite",
+    "name": "Apatite",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Gemstones",
+    "colorFamily": "Blue",
+    "colorDisplay": "Teal Blue",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/apatite/apatite-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/apatite/apatite-02-resort-entrance.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/apatite/apatite-01-slab.webp",
+      "/images/stones/semi-precious/apatite/apatite-02-resort-entrance.webp",
+      "/images/stones/semi-precious/apatite/apatite-03-sliding-feature-panel.webp",
+      "/images/stones/semi-precious/apatite/apatite-04-tea-lounge-wall.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/apatite/apatite-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/apatite/apatite-02-resort-entrance.webp": "Resort entrance",
+      "/images/stones/semi-precious/apatite/apatite-03-sliding-feature-panel.webp": "Sliding feature panel",
+      "/images/stones/semi-precious/apatite/apatite-04-tea-lounge-wall.webp": "Tea lounge wall"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/apatite/apatite-01-slab.webp": "Apatite — Slab",
+      "/images/stones/semi-precious/apatite/apatite-02-resort-entrance.webp": "Apatite — Resort entrance",
+      "/images/stones/semi-precious/apatite/apatite-03-sliding-feature-panel.webp": "Apatite — Sliding feature panel",
+      "/images/stones/semi-precious/apatite/apatite-04-tea-lounge-wall.webp": "Apatite — Tea lounge wall"
+    },
+    "description": "Apatite is a teal blue gemstones semi-precious surface crafted to order in custom dimensions for interior applications such as resort entrance, sliding feature panel, and tea lounge wall. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Resort entrance",
+      "Sliding feature panel",
+      "Tea lounge wall"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Apatite and what colours does it show?",
+        "answer": "Apatite is a gemstones surface in the Semi-Precious Stones collection, showing teal blue tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Apatite typically used?",
+        "answer": "Illustrated design applications include resort entrance, sliding feature panel, tea lounge wall. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "amazonite",
+      "amethyst",
+      "black-obsidian-with-golden"
+    ]
+  },
+  {
+    "id": "p-black-obsidian-with-golden",
+    "slug": "black-obsidian-with-golden",
+    "name": "Black Obsidian with Golden",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Gemstones",
+    "colorFamily": "Black",
+    "colorDisplay": "Black & Gold",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Table Top",
+      "Wall Cladding — Interior",
+      "Feature Wall"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-02-boardroom-table.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-01-slab.webp",
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-02-boardroom-table.webp",
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-03-watch-display.webp",
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-04-lobby-feature-wall.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-02-boardroom-table.webp": "Boardroom table",
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-03-watch-display.webp": "Watch display",
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-04-lobby-feature-wall.webp": "Lobby feature wall"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-01-slab.webp": "Black Obsidian with Golden — Slab",
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-02-boardroom-table.webp": "Black Obsidian with Golden — Boardroom table",
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-03-watch-display.webp": "Black Obsidian with Golden — Watch display",
+      "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-04-lobby-feature-wall.webp": "Black Obsidian with Golden — Lobby feature wall"
+    },
+    "description": "Black Obsidian with Golden is a black & gold gemstones semi-precious surface crafted to order in custom dimensions for interior applications such as boardroom table, watch display, and lobby feature wall. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Boardroom table",
+      "Watch display",
+      "Lobby feature wall"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Black Obsidian with Golden and what colours does it show?",
+        "answer": "Black Obsidian with Golden is a gemstones surface in the Semi-Precious Stones collection, showing black & gold tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Black Obsidian with Golden typically used?",
+        "answer": "Illustrated design applications include boardroom table, watch display, lobby feature wall. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "amazonite",
+      "amethyst",
+      "apatite"
+    ]
+  },
+  {
+    "id": "p-malachite-flower",
+    "slug": "malachite-flower",
+    "name": "Malachite Flower",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Gemstones",
+    "colorFamily": "Green",
+    "colorDisplay": "Emerald Green",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/malachite-flower/malachite-flower-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/malachite-flower/malachite-flower-02-circular-wall-art.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-01-slab.webp",
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-02-circular-wall-art.webp",
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-03-pedestal-table.webp",
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-04-cocktail-cabinet.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-02-circular-wall-art.webp": "Circular wall art",
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-03-pedestal-table.webp": "Pedestal table",
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-04-cocktail-cabinet.webp": "Cocktail cabinet"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-01-slab.webp": "Malachite Flower — Slab",
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-02-circular-wall-art.webp": "Malachite Flower — Circular wall art",
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-03-pedestal-table.webp": "Malachite Flower — Pedestal table",
+      "/images/stones/semi-precious/malachite-flower/malachite-flower-04-cocktail-cabinet.webp": "Malachite Flower — Cocktail cabinet"
+    },
+    "description": "Malachite Flower is a emerald green gemstones semi-precious surface crafted to order in custom dimensions for interior applications such as circular wall art, pedestal table, and cocktail cabinet. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Circular wall art",
+      "Pedestal table",
+      "Cocktail cabinet"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Malachite Flower and what colours does it show?",
+        "answer": "Malachite Flower is a gemstones surface in the Semi-Precious Stones collection, showing emerald green tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Malachite Flower typically used?",
+        "answer": "Illustrated design applications include circular wall art, pedestal table, cocktail cabinet. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "amazonite",
+      "amethyst",
+      "apatite"
+    ]
+  },
+  {
+    "id": "p-sodalite",
+    "slug": "sodalite",
+    "name": "Sodalite",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Gemstones",
+    "colorFamily": "Blue",
+    "colorDisplay": "Cobalt Blue & White",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Table Top",
+      "Countertop",
+      "Bathroom"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/sodalite/sodalite-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/sodalite/sodalite-02-conference-tabletop.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/sodalite/sodalite-01-slab.webp",
+      "/images/stones/semi-precious/sodalite/sodalite-02-conference-tabletop.webp",
+      "/images/stones/semi-precious/sodalite/sodalite-03-concierge-counter.webp",
+      "/images/stones/semi-precious/sodalite/sodalite-04-vanity-backsplash.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/sodalite/sodalite-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/sodalite/sodalite-02-conference-tabletop.webp": "Conference tabletop",
+      "/images/stones/semi-precious/sodalite/sodalite-03-concierge-counter.webp": "Concierge counter",
+      "/images/stones/semi-precious/sodalite/sodalite-04-vanity-backsplash.webp": "Vanity backsplash"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/sodalite/sodalite-01-slab.webp": "Sodalite — Slab",
+      "/images/stones/semi-precious/sodalite/sodalite-02-conference-tabletop.webp": "Sodalite — Conference tabletop",
+      "/images/stones/semi-precious/sodalite/sodalite-03-concierge-counter.webp": "Sodalite — Concierge counter",
+      "/images/stones/semi-precious/sodalite/sodalite-04-vanity-backsplash.webp": "Sodalite — Vanity backsplash"
+    },
+    "description": "Sodalite is a cobalt blue & white gemstones semi-precious surface crafted to order in custom dimensions for interior applications such as conference tabletop, concierge counter, and vanity backsplash. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Conference tabletop",
+      "Concierge counter",
+      "Vanity backsplash"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Sodalite and what colours does it show?",
+        "answer": "Sodalite is a gemstones surface in the Semi-Precious Stones collection, showing cobalt blue & white tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Sodalite typically used?",
+        "answer": "Illustrated design applications include conference tabletop, concierge counter, vanity backsplash. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "amazonite",
+      "amethyst",
+      "apatite"
+    ]
+  },
+  {
+    "id": "p-green-aventurine",
+    "slug": "green-aventurine",
+    "name": "Green Aventurine",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Gemstones",
+    "colorFamily": "Green",
+    "colorDisplay": "Forest Green",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/green-aventurine/green-aventurine-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/green-aventurine/green-aventurine-02-reading-alcove.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-01-slab.webp",
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-02-reading-alcove.webp",
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-03-breakfast-table.webp",
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-04-restaurant-host-stand.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-02-reading-alcove.webp": "Reading alcove",
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-03-breakfast-table.webp": "Breakfast table",
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-04-restaurant-host-stand.webp": "Restaurant host stand"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-01-slab.webp": "Green Aventurine — Slab",
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-02-reading-alcove.webp": "Green Aventurine — Reading alcove",
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-03-breakfast-table.webp": "Green Aventurine — Breakfast table",
+      "/images/stones/semi-precious/green-aventurine/green-aventurine-04-restaurant-host-stand.webp": "Green Aventurine — Restaurant host stand"
+    },
+    "description": "Green Aventurine is a forest green gemstones semi-precious surface crafted to order in custom dimensions for interior applications such as reading alcove, breakfast table, and restaurant host stand. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Reading alcove",
+      "Breakfast table",
+      "Restaurant host stand"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Green Aventurine and what colours does it show?",
+        "answer": "Green Aventurine is a gemstones surface in the Semi-Precious Stones collection, showing forest green tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Green Aventurine typically used?",
+        "answer": "Illustrated design applications include reading alcove, breakfast table, restaurant host stand. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "amazonite",
+      "amethyst",
+      "apatite"
+    ]
+  },
+  {
+    "id": "p-lapis-lazuli",
+    "slug": "lapis-lazuli",
+    "name": "Lapis Lazuli",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Gemstones",
+    "colorFamily": "Blue",
+    "colorDisplay": "Royal Blue",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-02-entrance-door-inlay.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-01-slab.webp",
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-02-entrance-door-inlay.webp",
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-03-jewellery-showcase.webp",
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-04-drinks-table.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-02-entrance-door-inlay.webp": "Entrance door inlay",
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-03-jewellery-showcase.webp": "Jewellery showcase",
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-04-drinks-table.webp": "Drinks table"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-01-slab.webp": "Lapis Lazuli — Slab",
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-02-entrance-door-inlay.webp": "Lapis Lazuli — Entrance door inlay",
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-03-jewellery-showcase.webp": "Lapis Lazuli — Jewellery showcase",
+      "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-04-drinks-table.webp": "Lapis Lazuli — Drinks table"
+    },
+    "description": "Lapis Lazuli is a royal blue gemstones semi-precious surface crafted to order in custom dimensions for interior applications such as entrance door inlay, jewellery showcase, and drinks table. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Entrance door inlay",
+      "Jewellery showcase",
+      "Drinks table"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Lapis Lazuli and what colours does it show?",
+        "answer": "Lapis Lazuli is a gemstones surface in the Semi-Precious Stones collection, showing royal blue tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Lapis Lazuli typically used?",
+        "answer": "Illustrated design applications include entrance door inlay, jewellery showcase, drinks table. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "amazonite",
+      "amethyst",
+      "apatite"
+    ]
+  },
+  {
+    "id": "p-malachite",
+    "slug": "malachite",
+    "name": "Malachite",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Gemstones",
+    "colorFamily": "Green",
+    "colorDisplay": "Emerald Green",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Countertop",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/malachite/malachite-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/malachite/malachite-02-art-deco-bar.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/malachite/malachite-01-slab.webp",
+      "/images/stones/semi-precious/malachite/malachite-02-art-deco-bar.webp",
+      "/images/stones/semi-precious/malachite/malachite-03-sideboard-panels.webp",
+      "/images/stones/semi-precious/malachite/malachite-04-entrance-piers.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/malachite/malachite-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/malachite/malachite-02-art-deco-bar.webp": "Art Deco bar",
+      "/images/stones/semi-precious/malachite/malachite-03-sideboard-panels.webp": "Sideboard panels",
+      "/images/stones/semi-precious/malachite/malachite-04-entrance-piers.webp": "Entrance piers"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/malachite/malachite-01-slab.webp": "Malachite — Slab",
+      "/images/stones/semi-precious/malachite/malachite-02-art-deco-bar.webp": "Malachite — Art Deco bar",
+      "/images/stones/semi-precious/malachite/malachite-03-sideboard-panels.webp": "Malachite — Sideboard panels",
+      "/images/stones/semi-precious/malachite/malachite-04-entrance-piers.webp": "Malachite — Entrance piers"
+    },
+    "description": "Malachite is a emerald green gemstones semi-precious surface crafted to order in custom dimensions for interior applications such as art deco bar, sideboard panels, and entrance piers. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Art Deco bar",
+      "Sideboard panels",
+      "Entrance piers"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Malachite and what colours does it show?",
+        "answer": "Malachite is a gemstones surface in the Semi-Precious Stones collection, showing emerald green tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Malachite typically used?",
+        "answer": "Illustrated design applications include art deco bar, sideboard panels, entrance piers. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "amazonite",
+      "amethyst",
+      "apatite"
+    ]
+  },
+  {
+    "id": "p-red-carnelian",
+    "slug": "red-carnelian",
+    "name": "Red Carnelian",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Gemstones",
+    "colorFamily": "Red",
+    "colorDisplay": "Deep Red & Rust",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Countertop",
+      "Table Top",
+      "Wall Cladding — Interior",
+      "Feature Wall"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/red-carnelian/red-carnelian-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/red-carnelian/red-carnelian-02-restaurant-reception.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-01-slab.webp",
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-02-restaurant-reception.webp",
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-03-nesting-tables.webp",
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-04-decorative-wall-inset.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-02-restaurant-reception.webp": "Restaurant reception",
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-03-nesting-tables.webp": "Nesting tables",
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-04-decorative-wall-inset.webp": "Decorative wall inset"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-01-slab.webp": "Red Carnelian — Slab",
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-02-restaurant-reception.webp": "Red Carnelian — Restaurant reception",
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-03-nesting-tables.webp": "Red Carnelian — Nesting tables",
+      "/images/stones/semi-precious/red-carnelian/red-carnelian-04-decorative-wall-inset.webp": "Red Carnelian — Decorative wall inset"
+    },
+    "description": "Red Carnelian is a deep red & rust gemstones semi-precious surface crafted to order in custom dimensions for interior applications such as restaurant reception, nesting tables, and decorative wall inset. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Restaurant reception",
+      "Nesting tables",
+      "Decorative wall inset"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Red Carnelian and what colours does it show?",
+        "answer": "Red Carnelian is a gemstones surface in the Semi-Precious Stones collection, showing deep red & rust tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Red Carnelian typically used?",
+        "answer": "Illustrated design applications include restaurant reception, nesting tables, decorative wall inset. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "amazonite",
+      "amethyst",
+      "apatite"
+    ]
+  },
+  {
+    "id": "p-septaria",
+    "slug": "septaria",
+    "name": "Septaria",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Gemstones",
+    "colorFamily": "Gold-Yellow",
+    "colorDisplay": "Amber Gold & Charcoal",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/septaria/septaria-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/septaria/septaria-02-study-feature-wall.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/septaria/septaria-01-slab.webp",
+      "/images/stones/semi-precious/septaria/septaria-02-study-feature-wall.webp",
+      "/images/stones/semi-precious/septaria/septaria-03-coffee-table.webp",
+      "/images/stones/semi-precious/septaria/septaria-04-wine-display.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/septaria/septaria-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/septaria/septaria-02-study-feature-wall.webp": "Study feature wall",
+      "/images/stones/semi-precious/septaria/septaria-03-coffee-table.webp": "Coffee table",
+      "/images/stones/semi-precious/septaria/septaria-04-wine-display.webp": "Wine display"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/septaria/septaria-01-slab.webp": "Septaria — Slab",
+      "/images/stones/semi-precious/septaria/septaria-02-study-feature-wall.webp": "Septaria — Study feature wall",
+      "/images/stones/semi-precious/septaria/septaria-03-coffee-table.webp": "Septaria — Coffee table",
+      "/images/stones/semi-precious/septaria/septaria-04-wine-display.webp": "Septaria — Wine display"
+    },
+    "description": "Septaria is a amber gold & charcoal gemstones semi-precious surface crafted to order in custom dimensions for interior applications such as study feature wall, coffee table, and wine display. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Study feature wall",
+      "Coffee table",
+      "Wine display"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Septaria and what colours does it show?",
+        "answer": "Septaria is a gemstones surface in the Semi-Precious Stones collection, showing amber gold & charcoal tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Septaria typically used?",
+        "answer": "Illustrated design applications include study feature wall, coffee table, wine display. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "amazonite",
+      "amethyst",
+      "apatite"
+    ]
+  },
+  {
+    "id": "p-brazilian-crystal-agate",
+    "slug": "brazilian-crystal-agate",
+    "name": "Brazilian Crystal Agate",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Agate",
+    "colorFamily": "White",
+    "colorDisplay": "Crystal White",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Countertop",
+      "Bathroom"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-02-prayer-room-backdrop.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-01-slab.webp",
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-02-prayer-room-backdrop.webp",
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-03-spa-reception.webp",
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-04-breakfast-nook.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-02-prayer-room-backdrop.webp": "Prayer room backdrop",
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-03-spa-reception.webp": "Spa reception",
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-04-breakfast-nook.webp": "Breakfast nook"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-01-slab.webp": "Brazilian Crystal Agate — Slab",
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-02-prayer-room-backdrop.webp": "Brazilian Crystal Agate — Prayer room backdrop",
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-03-spa-reception.webp": "Brazilian Crystal Agate — Spa reception",
+      "/images/stones/semi-precious/brazilian-crystal-agate/brazilian-crystal-agate-04-breakfast-nook.webp": "Brazilian Crystal Agate — Breakfast nook"
+    },
+    "description": "Brazilian Crystal Agate is a crystal white agate semi-precious surface crafted to order in custom dimensions for interior applications such as prayer room backdrop, spa reception, and breakfast nook. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Prayer room backdrop",
+      "Spa reception",
+      "Breakfast nook"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Brazilian Crystal Agate and what colours does it show?",
+        "answer": "Brazilian Crystal Agate is a agate surface in the Semi-Precious Stones collection, showing crystal white tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Brazilian Crystal Agate typically used?",
+        "answer": "Illustrated design applications include prayer room backdrop, spa reception, breakfast nook. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "brown-agate",
+      "crystal-agate",
+      "earth-agate"
+    ]
+  },
+  {
+    "id": "p-brown-agate",
+    "slug": "brown-agate",
+    "name": "Brown Agate",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Agate",
+    "colorFamily": "Brown",
+    "colorDisplay": "Warm Brown & Cream",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Countertop",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/brown-agate/brown-agate-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/brown-agate/brown-agate-02-library-wall.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/brown-agate/brown-agate-01-slab.webp",
+      "/images/stones/semi-precious/brown-agate/brown-agate-02-library-wall.webp",
+      "/images/stones/semi-precious/brown-agate/brown-agate-03-patisserie-counter.webp",
+      "/images/stones/semi-precious/brown-agate/brown-agate-04-entrance-console.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/brown-agate/brown-agate-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/brown-agate/brown-agate-02-library-wall.webp": "Library wall",
+      "/images/stones/semi-precious/brown-agate/brown-agate-03-patisserie-counter.webp": "Patisserie counter",
+      "/images/stones/semi-precious/brown-agate/brown-agate-04-entrance-console.webp": "Entrance console"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/brown-agate/brown-agate-01-slab.webp": "Brown Agate — Slab",
+      "/images/stones/semi-precious/brown-agate/brown-agate-02-library-wall.webp": "Brown Agate — Library wall",
+      "/images/stones/semi-precious/brown-agate/brown-agate-03-patisserie-counter.webp": "Brown Agate — Patisserie counter",
+      "/images/stones/semi-precious/brown-agate/brown-agate-04-entrance-console.webp": "Brown Agate — Entrance console"
+    },
+    "description": "Brown Agate is a warm brown & cream agate semi-precious surface crafted to order in custom dimensions for interior applications such as library wall, patisserie counter, and entrance console. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Library wall",
+      "Patisserie counter",
+      "Entrance console"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Brown Agate and what colours does it show?",
+        "answer": "Brown Agate is a agate surface in the Semi-Precious Stones collection, showing warm brown & cream tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Brown Agate typically used?",
+        "answer": "Illustrated design applications include library wall, patisserie counter, entrance console. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "brazilian-crystal-agate",
+      "crystal-agate",
+      "earth-agate"
+    ]
+  },
+  {
+    "id": "p-crystal-agate",
+    "slug": "crystal-agate",
+    "name": "Crystal Agate",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Agate",
+    "colorFamily": "White",
+    "colorDisplay": "White & Silver",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Bathroom",
+      "Table Top",
+      "Countertop"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/crystal-agate/crystal-agate-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/crystal-agate/crystal-agate-02-spa-lounge-wall.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-01-slab.webp",
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-02-spa-lounge-wall.webp",
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-03-entrance-table.webp",
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-04-cosmetics-island.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-02-spa-lounge-wall.webp": "Spa lounge wall",
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-03-entrance-table.webp": "Entrance table",
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-04-cosmetics-island.webp": "Cosmetics island"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-01-slab.webp": "Crystal Agate — Slab",
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-02-spa-lounge-wall.webp": "Crystal Agate — Spa lounge wall",
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-03-entrance-table.webp": "Crystal Agate — Entrance table",
+      "/images/stones/semi-precious/crystal-agate/crystal-agate-04-cosmetics-island.webp": "Crystal Agate — Cosmetics island"
+    },
+    "description": "Crystal Agate is a white & silver agate semi-precious surface crafted to order in custom dimensions for interior applications such as spa lounge wall, entrance table, and cosmetics island. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Spa lounge wall",
+      "Entrance table",
+      "Cosmetics island"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Crystal Agate and what colours does it show?",
+        "answer": "Crystal Agate is a agate surface in the Semi-Precious Stones collection, showing white & silver tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Crystal Agate typically used?",
+        "answer": "Illustrated design applications include spa lounge wall, entrance table, cosmetics island. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "brazilian-crystal-agate",
+      "brown-agate",
+      "earth-agate"
+    ]
+  },
+  {
+    "id": "p-earth-agate",
+    "slug": "earth-agate",
+    "name": "Earth Agate",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Agate",
+    "colorFamily": "Multi",
+    "colorDisplay": "Beige, Brown & Grey",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Countertop"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/earth-agate/earth-agate-01-slab-off.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/earth-agate/earth-agate-02-bedroom-headboard-off.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/earth-agate/earth-agate-01-slab-off.webp",
+      "/images/stones/semi-precious/earth-agate/earth-agate-02-bedroom-headboard-off.webp",
+      "/images/stones/semi-precious/earth-agate/earth-agate-03-room-divider-off.webp",
+      "/images/stones/semi-precious/earth-agate/earth-agate-04-whisky-counter-off.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/earth-agate/earth-agate-01-slab-off.webp": "Slab",
+      "/images/stones/semi-precious/earth-agate/earth-agate-02-bedroom-headboard-off.webp": "Bedroom headboard",
+      "/images/stones/semi-precious/earth-agate/earth-agate-03-room-divider-off.webp": "Room divider",
+      "/images/stones/semi-precious/earth-agate/earth-agate-04-whisky-counter-off.webp": "Whisky counter"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/earth-agate/earth-agate-01-slab-off.webp": "Earth Agate — Slab (natural light / Light OFF)",
+      "/images/stones/semi-precious/earth-agate/earth-agate-01-slab-on.webp": "Earth Agate — Slab (backlit / Light ON)",
+      "/images/stones/semi-precious/earth-agate/earth-agate-02-bedroom-headboard-off.webp": "Earth Agate — Bedroom headboard (natural light / Light OFF)",
+      "/images/stones/semi-precious/earth-agate/earth-agate-02-bedroom-headboard-on.webp": "Earth Agate — Bedroom headboard (backlit / Light ON)",
+      "/images/stones/semi-precious/earth-agate/earth-agate-03-room-divider-off.webp": "Earth Agate — Room divider (natural light / Light OFF)",
+      "/images/stones/semi-precious/earth-agate/earth-agate-03-room-divider-on.webp": "Earth Agate — Room divider (backlit / Light ON)",
+      "/images/stones/semi-precious/earth-agate/earth-agate-04-whisky-counter-off.webp": "Earth Agate — Whisky counter (natural light / Light OFF)",
+      "/images/stones/semi-precious/earth-agate/earth-agate-04-whisky-counter-on.webp": "Earth Agate — Whisky counter (backlit / Light ON)"
+    },
+    "backlight": {
+      "enabled": true,
+      "onImages": {
+        "/images/stones/semi-precious/earth-agate/earth-agate-01-slab-off.webp": "/images/stones/semi-precious/earth-agate/earth-agate-01-slab-on.webp",
+        "/images/stones/semi-precious/earth-agate/earth-agate-02-bedroom-headboard-off.webp": "/images/stones/semi-precious/earth-agate/earth-agate-02-bedroom-headboard-on.webp",
+        "/images/stones/semi-precious/earth-agate/earth-agate-03-room-divider-off.webp": "/images/stones/semi-precious/earth-agate/earth-agate-03-room-divider-on.webp",
+        "/images/stones/semi-precious/earth-agate/earth-agate-04-whisky-counter-off.webp": "/images/stones/semi-precious/earth-agate/earth-agate-04-whisky-counter-on.webp"
+      }
+    },
+    "description": "Earth Agate is a beige, brown & grey agate semi-precious surface crafted to order in custom dimensions for applications such as bedroom headboard, room divider, and whisky counter. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "bestSuitedFor": [
+      "Bedroom headboard",
+      "Room divider",
+      "Whisky counter"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Earth Agate and what colours does it show?",
+        "answer": "Earth Agate is a agate surface in the Semi-Precious Stones collection, showing beige, brown & grey tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Can Earth Agate be backlit?",
+        "answer": "Yes. Earth Agate is photographed in both natural light and backlit states. Use the Light ON / OFF toggle above the gallery to compare how it appears with and without backlighting, and confirm final lighting with a physical sample."
+      },
+      {
+        "question": "Where is Earth Agate typically used?",
+        "answer": "Illustrated design applications include bedroom headboard, room divider, whisky counter. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      }
+    ],
+    "pairsWithSlugs": [
+      "brazilian-crystal-agate",
+      "brown-agate",
+      "crystal-agate"
+    ]
+  },
+  {
+    "id": "p-grey-agate",
+    "slug": "grey-agate",
+    "name": "Grey Agate",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Agate",
+    "colorFamily": "Grey",
+    "colorDisplay": "Smoky Grey & White",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top",
+      "Countertop"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/grey-agate/grey-agate-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/grey-agate/grey-agate-02-media-wall.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/grey-agate/grey-agate-01-slab.webp",
+      "/images/stones/semi-precious/grey-agate/grey-agate-02-media-wall.webp",
+      "/images/stones/semi-precious/grey-agate/grey-agate-03-hotel-check-in-desk.webp",
+      "/images/stones/semi-precious/grey-agate/grey-agate-04-console-table.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/grey-agate/grey-agate-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/grey-agate/grey-agate-02-media-wall.webp": "Media wall",
+      "/images/stones/semi-precious/grey-agate/grey-agate-03-hotel-check-in-desk.webp": "Hotel check-in desk",
+      "/images/stones/semi-precious/grey-agate/grey-agate-04-console-table.webp": "Console table"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/grey-agate/grey-agate-01-slab.webp": "Grey Agate — Slab",
+      "/images/stones/semi-precious/grey-agate/grey-agate-02-media-wall.webp": "Grey Agate — Media wall",
+      "/images/stones/semi-precious/grey-agate/grey-agate-03-hotel-check-in-desk.webp": "Grey Agate — Hotel check-in desk",
+      "/images/stones/semi-precious/grey-agate/grey-agate-04-console-table.webp": "Grey Agate — Console table"
+    },
+    "description": "Grey Agate is a smoky grey & white agate semi-precious surface crafted to order in custom dimensions for interior applications such as media wall, hotel check-in desk, and console table. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Media wall",
+      "Hotel check-in desk",
+      "Console table"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Grey Agate and what colours does it show?",
+        "answer": "Grey Agate is a agate surface in the Semi-Precious Stones collection, showing smoky grey & white tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Grey Agate typically used?",
+        "answer": "Illustrated design applications include media wall, hotel check-in desk, console table. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "brazilian-crystal-agate",
+      "brown-agate",
+      "crystal-agate"
+    ]
+  },
+  {
+    "id": "p-indian-blue-agate",
+    "slug": "indian-blue-agate",
+    "name": "Indian Blue Agate",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Agate",
+    "colorFamily": "Blue",
+    "colorDisplay": "Cobalt & Ice Blue",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Countertop",
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Bathroom",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-01-slab-illustrative.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-02-seaside-bar-illustrative.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-01-slab-illustrative.webp",
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-02-seaside-bar-illustrative.webp",
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-03-bath-backdrop-illustrative.webp",
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-04-accent-table-illustrative.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-01-slab-illustrative.webp": "Slab",
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-02-seaside-bar-illustrative.webp": "Seaside bar",
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-03-bath-backdrop-illustrative.webp": "Bath backdrop",
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-04-accent-table-illustrative.webp": "Accent table"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-01-slab-illustrative.webp": "Indian Blue Agate — Slab",
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-02-seaside-bar-illustrative.webp": "Indian Blue Agate — Seaside bar",
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-03-bath-backdrop-illustrative.webp": "Indian Blue Agate — Bath backdrop",
+      "/images/stones/semi-precious/indian-blue-agate/indian-blue-agate-04-accent-table-illustrative.webp": "Indian Blue Agate — Accent table"
+    },
+    "description": "Indian Blue Agate is a cobalt & ice blue agate semi-precious surface crafted to order in custom dimensions for interior applications such as seaside bar, bath backdrop, and accent table. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Seaside bar",
+      "Bath backdrop",
+      "Accent table"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Indian Blue Agate and what colours does it show?",
+        "answer": "Indian Blue Agate is a agate surface in the Semi-Precious Stones collection, showing cobalt & ice blue tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Indian Blue Agate typically used?",
+        "answer": "Illustrated design applications include seaside bar, bath backdrop, accent table. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "brazilian-crystal-agate",
+      "brown-agate",
+      "crystal-agate"
+    ]
+  },
+  {
+    "id": "p-moss-agate",
+    "slug": "moss-agate",
+    "name": "Moss Agate",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Agate",
+    "colorFamily": "Green",
+    "colorDisplay": "Deep Moss Green & White",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top",
+      "Countertop"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/moss-agate/moss-agate-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/moss-agate/moss-agate-02-garden-wall.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/moss-agate/moss-agate-01-slab.webp",
+      "/images/stones/semi-precious/moss-agate/moss-agate-02-garden-wall.webp",
+      "/images/stones/semi-precious/moss-agate/moss-agate-03-tea-table.webp",
+      "/images/stones/semi-precious/moss-agate/moss-agate-04-perfume-counter.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/moss-agate/moss-agate-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/moss-agate/moss-agate-02-garden-wall.webp": "Garden wall",
+      "/images/stones/semi-precious/moss-agate/moss-agate-03-tea-table.webp": "Tea table",
+      "/images/stones/semi-precious/moss-agate/moss-agate-04-perfume-counter.webp": "Perfume counter"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/moss-agate/moss-agate-01-slab.webp": "Moss Agate — Slab",
+      "/images/stones/semi-precious/moss-agate/moss-agate-02-garden-wall.webp": "Moss Agate — Garden wall",
+      "/images/stones/semi-precious/moss-agate/moss-agate-03-tea-table.webp": "Moss Agate — Tea table",
+      "/images/stones/semi-precious/moss-agate/moss-agate-04-perfume-counter.webp": "Moss Agate — Perfume counter"
+    },
+    "description": "Moss Agate is a deep moss green & white agate semi-precious surface crafted to order in custom dimensions for interior applications such as garden wall, tea table, and perfume counter. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Garden wall",
+      "Tea table",
+      "Perfume counter"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Moss Agate and what colours does it show?",
+        "answer": "Moss Agate is a agate surface in the Semi-Precious Stones collection, showing deep moss green & white tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Moss Agate typically used?",
+        "answer": "Illustrated design applications include garden wall, tea table, perfume counter. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "brazilian-crystal-agate",
+      "brown-agate",
+      "crystal-agate"
+    ]
+  },
+  {
+    "id": "p-natural-black-agate",
+    "slug": "natural-black-agate",
+    "name": "Natural Black Agate",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Agate",
+    "colorFamily": "Black",
+    "colorDisplay": "Black & Amber",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Countertop",
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/natural-black-agate/natural-black-agate-01-slab-off-illustrative.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/natural-black-agate/natural-black-agate-02-hotel-reception-off-illustrative.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-01-slab-off-illustrative.webp",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-02-hotel-reception-off-illustrative.webp",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-03-wine-room-wall-off-illustrative.webp",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-04-coffee-table-off-illustrative.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-01-slab-off-illustrative.webp": "Slab",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-02-hotel-reception-off-illustrative.webp": "Hotel reception",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-03-wine-room-wall-off-illustrative.webp": "Wine room wall",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-04-coffee-table-off-illustrative.webp": "Coffee table"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-01-slab-off-illustrative.webp": "Natural Black Agate — Slab (natural light / Light OFF)",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-01-slab-on.webp": "Natural Black Agate — Slab (backlit / Light ON)",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-02-hotel-reception-off-illustrative.webp": "Natural Black Agate — Hotel reception (natural light / Light OFF)",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-02-hotel-reception-on.webp": "Natural Black Agate — Hotel reception (backlit / Light ON)",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-03-wine-room-wall-off-illustrative.webp": "Natural Black Agate — Wine room wall (natural light / Light OFF)",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-03-wine-room-wall-on.webp": "Natural Black Agate — Wine room wall (backlit / Light ON)",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-04-coffee-table-off-illustrative.webp": "Natural Black Agate — Coffee table (natural light / Light OFF)",
+      "/images/stones/semi-precious/natural-black-agate/natural-black-agate-04-coffee-table-on.webp": "Natural Black Agate — Coffee table (backlit / Light ON)"
+    },
+    "backlight": {
+      "enabled": true,
+      "onImages": {
+        "/images/stones/semi-precious/natural-black-agate/natural-black-agate-01-slab-off-illustrative.webp": "/images/stones/semi-precious/natural-black-agate/natural-black-agate-01-slab-on.webp",
+        "/images/stones/semi-precious/natural-black-agate/natural-black-agate-02-hotel-reception-off-illustrative.webp": "/images/stones/semi-precious/natural-black-agate/natural-black-agate-02-hotel-reception-on.webp",
+        "/images/stones/semi-precious/natural-black-agate/natural-black-agate-03-wine-room-wall-off-illustrative.webp": "/images/stones/semi-precious/natural-black-agate/natural-black-agate-03-wine-room-wall-on.webp",
+        "/images/stones/semi-precious/natural-black-agate/natural-black-agate-04-coffee-table-off-illustrative.webp": "/images/stones/semi-precious/natural-black-agate/natural-black-agate-04-coffee-table-on.webp"
+      },
+      "note": "Only a backlit source was supplied. All OFF views are illustrative."
+    },
+    "description": "Natural Black Agate is a black & amber agate semi-precious surface crafted to order in custom dimensions for applications such as hotel reception, wine room wall, and coffee table. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "bestSuitedFor": [
+      "Hotel reception",
+      "Wine room wall",
+      "Coffee table"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Natural Black Agate and what colours does it show?",
+        "answer": "Natural Black Agate is a agate surface in the Semi-Precious Stones collection, showing black & amber tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Can Natural Black Agate be backlit?",
+        "answer": "Yes. Natural Black Agate is photographed in both natural light and backlit states. Use the Light ON / OFF toggle above the gallery to compare how it appears with and without backlighting, and confirm final lighting with a physical sample."
+      },
+      {
+        "question": "Where is Natural Black Agate typically used?",
+        "answer": "Illustrated design applications include hotel reception, wine room wall, coffee table. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      }
+    ],
+    "pairsWithSlugs": [
+      "brazilian-crystal-agate",
+      "brown-agate",
+      "crystal-agate"
+    ]
+  },
+  {
+    "id": "p-ruby-agate",
+    "slug": "ruby-agate",
+    "name": "Ruby Agate",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Agate",
+    "colorFamily": "Red",
+    "colorDisplay": "Ruby Red & Brown",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Countertop",
+      "Wall Cladding — Interior",
+      "Feature Wall"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/ruby-agate/ruby-agate-01-slab-off-illustrative.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/ruby-agate/ruby-agate-02-theatre-ticket-counter-off-illustrative.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-01-slab-off-illustrative.webp",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-02-theatre-ticket-counter-off-illustrative.webp",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-03-dining-room-wall-off-illustrative.webp",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-04-boutique-partition-off-illustrative.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-01-slab-off-illustrative.webp": "Slab",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-02-theatre-ticket-counter-off-illustrative.webp": "Theatre ticket counter",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-03-dining-room-wall-off-illustrative.webp": "Dining room wall",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-04-boutique-partition-off-illustrative.webp": "Boutique partition"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-01-slab-off-illustrative.webp": "Ruby Agate — Slab (natural light / Light OFF)",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-01-slab-on.webp": "Ruby Agate — Slab (backlit / Light ON)",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-02-theatre-ticket-counter-off-illustrative.webp": "Ruby Agate — Theatre ticket counter (natural light / Light OFF)",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-02-theatre-ticket-counter-on.webp": "Ruby Agate — Theatre ticket counter (backlit / Light ON)",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-03-dining-room-wall-off-illustrative.webp": "Ruby Agate — Dining room wall (natural light / Light OFF)",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-03-dining-room-wall-on.webp": "Ruby Agate — Dining room wall (backlit / Light ON)",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-04-boutique-partition-off-illustrative.webp": "Ruby Agate — Boutique partition (natural light / Light OFF)",
+      "/images/stones/semi-precious/ruby-agate/ruby-agate-04-boutique-partition-on.webp": "Ruby Agate — Boutique partition (backlit / Light ON)"
+    },
+    "backlight": {
+      "enabled": true,
+      "onImages": {
+        "/images/stones/semi-precious/ruby-agate/ruby-agate-01-slab-off-illustrative.webp": "/images/stones/semi-precious/ruby-agate/ruby-agate-01-slab-on.webp",
+        "/images/stones/semi-precious/ruby-agate/ruby-agate-02-theatre-ticket-counter-off-illustrative.webp": "/images/stones/semi-precious/ruby-agate/ruby-agate-02-theatre-ticket-counter-on.webp",
+        "/images/stones/semi-precious/ruby-agate/ruby-agate-03-dining-room-wall-off-illustrative.webp": "/images/stones/semi-precious/ruby-agate/ruby-agate-03-dining-room-wall-on.webp",
+        "/images/stones/semi-precious/ruby-agate/ruby-agate-04-boutique-partition-off-illustrative.webp": "/images/stones/semi-precious/ruby-agate/ruby-agate-04-boutique-partition-on.webp"
+      },
+      "note": "Only a backlit source was supplied. All OFF views are illustrative."
+    },
+    "description": "Ruby Agate is a ruby red & brown agate semi-precious surface crafted to order in custom dimensions for applications such as theatre ticket counter, dining room wall, and boutique partition. This stone supports optional backlighting, allowing you to view it in both natural light (Light OFF) and illuminated (Light ON) states.",
+    "bestSuitedFor": [
+      "Theatre ticket counter",
+      "Dining room wall",
+      "Boutique partition"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Ruby Agate and what colours does it show?",
+        "answer": "Ruby Agate is a agate surface in the Semi-Precious Stones collection, showing ruby red & brown tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Can Ruby Agate be backlit?",
+        "answer": "Yes. Ruby Agate is photographed in both natural light and backlit states. Use the Light ON / OFF toggle above the gallery to compare how it appears with and without backlighting, and confirm final lighting with a physical sample."
+      },
+      {
+        "question": "Where is Ruby Agate typically used?",
+        "answer": "Illustrated design applications include theatre ticket counter, dining room wall, boutique partition. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      }
+    ],
+    "pairsWithSlugs": [
+      "brazilian-crystal-agate",
+      "brown-agate",
+      "crystal-agate"
+    ]
+  },
+  {
+    "id": "p-desert-jasper",
+    "slug": "desert-jasper",
+    "name": "Desert Jasper",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Jasper",
+    "colorFamily": "Orange",
+    "colorDisplay": "Warm Amber & Sand",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/desert-jasper/desert-jasper-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/desert-jasper/desert-jasper-02-reading-room-wall.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-01-slab.webp",
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-02-reading-room-wall.webp",
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-03-dining-table.webp",
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-04-ceramic-display-plinths.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-02-reading-room-wall.webp": "Reading room wall",
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-03-dining-table.webp": "Dining table",
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-04-ceramic-display-plinths.webp": "Ceramic display plinths"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-01-slab.webp": "Desert Jasper — Slab",
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-02-reading-room-wall.webp": "Desert Jasper — Reading room wall",
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-03-dining-table.webp": "Desert Jasper — Dining table",
+      "/images/stones/semi-precious/desert-jasper/desert-jasper-04-ceramic-display-plinths.webp": "Desert Jasper — Ceramic display plinths"
+    },
+    "description": "Desert Jasper is a warm amber & sand jasper semi-precious surface crafted to order in custom dimensions for interior applications such as reading room wall, dining table, and ceramic display plinths. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Reading room wall",
+      "Dining table",
+      "Ceramic display plinths"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Desert Jasper and what colours does it show?",
+        "answer": "Desert Jasper is a jasper surface in the Semi-Precious Stones collection, showing warm amber & sand tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Desert Jasper typically used?",
+        "answer": "Illustrated design applications include reading room wall, dining table, ceramic display plinths. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "fancy-jasper",
+      "hematite-strip-jasper",
+      "jamaican-jasper"
+    ]
+  },
+  {
+    "id": "p-fancy-jasper",
+    "slug": "fancy-jasper",
+    "name": "Fancy Jasper",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Jasper",
+    "colorFamily": "Green",
+    "colorDisplay": "Olive Green",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/fancy-jasper/fancy-jasper-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/fancy-jasper/fancy-jasper-02-study-cabinetry.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-01-slab.webp",
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-02-study-cabinetry.webp",
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-03-round-coffee-table.webp",
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-04-club-banquette.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-02-study-cabinetry.webp": "Study cabinetry",
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-03-round-coffee-table.webp": "Round coffee table",
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-04-club-banquette.webp": "Club banquette"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-01-slab.webp": "Fancy Jasper — Slab",
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-02-study-cabinetry.webp": "Fancy Jasper — Study cabinetry",
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-03-round-coffee-table.webp": "Fancy Jasper — Round coffee table",
+      "/images/stones/semi-precious/fancy-jasper/fancy-jasper-04-club-banquette.webp": "Fancy Jasper — Club banquette"
+    },
+    "description": "Fancy Jasper is a olive green jasper semi-precious surface crafted to order in custom dimensions for interior applications such as study cabinetry, round coffee table, and club banquette. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Study cabinetry",
+      "Round coffee table",
+      "Club banquette"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Fancy Jasper and what colours does it show?",
+        "answer": "Fancy Jasper is a jasper surface in the Semi-Precious Stones collection, showing olive green tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Fancy Jasper typically used?",
+        "answer": "Illustrated design applications include study cabinetry, round coffee table, club banquette. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "desert-jasper",
+      "hematite-strip-jasper",
+      "jamaican-jasper"
+    ]
+  },
+  {
+    "id": "p-hematite-strip-jasper",
+    "slug": "hematite-strip-jasper",
+    "name": "Hematite Strip Jasper",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Jasper",
+    "colorFamily": "Red",
+    "colorDisplay": "Red, Gold & Brown",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-02-vertical-wall-art.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-01-slab.webp",
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-02-vertical-wall-art.webp",
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-03-entry-console.webp",
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-04-door-inlay.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-02-vertical-wall-art.webp": "Vertical wall art",
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-03-entry-console.webp": "Entry console",
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-04-door-inlay.webp": "Door inlay"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-01-slab.webp": "Hematite Strip Jasper — Slab",
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-02-vertical-wall-art.webp": "Hematite Strip Jasper — Vertical wall art",
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-03-entry-console.webp": "Hematite Strip Jasper — Entry console",
+      "/images/stones/semi-precious/hematite-strip-jasper/hematite-strip-jasper-04-door-inlay.webp": "Hematite Strip Jasper — Door inlay"
+    },
+    "description": "Hematite Strip Jasper is a red, gold & brown jasper semi-precious surface crafted to order in custom dimensions for interior applications such as vertical wall art, entry console, and door inlay. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Vertical wall art",
+      "Entry console",
+      "Door inlay"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Hematite Strip Jasper and what colours does it show?",
+        "answer": "Hematite Strip Jasper is a jasper surface in the Semi-Precious Stones collection, showing red, gold & brown tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Hematite Strip Jasper typically used?",
+        "answer": "Illustrated design applications include vertical wall art, entry console, door inlay. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "desert-jasper",
+      "fancy-jasper",
+      "jamaican-jasper"
+    ]
+  },
+  {
+    "id": "p-jamaican-jasper",
+    "slug": "jamaican-jasper",
+    "name": "Jamaican Jasper",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Jasper",
+    "colorFamily": "Multi",
+    "colorDisplay": "Olive, Gold & Grey",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Countertop",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-02-reception-front.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-01-slab.webp",
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-02-reception-front.webp",
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-03-credenza-top.webp",
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-04-listening-room-wall.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-02-reception-front.webp": "Reception front",
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-03-credenza-top.webp": "Credenza top",
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-04-listening-room-wall.webp": "Listening room wall"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-01-slab.webp": "Jamaican Jasper — Slab",
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-02-reception-front.webp": "Jamaican Jasper — Reception front",
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-03-credenza-top.webp": "Jamaican Jasper — Credenza top",
+      "/images/stones/semi-precious/jamaican-jasper/jamaican-jasper-04-listening-room-wall.webp": "Jamaican Jasper — Listening room wall"
+    },
+    "description": "Jamaican Jasper is a olive, gold & grey jasper semi-precious surface crafted to order in custom dimensions for interior applications such as reception front, credenza top, and listening room wall. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Reception front",
+      "Credenza top",
+      "Listening room wall"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Jamaican Jasper and what colours does it show?",
+        "answer": "Jamaican Jasper is a jasper surface in the Semi-Precious Stones collection, showing olive, gold & grey tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Jamaican Jasper typically used?",
+        "answer": "Illustrated design applications include reception front, credenza top, listening room wall. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "desert-jasper",
+      "fancy-jasper",
+      "hematite-strip-jasper"
+    ]
+  },
+  {
+    "id": "p-mookaite-jasper",
+    "slug": "mookaite-jasper",
+    "name": "Mookaite Jasper",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Jasper",
+    "colorFamily": "Orange",
+    "colorDisplay": "Amber Orange & Gold",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Table Top",
+      "Countertop",
+      "Wall Cladding — Interior",
+      "Feature Wall"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-02-restaurant-tabletop.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-01-slab.webp",
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-02-restaurant-tabletop.webp",
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-03-wine-shop-counter.webp",
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-04-banquette-niche.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-02-restaurant-tabletop.webp": "Restaurant tabletop",
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-03-wine-shop-counter.webp": "Wine shop counter",
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-04-banquette-niche.webp": "Banquette niche"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-01-slab.webp": "Mookaite Jasper — Slab",
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-02-restaurant-tabletop.webp": "Mookaite Jasper — Restaurant tabletop",
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-03-wine-shop-counter.webp": "Mookaite Jasper — Wine shop counter",
+      "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-04-banquette-niche.webp": "Mookaite Jasper — Banquette niche"
+    },
+    "description": "Mookaite Jasper is a amber orange & gold jasper semi-precious surface crafted to order in custom dimensions for interior applications such as restaurant tabletop, wine shop counter, and banquette niche. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Restaurant tabletop",
+      "Wine shop counter",
+      "Banquette niche"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Mookaite Jasper and what colours does it show?",
+        "answer": "Mookaite Jasper is a jasper surface in the Semi-Precious Stones collection, showing amber orange & gold tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Mookaite Jasper typically used?",
+        "answer": "Illustrated design applications include restaurant tabletop, wine shop counter, banquette niche. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "desert-jasper",
+      "fancy-jasper",
+      "hematite-strip-jasper"
+    ]
+  },
+  {
+    "id": "p-ocean-jasper",
+    "slug": "ocean-jasper",
+    "name": "Ocean Jasper",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Jasper",
+    "colorFamily": "Gold-Yellow",
+    "colorDisplay": "Mustard Gold & Olive",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/ocean-jasper/ocean-jasper-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/ocean-jasper/ocean-jasper-02-lounge-wall.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-01-slab.webp",
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-02-lounge-wall.webp",
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-03-low-tea-table.webp",
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-04-sliding-panels.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-02-lounge-wall.webp": "Lounge wall",
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-03-low-tea-table.webp": "Low tea table",
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-04-sliding-panels.webp": "Sliding panels"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-01-slab.webp": "Ocean Jasper — Slab",
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-02-lounge-wall.webp": "Ocean Jasper — Lounge wall",
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-03-low-tea-table.webp": "Ocean Jasper — Low tea table",
+      "/images/stones/semi-precious/ocean-jasper/ocean-jasper-04-sliding-panels.webp": "Ocean Jasper — Sliding panels"
+    },
+    "description": "Ocean Jasper is a mustard gold & olive jasper semi-precious surface crafted to order in custom dimensions for interior applications such as lounge wall, low tea table, and sliding panels. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Lounge wall",
+      "Low tea table",
+      "Sliding panels"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Ocean Jasper and what colours does it show?",
+        "answer": "Ocean Jasper is a jasper surface in the Semi-Precious Stones collection, showing mustard gold & olive tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Ocean Jasper typically used?",
+        "answer": "Illustrated design applications include lounge wall, low tea table, sliding panels. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "desert-jasper",
+      "fancy-jasper",
+      "hematite-strip-jasper"
+    ]
+  },
+  {
+    "id": "p-red-jasper",
+    "slug": "red-jasper",
+    "name": "Red Jasper",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Jasper",
+    "colorFamily": "Red",
+    "colorDisplay": "Brick Red",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Table Top",
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Countertop"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/red-jasper/red-jasper-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/red-jasper/red-jasper-02-dining-table.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/red-jasper/red-jasper-01-slab.webp",
+      "/images/stones/semi-precious/red-jasper/red-jasper-02-dining-table.webp",
+      "/images/stones/semi-precious/red-jasper/red-jasper-03-boutique-display.webp",
+      "/images/stones/semi-precious/red-jasper/red-jasper-04-bar-shelving-backdrop.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/red-jasper/red-jasper-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/red-jasper/red-jasper-02-dining-table.webp": "Dining table",
+      "/images/stones/semi-precious/red-jasper/red-jasper-03-boutique-display.webp": "Boutique display",
+      "/images/stones/semi-precious/red-jasper/red-jasper-04-bar-shelving-backdrop.webp": "Bar shelving backdrop"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/red-jasper/red-jasper-01-slab.webp": "Red Jasper — Slab",
+      "/images/stones/semi-precious/red-jasper/red-jasper-02-dining-table.webp": "Red Jasper — Dining table",
+      "/images/stones/semi-precious/red-jasper/red-jasper-03-boutique-display.webp": "Red Jasper — Boutique display",
+      "/images/stones/semi-precious/red-jasper/red-jasper-04-bar-shelving-backdrop.webp": "Red Jasper — Bar shelving backdrop"
+    },
+    "description": "Red Jasper is a brick red jasper semi-precious surface crafted to order in custom dimensions for interior applications such as dining table, boutique display, and bar shelving backdrop. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Dining table",
+      "Boutique display",
+      "Bar shelving backdrop"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Red Jasper and what colours does it show?",
+        "answer": "Red Jasper is a jasper surface in the Semi-Precious Stones collection, showing brick red tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Red Jasper typically used?",
+        "answer": "Illustrated design applications include dining table, boutique display, bar shelving backdrop. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "desert-jasper",
+      "fancy-jasper",
+      "hematite-strip-jasper"
+    ]
+  },
+  {
+    "id": "p-black-mother-of-pearl",
+    "slug": "black-mother-of-pearl",
+    "name": "Black Mother of Pearl",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Mother of Pearl",
+    "colorFamily": "Grey",
+    "colorDisplay": "Charcoal & Silver",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Countertop",
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Bathroom"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-02-club-bar.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-01-slab.webp",
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-02-club-bar.webp",
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-03-yacht-cabinetry.webp",
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-04-vanity-feature-wall.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-02-club-bar.webp": "Club bar",
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-03-yacht-cabinetry.webp": "Yacht cabinetry",
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-04-vanity-feature-wall.webp": "Vanity feature wall"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-01-slab.webp": "Black Mother of Pearl — Slab",
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-02-club-bar.webp": "Black Mother of Pearl — Club bar",
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-03-yacht-cabinetry.webp": "Black Mother of Pearl — Yacht cabinetry",
+      "/images/stones/semi-precious/black-mother-of-pearl/black-mother-of-pearl-04-vanity-feature-wall.webp": "Black Mother of Pearl — Vanity feature wall"
+    },
+    "description": "Black Mother of Pearl is a charcoal & silver mother of pearl semi-precious surface crafted to order in custom dimensions for interior applications such as club bar, yacht cabinetry, and vanity feature wall. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Club bar",
+      "Yacht cabinetry",
+      "Vanity feature wall"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Black Mother of Pearl and what colours does it show?",
+        "answer": "Black Mother of Pearl is a mother of pearl surface in the Semi-Precious Stones collection, showing charcoal & silver tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Black Mother of Pearl typically used?",
+        "answer": "Illustrated design applications include club bar, yacht cabinetry, vanity feature wall. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "super-white-mother-of-pearl",
+      "white-mother-of-pearl",
+      "african-rose-quartz"
+    ]
+  },
+  {
+    "id": "p-super-white-mother-of-pearl",
+    "slug": "super-white-mother-of-pearl",
+    "name": "Super White Mother of Pearl",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Mother of Pearl",
+    "colorFamily": "White",
+    "colorDisplay": "Iridescent White",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-02-couture-fitting-room.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-01-slab.webp",
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-02-couture-fitting-room.webp",
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-03-cabinet-inlay.webp",
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-04-column-cladding.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-02-couture-fitting-room.webp": "Couture fitting room",
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-03-cabinet-inlay.webp": "Cabinet inlay",
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-04-column-cladding.webp": "Column cladding"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-01-slab.webp": "Super White Mother of Pearl — Slab",
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-02-couture-fitting-room.webp": "Super White Mother of Pearl — Couture fitting room",
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-03-cabinet-inlay.webp": "Super White Mother of Pearl — Cabinet inlay",
+      "/images/stones/semi-precious/super-white-mother-of-pearl/super-white-mother-of-pearl-04-column-cladding.webp": "Super White Mother of Pearl — Column cladding"
+    },
+    "description": "Super White Mother of Pearl is a iridescent white mother of pearl semi-precious surface crafted to order in custom dimensions for interior applications such as couture fitting room, cabinet inlay, and column cladding. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Couture fitting room",
+      "Cabinet inlay",
+      "Column cladding"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Super White Mother of Pearl and what colours does it show?",
+        "answer": "Super White Mother of Pearl is a mother of pearl surface in the Semi-Precious Stones collection, showing iridescent white tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Super White Mother of Pearl typically used?",
+        "answer": "Illustrated design applications include couture fitting room, cabinet inlay, column cladding. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "black-mother-of-pearl",
+      "white-mother-of-pearl",
+      "african-rose-quartz"
+    ]
+  },
+  {
+    "id": "p-white-mother-of-pearl",
+    "slug": "white-mother-of-pearl",
+    "name": "White Mother of Pearl",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Mother of Pearl",
+    "colorFamily": "White",
+    "colorDisplay": "Pearl White",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-02-bedroom-headboard.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-01-slab.webp",
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-02-bedroom-headboard.webp",
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-03-home-shrine.webp",
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-04-writing-desk-inlay.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-02-bedroom-headboard.webp": "Bedroom headboard",
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-03-home-shrine.webp": "Home shrine",
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-04-writing-desk-inlay.webp": "Writing desk inlay"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-01-slab.webp": "White Mother of Pearl — Slab",
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-02-bedroom-headboard.webp": "White Mother of Pearl — Bedroom headboard",
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-03-home-shrine.webp": "White Mother of Pearl — Home shrine",
+      "/images/stones/semi-precious/white-mother-of-pearl/white-mother-of-pearl-04-writing-desk-inlay.webp": "White Mother of Pearl — Writing desk inlay"
+    },
+    "description": "White Mother of Pearl is a pearl white mother of pearl semi-precious surface crafted to order in custom dimensions for interior applications such as bedroom headboard, home shrine, and writing desk inlay. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Bedroom headboard",
+      "Home shrine",
+      "Writing desk inlay"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is White Mother of Pearl and what colours does it show?",
+        "answer": "White Mother of Pearl is a mother of pearl surface in the Semi-Precious Stones collection, showing pearl white tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is White Mother of Pearl typically used?",
+        "answer": "Illustrated design applications include bedroom headboard, home shrine, writing desk inlay. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "black-mother-of-pearl",
+      "super-white-mother-of-pearl",
+      "african-rose-quartz"
+    ]
+  },
+  {
+    "id": "p-blue-tiger-eye",
+    "slug": "blue-tiger-eye",
+    "name": "Blue Tiger Eye",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Tiger Eye",
+    "colorFamily": "Blue",
+    "colorDisplay": "Steel Blue & Bronze",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-02-watch-display.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-01-slab.webp",
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-02-watch-display.webp",
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-03-executive-desk.webp",
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-04-cinema-wall.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-02-watch-display.webp": "Watch display",
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-03-executive-desk.webp": "Executive desk",
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-04-cinema-wall.webp": "Cinema wall"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-01-slab.webp": "Blue Tiger Eye — Slab",
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-02-watch-display.webp": "Blue Tiger Eye — Watch display",
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-03-executive-desk.webp": "Blue Tiger Eye — Executive desk",
+      "/images/stones/semi-precious/blue-tiger-eye/blue-tiger-eye-04-cinema-wall.webp": "Blue Tiger Eye — Cinema wall"
+    },
+    "description": "Blue Tiger Eye is a steel blue & bronze tiger eye semi-precious surface crafted to order in custom dimensions for interior applications such as watch display, executive desk, and cinema wall. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Watch display",
+      "Executive desk",
+      "Cinema wall"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Blue Tiger Eye and what colours does it show?",
+        "answer": "Blue Tiger Eye is a tiger eye surface in the Semi-Precious Stones collection, showing steel blue & bronze tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Blue Tiger Eye typically used?",
+        "answer": "Illustrated design applications include watch display, executive desk, cinema wall. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "golden-tiger-eye",
+      "red-tiger-eye",
+      "wild-tiger-eye"
+    ]
+  },
+  {
+    "id": "p-golden-tiger-eye",
+    "slug": "golden-tiger-eye",
+    "name": "Golden Tiger Eye",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Tiger Eye",
+    "colorFamily": "Gold-Yellow",
+    "colorDisplay": "Golden Brown",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top",
+      "Countertop"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-02-executive-office-backdrop.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-01-slab.webp",
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-02-executive-office-backdrop.webp",
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-03-dining-table.webp",
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-04-concierge-podium.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-02-executive-office-backdrop.webp": "Executive office backdrop",
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-03-dining-table.webp": "Dining table",
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-04-concierge-podium.webp": "Concierge podium"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-01-slab.webp": "Golden Tiger Eye — Slab",
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-02-executive-office-backdrop.webp": "Golden Tiger Eye — Executive office backdrop",
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-03-dining-table.webp": "Golden Tiger Eye — Dining table",
+      "/images/stones/semi-precious/golden-tiger-eye/golden-tiger-eye-04-concierge-podium.webp": "Golden Tiger Eye — Concierge podium"
+    },
+    "description": "Golden Tiger Eye is a golden brown tiger eye semi-precious surface crafted to order in custom dimensions for interior applications such as executive office backdrop, dining table, and concierge podium. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Executive office backdrop",
+      "Dining table",
+      "Concierge podium"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Golden Tiger Eye and what colours does it show?",
+        "answer": "Golden Tiger Eye is a tiger eye surface in the Semi-Precious Stones collection, showing golden brown tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Golden Tiger Eye typically used?",
+        "answer": "Illustrated design applications include executive office backdrop, dining table, concierge podium. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "blue-tiger-eye",
+      "red-tiger-eye",
+      "wild-tiger-eye"
+    ]
+  },
+  {
+    "id": "p-red-tiger-eye",
+    "slug": "red-tiger-eye",
+    "name": "Red Tiger Eye",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Tiger Eye",
+    "colorFamily": "Red",
+    "colorDisplay": "Deep Mahogany Red",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-02-restaurant-entrance.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-01-slab.webp",
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-02-restaurant-entrance.webp",
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-03-leather-goods-display.webp",
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-04-cocktail-cabinet.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-02-restaurant-entrance.webp": "Restaurant entrance",
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-03-leather-goods-display.webp": "Leather goods display",
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-04-cocktail-cabinet.webp": "Cocktail cabinet"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-01-slab.webp": "Red Tiger Eye — Slab",
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-02-restaurant-entrance.webp": "Red Tiger Eye — Restaurant entrance",
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-03-leather-goods-display.webp": "Red Tiger Eye — Leather goods display",
+      "/images/stones/semi-precious/red-tiger-eye/red-tiger-eye-04-cocktail-cabinet.webp": "Red Tiger Eye — Cocktail cabinet"
+    },
+    "description": "Red Tiger Eye is a deep mahogany red tiger eye semi-precious surface crafted to order in custom dimensions for interior applications such as restaurant entrance, leather goods display, and cocktail cabinet. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Restaurant entrance",
+      "Leather goods display",
+      "Cocktail cabinet"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Red Tiger Eye and what colours does it show?",
+        "answer": "Red Tiger Eye is a tiger eye surface in the Semi-Precious Stones collection, showing deep mahogany red tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Red Tiger Eye typically used?",
+        "answer": "Illustrated design applications include restaurant entrance, leather goods display, cocktail cabinet. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "blue-tiger-eye",
+      "golden-tiger-eye",
+      "wild-tiger-eye"
+    ]
+  },
+  {
+    "id": "p-wild-tiger-eye",
+    "slug": "wild-tiger-eye",
+    "name": "Wild Tiger Eye",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Tiger Eye",
+    "colorFamily": "Brown",
+    "colorDisplay": "Amber Brown & Gold",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top",
+      "Countertop"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-02-staircase-wall.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-01-slab.webp",
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-02-staircase-wall.webp",
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-03-coffee-table.webp",
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-04-piano-bar.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-02-staircase-wall.webp": "Staircase wall",
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-03-coffee-table.webp": "Coffee table",
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-04-piano-bar.webp": "Piano bar"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-01-slab.webp": "Wild Tiger Eye — Slab",
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-02-staircase-wall.webp": "Wild Tiger Eye — Staircase wall",
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-03-coffee-table.webp": "Wild Tiger Eye — Coffee table",
+      "/images/stones/semi-precious/wild-tiger-eye/wild-tiger-eye-04-piano-bar.webp": "Wild Tiger Eye — Piano bar"
+    },
+    "description": "Wild Tiger Eye is a amber brown & gold tiger eye semi-precious surface crafted to order in custom dimensions for interior applications such as staircase wall, coffee table, and piano bar. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Staircase wall",
+      "Coffee table",
+      "Piano bar"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Wild Tiger Eye and what colours does it show?",
+        "answer": "Wild Tiger Eye is a tiger eye surface in the Semi-Precious Stones collection, showing amber brown & gold tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Wild Tiger Eye typically used?",
+        "answer": "Illustrated design applications include staircase wall, coffee table, piano bar. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "blue-tiger-eye",
+      "golden-tiger-eye",
+      "red-tiger-eye"
+    ]
+  },
+  {
+    "id": "p-black-petrified-wood-retro",
+    "slug": "black-petrified-wood-retro",
+    "name": "Black Petrified Wood Retro",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Petrified Wood",
+    "colorFamily": "Black",
+    "colorDisplay": "Charcoal Black & Silver",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top",
+      "Countertop"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-02-tv-surround.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-01-slab.webp",
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-02-tv-surround.webp",
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-03-office-desk.webp",
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-04-mountain-hotel-bar.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-02-tv-surround.webp": "TV surround",
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-03-office-desk.webp": "Office desk",
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-04-mountain-hotel-bar.webp": "Mountain hotel bar"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-01-slab.webp": "Black Petrified Wood Retro — Slab",
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-02-tv-surround.webp": "Black Petrified Wood Retro — TV surround",
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-03-office-desk.webp": "Black Petrified Wood Retro — Office desk",
+      "/images/stones/semi-precious/black-petrified-wood-retro/black-petrified-wood-retro-04-mountain-hotel-bar.webp": "Black Petrified Wood Retro — Mountain hotel bar"
+    },
+    "description": "Black Petrified Wood Retro is a charcoal black & silver petrified wood semi-precious surface crafted to order in custom dimensions for interior applications such as tv surround, office desk, and mountain hotel bar. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "TV surround",
+      "Office desk",
+      "Mountain hotel bar"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Black Petrified Wood Retro and what colours does it show?",
+        "answer": "Black Petrified Wood Retro is a petrified wood surface in the Semi-Precious Stones collection, showing charcoal black & silver tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Black Petrified Wood Retro typically used?",
+        "answer": "Illustrated design applications include tv surround, office desk, mountain hotel bar. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "black-petrified-wood-round",
+      "brown-petrified-wood-retro",
+      "brown-petrified-wood-round"
+    ]
+  },
+  {
+    "id": "p-black-petrified-wood-round",
+    "slug": "black-petrified-wood-round",
+    "name": "Black Petrified Wood Round",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Petrified Wood",
+    "colorFamily": "Black",
+    "colorDisplay": "Black, Charcoal & Warm Grey",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Table Top",
+      "Countertop",
+      "Wall Cladding — Interior",
+      "Feature Wall"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-02-circular-tabletop.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-01-slab.webp",
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-02-circular-tabletop.webp",
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-03-resort-check-in.webp",
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-04-library-wall-art.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-02-circular-tabletop.webp": "Circular tabletop",
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-03-resort-check-in.webp": "Resort check-in",
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-04-library-wall-art.webp": "Library wall art"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-01-slab.webp": "Black Petrified Wood Round — Slab",
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-02-circular-tabletop.webp": "Black Petrified Wood Round — Circular tabletop",
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-03-resort-check-in.webp": "Black Petrified Wood Round — Resort check-in",
+      "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-04-library-wall-art.webp": "Black Petrified Wood Round — Library wall art"
+    },
+    "description": "Black Petrified Wood Round is a black, charcoal & warm grey petrified wood semi-precious surface crafted to order in custom dimensions for interior applications such as circular tabletop, resort check-in, and library wall art. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Circular tabletop",
+      "Resort check-in",
+      "Library wall art"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Black Petrified Wood Round and what colours does it show?",
+        "answer": "Black Petrified Wood Round is a petrified wood surface in the Semi-Precious Stones collection, showing black, charcoal & warm grey tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Black Petrified Wood Round typically used?",
+        "answer": "Illustrated design applications include circular tabletop, resort check-in, library wall art. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "black-petrified-wood-retro",
+      "brown-petrified-wood-retro",
+      "brown-petrified-wood-round"
+    ]
+  },
+  {
+    "id": "p-brown-petrified-wood-retro",
+    "slug": "brown-petrified-wood-retro",
+    "name": "Brown Petrified Wood Retro",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Petrified Wood",
+    "colorFamily": "Brown",
+    "colorDisplay": "Warm Brown & Cream",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Wall Cladding — Interior",
+      "Feature Wall",
+      "Table Top"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-02-suite-headboard.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-01-slab.webp",
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-02-suite-headboard.webp",
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-03-breakfast-table.webp",
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-04-credenza-fronts.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-02-suite-headboard.webp": "Suite headboard",
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-03-breakfast-table.webp": "Breakfast table",
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-04-credenza-fronts.webp": "Credenza fronts"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-01-slab.webp": "Brown Petrified Wood Retro — Slab",
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-02-suite-headboard.webp": "Brown Petrified Wood Retro — Suite headboard",
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-03-breakfast-table.webp": "Brown Petrified Wood Retro — Breakfast table",
+      "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-04-credenza-fronts.webp": "Brown Petrified Wood Retro — Credenza fronts"
+    },
+    "description": "Brown Petrified Wood Retro is a warm brown & cream petrified wood semi-precious surface crafted to order in custom dimensions for interior applications such as suite headboard, breakfast table, and credenza fronts. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Suite headboard",
+      "Breakfast table",
+      "Credenza fronts"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Brown Petrified Wood Retro and what colours does it show?",
+        "answer": "Brown Petrified Wood Retro is a petrified wood surface in the Semi-Precious Stones collection, showing warm brown & cream tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Brown Petrified Wood Retro typically used?",
+        "answer": "Illustrated design applications include suite headboard, breakfast table, credenza fronts. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "black-petrified-wood-retro",
+      "black-petrified-wood-round",
+      "brown-petrified-wood-round"
+    ]
+  },
+  {
+    "id": "p-brown-petrified-wood-round",
+    "slug": "brown-petrified-wood-round",
+    "name": "Brown Petrified Wood Round",
+    "category": "Semi-Precious Stones",
+    "subCategory": "Petrified Wood",
+    "colorFamily": "Brown",
+    "colorDisplay": "Warm Amber Brown",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Table Top",
+      "Wall Cladding — Interior",
+      "Feature Wall"
+    ],
+    "thicknesses": [
+      "Order Basis"
+    ],
+    "veining": "Intricate Inlay",
+    "priceTier": "on_request",
+    "availability": "Bespoke Made to Order",
+    "primaryImage": "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-01-slab.webp",
+    "veinCloseUpImage": "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-02-farmhouse-dining-table.webp",
+    "galleryImages": [
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-01-slab.webp",
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-02-farmhouse-dining-table.webp",
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-03-resort-lounge-wall.webp",
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-04-exhibition-plinth.webp"
+    ],
+    "galleryTitles": {
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-01-slab.webp": "Slab",
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-02-farmhouse-dining-table.webp": "Farmhouse dining table",
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-03-resort-lounge-wall.webp": "Resort lounge wall",
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-04-exhibition-plinth.webp": "Exhibition plinth"
+    },
+    "galleryAlts": {
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-01-slab.webp": "Brown Petrified Wood Round — Slab",
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-02-farmhouse-dining-table.webp": "Brown Petrified Wood Round — Farmhouse dining table",
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-03-resort-lounge-wall.webp": "Brown Petrified Wood Round — Resort lounge wall",
+      "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-04-exhibition-plinth.webp": "Brown Petrified Wood Round — Exhibition plinth"
+    },
+    "description": "Brown Petrified Wood Round is a warm amber brown petrified wood semi-precious surface crafted to order in custom dimensions for interior applications such as farmhouse dining table, resort lounge wall, and exhibition plinth. Every slab is assembled from natural material, so individual pattern and tonal variation are part of each piece.",
+    "bestSuitedFor": [
+      "Farmhouse dining table",
+      "Resort lounge wall",
+      "Exhibition plinth"
+    ],
+    "specs": {
+      "dimensions": "Custom Size · Order Basis",
+      "recommendedCare": "Clean gently with a soft cloth and a pH-neutral cleaner. Wipe spills promptly and avoid acidic or abrasive products."
+    },
+    "faqs": [
+      {
+        "question": "What is Brown Petrified Wood Round and what colours does it show?",
+        "answer": "Brown Petrified Wood Round is a petrified wood surface in the Semi-Precious Stones collection, showing warm amber brown tones across its natural crystalline or banded pattern."
+      },
+      {
+        "question": "Where is Brown Petrified Wood Round typically used?",
+        "answer": "Illustrated design applications include farmhouse dining table, resort lounge wall, exhibition plinth. Final suitability depends on fabrication, framing, and support details for your specific project."
+      },
+      {
+        "question": "What slab sizes and thicknesses are available?",
+        "answer": "This surface is made to order (Order Basis). Dimensions, thickness, and edge profile are confirmed when you enquire with our team for your project requirements."
+      },
+      {
+        "question": "How should I care for it?",
+        "answer": "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products, wipe spills promptly, and confirm final care instructions with your fabricator."
+      },
+      {
+        "question": "Will my finished piece look exactly like the photographs?",
+        "answer": "The interior scenes are visualisations for design reference. Because natural semi-precious stones vary in tone, translucency, and pattern, we recommend reviewing the actual material or sample before confirming your order."
+      }
+    ],
+    "pairsWithSlugs": [
+      "black-petrified-wood-retro",
+      "black-petrified-wood-round",
+      "brown-petrified-wood-retro"
+    ]
   }
 ];

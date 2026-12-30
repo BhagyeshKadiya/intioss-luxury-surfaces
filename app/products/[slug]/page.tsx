@@ -156,6 +156,17 @@ function getWhatToKnowBullets(product: StoneProduct): string[] {
     ];
   }
 
+  if (product.category === "Semi-Precious Stones") {
+    return [
+      `This is a ${(product.subCategory || "semi-precious").toLowerCase()} surface in the Semi-Precious Stones collection. Every piece is made to order (Order Basis) in custom dimensions.`,
+      "Natural colour, crystal pattern, and tonal variation occur across slabs. Ask to view the actual material or sample before confirming your order.",
+      ...(product.backlight?.enabled
+        ? ["This stone supports optional backlighting. Use the Light ON / OFF toggle above the gallery to compare natural light and illuminated views."]
+        : []),
+      "Wipe gently with a soft cloth and a pH-neutral cleaner. Avoid acidic or abrasive products and wipe spills promptly.",
+    ];
+  }
+
   return [
     `This is a natural ${(product.subCategory || product.category).toLowerCase()} stone. Every slab has its own veining and tone.`,
     "Clean with a pH-neutral stone cleaner and a soft cloth rather than acidic or abrasive products.",
@@ -174,6 +185,19 @@ interface UseCaseCard {
 }
 
 function getUseCaseCards(product: StoneProduct): UseCaseCard[] {
+  if (product.galleryTitles && product.galleryImages && product.galleryImages.length > 1) {
+    return product.galleryImages.slice(1).map((src) => {
+      const label = product.galleryTitles?.[src] || "Interior application";
+      return {
+        label,
+        sentence: product.backlight?.enabled
+          ? `Illustrated design reference for ${label.toLowerCase()}, available with optional backlighting.`
+          : `Illustrated design reference for ${label.toLowerCase()}, crafted to order in custom dimensions.`,
+        image: src,
+      };
+    });
+  }
+
   const images = [
     ...(product.galleryImages || []),
     product.veinCloseUpImage,
@@ -607,6 +631,22 @@ export default function ProductDetailPage({
                     Supplied in matched pairs where available
                   </dd>
                 </div>
+                {product.availability === "Bespoke Made to Order" && (
+                  <div className="py-2.5 flex justify-between gap-4">
+                    <dt className="text-stone-600 shrink-0">Availability</dt>
+                    <dd className="font-montserrat font-medium text-maroon-deep text-right">
+                      Made to Order (Order Basis)
+                    </dd>
+                  </div>
+                )}
+                {product.backlight?.enabled && (
+                  <div className="py-2.5 flex justify-between gap-4">
+                    <dt className="text-stone-600 shrink-0">Backlighting</dt>
+                    <dd className="font-montserrat font-medium text-maroon-deep text-right">
+                      Supported (Light ON / OFF)
+                    </dd>
+                  </div>
+                )}
               </dl>
 
               {product.specs.recommendedCare && (

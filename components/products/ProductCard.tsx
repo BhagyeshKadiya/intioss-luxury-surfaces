@@ -6,7 +6,7 @@ import Link from "next/link";
 import { StoneProduct } from "@/lib/types";
 import { formatPriceTier } from "@/lib/utils";
 import { getProductWhatsAppUrl } from "@/lib/config";
-import { Scale, MessageSquare, Sparkles, ChevronLeft, ChevronRight, Layers } from "lucide-react";
+import { Scale, MessageSquare, Sparkles, ChevronLeft, ChevronRight, Layers, Lightbulb } from "lucide-react";
 
 interface ProductCardProps {
   product: StoneProduct;
@@ -30,7 +30,13 @@ export function ProductCard({
 }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [backlightOn, setBacklightOn] = useState(false);
   const touchStartXRef = React.useRef<number | null>(null);
+
+  const hasBacklight = Boolean(
+    product.backlight?.enabled &&
+      Object.keys(product.backlight.onImages || {}).length > 0
+  );
 
   const isOrderBasis = [
     "Exclusive Table Tops — Stone",
@@ -122,15 +128,47 @@ export function ProductCard({
           ) : (
             /* Active Slab Image with smooth transition */
             <Image
-              key={images[activeImageIdx]}
-              src={images[activeImageIdx]}
-              alt={`${product.name} Natural Stone Slab - View ${activeImageIdx + 1}`}
+              key={
+                hasBacklight && backlightOn && product.backlight?.onImages[images[activeImageIdx]]
+                  ? product.backlight.onImages[images[activeImageIdx]]
+                  : images[activeImageIdx]
+              }
+              src={
+                hasBacklight && backlightOn && product.backlight?.onImages[images[activeImageIdx]]
+                  ? product.backlight.onImages[images[activeImageIdx]]
+                  : images[activeImageIdx]
+              }
+              alt={`${product.name} ${backlightOn && hasBacklight ? "Backlit " : ""}Stone Slab - View ${activeImageIdx + 1}`}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover transition-all duration-500 group-hover:scale-105"
             />
           )}
         </Link>
+
+        {/* Backlight ON / OFF quick toggle (only for translucent backlit stones, sibling of Link) */}
+        {!isOrderBasis && hasBacklight && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={backlightOn}
+            data-card-backlight-toggle
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setBacklightOn((prev) => !prev);
+            }}
+            aria-label={`${backlightOn ? "Light ON" : "Light OFF"} — Toggle ${product.name} backlight`}
+            className={`absolute top-2.5 right-2.5 z-30 min-h-[44px] md:min-h-[30px] inline-flex items-center gap-1.5 px-2.5 py-1 border text-[10px] font-montserrat uppercase tracking-wider font-semibold shadow-sm transition-colors cursor-pointer ${
+              backlightOn
+                ? "bg-gold text-maroon-deep border-maroon-deep/40"
+                : "bg-maroon-deep/90 text-ivory border-gold/50 hover:bg-maroon"
+            }`}
+          >
+            <Lightbulb className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{backlightOn ? "Light ON" : "Light OFF"}</span>
+          </button>
+        )}
 
         {/* Scrollable Photo Arrows (siblings of Link, never nested) */}
         {!isOrderBasis && images.length > 1 && (
@@ -295,7 +333,11 @@ export function ProductCard({
         {/* Clean Luxury Footer */}
         <div className="mt-4 pt-3 border-t border-gold/15 flex items-center justify-between gap-2">
           <span className="text-[10px] font-montserrat text-maroon font-semibold">
-            {isOrderBasis ? "Available on Request" : ""}
+            {isOrderBasis
+              ? "Available on Request"
+              : product.availability === "Bespoke Made to Order"
+              ? "Order Basis"
+              : ""}
           </span>
           <span className="text-[10px] font-montserrat uppercase tracking-wider text-maroon/80 group-hover:text-gold transition-colors font-semibold">
             View Stone Collection →
