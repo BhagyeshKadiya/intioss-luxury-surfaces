@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState, Suspense } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { PRODUCTS } from "@/data/products";
+import { StoneProduct } from "@/lib/types";
 import { getProductWhatsAppUrl } from "@/lib/config";
 import { BookmatchConfig, BookmatchMode } from "@/lib/visualizer/types";
 import { BOOKMATCH_VARIANTS, createBookmatchTileCanvas } from "@/lib/visualizer/cv/bookmatch";
@@ -17,12 +18,25 @@ import {
   X,
   Check,
   Maximize2,
+  Lightbulb,
 } from "lucide-react";
 
 const BOOKMATCH_STONES = PRODUCTS;
 
-const MATERIAL_FILTERS = ["All", "Marble", "Quartzite", "Travertine"] as const;
+const MATERIAL_FILTERS = ["All", "Marble", "Quartzite", "Travertine", "Semi-Precious"] as const;
 type MaterialFilter = (typeof MATERIAL_FILTERS)[number];
+
+const SEMI_PRECIOUS_SUBS = [
+  "All",
+  "Crystal",
+  "Gemstones",
+  "Agate",
+  "Jasper",
+  "Mother of Pearl",
+  "Tiger Eye",
+  "Petrified Wood",
+] as const;
+type SemiPreciousSub = (typeof SEMI_PRECIOUS_SUBS)[number];
 
 const FOUR_SLAB_MODES: { id: BookmatchMode; label: string }[] = [
   { id: "4-slab-butterfly", label: "Butterfly 4-Way" },
@@ -43,9 +57,10 @@ const DEFAULT_BOOKMATCH_CONFIG: BookmatchConfig = {
   seamAlignment: 0,
 };
 
-function matchesMaterial(subCategory: string | undefined, filter: MaterialFilter): boolean {
+function matchesMaterial(stone: StoneProduct, filter: MaterialFilter): boolean {
   if (filter === "All") return true;
-  const sub = (subCategory || "").toLowerCase();
+  if (filter === "Semi-Precious") return stone.category === "Semi-Precious Stones";
+  const sub = (stone.subCategory || "").toLowerCase();
   if (filter === "Quartzite") return sub === "quartzite" || sub === "quartzine";
   return sub === filter.toLowerCase();
 }
@@ -60,11 +75,27 @@ function BookMatchContent() {
   const [selectedStone, setSelectedStone] = useState(initialStone);
   const [stoneQuery, setStoneQuery] = useState("");
   const [materialFilter, setMaterialFilter] = useState<MaterialFilter>("All");
+  const [semiPreciousSub, setSemiPreciousSub] = useState<SemiPreciousSub>("All");
+  const [backlightOn, setBacklightOn] = useState(false);
   const [config, setConfig] = useState<BookmatchConfig>(DEFAULT_BOOKMATCH_CONFIG);
   const [isRendering, setIsRendering] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenDataUrl, setFullscreenDataUrl] = useState<string>("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const hasBacklight = Boolean(
+    selectedStone?.backlight?.enabled &&
+      selectedStone.backlight.onImages[selectedStone.primaryImage]
+  );
+
+  useEffect(() => {
+    if (!hasBacklight) setBacklightOn(false);
+  }, [hasBacklight]);
+
+  const activeSlabImage =
+    hasBacklight && backlightOn
+      ? selectedStone.backlight!.onImages[selectedStone.primaryImage]
+      : selectedStone.primaryImage;
 
   useEffect(() => {
     if (stoneSlug) {
@@ -93,7 +124,10 @@ function BookMatchContent() {
   const filteredStones = useMemo(() => {
     const q = stoneQuery.trim().toLowerCase();
     return BOOKMATCH_STONES.filter((s) => {
-      if (!matchesMaterial(s.subCategory, materialFilter)) return false;
+      if (!matchesMaterial(s, materialFilter)) return false;
+      if (materialFilter === "Semi-Precious" && semiPreciousSub !== "All" && s.subCategory !== semiPreciousSub) {
+        return false;
+      }
       if (!q) return true;
       return (
         s.name.toLowerCase().includes(q) ||
@@ -103,11 +137,11 @@ function BookMatchContent() {
         s.category.toLowerCase().includes(q)
       );
     });
-  }, [stoneQuery, materialFilter]);
+  }, [stoneQuery, materialFilter, semiPreciousSub]);
 
   // Render pure-slab bookmatch preview using the AI Visualizer CV bookmatch engine
   useEffect(() => {
-    if (!selectedStone?.primaryImage) return;
+    if (!activeSlabImage) return;
     let cancelled = false;
     setIsRendering(true);
 
@@ -134,12 +168,12 @@ function BookMatchContent() {
     img.onerror = () => {
       if (!cancelled) setIsRendering(false);
     };
-    img.src = selectedStone.primaryImage;
+    img.src = activeSlabImage;
 
     return () => {
       cancelled = true;
     };
-  }, [selectedStone?.primaryImage, config, isFullscreen]);
+  }, [activeSlabImage, config, isFullscreen]);
 
   const handleOpenFullscreen = () => {
     const canvas = canvasRef.current;
@@ -159,7 +193,9 @@ function BookMatchContent() {
     const url = canvas.toDataURL("image/png");
     const a = document.createElement("a");
     a.href = url;
-    a.download = `intioss-bookmatch-${selectedStone.slug}-${config.mode}.png`;
+    a.download = `intioss-bookmatch-${selectedStone.slug}-${config.mode}${
+      hasBacklight && backlightOn ? "-backlit" : ""
+    }.png`;
     a.click();
   };
 
@@ -327,6 +363,23 @@ function BookMatchContent() {
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset</span>
                 </button>
+                {hasBacklight && (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={backlightOn}
+                    data-bookmatch-backlight-toggle
+                    onClick={() => setBacklightOn((prev) => !prev)}
+                    className={`min-h-[36px] px-3 py-1 inline-flex items-center justify-center gap-1.5 text-[11px] font-montserrat border cursor-pointer transition-colors whitespace-nowrap ${
+                      backlightOn
+                        ? "bg-gold text-maroon-deep border-maroon-deep/40 font-semibold"
+                        : "bg-maroon-deep text-ivory border-gold/50 hover:bg-maroon"
+                    }`}
+                  >
+                    <Lightbulb className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{backlightOn ? "Light ON" : "Light OFF"}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleDownloadPng}
@@ -360,10 +413,12 @@ function BookMatchContent() {
 
                 <div className="hidden sm:block absolute bottom-3 left-3 max-w-[calc(100%-5rem)] truncate bg-[#300C16]/90 text-ivory text-[10px] font-montserrat uppercase tracking-widest px-3 py-1.5 border border-[#DDB62B]/50 backdrop-blur-sm">
                   {selectedStone.name} · {activeModeLabel}
+                  {hasBacklight && backlightOn ? " · Light ON" : ""}
                   {isRendering ? " · Rendering..." : ""}
                 </div>
                 <div className="sm:hidden bg-[#300C16] text-ivory text-[10px] font-montserrat uppercase tracking-[0.12em] px-2.5 py-1 border-t border-[#DDB62B]/40 leading-snug truncate">
                   {selectedStone.name} · {activeModeLabel}
+                  {hasBacklight && backlightOn ? " · Light ON" : ""}
                   {isRendering ? " · Rendering..." : ""}
                 </div>
               </div>
@@ -424,6 +479,7 @@ function BookMatchContent() {
                     onClick={() => {
                       setStoneQuery("");
                       setMaterialFilter("All");
+                      setSemiPreciousSub("All");
                     }}
                     className="text-[10px] font-montserrat uppercase tracking-wider text-stone-600 hover:text-maroon underline cursor-pointer"
                   >
@@ -464,7 +520,10 @@ function BookMatchContent() {
                     <button
                       key={filter}
                       type="button"
-                      onClick={() => setMaterialFilter(filter)}
+                      onClick={() => {
+                        setMaterialFilter(filter);
+                        if (filter !== "Semi-Precious") setSemiPreciousSub("All");
+                      }}
                       aria-pressed={active}
                       className={`min-h-[38px] lg:min-h-[30px] px-2.5 py-1 text-[10px] font-montserrat uppercase tracking-wider border transition-colors cursor-pointer ${
                         active
@@ -477,6 +536,35 @@ function BookMatchContent() {
                   );
                 })}
               </div>
+
+              {/* Semi-Precious Sub-Type Pills (only when Semi-Precious is selected) */}
+              {materialFilter === "Semi-Precious" && (
+                <div
+                  className="flex flex-wrap gap-1 pt-1.5 border-t border-[#E3DED7]"
+                  role="group"
+                  aria-label="Filter Semi-Precious stones by sub-type"
+                >
+                  {SEMI_PRECIOUS_SUBS.map((sub) => {
+                    const active = semiPreciousSub === sub;
+                    return (
+                      <button
+                        key={sub}
+                        type="button"
+                        data-bookmatch-sp-sub={sub}
+                        onClick={() => setSemiPreciousSub(sub)}
+                        aria-pressed={active}
+                        className={`min-h-[34px] lg:min-h-[26px] px-2 py-0.5 text-[10px] font-montserrat border transition-colors cursor-pointer ${
+                          active
+                            ? "bg-gold text-maroon-deep border-maroon-deep/40 font-semibold"
+                            : "bg-white text-stone-700 border-[#E3DED7] hover:border-gold"
+                        }`}
+                      >
+                        {sub}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Independently Scrollable Marble Photo Grid */}
@@ -527,6 +615,15 @@ function BookMatchContent() {
                           sizes="(max-width: 640px) 45vw, (max-width: 1024px) 28vw, 160px"
                           className="w-full h-full object-cover block group-hover:scale-105 transition-transform duration-300"
                         />
+                        {stone.backlight?.enabled && (
+                          <span
+                            aria-hidden="true"
+                            title="Backlit Light ON / OFF supported"
+                            className="absolute top-1 left-1 w-5 h-5 bg-maroon-deep/90 text-gold border border-gold/60 flex items-center justify-center shadow-sm"
+                          >
+                            <Lightbulb className="w-3 h-3" />
+                          </span>
+                        )}
                         {isSelected && (
                           <span
                             aria-hidden="true"
