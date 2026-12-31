@@ -126,8 +126,13 @@ export const ALL_INDIA_CITIES = [
 export const SEMI_PRECIOUS_SUB_PRODUCTS: string[] =
   CATEGORY_TYPES_MAP["Semi-Precious Stones"] || [];
 
+export const SEMI_PRECIOUS_FORM_OPTIONS: string[] = [
+  "Semi-Precious Stones",
+  ...SEMI_PRECIOUS_SUB_PRODUCTS,
+];
+
 export const PRODUCT_INTEREST_OPTIONS: string[] = Array.from(
-  new Set(Object.values(CATEGORY_TYPES_MAP).flat())
+  new Set(["Semi-Precious Stones", ...Object.values(CATEGORY_TYPES_MAP).flat()])
 ).filter((item) => item !== "Semi Precious Stone");
 
 export const SERVICE_INTEREST_OPTIONS = [
@@ -139,35 +144,31 @@ export const SERVICE_INTEREST_OPTIONS = [
   "Stone Restoration, Polishing & AMC",
 ];
 
-const STORE_LOCATIONS = [
-  "Mumbai (Vile Parle - Stock Yard)",
-  "Mumbai (Malad - Stock Yard)",
-  "Silvassa (Factory - Experience Centre)",
-  "Kishangarh (Only for Semi-Precious Stones - Factory Experience Centre)",
+const VISIT_LOCATIONS = [
+  "Mumbai – Material Viewing & Selection (Vile Parle)",
+  "Silvassa – Factory Visit",
+  "Kishangarh – Semi-Precious Stones Only",
 ];
 
 const USER_ROLES = [
   "Architect",
-  "Interior designer",
-  "Home Owner",
-  "Procurement / Purchase Team",
+  "Interior Designer",
+  "Homeowner",
+  "Procurement Team",
   "Civil Contractor",
   "Turnkey Contractor",
   "Trader",
-  "Others",
+  "Other",
 ];
 
-const PROJECT_TYPES = [
-  "Residential",
-  "Commercial",
-  "Hospitality",
-];
+const PROJECT_TYPES = ["Residential", "Commercial", "Hospitality"];
 
 const APPROX_AREA_OPTIONS = [
-  "1 - 500",
-  "501 - 2000",
-  "2001 - 5000",
-  "5001 & above",
+  "1–500",
+  "501–2,000",
+  "2,001–5,000",
+  "5,001 and above",
+  "Not sure yet",
 ];
 
 const TIME_SLOTS = CONSULT_TIME_SLOTS;
@@ -201,16 +202,18 @@ export function ConsultationSection() {
   const productTriggerRef = useRef<HTMLButtonElement>(null);
   const useCaseTriggerRef = useRef<HTMLButtonElement>(null);
   const submittingRef = useRef(false);
+
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
     email: "",
     city: "",
-    consultationMode: "Personal Store Visit" as "Personal Store Visit" | "Request Call Back",
+    consultationMode: "Schedule a Visit" as "Schedule a Visit" | "Request a Callback",
     storeLocation: "",
     userRole: "",
     projectType: "Residential",
     interestedIn: [] as string[],
+    servicesRequired: "",
     useCases: [] as string[],
     approxArea: "",
     preferredDate: "",
@@ -221,36 +224,48 @@ export function ConsultationSection() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedWhatsAppUrl, setSubmittedWhatsAppUrl] = useState<string | null>(null);
+  const [submittedMode, setSubmittedMode] = useState<"Schedule a Visit" | "Request a Callback" | null>(null);
   const [isCitySuggestionsOpen, setIsCitySuggestionsOpen] = useState(false);
   const [isProductDropdownOpen, setIsProductDropdownOpen] = useState(false);
   const [isUseCaseDropdownOpen, setIsUseCaseDropdownOpen] = useState(false);
+
   const cityWrapperRef = useRef<HTMLDivElement>(null);
   const productDropdownRef = useRef<HTMLDivElement>(null);
   const useCaseDropdownRef = useRef<HTMLDivElement>(null);
 
+  const isVisitMode = formData.consultationMode === "Schedule a Visit";
   const isKishangarhSelected =
-    formData.consultationMode === "Personal Store Visit"
-      ? formData.storeLocation.toLowerCase().includes("kishangarh") ||
-        (!formData.storeLocation && formData.city.trim().toLowerCase() === "kishangarh")
-      : formData.city.trim().toLowerCase() === "kishangarh";
+    isVisitMode && formData.storeLocation.toLowerCase().includes("kishangarh");
 
   const visibleProductOptions = isKishangarhSelected
-    ? SEMI_PRECIOUS_SUB_PRODUCTS
+    ? SEMI_PRECIOUS_FORM_OPTIONS
     : PRODUCT_INTEREST_OPTIONS;
 
-  // When Kishangarh is selected, restrict any previously chosen product sub-categories to Semi-Precious only
+  const clearFieldError = (field: string) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  // When Kishangarh is selected for a visit, limit product options to Semi-Precious Stones
+  // and preselect "Semi-Precious Stones" if no semi-precious option is already chosen.
   useEffect(() => {
     if (!isKishangarhSelected) return;
     setFormData((prev) => {
-      const filtered = prev.interestedIn.filter(
-        (item) =>
-          SEMI_PRECIOUS_SUB_PRODUCTS.includes(item) ||
-          SERVICE_INTEREST_OPTIONS.includes(item)
+      const kept = prev.interestedIn.filter((item) =>
+        SEMI_PRECIOUS_FORM_OPTIONS.includes(item)
       );
-      if (filtered.length === prev.interestedIn.length) return prev;
-      return { ...prev, interestedIn: filtered };
+      const nextInterested = kept.length > 0 ? kept : ["Semi-Precious Stones"];
+      const same =
+        nextInterested.length === prev.interestedIn.length &&
+        nextInterested.every((v, i) => v === prev.interestedIn[i]);
+      if (same) return prev;
+      return { ...prev, interestedIn: nextInterested };
     });
+    clearFieldError("interestedIn");
   }, [isKishangarhSelected]);
 
   // Close dropdowns on outside click or Escape key
@@ -291,19 +306,13 @@ export function ConsultationSection() {
   const selectCity = (city: string) => {
     setFormData((prev) => ({ ...prev, city }));
     setIsCitySuggestionsOpen(false);
-    if (errors.city) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next.city;
-        return next;
-      });
-    }
+    clearFieldError("city");
   };
 
   const filteredCities = formData.city.trim()
     ? ALL_INDIA_CITIES.filter((c) =>
-        c.toLowerCase().includes(formData.city.toLowerCase())
-      ).slice(0, 8)
+      c.toLowerCase().includes(formData.city.toLowerCase())
+    ).slice(0, 8)
     : ALL_INDIA_CITIES.slice(0, 8);
 
   const toggleInterest = (item: string) => {
@@ -316,6 +325,7 @@ export function ConsultationSection() {
           : [...prev.interestedIn, item],
       };
     });
+    clearFieldError("interestedIn");
   };
 
   const toggleUseCase = (useCase: string) => {
@@ -328,35 +338,59 @@ export function ConsultationSection() {
           : [...prev.useCases, useCase],
       };
     });
+    clearFieldError("useCases");
   };
 
   const validate = () => {
     const errs: Record<string, string> = {};
-    if (!formData.fullName.trim()) errs.fullName = "Full Name is required";
+    if (!formData.fullName.trim()) {
+      errs.fullName = "Please enter your full name";
+    }
+    const phoneDigits = formData.phone.replace(/\D/g, "");
     if (!formData.phone.trim()) {
-      errs.phone = "Phone number is required";
-    } else if (!/^[6-9]\d{9}$/.test(formData.phone.replace(/\D/g, "").slice(-10))) {
-      errs.phone = "Valid 10-digit Indian phone number required";
+      errs.phone = "Please enter your 10-digit mobile number";
+    } else if (phoneDigits.length < 10 || !/^[6-9]\d{9}$/.test(phoneDigits.slice(-10))) {
+      errs.phone = "Please enter a valid 10-digit mobile number";
     }
-    if (!formData.email.trim()) {
-      errs.email = "Email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      errs.email = "Valid email address required";
+    if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      errs.email = "Please enter a valid email address";
     }
-    if (formData.consultationMode === "Personal Store Visit" && !formData.storeLocation) {
-      errs.storeLocation = "Please select a store / experience centre location";
+    if (!formData.city.trim()) {
+      errs.city = "Please enter the city where your project is located";
     }
-    if (!formData.city) errs.city = "City is required";
-    if (!formData.userRole) errs.userRole = "Please select your role";
+    if (!formData.userRole) {
+      errs.userRole = "Please select your profession";
+    }
+    if (!formData.approxArea) {
+      errs.approxArea = "Please select an approximate area";
+    }
+    if (!formData.projectType) {
+      errs.projectType = "Please select a project type";
+    }
     if (formData.interestedIn.length === 0) {
-      errs.interestedIn = "Select at least one product category";
+      errs.interestedIn = "Please select one or more product categories";
     }
-    if (formData.preferredDate) {
-      const dateReason = getDateUnavailableReason(formData.preferredDate);
-      if (dateReason) {
-        errs.preferredDate = dateReason;
+    if (formData.useCases.length === 0) {
+      errs.useCases = "Please select one or more applications";
+    }
+
+    if (formData.consultationMode === "Schedule a Visit") {
+      if (!formData.storeLocation) {
+        errs.storeLocation = "Please select a preferred visit location";
+      }
+      if (!formData.preferredDate) {
+        errs.preferredDate = "Please select a preferred date";
+      } else {
+        const dateReason = getDateUnavailableReason(formData.preferredDate);
+        if (dateReason) {
+          errs.preferredDate = dateReason;
+        }
+      }
+      if (!formData.preferredTime) {
+        errs.preferredTime = "Please select a preferred time slot";
       }
     }
+
     return errs;
   };
 
@@ -416,8 +450,8 @@ export function ConsultationSection() {
     }
 
     // Intentional mobile Book a Private Viewing deep link (/contact?stone=<valid>):
-    // bring the selected-stone context and start of the existing form into view below
-    // the fixed header WITHOUT focusing any editable input or opening the keyboard.
+    // bring the selected-stone context and start of the form into view below the fixed
+    // header WITHOUT focusing any editable input or opening the mobile keyboard.
     if (
       isMobile &&
       pathname === "/contact" &&
@@ -435,7 +469,7 @@ export function ConsultationSection() {
       };
       const positionForm = () => {
         if (cancelled || !formCardRef.current) return;
-        const headerOffset = 68; // 60px fixed mobile header + 8px breathing room
+        const headerOffset = 68;
         const rect = formCardRef.current.getBoundingClientRect();
         const targetY = Math.max(0, Math.round(window.scrollY + rect.top - headerOffset));
         if (Math.abs(window.scrollY - targetY) > 4) {
@@ -486,17 +520,26 @@ export function ConsultationSection() {
     submittingRef.current = true;
     setIsSubmitting(true);
 
+    const payload = {
+      ...formData,
+      email: formData.email.trim(),
+      storeLocation: isVisitMode ? formData.storeLocation : "",
+      preferredDate: isVisitMode ? formData.preferredDate : "",
+      preferredTime: isVisitMode ? formData.preferredTime : "",
+      servicesRequired: formData.servicesRequired ? [formData.servicesRequired] : [],
+    };
+
     try {
       const res = await fetch("/api/consult", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
 
       if (res.ok && data.success) {
-        setSubmittedWhatsAppUrl(data.whatsAppUrl);
+        setSubmittedMode(formData.consultationMode);
       } else if (data.errors) {
         const errMap: Record<string, string> = {};
         for (const [k, v] of Object.entries(data.errors)) {
@@ -504,10 +547,10 @@ export function ConsultationSection() {
         }
         setErrors(errMap);
       } else {
-        setErrors({ general: data.error || "Submission failed. Please try again." });
+        setErrors({ general: data.error || "Unable to submit your enquiry. Please try again." });
       }
     } catch {
-      setErrors({ general: "Network error. Please contact us directly on WhatsApp." });
+      setErrors({ general: "Network error. Please try again or call +91 99301 71096." });
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
@@ -515,11 +558,14 @@ export function ConsultationSection() {
   };
 
   return (
-    <section id="consultation" className="relative py-20 sm:py-28 bg-maroon-deep text-ivory overflow-hidden border-t border-b border-gold/30">
+    <section
+      id="consultation"
+      className="relative py-20 sm:py-28 bg-maroon-deep text-ivory overflow-hidden border-t border-b border-gold/30"
+    >
       <Suspense fallback={null}>
         <StoneContextSync onStoneChange={handleStoneChange} />
       </Suspense>
-      {/* Luxury Animated Hexagon Background in Dark Theme */}
+
       <HexagonBackground
         theme="dark"
         intensity="subtle"
@@ -527,7 +573,6 @@ export function ConsultationSection() {
         showFloating={true}
       />
 
-      {/* Ambient Luxury Lighting Glows (desktop only for mobile GPU smoothness) */}
       <div className="hidden md:block absolute inset-0 pointer-events-none opacity-40">
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-gold/10 rounded-full blur-[160px]" />
         <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-[#6B2236]/50 rounded-full blur-[160px]" />
@@ -535,9 +580,8 @@ export function ConsultationSection() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-12 items-stretch rounded-2xl lg:rounded-none overflow-hidden lg:overflow-visible border border-[#DDB62B]/45 lg:border-0 shadow-2xl lg:shadow-none bg-[#24060E] lg:bg-transparent">
-          {/* Left Column (Top integrated hero banner on mobile): Brand Magenta Studio Card (5 cols) */}
+          {/* Left Column: Consultation Visual Card */}
           <div className="lg:col-span-5 flex flex-col justify-between h-full lg:min-h-[420px] bg-transparent lg:bg-[#24060E]/90 p-0 lg:p-10 lg:border lg:border-[#DDB62B]/40 lg:shadow-2xl text-ivory lg:rounded-3xl lg:backdrop-blur-md">
-            {/* Desktop Header */}
             <div className="hidden lg:block">
               <div className="inline-flex items-center gap-2 mb-3.5 px-3.5 py-1 rounded-full bg-white/10 border border-[#DDB62B]/40">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
@@ -546,21 +590,21 @@ export function ConsultationSection() {
                 </span>
               </div>
               <h3 className="font-marcellus text-2xl sm:text-3xl text-ivory leading-snug">
-                Private viewings by appointment in Mumbai, Silvassa and Kishangarh.
+                Private appointments in Mumbai, Silvassa and Kishangarh.
               </h3>
             </div>
 
             <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:my-6 lg:flex-1 lg:min-h-[300px] w-full overflow-hidden lg:border lg:border-[#DDB62B]/30 lg:shadow-lg group lg:rounded-xl">
               <Image
                 src="/images/consultation/private-consultation-studio.jpg"
-                alt="INTIOSS Private Stone Viewing Studio & Consultation Lounge in Mumbai, Silvassa and Kishangarh"
+                alt="INTIOSS Private Material Consultation"
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 priority
               />
 
-              {/* Mobile Unified Photo → Form Scrim & Integrated Header */}
+              {/* Mobile Unified Photo → Form Header */}
               <div className="lg:hidden absolute inset-0 bg-gradient-to-t from-[#24060E] via-[#24060E]/55 to-transparent pointer-events-none" />
               <div className="lg:hidden absolute inset-x-0 bottom-0 p-5 pb-4 flex flex-col items-start gap-1.5 z-10">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#300C16]/85 border border-[#DDB62B]/45 backdrop-blur-md">
@@ -573,62 +617,77 @@ export function ConsultationSection() {
                   Book a Private Consultation
                 </h3>
                 <p className="font-raleway text-[10px] uppercase tracking-[0.16em] text-ivory/80">
-                  Mumbai · Silvassa · Kishangarh
+                  Private Material Consultation
                 </p>
               </div>
 
-              {/* Desktop Lounge Bar */}
+              {/* Desktop Image Caption */}
               <div className="hidden lg:flex absolute bottom-3 left-3 right-3 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] font-raleway uppercase tracking-[0.15em] text-gold bg-[#300C16]/90 backdrop-blur-md px-3 py-1.5 border border-[#DDB62B]/35 pointer-events-none shadow-sm rounded-lg">
-                <span className="font-semibold">Private Viewing Lounge</span>
-                <span>Mumbai · Silvassa · Kishangarh</span>
+                <span className="font-semibold">Private Material Consultation</span>
+                <span>By Appointment</span>
               </div>
             </div>
 
-            <p className="hidden lg:block font-jost text-xs text-ivory/70 leading-relaxed border-t border-[#DDB62B]/20 pt-4">
-              Dedicated architectural stone consultation for private residences, luxury estates, and commercial landmarks.
+            <p className="hidden lg:block font-jost text-xs text-ivory/75 leading-relaxed border-t border-[#DDB62B]/20 pt-4">
+              Choose a visit or request a callback. Tell us a little about your project and our team will get in touch to discuss the next step.
             </p>
           </div>
 
-          {/* Right Column (Bottom seamless form body on mobile): Brand Magenta Private Appointment Form Container (7 cols) */}
-          <div ref={formCardRef} className="lg:col-span-7 bg-[#24060E] lg:bg-[#24060E]/95 p-5 pt-4 sm:p-8 lg:p-12 lg:border lg:border-[#DDB62B]/40 lg:shadow-2xl relative lg:rounded-3xl text-ivory lg:backdrop-blur-md">
+          {/* Right Column: Booking Form */}
+          <div
+            ref={formCardRef}
+            className="lg:col-span-7 bg-[#24060E] lg:bg-[#24060E]/95 p-5 pt-4 sm:p-8 lg:p-12 lg:border lg:border-[#DDB62B]/40 lg:shadow-2xl relative lg:rounded-3xl text-ivory lg:backdrop-blur-md"
+          >
             <AnimatePresence mode="wait">
-              {submittedWhatsAppUrl ? (
-                // Success State with Hexagon Animation & WhatsApp Continue Button
+              {submittedMode ? (
                 <motion.div
                   key="success"
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
+                  data-consult-success={submittedMode}
+                  role="status"
                   className="py-12 flex flex-col items-center text-center"
                 >
                   <IntiossHexagon size={64} animated fillMaroon strokeColor="#DDB62B" strokeWidth={2.5} />
 
                   <h3 className="font-marcellus text-2xl sm:text-3xl text-ivory mt-6">
-                    Consultation Request Confirmed
+                    {submittedMode === "Schedule a Visit" ? "Visit Request Received" : "Callback Request Received"}
                   </h3>
-                  <p className="font-jost text-sm text-ivory/80 mt-2 max-w-md">
-                    Thank you. Our senior technical stone curator will review your floor plans and reach out within 2 business hours.
+                  <p className="font-jost text-sm sm:text-base text-ivory/90 mt-3 max-w-md leading-relaxed">
+                    {submittedMode === "Schedule a Visit"
+                      ? "Thank you. Our team will call to confirm your visit, date and time."
+                      : "Thank you. Our team will call you to discuss your enquiry."}
                   </p>
 
-                  <a
-                    href={submittedWhatsAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-8 inline-flex items-center gap-2 bg-gradient-to-r from-gold via-[#E8C84A] to-gold hover:from-[#E8C84A] hover:to-gold text-maroon-deep px-8 py-4 font-montserrat text-xs uppercase tracking-[0.2em] font-bold rounded-xl shadow-xl transition-transform hover:scale-105"
-                  >
-                    <MessageSquare className="w-4 h-4 text-maroon-deep fill-current" />
-                    <span>Continue on WhatsApp with Details</span>
-                  </a>
-
                   <button
-                    onClick={() => setSubmittedWhatsAppUrl(null)}
-                    className="mt-6 text-xs font-montserrat text-gold hover:text-ivory underline uppercase tracking-wider"
+                    type="button"
+                    onClick={() => {
+                      setSubmittedMode(null);
+                      setFormData((prev) => ({
+                        ...prev,
+                        fullName: "",
+                        phone: "",
+                        email: "",
+                        city: "",
+                        storeLocation: "",
+                        userRole: "",
+                        interestedIn: [],
+                        servicesRequired: "",
+                        useCases: [],
+                        approxArea: "",
+                        preferredDate: "",
+                        preferredTime: "",
+                        message: "",
+                        honeypot: "",
+                      }));
+                    }}
+                    className="mt-8 min-h-[44px] px-6 py-2.5 border border-gold/60 text-xs font-montserrat text-gold hover:bg-gold hover:text-maroon-deep uppercase tracking-[0.16em] font-semibold transition-colors cursor-pointer"
                   >
                     Submit Another Request
                   </button>
                 </motion.div>
               ) : (
-                // Consultation Booking Form
                 <motion.form
                   key="form"
                   onSubmit={handleSubmit}
@@ -644,38 +703,52 @@ export function ConsultationSection() {
                     <h3 className="font-marcellus text-2xl sm:text-3xl text-ivory mt-1">
                       Book a Private Consultation
                     </h3>
+                    <p className="font-jost text-sm text-ivory/80 mt-2 leading-relaxed">
+                      Choose a visit or request a callback. Tell us a little about your project and our team will get in touch to discuss the next step.
+                    </p>
                   </div>
 
-                  {/* Top Consultation Mode Toggle Buttons (segmented pill bar on mobile) */}
+                  <p className="lg:hidden font-jost text-xs text-ivory/85 leading-relaxed">
+                    Choose a visit or request a callback. Tell us a little about your project and our team will get in touch to discuss the next step.
+                  </p>
+
+                  {/* Two Form Options */}
                   <div
                     role="group"
                     aria-label="Consultation Mode"
                     className="grid grid-cols-2 p-1 bg-[#140308] border border-[#DDB62B]/35 rounded-xl gap-1.5 lg:p-0 lg:bg-transparent lg:border-0 lg:gap-3"
                   >
-                    {(["Personal Store Visit", "Request Call Back"] as const).map((mode) => {
+                    {(["Schedule a Visit", "Request a Callback"] as const).map((mode) => {
                       const active = formData.consultationMode === mode;
                       return (
                         <button
                           key={mode}
                           type="button"
                           aria-pressed={active}
-                          onClick={() =>
+                          data-consult-mode={mode}
+                          onClick={() => {
                             setFormData((prev) => ({
                               ...prev,
                               consultationMode: mode,
-                              ...(mode === "Request Call Back" ? { storeLocation: "" } : {}),
-                            }))
-                          }
-                          className={`min-h-[46px] py-2.5 px-2 sm:px-4 rounded-lg lg:rounded-xl text-[10.5px] sm:text-xs lg:text-[13px] font-montserrat uppercase tracking-[0.04em] sm:tracking-wider font-bold lg:border transition-all duration-200 cursor-pointer active:scale-[0.98] flex items-center justify-center gap-1.5 sm:gap-2 ${
-                            active
-                              ? "bg-gold text-maroon-deep lg:border-gold shadow-[0_4px_18px_rgba(221,182,43,0.35)]"
-                              : "bg-transparent lg:bg-white/[0.04] text-ivory/80 hover:text-gold lg:border-[#DDB62B]/35 lg:hover:border-gold"
-                          }`}
+                              ...(mode === "Request a Callback"
+                                ? { storeLocation: "", preferredDate: "", preferredTime: "" }
+                                : {}),
+                            }));
+                            if (mode === "Request a Callback") {
+                              clearFieldError("storeLocation");
+                              clearFieldError("preferredDate");
+                              clearFieldError("preferredTime");
+                            }
+                          }}
+                          className={`min-h-[46px] py-2.5 px-2 sm:px-4 rounded-lg lg:rounded-xl text-[11px] sm:text-xs lg:text-[13px] font-montserrat uppercase tracking-[0.04em] sm:tracking-wider font-bold lg:border transition-all duration-200 cursor-pointer active:scale-[0.98] flex items-center justify-center gap-1.5 sm:gap-2 ${active
+                            ? "bg-gold text-maroon-deep lg:border-gold shadow-[0_4px_18px_rgba(221,182,43,0.35)]"
+                            : "bg-transparent lg:bg-white/[0.04] text-ivory/80 hover:text-gold lg:border-[#DDB62B]/35 lg:hover:border-gold"
+                            }`}
                         >
-                          {mode === "Personal Store Visit" ? (
-                            <Building2 className="w-4 h-4 shrink-0" />
+                          {mode === "Schedule a Visit" ? (
+                            <Building2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                           ) : (
-                            <MessageSquare className="w-4 h-4 shrink-0" />
+                            <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
                           )}
                           <span>{mode}</span>
                         </button>
@@ -683,9 +756,9 @@ export function ConsultationSection() {
                     })}
                   </div>
 
-                  {/* Conditional Store / Experience Centre Location (Only when Personal Store Visit is selected) */}
+                  {/* Preferred Visit Location (Visits only) */}
                   <AnimatePresence initial={false}>
-                    {formData.consultationMode === "Personal Store Visit" && (
+                    {isVisitMode && (
                       <motion.div
                         key="store-location-box"
                         initial={{ opacity: 0, height: 0 }}
@@ -699,7 +772,7 @@ export function ConsultationSection() {
                             htmlFor={`${idPrefix}-store-location`}
                             className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5"
                           >
-                            Location (Stock Yard / Experience Centre) *
+                            Preferred Visit Location *
                           </label>
                           <div className="relative">
                             <select
@@ -710,34 +783,27 @@ export function ConsultationSection() {
                               aria-describedby={errors.storeLocation ? `${idPrefix}-store-location-err` : undefined}
                               value={formData.storeLocation}
                               onChange={(e) => {
-                                const loc = e.target.value;
                                 setFormData((prev) => ({
                                   ...prev,
-                                  storeLocation: loc,
+                                  storeLocation: e.target.value,
                                 }));
-                                if (errors.storeLocation) {
-                                  setErrors((prev) => {
-                                    const next = { ...prev };
-                                    delete next.storeLocation;
-                                    return next;
-                                  });
-                                }
+                                clearFieldError("storeLocation");
                               }}
                               className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/45 hover:border-gold py-2.5 px-3.5 pr-9 text-base lg:text-sm font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none rounded-xl lg:rounded-lg"
                             >
                               <option value="" className="bg-[#1A030A] text-ivory">
-                                Select Store / Experience Centre...
+                                Select a location
                               </option>
-                              {STORE_LOCATIONS.map((loc) => (
+                              {VISIT_LOCATIONS.map((loc) => (
                                 <option key={loc} value={loc} className="bg-[#1A030A] text-ivory">
                                   {loc}
                                 </option>
                               ))}
                             </select>
-                            <ChevronDown className="w-4 h-4 text-gold absolute right-3 top-3 pointer-events-none" />
+                            <ChevronDown className="w-4 h-4 text-gold absolute right-3 top-3.5 pointer-events-none" aria-hidden="true" />
                           </div>
                           {errors.storeLocation && (
-                            <span id={`${idPrefix}-store-location-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">
+                            <span id={`${idPrefix}-store-location-err`} role="alert" className="text-[11px] text-red-300 mt-1 block">
                               {errors.storeLocation}
                             </span>
                           )}
@@ -751,7 +817,7 @@ export function ConsultationSection() {
                       data-selected-stone-banner
                       className="flex md:hidden items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#DDB62B]/15 border border-[#DDB62B]/45 text-xs font-montserrat text-gold"
                     >
-                      <Sparkles className="w-4 h-4 shrink-0" />
+                      <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>
                         Selected Stone: <strong className="text-ivory font-semibold">{selectedStoneContext}</strong>
                       </span>
@@ -759,12 +825,12 @@ export function ConsultationSection() {
                   )}
 
                   {errors.general && (
-                    <div className="p-3 bg-red-950/80 border border-red-500/50 text-red-200 text-xs font-poppins rounded-lg">
+                    <div role="alert" className="p-3 bg-red-950/80 border border-red-500/50 text-red-200 text-xs font-poppins rounded-lg">
                       {errors.general}
                     </div>
                   )}
 
-                  {/* Honeypot Spam Trap (Hidden) */}
+                  {/* Honeypot Spam Trap */}
                   <input
                     type="text"
                     name="website_honeypot"
@@ -775,14 +841,13 @@ export function ConsultationSection() {
                     autoComplete="off"
                   />
 
-                  {/* Mobile Form Group Header: Contact Details */}
                   <div className="md:hidden pt-1 pb-0.5 border-b border-[#DDB62B]/20">
                     <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-gold/80 font-semibold">
                       1. Contact Details
                     </span>
                   </div>
 
-                  {/* Row 1: Full Name & Phone */}
+                  {/* Full Name & Mobile Number */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="relative" data-field="fullName">
                       <label htmlFor={`${idPrefix}-full-name`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
@@ -798,18 +863,21 @@ export function ConsultationSection() {
                         autoComplete="name"
                         enterKeyHint="next"
                         value={formData.fullName}
-                        onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                        placeholder="e.g. Rahul Mehta"
-                        className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-xl lg:rounded-none lg:rounded-t-sm"
+                        onChange={(e) => {
+                          setFormData({ ...formData, fullName: e.target.value });
+                          clearFieldError("fullName");
+                        }}
+                        placeholder="Enter your full name"
+                        className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/45 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-xl lg:rounded-none lg:rounded-t-sm"
                       />
                       {errors.fullName && (
-                        <span id={`${idPrefix}-full-name-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.fullName}</span>
+                        <span id={`${idPrefix}-full-name-err`} role="alert" className="text-[11px] text-red-300 mt-1 block">{errors.fullName}</span>
                       )}
                     </div>
 
                     <div className="relative" data-field="phone">
                       <label htmlFor={`${idPrefix}-phone`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
-                        Phone (+91) *
+                        Mobile Number (+91) *
                       </label>
                       <input
                         id={`${idPrefix}-phone`}
@@ -822,21 +890,25 @@ export function ConsultationSection() {
                         aria-invalid={Boolean(errors.phone)}
                         aria-describedby={errors.phone ? `${idPrefix}-phone-err` : undefined}
                         value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        placeholder="+91 98200 XXXXX"
-                        className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-xl lg:rounded-none lg:rounded-t-sm"
+                        onChange={(e) => {
+                          setFormData({ ...formData, phone: e.target.value });
+                          clearFieldError("phone");
+                        }}
+                        placeholder="Enter your 10-digit mobile number"
+                        className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/45 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-xl lg:rounded-none lg:rounded-t-sm"
                       />
                       {errors.phone && (
-                        <span id={`${idPrefix}-phone-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.phone}</span>
+                        <span id={`${idPrefix}-phone-err`} role="alert" className="text-[11px] text-red-300 mt-1 block">{errors.phone}</span>
                       )}
                     </div>
                   </div>
 
-                  {/* Row 2: Email & City (With All India Autocomplete) */}
+                  {/* Email Address (Optional) & Project City */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="relative" data-field="email">
-                      <label htmlFor={`${idPrefix}-email`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
-                        Email Address *
+                      <label htmlFor={`${idPrefix}-email`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
+                        <span>Email Address</span>
+                        <span className="text-[10px] text-ivory/70 font-normal lowercase">(optional)</span>
                       </label>
                       <input
                         id={`${idPrefix}-email`}
@@ -844,25 +916,24 @@ export function ConsultationSection() {
                         inputMode="email"
                         autoComplete="email"
                         enterKeyHint="next"
-                        required
-                        aria-required="true"
                         aria-invalid={Boolean(errors.email)}
                         aria-describedby={errors.email ? `${idPrefix}-email-err` : undefined}
                         value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="rahul@example.com"
-                        className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-xl lg:rounded-none lg:rounded-t-sm"
+                        onChange={(e) => {
+                          setFormData({ ...formData, email: e.target.value });
+                          clearFieldError("email");
+                        }}
+                        placeholder="Enter your email address"
+                        className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/45 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-xl lg:rounded-none lg:rounded-t-sm"
                       />
                       {errors.email && (
-                        <span id={`${idPrefix}-email-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.email}</span>
+                        <span id={`${idPrefix}-email-err`} role="alert" className="text-[11px] text-red-300 mt-1 block">{errors.email}</span>
                       )}
                     </div>
 
-                    {/* City Autocomplete Field */}
                     <div className="relative" ref={cityWrapperRef} data-field="city">
-                      <label htmlFor={`${idPrefix}-city`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
-                        <span>City / Location *</span>
-                        <span className="text-[10px] text-ivory/70 font-normal lowercase">(all india)</span>
+                      <label htmlFor={`${idPrefix}-city`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
+                        Project City *
                       </label>
                       <div className="relative">
                         <input
@@ -878,15 +949,15 @@ export function ConsultationSection() {
                           onChange={(e) => {
                             setFormData((prev) => ({ ...prev, city: e.target.value }));
                             setIsCitySuggestionsOpen(true);
+                            clearFieldError("city");
                           }}
                           onFocus={() => setIsCitySuggestionsOpen(true)}
-                          placeholder="Type city (e.g. Mumbai, Delhi, Surat...)"
-                          className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 pr-9 text-base lg:text-sm text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-xl lg:rounded-none lg:rounded-t-sm"
+                          placeholder="Enter the city where your project is located"
+                          className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 pr-9 text-base lg:text-sm text-ivory placeholder:text-ivory/45 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors rounded-xl lg:rounded-none lg:rounded-t-sm"
                         />
-                        <MapPin className="w-4 h-4 text-gold/70 absolute right-2.5 top-3 pointer-events-none" />
+                        <MapPin className="w-4 h-4 text-gold/70 absolute right-2.5 top-3.5 pointer-events-none" aria-hidden="true" />
                       </div>
 
-                      {/* Autocomplete Suggestions Dropdown */}
                       <AnimatePresence>
                         {isCitySuggestionsOpen && filteredCities.length > 0 && (
                           <motion.div
@@ -904,17 +975,10 @@ export function ConsultationSection() {
                                   e.preventDefault();
                                   selectCity(city);
                                 }}
-                                className="w-full min-h-[44px] text-left px-3.5 py-2.5 text-sm sm:text-xs font-montserrat text-ivory/90 hover:text-gold hover:bg-white/[0.07] flex items-center justify-between transition-colors cursor-pointer group"
+                                className="w-full min-h-[44px] text-left px-3.5 py-2.5 text-sm sm:text-xs font-montserrat text-ivory/90 hover:text-gold hover:bg-white/[0.07] flex items-center gap-2 transition-colors cursor-pointer group"
                               >
-                                <div className="flex items-center gap-2">
-                                  <MapPin className="w-3.5 h-3.5 text-gold/60 group-hover:text-gold flex-shrink-0" />
-                                  <span className="font-medium">{city}</span>
-                                </div>
-                                {["Mumbai", "Silvassa", "Kishangarh"].includes(city) && (
-                                  <span className="text-[9px] font-mono uppercase tracking-wider text-gold bg-gold/15 px-1.5 py-0.5 rounded border border-gold/30">
-                                    Studio Hub
-                                  </span>
-                                )}
+                                <MapPin className="w-3.5 h-3.5 text-gold/60 group-hover:text-gold shrink-0" aria-hidden="true" />
+                                <span className="font-medium">{city}</span>
                               </button>
                             ))}
                           </motion.div>
@@ -922,24 +986,22 @@ export function ConsultationSection() {
                       </AnimatePresence>
 
                       {errors.city && (
-                        <span id={`${idPrefix}-city-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.city}</span>
+                        <span id={`${idPrefix}-city-err`} role="alert" className="text-[11px] text-red-300 mt-1 block">{errors.city}</span>
                       )}
                     </div>
                   </div>
 
-                  {/* Mobile Form Group Header: Project & Material */}
                   <div className="md:hidden pt-1 pb-0.5 border-b border-[#DDB62B]/20">
                     <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-gold/80 font-semibold">
                       2. Project &amp; Material
                     </span>
                   </div>
 
-                  {/* How you are ? & Approx. Area */}
+                  {/* Your Profession & Approximate Area */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
-                    {/* Who You Are ? (Dropdown) */}
                     <div className="relative" data-field="userRole">
                       <label htmlFor={`${idPrefix}-user-role`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
-                        Who You Are ? *
+                        Your Profession *
                       </label>
                       <div className="relative">
                         <select
@@ -951,18 +1013,12 @@ export function ConsultationSection() {
                           value={formData.userRole}
                           onChange={(e) => {
                             setFormData({ ...formData, userRole: e.target.value });
-                            if (errors.userRole) {
-                              setErrors((prev) => {
-                                const next = { ...prev };
-                                delete next.userRole;
-                                return next;
-                              });
-                            }
+                            clearFieldError("userRole");
                           }}
                           className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/40 hover:border-gold py-2.5 px-3.5 lg:px-3 pr-8 text-base lg:text-sm font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none rounded-xl lg:rounded-lg"
                         >
                           <option value="" className="bg-[#1A030A] text-ivory">
-                            Select Your Role...
+                            Select your profession
                           </option>
                           {USER_ROLES.map((role) => (
                             <option key={role} value={role} className="bg-[#1A030A] text-ivory">
@@ -970,41 +1026,52 @@ export function ConsultationSection() {
                             </option>
                           ))}
                         </select>
-                        <ChevronDown className="w-4 h-4 text-gold absolute right-2.5 top-3.5 pointer-events-none" />
+                        <ChevronDown className="w-4 h-4 text-gold absolute right-2.5 top-3.5 pointer-events-none" aria-hidden="true" />
                       </div>
                       {errors.userRole && (
-                        <span id={`${idPrefix}-user-role-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.userRole}</span>
+                        <span id={`${idPrefix}-user-role-err`} role="alert" className="text-[11px] text-red-300 mt-1 block">{errors.userRole}</span>
                       )}
                     </div>
 
-                    {/* Approx. Area (Dropdown) */}
-                    <div className="relative">
+                    <div className="relative" data-field="approxArea">
                       <label htmlFor={`${idPrefix}-approx-area`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
-                        Area (Sq Ft) *
+                        Approximate Area (sq ft) *
                       </label>
                       <div className="relative">
                         <select
                           id={`${idPrefix}-approx-area`}
+                          required
+                          aria-required="true"
+                          aria-invalid={Boolean(errors.approxArea)}
+                          aria-describedby={errors.approxArea ? `${idPrefix}-approx-area-err` : undefined}
                           value={formData.approxArea}
-                          onChange={(e) => setFormData({ ...formData, approxArea: e.target.value })}
+                          onChange={(e) => {
+                            setFormData({ ...formData, approxArea: e.target.value });
+                            clearFieldError("approxArea");
+                          }}
                           className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/40 hover:border-gold py-2.5 px-3.5 lg:px-3 pr-8 text-base lg:text-sm font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none rounded-xl lg:rounded-lg"
                         >
-                          <option value="" className="bg-[#1A030A] text-ivory">Select Approx Area...</option>
+                          <option value="" className="bg-[#1A030A] text-ivory">
+                            Select approximate area
+                          </option>
                           {APPROX_AREA_OPTIONS.map((area) => (
                             <option key={area} value={area} className="bg-[#1A030A] text-ivory">
-                              {area} sq ft
+                              {area}
                             </option>
                           ))}
                         </select>
-                        <ChevronDown className="w-4 h-4 text-gold absolute right-2.5 top-3 pointer-events-none" />
+                        <ChevronDown className="w-4 h-4 text-gold absolute right-2.5 top-3.5 pointer-events-none" aria-hidden="true" />
                       </div>
+                      {errors.approxArea && (
+                        <span id={`${idPrefix}-approx-area-err`} role="alert" className="text-[11px] text-red-300 mt-1 block">{errors.approxArea}</span>
+                      )}
                     </div>
                   </div>
 
-                  {/* Project Type (3 Full-Width Toggle Buttons: RESIDENTIAL, COMMERCIAL, HOSPITALITY) */}
-                  <div>
+                  {/* Project Type */}
+                  <div data-field="projectType">
                     <span id={`${idPrefix}-project-type-label`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
-                      Project Type
+                      Project Type *
                     </span>
                     <div role="group" aria-labelledby={`${idPrefix}-project-type-label`} className="grid grid-cols-3 gap-2 sm:gap-3">
                       {PROJECT_TYPES.map((type) => (
@@ -1012,27 +1079,31 @@ export function ConsultationSection() {
                           key={type}
                           type="button"
                           aria-pressed={formData.projectType === type}
-                          onClick={() => setFormData({ ...formData, projectType: type })}
-                          className={`min-h-[44px] py-2.5 px-1.5 sm:px-3 text-[11px] sm:text-xs font-montserrat uppercase tracking-normal sm:tracking-wider text-center border rounded-lg transition-all active:scale-95 cursor-pointer ${
-                            formData.projectType === type
-                              ? "bg-gold text-maroon-deep border-gold font-bold shadow-sm"
-                              : "border-gold/30 text-ivory/80 hover:border-gold hover:text-gold font-medium bg-white/[0.04]"
-                          }`}
+                          onClick={() => {
+                            setFormData({ ...formData, projectType: type });
+                            clearFieldError("projectType");
+                          }}
+                          className={`min-h-[44px] py-2.5 px-1.5 sm:px-3 text-[11px] sm:text-xs font-montserrat uppercase tracking-normal sm:tracking-wider text-center border rounded-lg transition-all active:scale-95 cursor-pointer ${formData.projectType === type
+                            ? "bg-gold text-maroon-deep border-gold font-bold shadow-sm"
+                            : "border-gold/30 text-ivory/80 hover:border-gold hover:text-gold font-medium bg-white/[0.04]"
+                            }`}
                         >
                           {type}
                         </button>
                       ))}
                     </div>
+                    {errors.projectType && (
+                      <span role="alert" className="text-[11px] text-red-300 mt-1 block">{errors.projectType}</span>
+                    )}
                   </div>
 
-                  {/* Product Category (Multi-Select Dropdown) & Architectural Service */}
-                  <div className="space-y-4" data-field="interestedIn">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Multi-Select Product Category Dropdown */}
-                      <div className="relative" ref={productDropdownRef}>
+                  {/* Product Category (Multi-Select) & Services Required (Optional) */}
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                      <div className="relative" ref={productDropdownRef} data-field="interestedIn">
                         <label htmlFor={`${idPrefix}-product-category`} className="flex items-center justify-between gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
                           <span className="flex items-center gap-1.5">
-                            <Layers className="w-3.5 h-3.5 text-gold" />
+                            <Layers className="w-3.5 h-3.5 text-gold" aria-hidden="true" />
                             <span>Product Category *</span>
                           </span>
                           {isKishangarhSelected && (
@@ -1053,16 +1124,14 @@ export function ConsultationSection() {
                           className="w-full min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/45 hover:border-gold py-2.5 px-3 text-sm sm:text-xs font-montserrat text-ivory flex items-center justify-between rounded-lg transition-colors cursor-pointer"
                         >
                           <span className="truncate">
-                            {formData.interestedIn.filter((i) => visibleProductOptions.includes(i)).length === 0
-                              ? isKishangarhSelected
-                                ? "Select Semi-Precious Sub-Products..."
-                                : "Select Sub-Products (Multi-Select)..."
-                              : `${formData.interestedIn.filter((i) => visibleProductOptions.includes(i)).length} Selected`}
+                            {formData.interestedIn.length === 0
+                              ? "Select one or more products"
+                              : `${formData.interestedIn.length} Selected`}
                           </span>
                           <ChevronDown
-                            className={`w-4 h-4 text-gold shrink-0 transition-transform duration-200 ${
-                              isProductDropdownOpen ? "rotate-180" : ""
-                            }`}
+                            className={`w-4 h-4 text-gold shrink-0 transition-transform duration-200 ${isProductDropdownOpen ? "rotate-180" : ""
+                              }`}
+                            aria-hidden="true"
                           />
                         </button>
 
@@ -1089,30 +1158,19 @@ export function ConsultationSection() {
                                     type="button"
                                     role="option"
                                     aria-selected={checked}
-                                    onClick={() => {
-                                      toggleInterest(prod);
-                                      if (errors.interestedIn) {
-                                        setErrors((prev) => {
-                                          const next = { ...prev };
-                                          delete next.interestedIn;
-                                          return next;
-                                        });
-                                      }
-                                    }}
-                                    className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm sm:text-xs font-montserrat text-left transition-colors cursor-pointer ${
-                                      checked
-                                        ? "bg-gold/15 text-gold font-semibold"
-                                        : "text-ivory/90 hover:bg-white/[0.06] hover:text-gold"
-                                    }`}
+                                    onClick={() => toggleInterest(prod)}
+                                    className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm sm:text-xs font-montserrat text-left transition-colors cursor-pointer ${checked
+                                      ? "bg-gold/15 text-gold font-semibold"
+                                      : "text-ivory/90 hover:bg-white/[0.06] hover:text-gold"
+                                      }`}
                                   >
                                     <span
-                                      className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
-                                        checked
-                                          ? "bg-gold border-gold text-maroon-deep"
-                                          : "border-gold/45 bg-transparent"
-                                      }`}
+                                      className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${checked
+                                        ? "bg-gold border-gold text-maroon-deep"
+                                        : "border-gold/45 bg-transparent"
+                                        }`}
                                     >
-                                      {checked && <Check className="w-3 h-3 stroke-[3]" />}
+                                      {checked && <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />}
                                     </span>
                                     <span>{prod}</span>
                                   </button>
@@ -1121,50 +1179,53 @@ export function ConsultationSection() {
                             </motion.div>
                           )}
                         </AnimatePresence>
+
+                        {errors.interestedIn && (
+                          <span id={`${idPrefix}-interested-in-err`} role="alert" className="text-[11px] text-red-300 mt-1 block">
+                            {errors.interestedIn}
+                          </span>
+                        )}
                       </div>
 
-                      {/* Services Dropdown (Optional) */}
+                      {/* Services Required (Optional) */}
                       <div className="relative">
-                        <label htmlFor={`${idPrefix}-service`} className="flex items-center gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
-                          <Wrench className="w-3.5 h-3.5 text-gold" />
-                          <span>Architectural Service</span>
+                        <label htmlFor={`${idPrefix}-service`} className="flex items-center justify-between gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
+                          <span className="flex items-center gap-1.5">
+                            <Wrench className="w-3.5 h-3.5 text-gold" aria-hidden="true" />
+                            <span>Services Required</span>
+                          </span>
                           <span className="text-[10px] text-ivory/70 font-normal lowercase">(optional)</span>
                         </label>
                         <div className="relative">
                           <select
                             id={`${idPrefix}-service`}
-                            defaultValue=""
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              if (val) {
-                                if (!formData.interestedIn.includes(val)) {
-                                  setFormData((prev) => ({
-                                    ...prev,
-                                    interestedIn: [...prev.interestedIn, val],
-                                  }));
-                                }
-                                e.target.value = "";
-                              }
-                            }}
+                            value={formData.servicesRequired}
+                            onChange={(e) =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                servicesRequired: e.target.value,
+                              }))
+                            }
                             className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/40 hover:border-gold py-2.5 px-3.5 lg:px-3 text-base lg:text-xs font-montserrat text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none pr-8 rounded-xl lg:rounded-lg shadow-xs"
                           >
-                            <option value="" className="bg-[#1A030A] text-ivory">Choose from All Services...</option>
+                            <option value="" className="bg-[#1A030A] text-ivory">
+                              Select a service
+                            </option>
                             {SERVICE_INTEREST_OPTIONS.map((serv) => (
                               <option key={serv} value={serv} className="bg-[#1A030A] text-ivory">
-                                {formData.interestedIn.includes(serv) ? `✓ ${serv}` : serv}
+                                {serv}
                               </option>
                             ))}
                           </select>
-                          <ChevronDown className="w-4 h-4 text-gold absolute right-2.5 top-3 pointer-events-none" />
+                          <ChevronDown className="w-4 h-4 text-gold absolute right-2.5 top-3.5 pointer-events-none" aria-hidden="true" />
                         </div>
                       </div>
                     </div>
 
-                    {/* Selected Tags Display with Remove Badge */}
                     {formData.interestedIn.length > 0 && (
                       <div className="pt-1">
-                        <span className="text-[10px] font-montserrat uppercase tracking-wider text-ivory/60 font-medium block mb-1.5">
-                          Selected Choices ({formData.interestedIn.length}):
+                        <span className="text-[10px] font-montserrat uppercase tracking-wider text-ivory/70 font-medium block mb-1.5">
+                          Selected Products ({formData.interestedIn.length}):
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {formData.interestedIn.map((item) => (
@@ -1179,28 +1240,21 @@ export function ConsultationSection() {
                                 aria-label={`Remove ${item}`}
                                 className="w-4 h-4 rounded-full hover:bg-gold/30 flex items-center justify-center text-gold transition-colors cursor-pointer"
                               >
-                                <X className="w-3 h-3" />
+                                <X className="w-3 h-3" aria-hidden="true" />
                               </button>
                             </span>
                           ))}
                         </div>
                       </div>
                     )}
-
-                    {errors.interestedIn && (
-                      <span id={`${idPrefix}-interested-in-err`} role="alert" className="text-[10px] text-red-300 mt-1 block">{errors.interestedIn}</span>
-                    )}
                   </div>
 
-                  {/* Use Cases / Applications (Multi-Select Dropdown) */}
-                  <div className="space-y-3">
+                  {/* Applications * (Multi-Select) */}
+                  <div className="space-y-3" data-field="useCases">
                     <div className="relative" ref={useCaseDropdownRef}>
-                      <label htmlFor={`${idPrefix}-use-cases`} className="flex items-center justify-between gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
-                        <span className="flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-gold" />
-                          <span>Use Cases / Applications</span>
-                        </span>
-                        <span className="text-[10px] text-ivory/70 font-normal lowercase">(optional)</span>
+                      <label htmlFor={`${idPrefix}-use-cases`} className="flex items-center gap-1.5 text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-gold" aria-hidden="true" />
+                        <span>Applications *</span>
                       </label>
                       <button
                         ref={useCaseTriggerRef}
@@ -1209,18 +1263,19 @@ export function ConsultationSection() {
                         aria-haspopup="listbox"
                         aria-expanded={isUseCaseDropdownOpen}
                         aria-controls={`${idPrefix}-use-cases-list`}
+                        aria-describedby={errors.useCases ? `${idPrefix}-use-cases-err` : undefined}
                         onClick={() => setIsUseCaseDropdownOpen((prev) => !prev)}
                         className="w-full min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/45 hover:border-gold py-2.5 px-3 text-sm sm:text-xs font-montserrat text-ivory flex items-center justify-between rounded-lg transition-colors cursor-pointer"
                       >
                         <span className="truncate">
                           {formData.useCases.length === 0
-                            ? "Select Use Cases (Multi-Select)..."
+                            ? "Select one or more applications"
                             : `${formData.useCases.length} Selected`}
                         </span>
                         <ChevronDown
-                          className={`w-4 h-4 text-gold shrink-0 transition-transform duration-200 ${
-                            isUseCaseDropdownOpen ? "rotate-180" : ""
-                          }`}
+                          className={`w-4 h-4 text-gold shrink-0 transition-transform duration-200 ${isUseCaseDropdownOpen ? "rotate-180" : ""
+                            }`}
+                          aria-hidden="true"
                         />
                       </button>
 
@@ -1230,7 +1285,7 @@ export function ConsultationSection() {
                             id={`${idPrefix}-use-cases-list`}
                             role="listbox"
                             aria-multiselectable="true"
-                            aria-label="Use Case Options"
+                            aria-label="Applications Options"
                             data-lenis-prevent="true"
                             onWheel={(e) => e.stopPropagation()}
                             initial={{ opacity: 0, y: -4 }}
@@ -1248,20 +1303,18 @@ export function ConsultationSection() {
                                   role="option"
                                   aria-selected={checked}
                                   onClick={() => toggleUseCase(useCase)}
-                                  className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-montserrat text-left transition-colors cursor-pointer ${
-                                    checked
-                                      ? "bg-gold/15 text-gold font-semibold"
-                                      : "text-ivory/90 hover:bg-white/[0.06] hover:text-gold"
-                                  }`}
+                                  className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-montserrat text-left transition-colors cursor-pointer ${checked
+                                    ? "bg-gold/15 text-gold font-semibold"
+                                    : "text-ivory/90 hover:bg-white/[0.06] hover:text-gold"
+                                    }`}
                                 >
                                   <span
-                                    className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${
-                                      checked
-                                        ? "bg-gold border-gold text-maroon-deep"
-                                        : "border-gold/45 bg-transparent"
-                                    }`}
+                                    className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition-colors ${checked
+                                      ? "bg-gold border-gold text-maroon-deep"
+                                      : "border-gold/45 bg-transparent"
+                                      }`}
                                   >
-                                    {checked && <Check className="w-3 h-3 stroke-[3]" />}
+                                    {checked && <Check className="w-3 h-3 stroke-[3]" aria-hidden="true" />}
                                   </span>
                                   <span>{useCase}</span>
                                 </button>
@@ -1274,8 +1327,8 @@ export function ConsultationSection() {
 
                     {formData.useCases.length > 0 && (
                       <div className="pt-1">
-                        <span className="text-[10px] font-montserrat uppercase tracking-wider text-ivory/60 font-medium block mb-1.5">
-                          Selected Use Cases ({formData.useCases.length}):
+                        <span className="text-[10px] font-montserrat uppercase tracking-wider text-ivory/70 font-medium block mb-1.5">
+                          Selected Applications ({formData.useCases.length}):
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {formData.useCases.map((useCase) => (
@@ -1290,94 +1343,121 @@ export function ConsultationSection() {
                                 aria-label={`Remove ${useCase}`}
                                 className="w-4 h-4 rounded-full hover:bg-gold/30 flex items-center justify-center text-gold transition-colors cursor-pointer"
                               >
-                                <X className="w-3 h-3" />
+                                <X className="w-3 h-3" aria-hidden="true" />
                               </button>
                             </span>
                           ))}
                         </div>
                       </div>
                     )}
+
+                    {errors.useCases && (
+                      <span id={`${idPrefix}-use-cases-err`} role="alert" className="text-[11px] text-red-300 mt-1 block">
+                        {errors.useCases}
+                      </span>
+                    )}
                   </div>
 
-                  {/* Mobile Form Group Header: Preferred Schedule */}
-                  <div className="md:hidden pt-1 pb-0.5 border-b border-[#DDB62B]/20">
-                    <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-gold/80 font-semibold">
-                      3. Preferred Schedule
-                    </span>
-                  </div>
+                  {/* Preferred Date & Preferred Time (Visits only — hidden for Callbacks) */}
+                  <AnimatePresence initial={false}>
+                    {isVisitMode && (
+                      <motion.div
+                        key="visit-schedule-fields"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="md:hidden pt-1 pb-2.5 border-b border-[#DDB62B]/20 mb-4">
+                          <span className="font-montserrat text-[10px] uppercase tracking-[0.2em] text-gold/80 font-semibold">
+                            3. Preferred Schedule
+                          </span>
+                        </div>
 
-                  {/* Row 4: Preferred Date & Preferred Time Slots */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="relative" data-field="preferredDate">
-                      <label htmlFor={`${idPrefix}-preferred-date`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
-                        <span>Preferred Date</span>
-                        <span className="text-[10px] text-ivory/70 font-normal lowercase">(optional)</span>
-                      </label>
-                      <input
-                        id={`${idPrefix}-preferred-date`}
-                        type="date"
-                        aria-invalid={Boolean(errors.preferredDate)}
-                        aria-describedby={errors.preferredDate ? `${idPrefix}-preferred-date-err` : `${idPrefix}-preferred-date-hint`}
-                        min={new Date().toISOString().split("T")[0]}
-                        value={formData.preferredDate}
-                        onChange={(e) => {
-                          const selected = e.target.value;
-                          const reason = getDateUnavailableReason(selected);
-                          if (reason) {
-                            setFormData({ ...formData, preferredDate: "" });
-                            setErrors((prev) => ({ ...prev, preferredDate: reason }));
-                            return;
-                          }
-                          setFormData({ ...formData, preferredDate: selected });
-                          if (errors.preferredDate) {
-                            setErrors((prev) => {
-                              const next = { ...prev };
-                              delete next.preferredDate;
-                              return next;
-                            });
-                          }
-                        }}
-                        className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors cursor-pointer rounded-xl lg:rounded-none lg:rounded-t-sm [color-scheme:dark]"
-                      />
-                      {errors.preferredDate ? (
-                        <span id={`${idPrefix}-preferred-date-err`} role="alert" className="text-[11px] text-red-300 mt-1.5 block">
-                          {errors.preferredDate}
-                        </span>
-                      ) : (
-                        <span id={`${idPrefix}-preferred-date-hint`} className="text-[10px] text-ivory/75 mt-1.5 block">
-                          Open Monday – Saturday (closed on Sundays &amp; public holidays).
-                        </span>
-                      )}
-                    </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                          <div className="relative" data-field="preferredDate">
+                            <label htmlFor={`${idPrefix}-preferred-date`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
+                              Preferred Date *
+                            </label>
+                            <input
+                              id={`${idPrefix}-preferred-date`}
+                              type="date"
+                              required
+                              aria-required="true"
+                              aria-invalid={Boolean(errors.preferredDate)}
+                              aria-describedby={errors.preferredDate ? `${idPrefix}-preferred-date-err` : `${idPrefix}-preferred-date-hint`}
+                              min={new Date().toISOString().split("T")[0]}
+                              value={formData.preferredDate}
+                              onChange={(e) => {
+                                const selected = e.target.value;
+                                const reason = getDateUnavailableReason(selected);
+                                if (reason) {
+                                  setFormData({ ...formData, preferredDate: "" });
+                                  setErrors((prev) => ({ ...prev, preferredDate: reason }));
+                                  return;
+                                }
+                                setFormData({ ...formData, preferredDate: selected });
+                                clearFieldError("preferredDate");
+                              }}
+                              className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/45 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors cursor-pointer rounded-xl lg:rounded-none lg:rounded-t-sm [color-scheme:dark]"
+                            />
+                            {errors.preferredDate ? (
+                              <span id={`${idPrefix}-preferred-date-err`} role="alert" className="text-[11px] text-red-300 mt-1.5 block">
+                                {errors.preferredDate}
+                              </span>
+                            ) : (
+                              <span id={`${idPrefix}-preferred-date-hint`} className="text-[10px] text-ivory/75 mt-1.5 block">
+                                Mon – Sat (By Appointment)
+                              </span>
+                            )}
+                          </div>
 
-                    <div className="relative">
-                      <label htmlFor={`${idPrefix}-preferred-time`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
-                        <span>Preferred Time Slot</span>
-                        <span className="text-[10px] text-ivory/70 font-normal lowercase">(optional)</span>
-                      </label>
-                      <div className="relative">
-                        <select
-                          id={`${idPrefix}-preferred-time`}
-                          value={formData.preferredTime}
-                          onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
-                          className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none pr-8 rounded-xl lg:rounded-none lg:rounded-t-sm"
-                        >
-                          <option value="" className="bg-[#1A030A] text-ivory">Select Time Slot...</option>
-                          {TIME_SLOTS.map((slot) => (
-                            <option key={slot} value={slot} className="bg-[#1A030A] text-ivory">
-                              {slot}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown className="w-4 h-4 text-gold absolute right-2.5 top-3.5 pointer-events-none" />
-                      </div>
-                    </div>
-                  </div>
+                          <div className="relative" data-field="preferredTime">
+                            <label htmlFor={`${idPrefix}-preferred-time`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
+                              Preferred Time *
+                            </label>
+                            <div className="relative">
+                              <select
+                                id={`${idPrefix}-preferred-time`}
+                                required
+                                aria-required="true"
+                                aria-invalid={Boolean(errors.preferredTime)}
+                                aria-describedby={errors.preferredTime ? `${idPrefix}-preferred-time-err` : undefined}
+                                value={formData.preferredTime}
+                                onChange={(e) => {
+                                  setFormData({ ...formData, preferredTime: e.target.value });
+                                  clearFieldError("preferredTime");
+                                }}
+                                className="w-full min-h-[46px] lg:min-h-[44px] bg-[#1A030A] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory focus:outline-none focus:border-gold transition-colors cursor-pointer appearance-none pr-8 rounded-xl lg:rounded-none lg:rounded-t-sm"
+                              >
+                                <option value="" className="bg-[#1A030A] text-ivory">
+                                  Select a time slot
+                                </option>
+                                {TIME_SLOTS.map((slot) => (
+                                  <option key={slot} value={slot} className="bg-[#1A030A] text-ivory">
+                                    {slot}
+                                  </option>
+                                ))}
+                              </select>
+                              <ChevronDown className="w-4 h-4 text-gold absolute right-2.5 top-3.5 pointer-events-none" aria-hidden="true" />
+                            </div>
+                            {errors.preferredTime && (
+                              <span id={`${idPrefix}-preferred-time-err`} role="alert" className="text-[11px] text-red-300 mt-1 block">
+                                {errors.preferredTime}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
-                  {/* Message */}
+                  {/* Project Notes (Optional) */}
                   <div className="relative">
-                    <label htmlFor={`${idPrefix}-message`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1">
-                      Project Notes or Specific Stones Needed
+                    <label htmlFor={`${idPrefix}-message`} className="block text-[11px] font-montserrat uppercase tracking-wider text-gold/90 font-semibold mb-1 flex items-center justify-between">
+                      <span>Project Notes</span>
+                      <span className="text-[10px] text-ivory/70 font-normal lowercase">(optional)</span>
                     </label>
                     <textarea
                       id={`${idPrefix}-message`}
@@ -1385,28 +1465,24 @@ export function ConsultationSection() {
                       enterKeyHint="done"
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="e.g. Looking for continuous bookmatched Statuario for living room flooring..."
-                      className="w-full bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors resize-none rounded-xl lg:rounded-none lg:rounded-t-sm"
+                      placeholder="Tell us about your project or any stones you'd like to see."
+                      className="w-full bg-[#1A030A]/85 lg:bg-white/[0.05] border border-[#DDB62B]/35 lg:border-0 lg:border-b lg:border-[#DDB62B]/40 py-2.5 px-3.5 lg:px-3 text-base lg:text-sm text-ivory placeholder:text-ivory/45 focus:outline-none focus:border-gold focus:bg-white/[0.08] transition-colors resize-none rounded-xl lg:rounded-none lg:rounded-t-sm"
                     />
                   </div>
-
-                  {/* Confirmation Notice */}
-                  <p className="text-center font-jost text-xs sm:text-sm text-gold/90 tracking-wide">
-                    Our team will call you to confirm your appointment and time.
-                  </p>
 
                   {/* Submit Button */}
                   <button
                     type="submit"
                     disabled={isSubmitting}
+                    data-consult-submit
                     className="w-full bg-gradient-to-r from-gold via-[#E8C84A] to-gold hover:from-[#E8C84A] hover:to-gold text-maroon-deep py-4 font-montserrat text-xs uppercase tracking-[0.2em] font-bold rounded-xl shadow-xl flex items-center justify-center gap-2 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] border border-gold/80 disabled:opacity-50 cursor-pointer"
                   >
                     {isSubmitting ? (
-                      <span>Reserving Consultation...</span>
+                      <span>Submitting Request...</span>
                     ) : (
                       <>
-                        <span>Submit Request</span>
-                        <ArrowRight className="w-4 h-4 text-maroon-deep stroke-[2.5]" />
+                        <span>{isVisitMode ? "Request a Visit" : "Request a Callback"}</span>
+                        <ArrowRight className="w-4 h-4 text-maroon-deep stroke-[2.5]" aria-hidden="true" />
                       </>
                     )}
                   </button>

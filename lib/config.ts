@@ -1,4 +1,22 @@
-export const WHATSAPP_NUMBER = "919930171094";
+export const WHATSAPP_NUMBER = "919930171096";
+
+export interface SiteLocation {
+  id: "mumbai" | "silvassa" | "kishangarh";
+  title: string;
+  city: string;
+  subheading: string;
+  description: string;
+  venueName?: string;
+  address?: string;
+  phone: string;
+  hours: string;
+  visitNote: string;
+  mapsUrl?: string;
+  whatsappText: string;
+  whatsappLabel: string;
+  secondaryWhatsappText?: string;
+  secondaryWhatsappLabel?: string;
+}
 
 export const SITE_CONFIG = {
   name: "INTIOSS",
@@ -6,39 +24,72 @@ export const SITE_CONFIG = {
   description:
     "Curating rare Italian marble, precious gemstones, onyx, and architectural surfaces across Mumbai, Silvassa, and Kishangarh.",
   whatsappNumber: WHATSAPP_NUMBER,
-  phoneDisplay: "+91 99301 71094",
+  phoneDisplay: "+91 99301 71096",
+  phoneHref: "tel:+919930171096",
   email: "info@intioss.com",
   parentBrand: {
     name: "Quality Marble",
     url: "https://www.qualitymarble.co.in/",
   },
   group: "Gandhi Civil Decor Group",
-  stats: [
-    { value: 55, suffix: "+", label: "Years of Legacy" },
-  ],
+  stats: [{ value: 55, suffix: "+", label: "Years of Legacy" }],
   locations: [
     {
+      id: "mumbai",
+      title: "Mumbai",
       city: "Mumbai",
-      area: "Studio & Gallery",
-      address: "[ADDRESS]",
-      phone: "+91 99301 71094",
+      subheading: "Material Viewing & Selection",
+      description:
+        "Compare slabs side by side and see how the colour, veining and finish vary from one piece to the next. Our team will help you shortlist materials for your project.",
+      venueName: "Quality Marble Stockyard",
+      address:
+        "Western Express Highway, Service Road, Airport Side, Vile Parle (East), Mumbai – 400 099, Maharashtra, India.",
+      phone: "+91 99301 71096",
       hours: "Mon – Sat (By Appointment)",
+      visitNote: "We recommend booking a private viewing before you visit.",
+      mapsUrl: "https://goo.gl/maps/VFNCGG4UXMgguJ7i6",
+      whatsappText:
+        "Hello INTIOSS, I would like to book a private viewing at Vile Parle, Mumbai.",
+      whatsappLabel: "Schedule a Private Viewing",
+      secondaryWhatsappText:
+        "Hello INTIOSS, I would like to enquire about your surfaces.",
+      secondaryWhatsappLabel: "WhatsApp Us",
     },
     {
+      id: "silvassa",
+      title: "Silvassa",
       city: "Silvassa",
-      area: "Processing Works & Slab Hub",
-      address: "[ADDRESS]",
-      phone: "+91 99301 71094",
+      subheading: "Manufacturing & Processing Facility",
+      description:
+        "Visit the Quality Marble factory to see how natural stone blocks are cut into slabs and finished.",
+      venueName:
+        "Marmo Granite International (MGI) · Quality Marble – Silvassa Factory",
+      address:
+        "Survey No. 673/1, Tekrifalia Road, Near Naroli Check Post, Naroli, Silvassa, Dadra & Nagar Haveli – 396235, India.",
+      phone: "+91 99301 71096",
       hours: "Mon – Sat (By Appointment)",
+      visitNote: "Factory visits are available by prior appointment only.",
+      mapsUrl: "https://goo.gl/maps/njMBCFsh34HHPLyC8",
+      whatsappText:
+        "Hello INTIOSS, I would like to arrange a factory visit in Silvassa.",
+      whatsappLabel: "Schedule a Factory Visit",
     },
     {
+      id: "kishangarh",
+      title: "Kishangarh, Rajasthan",
       city: "Kishangarh",
-      area: "Stone Studio",
-      address: "[ADDRESS]",
-      phone: "+91 99301 71094",
+      subheading: "Semi-Precious Stone Viewing & Selection",
+      description:
+        "INTIOSS arranges private viewings in Kishangarh exclusively for semi-precious stone surfaces. Tell us which colours or stones you have in mind so we can plan your visit.",
+      phone: "+91 99301 71096",
       hours: "Mon – Sat (By Appointment)",
+      visitNote:
+        "By prior appointment only. We'll share the location once your appointment is confirmed.",
+      whatsappText:
+        "Hello INTIOSS, I would like to view semi-precious stones in Kishangarh.",
+      whatsappLabel: "Schedule a Private Viewing",
     },
-  ],
+  ] satisfies SiteLocation[],
   socials: {
     instagram: "https://instagram.com/intioss.surfaces",
     linkedin: "https://linkedin.com/company/intioss",
@@ -49,8 +100,7 @@ export const SITE_CONFIG = {
 
 export function getWhatsAppUrl(customText?: string) {
   const text =
-    customText ||
-    "Hello INTIOSS, I'd like to know more about your surfaces.";
+    customText || "Hello INTIOSS, I would like to enquire about your surfaces.";
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 

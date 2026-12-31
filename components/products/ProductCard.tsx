@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { StoneProduct } from "@/lib/types";
 import { formatPriceTier } from "@/lib/utils";
-import { getProductWhatsAppUrl } from "@/lib/config";
+import { getWhatsAppUrl } from "@/lib/config";
 import { Scale, MessageSquare, Sparkles, ChevronLeft, ChevronRight, Layers, Lightbulb } from "lucide-react";
 
 interface ProductCardProps {
@@ -74,10 +74,10 @@ export function ProductCard({
   };
 
   const whatsappUrl = isOrderBasis
-    ? `https://wa.me/919930171094?text=${encodeURIComponent(
+    ? getWhatsAppUrl(
         `Hello INTIOSS Concierge, I would like to enquire about bespoke ${product.name} (Available on Request / Order Basis).`
-      )}`
-    : getProductWhatsAppUrl(product.name);
+      )
+    : getWhatsAppUrl(`Hello INTIOSS, I'm interested in ${product.name}.`);
 
   return (
     <article

@@ -1,21 +1,20 @@
 import React from "react";
 import { SITE_CONFIG, getWhatsAppUrl } from "@/lib/config";
 import { ConsultationSection } from "@/components/sections/ConsultationSection";
-import { Placeholder } from "@/components/ui/Placeholder";
-import { Phone, Mail, MapPin, Clock, MessageSquare } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, MessageSquare, Navigation } from "lucide-react";
 import type { Metadata } from "next";
 import { HexagonBackground } from "@/components/brand/HexagonBackground";
 
 export const metadata: Metadata = {
-  title: "Private Contact & Studios | INTIOSS",
+  title: { absolute: "Contact Us | INTIOSS Luxury Surfaces" },
   description:
-    "Schedule a private viewing at our Mumbai, Silvassa, or Kishangarh locations. Inquire directly with our stone concierges.",
+    "Whether you're choosing marble for a home, exploring semi-precious surfaces or planning a factory visit, our team can help you arrange a visit around your project.",
 };
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-ivory text-maroon pt-20 md:pt-28 pb-24 md:pb-20 relative overflow-hidden">
-      {/* Luxury Animated Hexagon Background: Exact INTIOSS Logo Symbols with Quiet Luxury Prismatic Sheen */}
+    <div className="min-h-screen bg-ivory text-maroon pt-20 md:pt-28 pb-16 md:pb-20 relative overflow-hidden">
+      {/* Luxury Animated Hexagon Background */}
       <HexagonBackground
         theme="light"
         intensity="subtle"
@@ -23,122 +22,142 @@ export default function ContactPage() {
         showFloating={true}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 md:mb-16 relative z-10">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-8 md:mb-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10 md:mb-16 relative z-10">
+        {/* Introduction */}
+        <div className="text-center max-w-3xl mx-auto mb-10 md:mb-14">
           <span className="font-montserrat font-semibold text-xs sm:text-sm uppercase tracking-[0.22em] md:tracking-[0.3em] text-maroon mb-2.5 md:mb-3 block">
-            Private Concierge
+            Private Appointments
           </span>
           <h1 className="font-marcellus text-[2rem] leading-[1.15] sm:text-6xl text-maroon">
-            Connect With Our Curators
+            Connect With Us
           </h1>
           <p className="font-jost text-sm sm:text-base text-stone-700 mt-3.5 md:mt-4 leading-relaxed">
-            Whether specifying slabs for an expansive residence, commissioning a bespoke bookmatched installation, or visiting our processing works, our team is available for private consultations.
+            Whether you&apos;re choosing marble for a home, exploring semi-precious surfaces or planning a factory visit, our team can help you arrange a visit around your project.
+          </p>
+          <p className="mt-4 font-montserrat text-xs sm:text-sm text-maroon font-medium flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <span>
+              Call or WhatsApp{" "}
+              <a
+                href={SITE_CONFIG.phoneHref}
+                className="font-semibold underline underline-offset-4 decoration-gold/70 hover:text-maroon-deep transition-colors"
+              >
+                {SITE_CONFIG.phoneDisplay}
+              </a>
+            </span>
+            <span aria-hidden="true" className="text-gold-dark">
+              •
+            </span>
+            <span>
+              Email{" "}
+              <a
+                href={`mailto:${SITE_CONFIG.email}`}
+                className="font-semibold underline underline-offset-4 decoration-gold/70 hover:text-maroon-deep transition-colors"
+              >
+                {SITE_CONFIG.email}
+              </a>
+            </span>
           </p>
         </div>
 
-        {/* 3 Physical Locations Grid with Placeholders */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 mb-10 md:mb-16">
+        {/* Cards Heading */}
+        <div className="mb-6 md:mb-8">
+          <h2 className="font-marcellus text-2xl sm:text-3xl text-maroon text-center">
+            Visit &amp; Explore
+          </h2>
+        </div>
+
+        {/* Three Location Cards (Mumbai first on mobile) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-7">
           {SITE_CONFIG.locations.map((loc, idx) => (
-            <div
-              key={loc.city}
-              className="bg-white border border-[#DDB62B]/30 p-5 sm:p-8 shadow-sm flex flex-col justify-between"
+            <article
+              key={loc.id}
+              id={loc.id}
+              data-location-card={loc.id}
+              className="scroll-mt-28 bg-white border border-[#DDB62B]/35 p-6 sm:p-7 shadow-sm flex flex-col justify-between"
             >
               <div>
                 <span className="font-montserrat text-[10px] uppercase tracking-[0.25em] text-maroon block mb-1 font-semibold">
                   Location 0{idx + 1}
                 </span>
-                <h3 className="font-marcellus text-2xl text-maroon">
-                  {loc.city}
+                <h3 className="font-marcellus text-2xl text-maroon leading-snug">
+                  {loc.title}
                 </h3>
                 <p className="font-montserrat text-xs text-stone-700 font-semibold mt-1">
-                  {loc.area}
+                  {loc.subheading}
                 </p>
 
-                <div className="mt-6 space-y-3 font-jost text-xs text-maroon/90">
-                  <div className="flex items-start gap-2.5">
-                    <MapPin className="w-4 h-4 text-gold-dark flex-shrink-0 mt-0.5" />
-                    <Placeholder kind="ADDRESS" label="[ADDRESS]" className="p-1 px-2 text-[10px] bg-paper" />
-                  </div>
+                <p className="font-jost text-sm text-stone-700 leading-relaxed mt-4">
+                  {loc.description}
+                </p>
+
+                <div className="mt-5 pt-4 border-t border-[#DDB62B]/20 space-y-3 font-jost text-xs sm:text-sm text-maroon/95">
+                  {loc.venueName && loc.address && (
+                    <div className="flex items-start gap-2.5">
+                      <MapPin className="w-4 h-4 text-gold-dark shrink-0 mt-0.5" aria-hidden="true" />
+                      <div>
+                        <strong className="font-montserrat text-xs font-semibold text-maroon-deep block">
+                          {loc.venueName}
+                        </strong>
+                        <span className="text-stone-700 leading-relaxed block mt-0.5">
+                          {loc.address}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex items-center gap-2.5">
-                    <Phone className="w-4 h-4 text-gold-dark flex-shrink-0" />
-                    <a
-                      href={`tel:${loc.phone.replace(/[^+\d]/g, "")}`}
-                      className="min-h-[40px] inline-flex items-center font-medium hover:text-gold-dark hover:underline transition-colors"
-                    >
-                      {loc.phone}
-                    </a>
+                    <Clock className="w-4 h-4 text-gold-dark shrink-0" aria-hidden="true" />
+                    <span className="font-medium text-maroon-deep">{loc.hours}</span>
                   </div>
-                  <div className="flex items-center gap-2.5">
-                    <Mail className="w-4 h-4 text-gold-dark flex-shrink-0" />
-                    <a
-                      href={`mailto:${SITE_CONFIG.email}`}
-                      className="min-h-[40px] inline-flex items-center font-medium hover:text-gold-dark hover:underline transition-colors break-all"
-                    >
-                      {SITE_CONFIG.email}
-                    </a>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Clock className="w-4 h-4 text-gold-dark flex-shrink-0 mt-0.5" />
-                    <span>{loc.hours}</span>
-                  </div>
+
+                  <p className="text-xs text-stone-700 leading-relaxed">
+                    {loc.visitNote}
+                  </p>
                 </div>
               </div>
 
-              <div className="mt-6 sm:mt-8 pt-4 border-t border-[#DDB62B]/20">
+              {/* Separate Accessible Action Buttons */}
+              <div className="mt-6 pt-4 border-t border-[#DDB62B]/20 flex flex-col gap-2.5">
+                {loc.mapsUrl && (
+                  <a
+                    href={loc.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-maroon text-maroon bg-ivory hover:bg-maroon/5 text-xs font-montserrat uppercase tracking-[0.14em] font-semibold transition-colors"
+                  >
+                    <Navigation className="w-3.5 h-3.5 text-maroon shrink-0" aria-hidden="true" />
+                    <span>Get Directions</span>
+                  </a>
+                )}
+
                 <a
-                  href={getWhatsAppUrl(`Hello INTIOSS, I would like to schedule a visit to the ${loc.city} location.`)}
+                  href={getWhatsAppUrl(loc.whatsappText)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center gap-2 text-xs font-montserrat uppercase tracking-wider text-maroon hover:text-gold-dark font-semibold transition-transform active:scale-95"
+                  className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-maroon-deep hover:bg-maroon text-ivory border border-gold/60 text-xs font-montserrat uppercase tracking-[0.14em] font-semibold transition-colors"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 text-gold-dark" />
-                  <span>Schedule Private Viewing</span>
+                  <MessageSquare className="w-3.5 h-3.5 text-gold shrink-0" aria-hidden="true" />
+                  <span>{loc.whatsappLabel}</span>
                 </a>
+
+                {loc.secondaryWhatsappLabel && loc.secondaryWhatsappText && (
+                  <a
+                    href={getWhatsAppUrl(loc.secondaryWhatsappText)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gold hover:bg-gold-light text-maroon-deep border border-maroon-deep/25 text-xs font-montserrat uppercase tracking-[0.14em] font-semibold transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-maroon-deep shrink-0" aria-hidden="true" />
+                    <span>{loc.secondaryWhatsappLabel}</span>
+                  </a>
+                )}
               </div>
-            </div>
+            </article>
           ))}
-        </div>
-
-        {/* Studio Locations Overview */}
-        <div className="mb-20 border border-gold/40 shadow-sm bg-white p-8 sm:p-12 text-center">
-          <span className="font-montserrat text-xs uppercase tracking-widest text-maroon block mb-2 font-semibold">
-            Physical Presence
-          </span>
-          <h2 className="font-marcellus text-2xl sm:text-3xl text-maroon mb-4">
-            Three Dedicated Locations Across India
-          </h2>
-          <p className="font-jost text-sm text-stone-700 max-w-xl mx-auto mb-8 leading-relaxed">
-            Private viewings are conducted by prior appointment in Mumbai, Silvassa, and Kishangarh. Full studio and yard addresses will be confirmed upon appointment scheduling.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
-            <div className="p-4 bg-paper border border-gold/25">
-              <strong className="block font-marcellus text-lg text-maroon">Mumbai</strong>
-              <span className="text-xs text-stone-600 font-medium">Studio & Experience Gallery</span>
-              <div className="mt-2">
-                <Placeholder kind="ADDRESS" label="[ADDRESS]" className="w-full text-[10px]" />
-              </div>
-            </div>
-            <div className="p-4 bg-paper border border-gold/25">
-              <strong className="block font-marcellus text-lg text-maroon">Silvassa</strong>
-              <span className="text-xs text-stone-600 font-medium">Processing Works & Slab Hub</span>
-              <div className="mt-2">
-                <Placeholder kind="ADDRESS" label="[ADDRESS]" className="w-full text-[10px]" />
-              </div>
-            </div>
-            <div className="p-4 bg-paper border border-gold/25">
-              <strong className="block font-marcellus text-lg text-maroon">Kishangarh</strong>
-              <span className="text-xs text-stone-600 font-medium">Architectural Stone Center</span>
-              <div className="mt-2">
-                <Placeholder kind="ADDRESS" label="[ADDRESS]" className="w-full text-[10px]" />
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
-      {/* Embedded Consultation Section */}
+      {/* Embedded Booking Form */}
       <ConsultationSection />
     </div>
   );

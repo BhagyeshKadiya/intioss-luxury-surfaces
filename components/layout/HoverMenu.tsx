@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { IntiossHexagon } from "@/components/brand/IntiossHexagon";
 import { IntiossPattern } from "@/components/brand/IntiossPattern";
 import { X, ArrowRight } from "lucide-react";
-import { SITE_CONFIG } from "@/lib/config";
+import { SITE_CONFIG, getWhatsAppUrl } from "@/lib/config";
 
 interface HoverMenuProps {
   isOpen: boolean;
@@ -37,7 +37,7 @@ const MENU_ITEMS = [
   {
     title: "Private Consultation",
     href: "/contact",
-    description: "Private viewing studios in Mumbai, Silvassa & Kishangarh",
+    description: "Private appointments in Mumbai, Silvassa & Kishangarh",
   },
 ];
 
@@ -305,7 +305,7 @@ export function HoverMenu({
               
               <div className="grid grid-cols-2 gap-2 mb-3">
                 <a
-                  href={`tel:${SITE_CONFIG.phoneDisplay}`}
+                  href={SITE_CONFIG.phoneHref}
                   className="min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-3 bg-white/5 hover:bg-white/10 active:scale-95 border border-[#DDB62B]/35 text-ivory text-xs font-montserrat uppercase tracking-wider rounded-none transition-all"
                 >
                   <span>Call Desk</span>
@@ -313,7 +313,7 @@ export function HoverMenu({
                 </a>
 
                 <a
-                  href={`https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent("Hello INTIOSS Concierge, I would like to schedule a private slab consultation.")}`}
+                  href={getWhatsAppUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="min-h-[44px] flex items-center justify-center gap-1.5 py-2.5 px-3 bg-maroon hover:bg-maroon/80 active:scale-95 border border-gold text-gold text-xs font-montserrat uppercase tracking-wider rounded-none transition-all font-semibold"

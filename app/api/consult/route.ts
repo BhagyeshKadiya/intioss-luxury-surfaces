@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { WHATSAPP_NUMBER } from "@/lib/config";
 import { getDateUnavailableReason } from "@/lib/consultationSchedule";
 
 // In-memory rate limiting map (IP -> timestamps)
@@ -7,7 +8,7 @@ const rateLimitMap = new Map<string, number[]>();
 const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
 const MAX_REQUESTS_PER_WINDOW = 5;
 
-// Periodic cleanup of rate limit map (using forEach with explicit types to satisfy TS targets without downlevelIteration)
+// Periodic cleanup of rate limit map
 setInterval(() => {
   const now = Date.now();
   rateLimitMap.forEach((timestamps: number[], ip: string) => {
@@ -20,54 +21,110 @@ setInterval(() => {
   });
 }, 5 * 60 * 1000);
 
-const consultSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, "Full name must be at least 2 characters")
-    .max(80, "Full name exceeds maximum allowed length"),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^(\+91[\-\s]?)?[0]?(91)?[6789]\d{9}$/, "Please enter a valid 10-digit Indian phone number"),
-  email: z
-    .string()
-    .trim()
-    .email("Please enter a valid email address")
-    .max(100, "Email exceeds maximum length"),
-  city: z.string().trim().min(2, "City is required").max(80, "City exceeds maximum length"),
-  consultationMode: z
-    .enum(["Personal Store Visit", "Request Call Back", "Online", "Offline"])
-    .optional()
-    .default("Personal Store Visit"),
-  storeLocation: z.string().trim().max(150).optional(),
-  userRole: z.string().trim().max(80).optional(),
-  projectType: z.enum(["Residential", "Commercial", "Hospitality", "Architect-Designer"]),
-  interestedIn: z
-    .array(z.string().trim().max(80))
-    .min(1, "Select at least one product category")
-    .max(20, "Too many categories selected"),
-  useCases: z.array(z.string().trim().max(80)).max(20).optional(),
-  approxArea: z.string().trim().max(50).optional(),
-  preferredDate: z
-    .string()
-    .trim()
-    .max(30)
-    .optional()
-    .superRefine((val, ctx) => {
-      if (!val) return;
-      const reason = getDateUnavailableReason(val);
+const isVisitMode = (mode: string) =>
+  mode === "Schedule a Visit" || mode === "Personal Store Visit" || mode === "Offline";
+
+const consultSchema = z
+  .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(2, "Full Name is required")
+      .max(80, "Full Name exceeds maximum allowed length"),
+    phone: z
+      .string()
+      .trim()
+      .refine(
+        (val) => /^[6-9]\d{9}$/.test(val.replace(/\D/g, "").slice(-10)) && val.replace(/\D/g, "").length >= 10,
+        "Please enter a valid 10-digit mobile number"
+      ),
+    email: z
+      .string()
+      .trim()
+      .max(100, "Email exceeds maximum length")
+      .optional()
+      .default("")
+      .refine((val) => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), "Please enter a valid email address"),
+    city: z
+      .string()
+      .trim()
+      .min(2, "Project City is required")
+      .max(80, "Project City exceeds maximum length"),
+    consultationMode: z
+      .enum([
+        "Schedule a Visit",
+        "Request a Callback",
+        "Personal Store Visit",
+        "Request Call Back",
+        "Online",
+        "Offline",
+      ])
+      .optional()
+      .default("Schedule a Visit"),
+    storeLocation: z.string().trim().max(150).optional().default(""),
+    userRole: z
+      .string()
+      .trim()
+      .min(1, "Please select your profession")
+      .max(80),
+    projectType: z.enum(["Residential", "Commercial", "Hospitality", "Architect-Designer"]),
+    interestedIn: z
+      .array(z.string().trim().max(80))
+      .min(1, "Select one or more product categories")
+      .max(20, "Too many categories selected"),
+    servicesRequired: z
+      .union([z.array(z.string().trim().max(80)), z.string().trim().max(150)])
+      .optional(),
+    useCases: z
+      .array(z.string().trim().max(80))
+      .min(1, "Select one or more applications")
+      .max(20),
+    approxArea: z
+      .string()
+      .trim()
+      .min(1, "Please select an approximate area")
+      .max(50),
+    preferredDate: z.string().trim().max(30).optional().default(""),
+    preferredTime: z.string().trim().max(50).optional().default(""),
+    message: z.string().trim().max(1000, "Notes cannot exceed 1000 characters").optional().default(""),
+    honeypot: z.string().max(0, "Spam detected").optional().default(""),
+  })
+  .superRefine((data, ctx) => {
+    if (!isVisitMode(data.consultationMode)) return;
+
+    if (!data.storeLocation) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["storeLocation"],
+        message: "Please select a preferred visit location",
+      });
+    }
+
+    if (!data.preferredDate) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["preferredDate"],
+        message: "Please select a preferred date",
+      });
+    } else {
+      const reason = getDateUnavailableReason(data.preferredDate);
       if (reason) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
+          path: ["preferredDate"],
           message: reason,
         });
       }
-    }),
-  preferredTime: z.string().trim().max(50).optional(),
-  message: z.string().trim().max(1000, "Notes cannot exceed 1000 characters").optional(),
-  honeypot: z.string().max(0, "Spam detected"), // Honeypot spam trap
-});
+    }
+
+    if (!data.preferredTime) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["preferredTime"],
+        message: "Please select a preferred time slot",
+      });
+    }
+  });
 
 export async function POST(request: Request) {
   try {
@@ -109,10 +166,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Spam detected" }, { status: 400 });
     }
 
+    const visitBooking = isVisitMode(validatedData.consultationMode);
+    const normalisedMode = visitBooking ? "Schedule a Visit" : "Request a Callback";
+    const visitLocation = visitBooking ? validatedData.storeLocation : undefined;
+    const preferredDate = visitBooking ? validatedData.preferredDate : undefined;
+    const preferredTime = visitBooking ? validatedData.preferredTime : undefined;
+    const services = Array.isArray(validatedData.servicesRequired)
+      ? validatedData.servicesRequired.filter(Boolean)
+      : validatedData.servicesRequired
+        ? [validatedData.servicesRequired]
+        : [];
+
     // 4. Stubbed Resend email execution
     const resendApiKey = process.env.RESEND_API_KEY;
     if (resendApiKey) {
-      console.log("[Resend Email Stub] Notification dispatched for:", validatedData.email);
+      console.log(
+        "[Resend Email Stub] Notification dispatched:",
+        normalisedMode,
+        validatedData.phone,
+        visitLocation || "Callback",
+        validatedData.email || "(no email)"
+      );
     }
 
     // 5. Stubbed CRM / Webhook sync
@@ -120,16 +194,42 @@ export async function POST(request: Request) {
       "[CRM Webhook Stub] Lead logged:",
       validatedData.fullName,
       validatedData.city,
-      validatedData.consultationMode
+      normalisedMode,
+      validatedData.phone,
+      visitLocation || "(callback)"
     );
 
-    // 6. Pre-calculate prefilled WhatsApp link for direct concierge handoff
-    const waText = `New Private Consultation Request:\n• Consultation Type: ${validatedData.consultationMode}${validatedData.storeLocation ? `\n• Store Location: ${validatedData.storeLocation}` : ""}\n• Name: ${validatedData.fullName}${validatedData.userRole ? `\n• Role: ${validatedData.userRole}` : ""}\n• Phone: ${validatedData.phone}\n• Email: ${validatedData.email}\n• City / Location: ${validatedData.city}\n• Preferred Date: ${validatedData.preferredDate || "Flexible"}\n• Preferred Time: ${validatedData.preferredTime || "Flexible"}\n• Project Type: ${validatedData.projectType}\n• Product Categories: ${validatedData.interestedIn.join(", ")}${validatedData.useCases && validatedData.useCases.length > 0 ? `\n• Use Cases: ${validatedData.useCases.join(", ")}` : ""}\n• Approx Area: ${validatedData.approxArea ? `${validatedData.approxArea} sq ft` : "Not specified"}${validatedData.message ? `\n• Notes: ${validatedData.message}` : ""}`;
+    // 6. Keep WhatsApp handoff URL consistent with the updated sales number
+    const waText = [
+      `New ${normalisedMode} Enquiry:`,
+      `• Enquiry Type: ${normalisedMode}`,
+      visitLocation ? `• Visit Location: ${visitLocation}` : null,
+      `• Name: ${validatedData.fullName}`,
+      `• Profession: ${validatedData.userRole}`,
+      `• Mobile: ${validatedData.phone}`,
+      validatedData.email ? `• Email: ${validatedData.email}` : null,
+      `• Project City: ${validatedData.city}`,
+      preferredDate ? `• Preferred Date: ${preferredDate}` : null,
+      preferredTime ? `• Preferred Time: ${preferredTime}` : null,
+      `• Project Type: ${validatedData.projectType}`,
+      `• Approximate Area: ${validatedData.approxArea} sq ft`,
+      `• Product Categories: ${validatedData.interestedIn.join(", ")}`,
+      services.length > 0 ? `• Services Required: ${services.join(", ")}` : null,
+      `• Applications: ${validatedData.useCases.join(", ")}`,
+      validatedData.message ? `• Project Notes: ${validatedData.message}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     return NextResponse.json({
       success: true,
-      message: "Consultation request received successfully.",
-      whatsAppUrl: `https://wa.me/919930171094?text=${encodeURIComponent(waText)}`,
+      message: visitBooking
+        ? "Thank you. Our team will call to confirm your visit, date and time."
+        : "Thank you. Our team will call you to discuss your enquiry.",
+      enquiryType: normalisedMode,
+      mobileNumber: validatedData.phone,
+      ...(visitLocation ? { visitLocation } : {}),
+      whatsAppUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`,
     });
   } catch (error: any) {
     if (error instanceof z.ZodError) {

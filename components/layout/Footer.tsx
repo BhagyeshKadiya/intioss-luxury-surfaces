@@ -38,7 +38,7 @@ export function Footer() {
       setSubscribed(false);
       setStatusKind("unavailable");
       setStatusMessage(
-        "Updates signup is currently unavailable online. Please contact us at info@intioss.com or +91 99301 71094."
+        `Updates signup is currently unavailable online. Please contact us at ${SITE_CONFIG.email} or ${SITE_CONFIG.phoneDisplay}.`
       );
       return;
     }
@@ -278,25 +278,36 @@ export function Footer() {
             <ul id="footer-locations-list" className={`${openSection === "locations" ? "flex" : "hidden"} md:flex flex-col gap-2 font-jost text-xs text-ivory/80 pt-1`}>
               <li className="flex items-center gap-2.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold/70" />
-                <span>Mumbai</span>
+                <Link href="/contact#mumbai" className="hover:text-gold transition-colors">
+                  Mumbai
+                </Link>
               </li>
               <li className="flex items-center gap-2.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold/70" />
-                <span>Silvassa</span>
+                <Link href="/contact#silvassa" className="hover:text-gold transition-colors">
+                  Silvassa
+                </Link>
               </li>
               <li className="flex items-center gap-2.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold/70" />
-                <span>Kishangarh</span>
+                <Link href="/contact#kishangarh" className="hover:text-gold transition-colors">
+                  Kishangarh
+                </Link>
               </li>
             </ul>
             <div className="pt-2 border-t border-[#DDB62B]/15">
               <a
-                href="tel:+919930171094"
+                href={SITE_CONFIG.phoneHref}
                 className="inline-flex items-center min-h-[44px] sm:min-h-0 text-gold font-montserrat text-sm hover:underline font-semibold"
               >
-                +91 99301 71094
+                {SITE_CONFIG.phoneDisplay}
               </a>
-              <span className="block text-ivory/80 text-xs">{SITE_CONFIG.email}</span>
+              <a
+                href={`mailto:${SITE_CONFIG.email}`}
+                className="block text-ivory/80 text-xs hover:text-gold transition-colors"
+              >
+                {SITE_CONFIG.email}
+              </a>
             </div>
 
             {/* Newsletter input */}
@@ -434,11 +445,17 @@ export function Footer() {
             © {new Date().getFullYear()} INTIOSS – Luxury Surfaces. All rights reserved.
           </div>
           <div className="flex items-center gap-4 text-[11px] font-montserrat uppercase tracking-wider text-ivory/70">
-            <span>Mumbai</span>
+            <Link href="/contact#mumbai" className="hover:text-gold transition-colors">
+              Mumbai
+            </Link>
             <span>·</span>
-            <span>Silvassa</span>
+            <Link href="/contact#silvassa" className="hover:text-gold transition-colors">
+              Silvassa
+            </Link>
             <span>·</span>
-            <span>Kishangarh</span>
+            <Link href="/contact#kishangarh" className="hover:text-gold transition-colors">
+              Kishangarh
+            </Link>
           </div>
         </div>
       </div>
