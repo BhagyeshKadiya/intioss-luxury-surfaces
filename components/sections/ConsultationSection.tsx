@@ -10,6 +10,7 @@ import { CATEGORY_TYPES_MAP } from "@/data/categoryTypes";
 import { APPLICATION_SPACES } from "@/data/applications";
 import { PRODUCTS } from "@/data/products";
 import { wasRecentPopNavigation } from "@/lib/navigationIntent";
+import { buildConsultWhatsAppUrl } from "@/lib/config";
 import {
   CONSULT_TIME_SLOTS,
   CLOSED_HOLIDAYS,
@@ -225,6 +226,7 @@ export function ConsultationSection() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedMode, setSubmittedMode] = useState<"Schedule a Visit" | "Request a Callback" | null>(null);
+  const [submittedWhatsAppUrl, setSubmittedWhatsAppUrl] = useState<string | null>(null);
   const [isCitySuggestionsOpen, setIsCitySuggestionsOpen] = useState(false);
   const [isProductDropdownOpen, setIsProductDropdownOpen] = useState(false);
   const [isUseCaseDropdownOpen, setIsUseCaseDropdownOpen] = useState(false);
@@ -527,7 +529,36 @@ export function ConsultationSection() {
       preferredDate: isVisitMode ? formData.preferredDate : "",
       preferredTime: isVisitMode ? formData.preferredTime : "",
       servicesRequired: formData.servicesRequired ? [formData.servicesRequired] : [],
+      selectedStone: selectedStoneContext || "",
     };
+
+    const fallbackWaUrl = buildConsultWhatsAppUrl({
+      enquiryType: formData.consultationMode,
+      visitLocation: isVisitMode ? formData.storeLocation : undefined,
+      fullName: formData.fullName.trim(),
+      userRole: formData.userRole,
+      phone: formData.phone.trim(),
+      email: formData.email.trim(),
+      city: formData.city.trim(),
+      preferredDate: isVisitMode ? formData.preferredDate : undefined,
+      preferredTime: isVisitMode ? formData.preferredTime : undefined,
+      projectType: formData.projectType,
+      approxArea: formData.approxArea,
+      interestedIn: formData.interestedIn,
+      servicesRequired: payload.servicesRequired,
+      useCases: formData.useCases,
+      selectedStone: selectedStoneContext || undefined,
+      message: formData.message.trim(),
+    });
+
+    // Open placeholder tab synchronously inside the submit gesture so browsers
+    // (especially mobile Safari/Chrome) do not block the WhatsApp redirect.
+    let waPopup: Window | null = null;
+    try {
+      waPopup = window.open("", "_blank");
+    } catch {
+      waPopup = null;
+    }
 
     try {
       const res = await fetch("/api/consult", {
@@ -539,17 +570,33 @@ export function ConsultationSection() {
       const data = await res.json();
 
       if (res.ok && data.success) {
+        const finalWaUrl =
+          typeof data.whatsAppUrl === "string" && data.whatsAppUrl.startsWith("https://wa.me/")
+            ? data.whatsAppUrl
+            : fallbackWaUrl;
+        setSubmittedWhatsAppUrl(finalWaUrl);
         setSubmittedMode(formData.consultationMode);
-      } else if (data.errors) {
-        const errMap: Record<string, string> = {};
-        for (const [k, v] of Object.entries(data.errors)) {
-          errMap[k] = Array.isArray(v) ? v[0] : (v as string);
+
+        if (waPopup && !waPopup.closed) {
+          waPopup.opener = null;
+          waPopup.location.href = finalWaUrl;
+        } else {
+          window.location.assign(finalWaUrl);
         }
-        setErrors(errMap);
       } else {
-        setErrors({ general: data.error || "Unable to submit your enquiry. Please try again." });
+        if (waPopup && !waPopup.closed) waPopup.close();
+        if (data.errors) {
+          const errMap: Record<string, string> = {};
+          for (const [k, v] of Object.entries(data.errors)) {
+            errMap[k] = Array.isArray(v) ? v[0] : (v as string);
+          }
+          setErrors(errMap);
+        } else {
+          setErrors({ general: data.error || "Unable to submit your enquiry. Please try again." });
+        }
       }
     } catch {
+      if (waPopup && !waPopup.closed) waPopup.close();
       setErrors({ general: "Network error. Please try again or call +91 99301 71096." });
     } finally {
       submittingRef.current = false;
@@ -660,10 +707,24 @@ export function ConsultationSection() {
                       : "Thank you. Our team will call you to discuss your enquiry."}
                   </p>
 
+                  {submittedWhatsAppUrl && (
+                    <a
+                      href={submittedWhatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-consult-whatsapp-link
+                      className="mt-6 min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 bg-gold hover:bg-gold-light text-maroon-deep text-xs font-montserrat uppercase tracking-[0.16em] font-bold transition-colors"
+                    >
+                      <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Continue on WhatsApp</span>
+                    </a>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => {
                       setSubmittedMode(null);
+                      setSubmittedWhatsAppUrl(null);
                       setFormData((prev) => ({
                         ...prev,
                         fullName: "",

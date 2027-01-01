@@ -108,3 +108,54 @@ export function getProductWhatsAppUrl(productName: string) {
   const text = `Hello INTIOSS, I'm interested in ${productName}.`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
+
+export interface ConsultWhatsAppParams {
+  enquiryType: string;
+  visitLocation?: string;
+  fullName: string;
+  userRole: string;
+  phone: string;
+  email?: string;
+  city: string;
+  preferredDate?: string;
+  preferredTime?: string;
+  projectType: string;
+  approxArea: string;
+  interestedIn: string[];
+  servicesRequired?: string[];
+  useCases: string[];
+  selectedStone?: string;
+  message?: string;
+}
+
+export function buildConsultWhatsAppUrl(params: ConsultWhatsAppParams) {
+  const waText = [
+    `New ${params.enquiryType} Enquiry:`,
+    `• Enquiry Type: ${params.enquiryType}`,
+    params.visitLocation ? `• Visit Location: ${params.visitLocation}` : null,
+    `• Name: ${params.fullName}`,
+    `• Profession: ${params.userRole}`,
+    `• Mobile: ${params.phone}`,
+    params.email ? `• Email: ${params.email}` : null,
+    `• Project City: ${params.city}`,
+    params.preferredDate ? `• Preferred Date: ${params.preferredDate}` : null,
+    params.preferredTime ? `• Preferred Time: ${params.preferredTime}` : null,
+    `• Project Type: ${params.projectType}`,
+    `• Approximate Area: ${params.approxArea} sq ft`,
+    params.interestedIn.length > 0
+      ? `• Product Categories: ${params.interestedIn.join(", ")}`
+      : null,
+    params.servicesRequired && params.servicesRequired.length > 0
+      ? `• Services Required: ${params.servicesRequired.join(", ")}`
+      : null,
+    params.useCases.length > 0
+      ? `• Applications: ${params.useCases.join(", ")}`
+      : null,
+    params.selectedStone ? `• Selected Stone: ${params.selectedStone}` : null,
+    params.message ? `• Project Notes: ${params.message}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`;
+}

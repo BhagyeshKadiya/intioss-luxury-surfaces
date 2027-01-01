@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { WHATSAPP_NUMBER } from "@/lib/config";
+import { buildConsultWhatsAppUrl } from "@/lib/config";
 import { getDateUnavailableReason } from "@/lib/consultationSchedule";
 
 // In-memory rate limiting map (IP -> timestamps)
@@ -86,6 +86,7 @@ const consultSchema = z
       .max(50),
     preferredDate: z.string().trim().max(30).optional().default(""),
     preferredTime: z.string().trim().max(50).optional().default(""),
+    selectedStone: z.string().trim().max(150).optional().default(""),
     message: z.string().trim().max(1000, "Notes cannot exceed 1000 characters").optional().default(""),
     honeypot: z.string().max(0, "Spam detected").optional().default(""),
   })
@@ -199,27 +200,25 @@ export async function POST(request: Request) {
       visitLocation || "(callback)"
     );
 
-    // 6. Keep WhatsApp handoff URL consistent with the updated sales number
-    const waText = [
-      `New ${normalisedMode} Enquiry:`,
-      `• Enquiry Type: ${normalisedMode}`,
-      visitLocation ? `• Visit Location: ${visitLocation}` : null,
-      `• Name: ${validatedData.fullName}`,
-      `• Profession: ${validatedData.userRole}`,
-      `• Mobile: ${validatedData.phone}`,
-      validatedData.email ? `• Email: ${validatedData.email}` : null,
-      `• Project City: ${validatedData.city}`,
-      preferredDate ? `• Preferred Date: ${preferredDate}` : null,
-      preferredTime ? `• Preferred Time: ${preferredTime}` : null,
-      `• Project Type: ${validatedData.projectType}`,
-      `• Approximate Area: ${validatedData.approxArea} sq ft`,
-      `• Product Categories: ${validatedData.interestedIn.join(", ")}`,
-      services.length > 0 ? `• Services Required: ${services.join(", ")}` : null,
-      `• Applications: ${validatedData.useCases.join(", ")}`,
-      validatedData.message ? `• Project Notes: ${validatedData.message}` : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
+    // 6. Build WhatsApp handoff URL with all submitted form details
+    const whatsAppUrl = buildConsultWhatsAppUrl({
+      enquiryType: normalisedMode,
+      visitLocation,
+      fullName: validatedData.fullName,
+      userRole: validatedData.userRole,
+      phone: validatedData.phone,
+      email: validatedData.email,
+      city: validatedData.city,
+      preferredDate,
+      preferredTime,
+      projectType: validatedData.projectType,
+      approxArea: validatedData.approxArea,
+      interestedIn: validatedData.interestedIn,
+      servicesRequired: services,
+      useCases: validatedData.useCases,
+      selectedStone: validatedData.selectedStone || undefined,
+      message: validatedData.message,
+    });
 
     return NextResponse.json({
       success: true,
@@ -229,7 +228,7 @@ export async function POST(request: Request) {
       enquiryType: normalisedMode,
       mobileNumber: validatedData.phone,
       ...(visitLocation ? { visitLocation } : {}),
-      whatsAppUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`,
+      whatsAppUrl,
     });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
