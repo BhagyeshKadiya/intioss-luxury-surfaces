@@ -11,11 +11,12 @@ import { HexagonBackground } from "@/components/brand/HexagonBackground";
 export interface ColorPaletteItem {
   id: string;
   name: string;
-  stoneName: string;
+  stoneName?: string;
   query: string;
   solidColor: string;
   image: string;
   imagePosition: string;
+  imageOrigin?: string;
   imageScale: string;
 }
 
@@ -23,42 +24,38 @@ export const COLOR_PALETTES: ColorPaletteItem[] = [
   {
     id: "white",
     name: "White",
-    stoneName: "Statuario Marble",
     query: "White",
     solidColor: "#FFFFFF",
-    image: "/images/stones/statuario/statuario-slab.png",
-    imagePosition: "object-[50%_48%]",
-    imageScale: "scale-[1.9]",
+    image: "/images/colors/white.jpg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.03]",
   },
   {
     id: "beige",
     name: "Beige",
-    stoneName: "Burberry Ultima (KS-86)",
     query: "Beige",
     solidColor: "#E5D3B8",
-    image: "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-slab.webp",
-    imagePosition: "object-[50%_48%]",
-    imageScale: "scale-[2.0]",
+    image: "/images/colors/beige.jpg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.03]",
   },
   {
     id: "grey",
     name: "Grey",
-    stoneName: "Opera Grey (KR-99)",
     query: "Grey",
     solidColor: "#7E848E",
-    image: "/images/stones/opera-grey-kr-99/opera-grey-kr-99-slab.webp",
-    imagePosition: "object-[50%_48%]",
-    imageScale: "scale-[2.4]",
+    image: "/images/colors/grey.jpg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.03]",
   },
   {
     id: "black",
     name: "Black",
-    stoneName: "Black Obsidian with Golden",
     query: "Black",
     solidColor: "#141418",
-    image: "/images/stones/semi-precious/black-obsidian-with-golden/black-obsidian-with-golden-01-slab.webp",
-    imagePosition: "object-[50%_42%]",
-    imageScale: "scale-[2.6]",
+    image: "/images/colors/black.jpg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.03]",
   },
   {
     id: "gold",
@@ -73,72 +70,67 @@ export const COLOR_PALETTES: ColorPaletteItem[] = [
   {
     id: "blue",
     name: "Blue",
-    stoneName: "Lapis Lazuli",
     query: "Blue",
     solidColor: "#1E4FA3",
-    image: "/images/stones/semi-precious/lapis-lazuli/lapis-lazuli-01-slab.webp",
-    imagePosition: "object-[50%_46%]",
-    imageScale: "scale-[3.4]",
+    image: "/images/colors/blue.jpeg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.03]",
   },
   {
     id: "green",
     name: "Green",
-    stoneName: "Malachite Flower",
     query: "Green",
     solidColor: "#0B6644",
-    image: "/images/stones/semi-precious/malachite-flower/malachite-flower-01-slab.webp",
-    imagePosition: "object-[50%_44%]",
-    imageScale: "scale-[3.0]",
+    image: "/images/colors/green.png",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.03]",
   },
   {
     id: "pink",
     name: "Pink",
-    stoneName: "African Rose Quartz",
     query: "Pink",
     solidColor: "#D96B84",
-    image: "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-01-slab-on.webp",
-    imagePosition: "object-[50%_46%]",
-    imageScale: "scale-[3.4]",
+    image: "/images/colors/pink.jpg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.24]",
   },
   {
     id: "brown",
     name: "Brown",
-    stoneName: "Brown Petrified Wood Round",
     query: "Brown",
     solidColor: "#6B4423",
-    image: "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-01-slab.webp",
-    imagePosition: "object-[50%_46%]",
-    imageScale: "scale-[3.3]",
+    image: "/images/colors/brown.jpg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.03]",
   },
   {
     id: "red",
     name: "Red",
-    stoneName: "Red Jasper",
     query: "Red",
     solidColor: "#8E2430",
-    image: "/images/stones/semi-precious/red-jasper/red-jasper-01-slab.webp",
-    imagePosition: "object-[50%_45%]",
-    imageScale: "scale-[3.1]",
+    image: "/images/colors/red.jpeg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.03]",
   },
   {
     id: "orange",
     name: "Orange",
-    stoneName: "Mookaite Jasper",
     query: "Orange",
     solidColor: "#C96A28",
-    image: "/images/stones/semi-precious/mookaite-jasper/mookaite-jasper-01-slab.webp",
-    imagePosition: "object-[50%_44%]",
-    imageScale: "scale-[3.0]",
+    image: "/images/colors/orange.jpeg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.03]",
   },
   {
     id: "multi",
     name: "Multi",
-    stoneName: "Tiffany Green",
+    stoneName: "Amazon Green",
     query: "Multi",
     solidColor: "#5C5B52",
-    image: "/images/stones/tiffany-green/tiffany-green-slab.png",
-    imagePosition: "object-[50%_48%]",
-    imageScale: "scale-[2.0]",
+    image: "/images/stones/amazon-green/amazon-green-slab.png",
+    imagePosition: "object-[65%_58%]",
+    imageOrigin: "origin-[65%_58%]",
+    imageScale: "scale-[2.3]",
   },
 ];
 
@@ -202,11 +194,11 @@ export function ColorStoneSelector() {
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                   <Image
                     src={palette.image}
-                    alt={`${palette.stoneName} — ${palette.name} stone texture`}
+                    alt={palette.stoneName ? `${palette.stoneName} — ${palette.name} stone texture` : `${palette.name} stone texture`}
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
                     quality={95}
-                    className={`object-cover ${palette.imagePosition} ${palette.imageScale} transition-transform duration-500 ease-out`}
+                    className={`object-cover ${palette.imagePosition} ${palette.imageOrigin || ""} ${palette.imageScale} transition-transform duration-500 ease-out`}
                   />
                 </div>
 
