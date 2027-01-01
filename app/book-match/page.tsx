@@ -67,7 +67,8 @@ function matchesMaterial(stone: StoneProduct, filter: MaterialFilter): boolean {
 
 function BookMatchContent() {
   const searchParams = useSearchParams();
-  const stoneSlug = searchParams.get("stone");
+  const rawStoneSlug = searchParams.get("stone");
+  const stoneSlug = rawStoneSlug === "paunazo-quartzite" ? "paunazo-marble" : rawStoneSlug;
 
   const initialStone =
     BOOKMATCH_STONES.find((s) => s.slug === stoneSlug) || BOOKMATCH_STONES[0];

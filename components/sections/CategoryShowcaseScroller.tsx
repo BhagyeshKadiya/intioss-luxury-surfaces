@@ -49,7 +49,7 @@ export const SURFACE_CATEGORIES: ShowcaseItem[] = [
     href: "/products?category=Natural+Stones",
     stats: "Over 80+ Exotics",
     accent: "from-amber-500/20 via-gold/10 to-transparent",
-    highlights: ["Statuario", "Paunazo Quartzite", "Thassos White", "Michael Angelo"],
+    highlights: ["Statuario", "Paunazo Marble", "Thassos White", "Michael Angelo"],
     ctaText: "Explore Slabs",
     ctaSecondaryText: "Hold Slabs",
     ctaSecondaryHref: "/contact?interest=natural-stone",

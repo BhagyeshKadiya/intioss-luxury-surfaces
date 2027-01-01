@@ -3,6 +3,13 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  redirects: async () => [
+    {
+      source: '/products/paunazo-quartzite',
+      destination: '/products/paunazo-marble',
+      permanent: true,
+    },
+  ],
   images: {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 31536000,

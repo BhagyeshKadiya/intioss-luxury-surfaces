@@ -3,10 +3,10 @@ import { StoneProduct } from "@/lib/types";
 export const PRODUCTS: StoneProduct[] = [
   {
     "id": "p-paunazo",
-    "slug": "paunazo-quartzite",
-    "name": "Paunazo Quartzite",
+    "slug": "paunazo-marble",
+    "name": "Paunazo Marble",
     "category": "Natural Stones",
-    "subCategory": "Quartzite",
+    "subCategory": "Marble",
     "colorFamily": "Multi",
     "origin": "Exotic Quarry",
     "finishes": [
@@ -36,7 +36,7 @@ export const PRODUCTS: StoneProduct[] = [
       "/images/stones/paunazo/paunazo-table-top.png",
       "/images/stones/paunazo/paunazo-feature-wall.png"
     ],
-    "description": "A natural quartzite with warm brass, amber and earthy mineral veining moving across a pale cream background. The pattern is open and expressive, so it is usually chosen for a surface that can be viewed as a single large sheet — a feature wall, a kitchen island, or a dining table top.",
+    "description": "A natural marble with warm brass, amber and earthy mineral veining moving across a pale cream background. The pattern is open and expressive, so it is usually chosen for a surface that can be viewed as a single large sheet — a feature wall, a kitchen island, or a dining table top.",
     "bestSuitedFor": [
       "Bathroom",
       "Interior wall cladding",
@@ -50,8 +50,8 @@ export const PRODUCTS: StoneProduct[] = [
     },
     "faqs": [
       {
-        "question": "What does Paunazo Quartzite look like?",
-        "answer": "Paunazo Quartzite has a light cream ground crossed by flowing veins in warm brass, soft grey and earthy tones. Because the movement runs wide across the slab, larger cuts show the pattern best."
+        "question": "What does Paunazo Marble look like?",
+        "answer": "Paunazo Marble has a light cream ground crossed by flowing veins in warm brass, soft grey and earthy tones. Because the movement runs wide across the slab, larger cuts show the pattern best."
       },
       {
         "question": "Will my slabs look like the photograph?",
@@ -59,7 +59,7 @@ export const PRODUCTS: StoneProduct[] = [
       },
       {
         "question": "Can it be used on a kitchen counter?",
-        "answer": "Yes, with normal care. It is a natural quartzite and is denser than marble, but spills such as lemon, vinegar, wine, oils and spices should still be wiped promptly. Use a chopping board and trivets for hot cookware."
+        "answer": "Yes, with care. It is a marble, so lemon, vinegar, wine and turmeric can mark a polished surface. Wipe spills promptly and use a chopping board."
       },
       {
         "question": "How do I look after it day to day?",
@@ -146,7 +146,7 @@ export const PRODUCTS: StoneProduct[] = [
       }
     ],
     "pairsWithSlugs": [
-      "paunazo-quartzite",
+      "paunazo-marble",
       "golden-statuario-marble"
     ]
   },
@@ -839,7 +839,7 @@ export const PRODUCTS: StoneProduct[] = [
       }
     ],
     "pairsWithSlugs": [
-      "paunazo-quartzite",
+      "paunazo-marble",
       "thassos-white-marble",
       "statuario-marble"
     ]
@@ -912,7 +912,7 @@ export const PRODUCTS: StoneProduct[] = [
       }
     ],
     "pairsWithSlugs": [
-      "paunazo-quartzite",
+      "paunazo-marble",
       "white-crystal-quartz",
       "statuario-marble"
     ]
@@ -987,7 +987,7 @@ export const PRODUCTS: StoneProduct[] = [
     ],
     "pairsWithSlugs": [
       "light-grey-quartzite",
-      "paunazo-quartzite",
+      "paunazo-marble",
       "white-crystal-quartz"
     ]
   },
@@ -1062,7 +1062,7 @@ export const PRODUCTS: StoneProduct[] = [
     "pairsWithSlugs": [
       "patagonia",
       "light-grey-quartzite",
-      "paunazo-quartzite"
+      "paunazo-marble"
     ]
   },
   {
@@ -1208,7 +1208,7 @@ export const PRODUCTS: StoneProduct[] = [
     "pairsWithSlugs": [
       "patagonia",
       "light-grey-quartzite",
-      "paunazo-quartzite"
+      "paunazo-marble"
     ]
   },
   {
@@ -1822,7 +1822,7 @@ export const PRODUCTS: StoneProduct[] = [
     "pairsWithSlugs": [
       "patagonia",
       "golden-sky",
-      "paunazo-quartzite"
+      "paunazo-marble"
     ]
   },
   {
@@ -3012,7 +3012,7 @@ export const PRODUCTS: StoneProduct[] = [
     ],
     "pairsWithSlugs": [
       "covelano-bianco-10110",
-      "paunazo-quartzite",
+      "paunazo-marble",
       "white-crystal-quartz"
     ]
   },
@@ -3253,7 +3253,7 @@ export const PRODUCTS: StoneProduct[] = [
     "pairsWithSlugs": [
       "pentagonia-gold-di-149",
       "golden-sky",
-      "paunazo-quartzite"
+      "paunazo-marble"
     ]
   },
   {

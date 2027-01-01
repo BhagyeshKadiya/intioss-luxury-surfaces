@@ -34,7 +34,7 @@ export const APPLICATION_SPACES: ApplicationSpace[] = [
     tagline: "Chef's monolithic waterfall islands & backsplashes",
     image: "/images/applications/kitchen-countertop.jpg",
     recommendedStones: [
-      { name: "Paunazo Quartzite", slug: "paunazo-quartzite" },
+      { name: "Paunazo Marble", slug: "paunazo-marble" },
       { name: "Statuario Marble", slug: "statuario-marble" },
       { name: "Montano Pulchiano", slug: "montano-pulchiano-marble" },
       { name: "Super Spider", slug: "super-spider-marble" },
@@ -48,7 +48,7 @@ export const APPLICATION_SPACES: ApplicationSpace[] = [
     image: "/images/stones/super-spider/super-spider-table-top.png",
     recommendedStones: [
       { name: "Super Spider", slug: "super-spider-marble" },
-      { name: "Paunazo Quartzite", slug: "paunazo-quartzite" },
+      { name: "Paunazo Marble", slug: "paunazo-marble" },
       { name: "Montano Pulchiano", slug: "montano-pulchiano-marble" },
       { name: "Golden Statuario", slug: "golden-statuario-marble" },
     ],
@@ -63,7 +63,7 @@ export const APPLICATION_SPACES: ApplicationSpace[] = [
       { name: "Montano Pulchiano", slug: "montano-pulchiano-marble" },
       { name: "Statuario Marble", slug: "statuario-marble" },
       { name: "Golden Statuario", slug: "golden-statuario-marble" },
-      { name: "Paunazo Quartzite", slug: "paunazo-quartzite" },
+      { name: "Paunazo Marble", slug: "paunazo-marble" },
     ],
   },
   {
@@ -73,7 +73,7 @@ export const APPLICATION_SPACES: ApplicationSpace[] = [
     tagline: "Architectural ventilated facades & monolithic porticos",
     image: "/images/services/stone-facades.jpg",
     recommendedStones: [
-      { name: "Paunazo Quartzite", slug: "paunazo-quartzite" },
+      { name: "Paunazo Marble", slug: "paunazo-marble" },
       { name: "Thassos White", slug: "thassos-white-marble" },
       { name: "Statuario Marble", slug: "statuario-marble" },
     ],
@@ -86,7 +86,7 @@ export const APPLICATION_SPACES: ApplicationSpace[] = [
     image: "/images/stones/thassos/thassos-flooring.png",
     recommendedStones: [
       { name: "Thassos White", slug: "thassos-white-marble" },
-      { name: "Paunazo Quartzite", slug: "paunazo-quartzite" },
+      { name: "Paunazo Marble", slug: "paunazo-marble" },
       { name: "Statuario Marble", slug: "statuario-marble" },
     ],
   },

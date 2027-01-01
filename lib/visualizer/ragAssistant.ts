@@ -28,8 +28,8 @@ const SYNONYM_EXPANSION: Record<string, string[]> = {
   white: ["white", "statuario", "thassos", "crystal", "panda"],
   black: ["black", "panda", "spider", "obsidian", "dark"],
   bookmatch: ["bookmatch", "mirror", "butterfly", "sequential"],
-  marble: ["marble", "statuario", "thassos", "pulchiano", "angelo", "spider"],
-  quartzite: ["quartzite", "patagonia", "vatican", "golden sky", "amazon", "rhine", "tiffany", "panda", "sky mirror", "ocean", "light grey", "paunazo"],
+  marble: ["marble", "statuario", "thassos", "pulchiano", "angelo", "spider", "paunazo"],
+  quartzite: ["quartzite", "patagonia", "vatican", "golden sky", "amazon", "rhine", "tiffany", "panda", "sky mirror", "ocean", "light grey"],
 };
 
 /**

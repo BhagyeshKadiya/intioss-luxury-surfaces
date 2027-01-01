@@ -42,14 +42,14 @@ interface ProductCarouselItem {
 
 const TOP_10_PRODUCTS: ProductCarouselItem[] = [
   {
-    id: "paunazo-quartzite",
-    title: "Paunazo Quartzite",
+    id: "paunazo-marble",
+    title: "Paunazo Marble",
     category: "Natural Stones",
     categoryFilter: "natural-stone",
-    subtitle: "Natural Multicolour Quartzite with Flowing Warm Veining",
+    subtitle: "Natural Multicolour Marble with Flowing Warm Veining",
     image: "/images/stones/paunazo/paunazo-slab.png",
-    badge: "Natural Quartzite",
-    href: "/products/paunazo-quartzite",
+    badge: "Natural Marble",
+    href: "/products/paunazo-marble",
     specs: "302 × 195 cm · 20mm Profile",
     highlight: "Consecutive Bookmatch Alignment",
   },

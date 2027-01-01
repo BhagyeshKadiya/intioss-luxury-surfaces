@@ -397,7 +397,8 @@ export function ConsultationSection() {
   };
 
   const handleStoneChange = React.useCallback((stoneSlug: string | null, pathname: string) => {
-    const match = stoneSlug ? PRODUCTS.find((p) => p.slug === stoneSlug) : undefined;
+    const normalizedSlug = stoneSlug === "paunazo-quartzite" ? "paunazo-marble" : stoneSlug;
+    const match = normalizedSlug ? PRODUCTS.find((p) => p.slug === normalizedSlug) : undefined;
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
     if (!match) {
