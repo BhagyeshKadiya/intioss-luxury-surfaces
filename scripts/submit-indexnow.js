@@ -1,3 +1,6 @@
+const dns = require("dns");
+dns.setDefaultResultOrder("ipv4first");
+
 const HOST = "intioss.com";
 const KEY = "8f4c2a9e7b1d4e6f9a3c5b8d2e1f4a7c";
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
