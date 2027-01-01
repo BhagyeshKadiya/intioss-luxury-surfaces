@@ -243,11 +243,27 @@ export default function ProductDetailPage({
 
   const materialLabel = product.subCategory || product.category;
 
+  const absoluteImages = Array.from(
+    new Set(
+      [
+        product.primaryImage,
+        ...(product.galleryImages || []),
+        ...Object.values(product.backlight?.onImages || {}),
+      ].filter(Boolean)
+    )
+  ).map((src) =>
+    /^https?:\/\//i.test(src)
+      ? src
+      : encodeURI(`https://intioss.com${src.startsWith("/") ? src : `/${src}`}`)
+  );
+
   const productSchema = {
     "@type": "Product",
     "@id": `https://intioss.com/products/${product.slug}#product`,
+    sku: product.id,
     name: product.name,
-    image: product.primaryImage,
+    url: `https://intioss.com/products/${product.slug}`,
+    image: absoluteImages,
     description: product.description,
     category: product.category,
     material: `Natural ${materialLabel}`,
@@ -272,20 +288,48 @@ export default function ProductDetailPage({
             },
           ]
         : []),
+      ...(product.finishes.length > 0
+        ? [
+            {
+              "@type": "PropertyValue",
+              name: "Finishes",
+              value: product.finishes.join(", "),
+            },
+          ]
+        : []),
+      ...(product.applications.length > 0
+        ? [
+            {
+              "@type": "PropertyValue",
+              name: "Applications",
+              value: product.applications.join(", "),
+            },
+          ]
+        : []),
+      ...(product.backlight?.enabled
+        ? [
+            {
+              "@type": "PropertyValue",
+              name: "Backlighting",
+              value: "Supported (Light ON / OFF)",
+            },
+          ]
+        : []),
     ],
     brand: {
-      "@type": "Brand",
-      name: "INTIOSS Luxury Surfaces",
-      url: "https://intioss.com",
+      "@id": "https://intioss.com/#organization",
     },
     offers: {
       "@type": "Offer",
+      url: `https://intioss.com/products/${product.slug}`,
       priceCurrency: "INR",
-      availability: "https://schema.org/InStock",
+      availability:
+        product.availability === "Bespoke Made to Order"
+          ? "https://schema.org/MadeToOrder"
+          : "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: {
-        "@type": "Organization",
-        name: "INTIOSS Luxury Surfaces",
+        "@id": "https://intioss.com/#organization",
       },
     },
   };

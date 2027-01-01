@@ -6,6 +6,8 @@ import { BLOG_POSTS } from "@/data/blogs";
 import { ArrowLeft, Clock, Calendar, User, Share2 } from "lucide-react";
 import type { Metadata } from "next";
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({
     slug: post.slug,
@@ -52,31 +54,60 @@ export default function BlogPostDetailPage({
   const post = BLOG_POSTS.find((p) => p.slug === params.slug);
   if (!post) notFound();
 
+  const parsedDate = new Date(post.publishDate);
+  const isoDate = Number.isNaN(parsedDate.getTime())
+    ? post.publishDate
+    : parsedDate.toISOString().split("T")[0];
+  const absoluteImage = /^https?:\/\//i.test(post.coverImage)
+    ? post.coverImage
+    : `https://intioss.com${post.coverImage.startsWith("/") ? post.coverImage : `/${post.coverImage}`}`;
+
   const articleSchema = {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    "@id": `https://intioss.com/blogs/${post.slug}#article`,
-    headline: post.title,
-    description: post.excerpt,
-    image: `https://intioss.com${post.coverImage}`,
-    datePublished: post.publishDate,
-    author: {
-      "@type": "Organization",
-      name: post.author || "INTIOSS Architectural Advisory",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "INTIOSS Luxury Surfaces",
-      url: "https://intioss.com",
-      logo: {
-        "@type": "ImageObject",
-        url: "https://intioss.com/brand-logo.png",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": `https://intioss.com/blogs/${post.slug}#article`,
+        headline: post.title,
+        description: post.excerpt,
+        image: absoluteImage,
+        datePublished: isoDate,
+        author: {
+          "@type": "Organization",
+          name: post.author || "INTIOSS Architectural Advisory",
+        },
+        publisher: {
+          "@id": "https://intioss.com/#organization",
+        },
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": `https://intioss.com/blogs/${post.slug}`,
+        },
       },
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": `https://intioss.com/blogs/${post.slug}`,
-    },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://intioss.com",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Architectural Journals",
+            item: "https://intioss.com/blogs",
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: post.title,
+            item: `https://intioss.com/blogs/${post.slug}`,
+          },
+        ],
+      },
+    ],
   };
 
   return (

@@ -9,6 +9,68 @@ export const metadata: Metadata = {
   title: "Architectural Journals & Material Science | INTIOSS",
   description:
     "Curated editorial articles on Italian marble specification, humidity considerations in coastal climates, Indian stone density, and curatorial care.",
+  alternates: {
+    canonical: "/blogs",
+  },
+  openGraph: {
+    title: "Architectural Journals & Material Science | INTIOSS Luxury Surfaces",
+    description:
+      "Essays in stone, geology, and architecture written by senior stone consultants and civil engineers.",
+    url: "https://intioss.com/blogs",
+    type: "website",
+    images: [
+      {
+        url: "/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp",
+        width: 1200,
+        height: 630,
+        alt: "INTIOSS Architectural Journals",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Architectural Journals & Material Science | INTIOSS",
+    description:
+      "Editorial guides on Italian marble selection, quartzite specification, and marble care.",
+    images: ["/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp"],
+  },
+};
+
+const blogIndexJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Blog",
+      "@id": "https://intioss.com/blogs#blog",
+      url: "https://intioss.com/blogs",
+      name: "INTIOSS Architectural Journals",
+      description:
+        "Curated editorial articles on Italian marble specification, natural stone comparison, and floor care.",
+      publisher: { "@id": "https://intioss.com/#organization" },
+      blogPost: BLOG_POSTS.map((post) => ({
+        "@type": "BlogPosting",
+        headline: post.title,
+        url: `https://intioss.com/blogs/${post.slug}`,
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://intioss.com",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Architectural Journals",
+          item: "https://intioss.com/blogs",
+        },
+      ],
+    },
+  ],
 };
 
 export default function BlogsPage() {
@@ -17,6 +79,10 @@ export default function BlogsPage() {
 
   return (
     <div className="min-h-screen bg-ivory text-maroon pt-20 md:pt-28 pb-28 md:pb-32 relative overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogIndexJsonLd) }}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="max-w-3xl mb-16">

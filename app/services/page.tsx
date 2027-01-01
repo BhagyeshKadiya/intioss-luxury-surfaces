@@ -14,11 +14,87 @@ export const metadata: Metadata = {
   title: "Stone Services & Architectural Execution | INTIOSS",
   description:
     "End-to-end architectural stone execution: Luxury civil contracting, block processing, ventilated facades, CNC & waterjet carving, international sourcing, and stone restoration & maintenance.",
+  alternates: {
+    canonical: "/services",
+  },
+  openGraph: {
+    title: "Stone Services & Architectural Execution | INTIOSS Luxury Surfaces",
+    description:
+      "End-to-end stone sourcing, marble processing, ventilated facades, CNC & waterjet carving, and luxury civil contracting across India.",
+    url: "https://intioss.com/services",
+    type: "website",
+    images: [
+      {
+        url: "/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp",
+        width: 1200,
+        height: 630,
+        alt: "INTIOSS Architectural Stone Services",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Stone Services & Architectural Execution | INTIOSS",
+    description:
+      "End-to-end architectural stone sourcing, processing, and installation services.",
+    images: ["/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp"],
+  },
+};
+
+const servicesJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://intioss.com/services#webpage",
+      url: "https://intioss.com/services",
+      name: "Stone Services & Architectural Execution | INTIOSS",
+      isPartOf: { "@id": "https://intioss.com/#website" },
+      mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: SERVICES.length,
+        itemListElement: SERVICES.map((service, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Service",
+            name: service.title,
+            description: service.fullDesc,
+            url: `https://intioss.com/services#${service.slug}`,
+            provider: { "@id": "https://intioss.com/#organization" },
+            serviceType: service.capabilities.join(", "),
+            areaServed: "India",
+          },
+        })),
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://intioss.com",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Services",
+          item: "https://intioss.com/services",
+        },
+      ],
+    },
+  ],
 };
 
 export default function ServicesPage() {
   return (
     <div className="min-h-screen bg-ivory text-maroon pt-20 md:pt-28 pb-28 md:pb-32 relative overflow-x-clip">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }}
+      />
       {/* Luxury Animated Hexagon Background */}
       <HexagonBackground
         theme="light"

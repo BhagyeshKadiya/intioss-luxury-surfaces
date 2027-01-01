@@ -83,6 +83,7 @@ function ProductsContent() {
   const initialCategory = searchParams.get("category");
   const initialSubCategory = searchParams.get("subCategory") || searchParams.get("type");
   const initialApp = searchParams.get("application");
+  const initialSearch = searchParams.get("q") || searchParams.get("search") || "";
   const rawColor = searchParams.get("color") || searchParams.get("colorFamily");
   const initialColor = rawColor
     ? rawColor.toLowerCase() === "gold"
@@ -103,7 +104,7 @@ function ProductsContent() {
     availability: [],
   });
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<CatalogSort>("featured");
   const [density, setDensity] = useState<CatalogDensity>("comfortable");
   const [currentPage, setCurrentPage] = useState<number>(() => {
@@ -191,13 +192,14 @@ function ProductsContent() {
     }
 
     const nextFilters = filterStateFromParams(searchParams);
+    const nextSearch = searchParams.get("q") || searchParams.get("search") || "";
     const nextPageParam = Number(searchParams.get("page"));
     const nextPage = Number.isInteger(nextPageParam) && nextPageParam >= 1 ? nextPageParam : 1;
     setFilterState(nextFilters);
-    setSearchQuery("");
+    setSearchQuery(nextSearch);
     setSortBy("featured");
     setCurrentPage(nextPage);
-    prevQueryKeyRef.current = JSON.stringify([nextFilters, "", "featured"]);
+    prevQueryKeyRef.current = JSON.stringify([nextFilters, nextSearch, "featured"]);
     setSkipRestoreAnimation(false);
     setRestoreRevision((r) => r + 1);
     setPendingRestore(null);

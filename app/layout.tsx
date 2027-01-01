@@ -39,17 +39,46 @@ export const metadata: Metadata = {
     siteName: "INTIOSS Luxury Surfaces",
     locale: "en_IN",
     type: "website",
+    images: [
+      {
+        url: "/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp",
+        width: 1200,
+        height: 630,
+        alt: "INTIOSS Luxury Surfaces — Rare Italian Marble, Exotic Quartzite & Semi-Precious Stones",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "INTIOSS – Luxury Surfaces",
     description:
       "Curators of rare imported marble, exotic quartzite, semi-precious gemstones, and bespoke architectural stone surfaces in India.",
+    images: ["/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp"],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+  process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+    ? {
+        verification: {
+          ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+            ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+            : {}),
+          ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+            ? { other: { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } }
+            : {}),
+        },
+      }
+    : {}),
   icons: {
     icon: [
       { url: "/icon.png" },
@@ -73,40 +102,117 @@ export const viewport: Viewport = {
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "HomeAndConstructionBusiness",
-  "@id": "https://intioss.com/#organization",
-  name: "INTIOSS Luxury Surfaces",
-  description: SITE_CONFIG.description,
-  url: "https://intioss.com",
-  logo: "https://intioss.com/brand-logo.png",
-  image: "https://intioss.com/brand-logo.png",
-  telephone: SITE_CONFIG.phoneDisplay,
-  email: SITE_CONFIG.email,
-  sameAs: Object.values(SITE_CONFIG.socials),
-  parentOrganization: {
-    "@type": "Organization",
-    name: "Gandhi Civil Decor",
-    subOrganization: {
-      "@type": "Organization",
-      name: "Quality Marble",
-      url: "https://www.qualitymarble.co.in/",
+  "@graph": [
+    {
+      "@type": "HomeAndConstructionBusiness",
+      "@id": "https://intioss.com/#organization",
+      name: "INTIOSS Luxury Surfaces",
+      description: SITE_CONFIG.description,
+      url: "https://intioss.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://intioss.com/brand-logo.png",
+      },
+      image: "https://intioss.com/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp",
+      telephone: SITE_CONFIG.phoneDisplay,
+      email: SITE_CONFIG.email,
+      sameAs: Object.values(SITE_CONFIG.socials),
+      parentOrganization: {
+        "@type": "Organization",
+        name: "Gandhi Civil Decor Group",
+        subOrganization: [
+          {
+            "@type": "Organization",
+            name: "Quality Marble",
+            url: "https://www.qualitymarble.co.in/",
+          },
+          {
+            "@type": "Organization",
+            name: "Marmo Granite International",
+          },
+        ],
+      },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress:
+          "Western Express Highway, Service Road, Airport Side, Vile Parle (East)",
+        addressLocality: "Mumbai",
+        addressRegion: "Maharashtra",
+        postalCode: "400099",
+        addressCountry: "IN",
+      },
+      department: [
+        {
+          "@type": "Place",
+          name: "Quality Marble Stockyard — Mumbai",
+          description: "Material Viewing & Selection (By Appointment)",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress:
+              "Western Express Highway, Service Road, Airport Side, Vile Parle (East)",
+            addressLocality: "Mumbai",
+            addressRegion: "Maharashtra",
+            postalCode: "400099",
+            addressCountry: "IN",
+          },
+          hasMap: "https://goo.gl/maps/VFNCGG4UXMgguJ7i6",
+          telephone: SITE_CONFIG.phoneDisplay,
+        },
+        {
+          "@type": "Place",
+          name: "Marmo Granite International (MGI) · Quality Marble – Silvassa Factory",
+          description: "Manufacturing & Processing Facility (By Appointment)",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress:
+              "Survey No. 673/1, Tekrifalia Road, Near Naroli Check Post, Naroli",
+            addressLocality: "Silvassa",
+            addressRegion: "Dadra & Nagar Haveli",
+            postalCode: "396235",
+            addressCountry: "IN",
+          },
+          hasMap: "https://goo.gl/maps/njMBCFsh34HHPLyC8",
+          telephone: SITE_CONFIG.phoneDisplay,
+        },
+      ],
+      areaServed: [
+        "Mumbai",
+        "Silvassa",
+        "Kishangarh",
+        "Delhi NCR",
+        "Bengaluru",
+        "Hyderabad",
+        "Ahmedabad",
+        "Surat",
+        "India",
+      ],
+      knowsAbout: [
+        "Italian Marble",
+        "Imported Quartzite",
+        "Travertine",
+        "Semi-Precious Stone Slabs",
+        "Backlit Semi-Precious Surfaces",
+        "Bookmatched Marble",
+        "Architectural Stone Processing",
+        "Luxury Civil Contracting",
+      ],
     },
-  },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Mumbai",
-    addressRegion: "Maharashtra",
-    addressCountry: "IN",
-  },
-  areaServed: [
-    "Mumbai",
-    "Silvassa",
-    "Kishangarh",
-    "Delhi NCR",
-    "Bengaluru",
-    "Hyderabad",
-    "Ahmedabad",
-    "Surat",
+    {
+      "@type": "WebSite",
+      "@id": "https://intioss.com/#website",
+      url: "https://intioss.com",
+      name: "INTIOSS Luxury Surfaces",
+      publisher: { "@id": "https://intioss.com/#organization" },
+      inLanguage: "en-IN",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: "https://intioss.com/products?q={search_term_string}",
+        },
+        "query-input": "required name=search_term_string",
+      },
+    },
   ],
 };
 
@@ -118,6 +224,18 @@ export default function RootLayout({
   return (
     <html lang="en" className={fontVariables}>
       <head>
+        <link
+          rel="alternate"
+          type="text/plain"
+          title="LLMs.txt"
+          href="https://intioss.com/llms.txt"
+        />
+        <link
+          rel="alternate"
+          type="text/plain"
+          title="LLMs Full Context"
+          href="https://intioss.com/llms-full.txt"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

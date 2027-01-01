@@ -6,10 +6,42 @@ import { LegacySection } from "@/components/sections/LegacySection";
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
 import { ConsultationSection } from "@/components/sections/ConsultationSection";
 import { FaqSection } from "@/components/sections/FaqSection";
+import { FAQS } from "@/data/faqs";
+
+const homeJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://intioss.com/#webpage",
+      url: "https://intioss.com",
+      name: "INTIOSS – Luxury Surfaces",
+      isPartOf: { "@id": "https://intioss.com/#website" },
+      about: { "@id": "https://intioss.com/#organization" },
+      inLanguage: "en-IN",
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://intioss.com/#faq",
+      mainEntity: FAQS.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    },
+  ],
+};
 
 export default function HomePage() {
   return (
     <div className="relative w-full">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+      />
       {/* 4.1 Hero (Cinematic Video, Center Logo Scroll Morph, Marcellus Tagline) */}
       <HeroSection />
 

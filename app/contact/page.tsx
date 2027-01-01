@@ -9,11 +9,71 @@ export const metadata: Metadata = {
   title: { absolute: "Contact Us | INTIOSS Luxury Surfaces" },
   description:
     "Whether you're choosing marble for a home, exploring semi-precious surfaces or planning a factory visit, our team can help you arrange a visit around your project.",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    title: "Contact Us | INTIOSS Luxury Surfaces",
+    description:
+      "Arrange a private stone viewing in Mumbai, a factory visit in Silvassa, or a semi-precious stone viewing in Kishangarh by appointment.",
+    url: "https://intioss.com/contact",
+    type: "website",
+    images: [
+      {
+        url: "/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp",
+        width: 1200,
+        height: 630,
+        alt: "Contact INTIOSS Luxury Surfaces",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact Us | INTIOSS Luxury Surfaces",
+    description:
+      "Book a private appointment in Mumbai, Silvassa, or Kishangarh with INTIOSS Luxury Surfaces.",
+    images: ["/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp"],
+  },
+};
+
+const contactJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      "@id": "https://intioss.com/contact#webpage",
+      url: "https://intioss.com/contact",
+      name: "Contact Us | INTIOSS Luxury Surfaces",
+      about: { "@id": "https://intioss.com/#organization" },
+      isPartOf: { "@id": "https://intioss.com/#website" },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://intioss.com",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Contact",
+          item: "https://intioss.com/contact",
+        },
+      ],
+    },
+  ],
 };
 
 export default function ContactPage() {
   return (
     <div className="min-h-screen bg-ivory text-maroon pt-20 md:pt-28 pb-16 md:pb-20 relative overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
+      />
       {/* Luxury Animated Hexagon Background */}
       <HexagonBackground
         theme="light"

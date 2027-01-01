@@ -9,11 +9,71 @@ export const metadata: Metadata = {
   title: "Our Provenance | About INTIOSS — 55+ Years of Luxury Surfaces",
   description:
     "Over 55+ Years of Expertise, Experience, and Enduring Trust. INTIOSS is the culmination of more than five decades dedicated to realizing spaces of authentic class, sophistication, and timeless permanence.",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    title: "Our Provenance | About INTIOSS — 55+ Years of Luxury Surfaces",
+    description:
+      "More than five decades of sourcing and curating exquisite marble, quartzite, and rare semi-precious stones for architects, designers, and homeowners.",
+    url: "https://intioss.com/about",
+    type: "website",
+    images: [
+      {
+        url: "/images/legacy-founder.jpg",
+        width: 800,
+        height: 1200,
+        alt: "INTIOSS Provenance — 55+ Years of Heritage and Mastery",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Our Provenance | About INTIOSS — 55+ Years of Luxury Surfaces",
+    description:
+      "Over 55+ years of expertise in natural marble, quartzite, and rare semi-precious stones.",
+    images: ["/images/legacy-founder.jpg"],
+  },
+};
+
+const aboutJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": "https://intioss.com/about#webpage",
+      url: "https://intioss.com/about",
+      name: "Our Provenance | About INTIOSS",
+      about: { "@id": "https://intioss.com/#organization" },
+      isPartOf: { "@id": "https://intioss.com/#website" },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: "https://intioss.com",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Our Provenance",
+          item: "https://intioss.com/about",
+        },
+      ],
+    },
+  ],
 };
 
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-ivory text-maroon pt-20 md:pt-36 pb-28 md:pb-32 relative overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }}
+      />
       {/* Luxury Animated Hexagon Background: Exact INTIOSS Logo Symbols with Quiet Luxury Prismatic Sheen */}
       <HexagonBackground
         theme="light"
