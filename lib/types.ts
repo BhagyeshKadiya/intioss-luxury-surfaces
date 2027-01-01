@@ -103,6 +103,15 @@ export interface StoneProduct {
   galleryAlts?: Record<string, string>;
   /** Optional per-image display title supplied with the product photography. */
   galleryTitles?: Record<string, string>;
+  /** Optional supplied SEO overrides when exact title/description are provided for a lot. */
+  seoTitle?: string;
+  seoDescription?: string;
+  /** Optional supplied "Where it works" application cards mapped to exact gallery images. */
+  whereItWorks?: {
+    image: string;
+    heading: string;
+    text: string;
+  }[];
   /** Optional backlit photography mapping (OFF image path -> ON image path) for translucent semi-precious slabs. */
   backlight?: {
     enabled: true;

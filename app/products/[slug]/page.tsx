@@ -32,14 +32,17 @@ export async function generateMetadata({
     `${product.name} is a natural stone surface from INTIOSS Luxury Surfaces.`;
 
   const metaDescription =
-    cleanDesc.length > 155
+    product.seoDescription ||
+    (cleanDesc.length > 155
       ? `${cleanDesc.slice(0, 152).replace(/\s+\S*$/, "")}...`
-      : cleanDesc;
+      : cleanDesc);
 
   const materialLabel = product.subCategory || product.category;
 
   return {
-    title: `${product.name} | ${materialLabel} Slabs`,
+    title: product.seoTitle
+      ? { absolute: product.seoTitle }
+      : `${product.name} | ${materialLabel} Slabs`,
     description: metaDescription,
     alternates: {
       canonical: `/products/${product.slug}`,
@@ -120,6 +123,14 @@ interface UseCaseCard {
 }
 
 function getUseCaseCards(product: StoneProduct): UseCaseCard[] {
+  if (product.whereItWorks && product.whereItWorks.length > 0) {
+    return product.whereItWorks.map((item) => ({
+      label: item.heading,
+      sentence: item.text,
+      image: item.image,
+    }));
+  }
+
   if (product.galleryTitles && product.galleryImages && product.galleryImages.length > 1) {
     return product.galleryImages.slice(1).map((src) => {
       const label = product.galleryTitles?.[src] || "Interior application";
@@ -338,7 +349,7 @@ export default function ProductDetailPage({
     "@type": "WebPage",
     "@id": `https://intioss.com/products/${product.slug}#webpage`,
     url: `https://intioss.com/products/${product.slug}`,
-    name: `${product.name} | ${materialLabel} Slabs`,
+    name: product.seoTitle || `${product.name} | ${materialLabel} Slabs`,
   };
 
   const faqSchema =
@@ -669,6 +680,11 @@ export default function ProductDetailPage({
           <h2 className="font-marcellus text-2xl sm:text-3xl text-maroon-deep mt-1.5 font-normal">
             Where this stone is used
           </h2>
+          {product.whereItWorks && product.whereItWorks.length > 0 && (
+            <p className="font-jost text-xs text-stone-600 mt-1.5">
+              Room scenes below are AI visualisations for design reference.
+            </p>
+          )}
 
           <div
             data-usecase-grid

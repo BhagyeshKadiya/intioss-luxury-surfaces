@@ -3335,6 +3335,2200 @@ export const PRODUCTS: StoneProduct[] = [
     ]
   },
   {
+    "id": "p-alaska-beige-ils-172",
+    "slug": "alaska-beige-ils-172",
+    "name": "Alaska Beige (ILS-172)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "16mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-slab.webp",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-bathroom.webp",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-table-top.webp",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-slab.webp": "Alaska Beige (ILS-172) in the showroom on timber supports. Fine ivory lines spread across a muted beige ground.",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-interior-flooring.webp": "Alaska Beige interior flooring — an ivory line in the beige floor leads towards a grand piano beside tall arched windows.",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-bathroom.webp": "Alaska Beige bathroom — a curved brass basin stands out against the pale marble backsplash and rose plaster.",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-interior-cladding.webp": "Alaska Beige interior wall cladding — a full-height marble partition separates two walls of dark timber bottle racks.",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-exterior-cladding.webp": "Alaska Beige exterior wall cladding — pale marble wraps the projecting window above the shaded ground floor of a coastal house.",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-table-top.webp": "Alaska Beige table top — the window light picks up the fine grain of the writing surface above a burgundy leather chair.",
+      "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-exterior-flooring.webp": "Alaska Beige exterior flooring — shadows from the pergola fall across the paving beside a small outdoor breakfast setting."
+    },
+    "seoTitle": "Alaska Beige (ILS-172) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-172), beige marble from Turkey, 89 × 61 inches and 16 mm thick. View the slab, piano room and wine library designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. Fine ivory lines spread across a muted beige ground. A wider pale sweep enters from the left, then breaks into smaller branches near the centre. The long cut at the writing desk shows that sweep at close range. Across the music room floor, the finer lines catch the light from the arched windows.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-interior-flooring.webp",
+        "heading": "Piano room",
+        "text": "An ivory line in the beige floor leads towards a grand piano beside tall arched windows."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-bathroom.webp",
+        "heading": "Brass basin",
+        "text": "A curved brass basin stands out against the pale marble backsplash and rose plaster."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-interior-cladding.webp",
+        "heading": "Wine library",
+        "text": "A full-height marble partition separates two walls of dark timber bottle racks."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-exterior-cladding.webp",
+        "heading": "Upper façade",
+        "text": "Pale marble wraps the projecting window above the shaded ground floor of a coastal house."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-table-top.webp",
+        "heading": "Writing desk",
+        "text": "The window light picks up the fine grain of the writing surface above a burgundy leather chair."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-exterior-flooring.webp",
+        "heading": "Vineyard terrace",
+        "text": "Shadows from the pergola fall across the paving beside a small outdoor breakfast setting."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "89\" × 61\" (226 × 155 cm) · 16mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-172) look like?",
+        "answer": "Fine ivory lines spread across a muted beige ground. A wider pale sweep enters from the left, then breaks into smaller branches near the centre."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-172 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 89 × 61 inches and is 16 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-172. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-172 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-173",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-alaska-beige-ils-173",
+    "slug": "alaska-beige-ils-173",
+    "name": "Alaska Beige (ILS-173)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "16mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-slab.webp",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-bathroom.webp",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-table-top.webp",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-slab.webp": "Alaska Beige (ILS-173) in the showroom on timber supports. A light mist of grey softens the beige of this slab.",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-interior-flooring.webp": "Alaska Beige interior flooring — the beige floor catches a reflection of green doors beside a brass umbrella stand.",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-bathroom.webp": "Alaska Beige bathroom — a thin marble work surface frames the white washbasin below an oval mirror.",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-interior-cladding.webp": "Alaska Beige interior wall cladding — a skylight lights the marble wall behind a bronze figure on a dark pedestal.",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-exterior-cladding.webp": "Alaska Beige exterior wall cladding — pale wall panels pick up the dappled shade beside a timber gate and flowering border.",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-table-top.webp": "Alaska Beige table top — an angular marble tabletop sits among woven chairs with a small tea service at the centre.",
+      "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-exterior-flooring.webp": "Alaska Beige exterior flooring — the paving opens onto a recessed seating area with a round fire bowl and terracotta cushions."
+    },
+    "seoTitle": "Alaska Beige (ILS-173) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-173), beige marble from Turkey, 74 × 48 inches and 16 mm thick. View the slab, entrance hall and sculpture gallery designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. A light mist of grey softens the beige of this slab. Thin white threads cross the surface, with a small scatter of brighter flecks towards the upper left. The green entrance doors frame a broad view of the stone. Around a bathroom basin, a shorter cut brings the fine white threads into focus.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-interior-flooring.webp",
+        "heading": "Entrance hall",
+        "text": "The beige floor catches a reflection of green doors beside a brass umbrella stand."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-bathroom.webp",
+        "heading": "Inset vanity",
+        "text": "A thin marble work surface frames the white washbasin below an oval mirror."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-interior-cladding.webp",
+        "heading": "Sculpture gallery",
+        "text": "A skylight lights the marble wall behind a bronze figure on a dark pedestal."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-exterior-cladding.webp",
+        "heading": "Garden entrance",
+        "text": "Pale wall panels pick up the dappled shade beside a timber gate and flowering border."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-table-top.webp",
+        "heading": "Tea table",
+        "text": "An angular marble tabletop sits among woven chairs with a small tea service at the centre."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-exterior-flooring.webp",
+        "heading": "Fire courtyard",
+        "text": "The paving opens onto a recessed seating area with a round fire bowl and terracotta cushions."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "74\" × 48\" (188 × 122 cm) · 16mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-173) look like?",
+        "answer": "A light mist of grey softens the beige of this slab. Thin white threads cross the surface, with a small scatter of brighter flecks towards the upper left."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-173 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 74 × 48 inches and is 16 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-173. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-173 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-181",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-alaska-beige-ils-181",
+    "slug": "alaska-beige-ils-181",
+    "name": "Alaska Beige (ILS-181)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "16mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-slab.webp",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-bathroom.webp",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-table-top.webp",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-slab.webp": "Alaska Beige (ILS-181) in the showroom on timber supports. Small pale veins form an open mesh across the beige face.",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-interior-flooring.webp": "Alaska Beige interior flooring — high windows cast soft reflections across the stone floor beneath a timber ballet barre.",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-bathroom.webp": "Alaska Beige bathroom — pale marble rises behind a timber soaking bath, with sunlight entering through vertical slats.",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-interior-cladding.webp": "Alaska Beige interior wall cladding — warm bedside light falls across the marble panels between a forest view and a low bed.",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-exterior-cladding.webp": "Alaska Beige exterior wall cladding — a light stone pier marks the entrance to a red brick residence beneath tree shadows.",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-table-top.webp": "Alaska Beige table top — an open book rests on a round marble top beside soft green upholstery.",
+      "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-exterior-flooring.webp": "Alaska Beige exterior flooring — frangipani shadows spread over the stone floor of an enclosed outdoor shower."
+    },
+    "seoTitle": "Alaska Beige (ILS-181) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-181), beige marble from Turkey, 75 × 45 inches and 16 mm thick. View the slab, dance studio and bedroom wall designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. Small pale veins form an open mesh across the beige face. Several strands rise at an angle through the centre, leaving quieter patches along the lower edge. The warm tones sit comfortably beside the timber bath. In the bedroom, the stone continues behind the bed as a low, wide panel. The slab photograph is a shared reference for lots ILS-181 and ILS-184. Please ask to see this lot before selecting your slab.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-interior-flooring.webp",
+        "heading": "Dance studio",
+        "text": "High windows cast soft reflections across the stone floor beneath a timber ballet barre."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-bathroom.webp",
+        "heading": "Timber bath",
+        "text": "Pale marble rises behind a timber soaking bath, with sunlight entering through vertical slats."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-interior-cladding.webp",
+        "heading": "Bedroom wall",
+        "text": "Warm bedside light falls across the marble panels between a forest view and a low bed."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-exterior-cladding.webp",
+        "heading": "Porch wall",
+        "text": "A light stone pier marks the entrance to a red brick residence beneath tree shadows."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-table-top.webp",
+        "heading": "Bedside table",
+        "text": "An open book rests on a round marble top beside soft green upholstery."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-exterior-flooring.webp",
+        "heading": "Garden shower",
+        "text": "Frangipani shadows spread over the stone floor of an enclosed outdoor shower."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "75\" × 45\" (191 × 114 cm) · 16mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-181) look like?",
+        "answer": "Small pale veins form an open mesh across the beige face. Several strands rise at an angle through the centre, leaving quieter patches along the lower edge."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "The cover is a shared reference for ILS-181 and ILS-184. Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-181 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 75 × 45 inches and is 16 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-181. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-181 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-184",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-alaska-beige-ils-184",
+    "slug": "alaska-beige-ils-184",
+    "name": "Alaska Beige (ILS-184)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "16mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-slab.webp",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-bathroom.webp",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-table-top.webp",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-slab.webp": "Alaska Beige (ILS-184) in the showroom on timber supports. A loose diagonal of cream runs through warm beige, splitting into a network of lighter lines.",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-interior-flooring.webp": "Alaska Beige interior flooring — narrow strips of daylight cross the long marble floor between dark timber doors.",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-bathroom.webp": "Alaska Beige bathroom — two wall spouts sit above a long marble trough lit by a high strip window.",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-interior-cladding.webp": "Alaska Beige interior wall cladding — a curved timber mezzanine meets a tall marble wall under a broad roof light.",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-exterior-cladding.webp": "Alaska Beige exterior wall cladding — light stone panels follow the outer face of a projecting balcony above a wooded hillside.",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-table-top.webp": "Alaska Beige table top — rounded ends soften the long stone tabletop under a paper pendant.",
+      "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-exterior-flooring.webp": "Alaska Beige exterior flooring — a strip of marble paving runs between a clipped hedge and the edge of a garden pool."
+    },
+    "seoTitle": "Alaska Beige (ILS-184) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-184), beige marble from Turkey, 104 × 49 inches and 16 mm thick. View the slab, hotel corridor and library wall designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. A loose diagonal of cream runs through warm beige, splitting into a network of lighter lines. The finer marks are easiest to see where they cross the more even areas of the slab. An elongated dining table follows the direction of the lighter threads. Across the library wall, mirrored sections bring the same lines together near the centre. The slab photograph is a shared reference for lots ILS-181 and ILS-184. Please ask to see this lot before selecting your slab.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-interior-flooring.webp",
+        "heading": "Hotel corridor",
+        "text": "Narrow strips of daylight cross the long marble floor between dark timber doors."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-bathroom.webp",
+        "heading": "Double washstand",
+        "text": "Two wall spouts sit above a long marble trough lit by a high strip window."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-interior-cladding.webp",
+        "heading": "Library wall",
+        "text": "A curved timber mezzanine meets a tall marble wall under a broad roof light."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-exterior-cladding.webp",
+        "heading": "Balcony edge",
+        "text": "Light stone panels follow the outer face of a projecting balcony above a wooded hillside."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-table-top.webp",
+        "heading": "Dining table",
+        "text": "Rounded ends soften the long stone tabletop under a paper pendant."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-exterior-flooring.webp",
+        "heading": "Reflecting pool",
+        "text": "A strip of marble paving runs between a clipped hedge and the edge of a garden pool."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "104\" × 49\" (264 × 124 cm) · 16mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-184) look like?",
+        "answer": "A loose diagonal of cream runs through warm beige, splitting into a network of lighter lines. The finer marks are easiest to see where they cross the more even areas of the slab."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "The cover is a shared reference for ILS-181 and ILS-184. Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-184 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 104 × 49 inches and is 16 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-184. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-184 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-186",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-alaska-beige-ils-186",
+    "slug": "alaska-beige-ils-186",
+    "name": "Alaska Beige (ILS-186)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "16mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-slab.webp",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-bathroom.webp",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-table-top.webp",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-slab.webp": "Alaska Beige (ILS-186) in the showroom on timber supports. Pale beige and silver-grey meet in a fine web of white lines.",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-interior-flooring.webp": "Alaska Beige interior flooring — a beige marble floor curves around the base of a warm apricot display counter.",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-bathroom.webp": "Alaska Beige bathroom — a slim floating bench projects from the stone wall between blue ceramic tiles and glass blocks.",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-interior-cladding.webp": "Alaska Beige interior wall cladding — low marble cladding runs along the wall beside a rolled mat and a garden window.",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-exterior-cladding.webp": "Alaska Beige exterior wall cladding — a deep marble door surround contrasts with dark timber cladding and soft tree shadows.",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-table-top.webp": "Alaska Beige table top — a low rounded triangular top catches a stripe of sunlight beside a rust sofa.",
+      "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-exterior-flooring.webp": "Alaska Beige exterior flooring — pale stone paving surrounds a telescope overlooking the hills at dusk."
+    },
+    "seoTitle": "Alaska Beige (ILS-186) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-186), beige marble from Turkey, 70 × 42 inches and 16 mm thick. View the slab, perfume boutique and yoga studio designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. Pale beige and silver-grey meet in a fine web of white lines. A longer, almost horizontal vein crosses the lower half, with shorter threads rising above it. A rounded triangular table puts the pale lines beside warm upholstery. On the shower wall a wider section reveals the spaces between the finer veins.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-interior-flooring.webp",
+        "heading": "Perfume boutique",
+        "text": "A beige marble floor curves around the base of a warm apricot display counter."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-bathroom.webp",
+        "heading": "Shower bench",
+        "text": "A slim floating bench projects from the stone wall between blue ceramic tiles and glass blocks."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-interior-cladding.webp",
+        "heading": "Yoga studio",
+        "text": "Low marble cladding runs along the wall beside a rolled mat and a garden window."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-exterior-cladding.webp",
+        "heading": "Entrance reveal",
+        "text": "A deep marble door surround contrasts with dark timber cladding and soft tree shadows."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-table-top.webp",
+        "heading": "Coffee table",
+        "text": "A low rounded triangular top catches a stripe of sunlight beside a rust sofa."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-exterior-flooring.webp",
+        "heading": "Observation deck",
+        "text": "Pale stone paving surrounds a telescope overlooking the hills at dusk."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "70\" × 42\" (178 × 107 cm) · 16mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-186) look like?",
+        "answer": "Pale beige and silver-grey meet in a fine web of white lines. A longer, almost horizontal vein crosses the lower half, with shorter threads rising above it."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-186 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 70 × 42 inches and is 16 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-186. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-186 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-25371",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-alaska-beige-ils-25371",
+    "slug": "alaska-beige-ils-25371",
+    "name": "Alaska Beige (ILS-25371)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "16mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-slab.webp",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-bathroom.webp",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-table-top.webp",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-slab.webp": "Alaska Beige (ILS-25371) in the showroom on timber supports. Soft taupe patches overlap across a warm beige field.",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-interior-flooring.webp": "Alaska Beige interior flooring — potted palms frame a wide expanse of veined flooring beneath a pitched glass roof.",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-bathroom.webp": "Alaska Beige bathroom — a short waterfall pours from a marble bath wall into a green mosaic pool.",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-interior-cladding.webp": "Alaska Beige interior wall cladding — full-height marble panels rise above architectural models beside a steel gallery.",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-exterior-cladding.webp": "Alaska Beige exterior wall cladding — an angular weathered steel sculpture stands against a marble-clad gallery pavilion.",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-table-top.webp": "Alaska Beige table top — a lantern lights a circular marble top and a folded cloth between upholstered chairs.",
+      "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-exterior-flooring.webp": "Alaska Beige exterior flooring — the stone floor of a shaded loggia leads past canvas chairs towards the dunes."
+    },
+    "seoTitle": "Alaska Beige (ILS-25371) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-25371), beige marble from Turkey, 100 × 79 inches and 16 mm thick. View the slab, palm conservatory and design studio designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. Soft taupe patches overlap across a warm beige field. Thin light veins join into a wider band then scatter again, giving the surface a cloudy appearance. A circular dining top takes a close cut through those patches. Taller sections in a studio show how the pattern changes across the full height of a wall.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-interior-flooring.webp",
+        "heading": "Palm conservatory",
+        "text": "Potted palms frame a wide expanse of veined flooring beneath a pitched glass roof."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-bathroom.webp",
+        "heading": "Plunge pool",
+        "text": "A short waterfall pours from a marble bath wall into a green mosaic pool."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-interior-cladding.webp",
+        "heading": "Design studio",
+        "text": "Full-height marble panels rise above architectural models beside a steel gallery."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-exterior-cladding.webp",
+        "heading": "Gallery façade",
+        "text": "An angular weathered steel sculpture stands against a marble-clad gallery pavilion."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-table-top.webp",
+        "heading": "Round dining table",
+        "text": "A lantern lights a circular marble top and a folded cloth between upholstered chairs."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-exterior-flooring.webp",
+        "heading": "Beach loggia",
+        "text": "The stone floor of a shaded loggia leads past canvas chairs towards the dunes."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "100\" × 79\" (254 × 201 cm) · 16mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-25371) look like?",
+        "answer": "Soft taupe patches overlap across a warm beige field. Thin light veins join into a wider band then scatter again, giving the surface a cloudy appearance."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-25371 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 100 × 79 inches and is 16 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-25371. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-25371 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-25383",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-alaska-beige-ils-25383",
+    "slug": "alaska-beige-ils-25383",
+    "name": "Alaska Beige (ILS-25383)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "18mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-slab.webp",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-bathroom.webp",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-table-top.webp",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-slab.webp": "Alaska Beige (ILS-25383) in the showroom on timber supports. Cool grey-beige dominates this slab.",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-interior-flooring.webp": "Alaska Beige interior flooring — a low view shows pale marble flooring between a violet curtain and a gilt mirror.",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-bathroom.webp": "Alaska Beige bathroom — a shallow oval stone basin rests on timber below a brass tap against blush plaster.",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-interior-cladding.webp": "Alaska Beige interior wall cladding — round wall lights frame marble panels rising above a curved green banquette.",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-exterior-cladding.webp": "Alaska Beige exterior wall cladding — a long opening in a stone-clad pool pavilion frames a strip of sea.",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-table-top.webp": "Alaska Beige table top — an octagonal marble top carries a group of chess pieces beside a deep teal seat.",
+      "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-exterior-flooring.webp": "Alaska Beige exterior flooring — a lemon tree shades the paving around woven yellow café chairs."
+    },
+    "seoTitle": "Alaska Beige (ILS-25383) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-25383), beige marble from Turkey, 88 × 76 inches and 18 mm thick. View the slab, fitting room and dining alcove designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. Cool grey-beige dominates this slab. A pale band travels across the middle amid fine white branching, with denser, cloudier patches on either side. The pale band sits just above the curved seat in the dining alcove. An octagonal tabletop brings a smaller part of the network into view beside dark chess pieces.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-interior-flooring.webp",
+        "heading": "Fitting room",
+        "text": "A low view shows pale marble flooring between a violet curtain and a gilt mirror."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-bathroom.webp",
+        "heading": "Basin detail",
+        "text": "A shallow oval stone basin rests on timber below a brass tap against blush plaster."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-interior-cladding.webp",
+        "heading": "Dining alcove",
+        "text": "Round wall lights frame marble panels rising above a curved green banquette."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-exterior-cladding.webp",
+        "heading": "Pool pavilion",
+        "text": "A long opening in a stone-clad pool pavilion frames a strip of sea."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-table-top.webp",
+        "heading": "Chess table",
+        "text": "An octagonal marble top carries a group of chess pieces beside a deep teal seat."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-exterior-flooring.webp",
+        "heading": "Café courtyard",
+        "text": "A lemon tree shades the paving around woven yellow café chairs."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "88\" × 76\" (224 × 193 cm) · 18mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-25383) look like?",
+        "answer": "Cool grey-beige dominates this slab. A pale band travels across the middle amid fine white branching, with denser, cloudier patches on either side."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-25383 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 88 × 76 inches and is 18 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-25383. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-25383 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-25401",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-alaska-beige-ils-25401",
+    "slug": "alaska-beige-ils-25401",
+    "name": "Alaska Beige (ILS-25401)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "16mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-slab.webp",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-bathroom.webp",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-table-top.webp",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-slab.webp": "Alaska Beige (ILS-25401) in the showroom on timber supports. A broad pale diagonal cuts across the centre of this long slab.",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-interior-flooring.webp": "Alaska Beige interior flooring — light from the side falls across the stone floor at the foot of an open oak staircase.",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-bathroom.webp": "Alaska Beige bathroom — a long marble bath front runs below a deep blue tiled wall and a bronze spout.",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-interior-cladding.webp": "Alaska Beige interior wall cladding — veined marble fills the wall between timber acoustic fins above a mixing desk.",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-exterior-cladding.webp": "Alaska Beige exterior wall cladding — water spills into a long trough against a marble wall under red maple leaves.",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-table-top.webp": "Alaska Beige table top — a narrow stone console on fine dark legs catches the light beside reeded glass.",
+      "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-exterior-flooring.webp": "Alaska Beige exterior flooring — a stone terrace borders a rooftop putting green with a city view at sunset."
+    },
+    "seoTitle": "Alaska Beige (ILS-25401) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-25401), beige marble from Turkey, 110 × 53 inches and 16 mm thick. View the slab, stair hall and recording studio designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. A broad pale diagonal cuts across the centre of this long slab. Several finer threads approach it from the opposite side, enclosing small islands of darker beige. A narrow console top follows the length of the stone. The bath surround uses a wider vertical face to show the angle of the veins.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-interior-flooring.webp",
+        "heading": "Stair hall",
+        "text": "Light from the side falls across the stone floor at the foot of an open oak staircase."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-bathroom.webp",
+        "heading": "Bath surround",
+        "text": "A long marble bath front runs below a deep blue tiled wall and a bronze spout."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-interior-cladding.webp",
+        "heading": "Recording studio",
+        "text": "Veined marble fills the wall between timber acoustic fins above a mixing desk."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-exterior-cladding.webp",
+        "heading": "Garden water wall",
+        "text": "Water spills into a long trough against a marble wall under red maple leaves."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-table-top.webp",
+        "heading": "Console table",
+        "text": "A narrow stone console on fine dark legs catches the light beside reeded glass."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-exterior-flooring.webp",
+        "heading": "Roof terrace",
+        "text": "A stone terrace borders a rooftop putting green with a city view at sunset."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "110\" × 53\" (279 × 135 cm) · 16mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-25401) look like?",
+        "answer": "A broad pale diagonal cuts across the centre of this long slab. Several finer threads approach it from the opposite side, enclosing small islands of darker beige."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-25401 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 110 × 53 inches and is 16 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-25401. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-25401 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-329",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-alaska-beige-ils-329",
+    "slug": "alaska-beige-ils-329",
+    "name": "Alaska Beige (ILS-329)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "18mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-slab.webp",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-bathroom.webp",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-table-top.webp",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-slab.webp": "Alaska Beige (ILS-329) in the showroom on timber supports. This soft grey-beige marble has a quieter upper field and a gently rising thread across the lower half.",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-interior-flooring.webp": "Alaska Beige interior flooring — slatted light from a glass door crosses a small marble floor beside a leather barber chair.",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-bathroom.webp": "Alaska Beige bathroom — an arched marble panel frames a vintage mirror above a white basin against green plaster.",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-interior-cladding.webp": "Alaska Beige interior wall cladding — a dark floating shelf and a single vase sit against a pale stone wall between openings.",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-exterior-cladding.webp": "Alaska Beige exterior wall cladding — low lights wash a stone façade beside a curved shop window at dusk.",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-table-top.webp": "Alaska Beige table top — a close view of a pale marble tabletop shows its slim edge beside a glass and lounge seating.",
+      "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-exterior-flooring.webp": "Alaska Beige exterior flooring — a curved seat follows the edge of a paved garden nook below trailing jasmine."
+    },
+    "seoTitle": "Alaska Beige (ILS-329) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-329), beige marble from Turkey, 67 × 61 inches and 18 mm thick. View the slab, barber studio and tea pavilion designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. This soft grey-beige marble has a quieter upper field and a gently rising thread across the lower half. Short white marks gather where the thread meets a cloudy patch of cream. A small lounge table isolates a few of the finer lines. Behind the floating shelf in the tea pavilion, mirrored panels give the pale diagonal more room.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-interior-flooring.webp",
+        "heading": "Barber studio",
+        "text": "Slatted light from a glass door crosses a small marble floor beside a leather barber chair."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-bathroom.webp",
+        "heading": "Mirror surround",
+        "text": "An arched marble panel frames a vintage mirror above a white basin against green plaster."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-interior-cladding.webp",
+        "heading": "Tea pavilion",
+        "text": "A dark floating shelf and a single vase sit against a pale stone wall between openings."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-exterior-cladding.webp",
+        "heading": "Boutique façade",
+        "text": "Low lights wash a stone façade beside a curved shop window at dusk."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-table-top.webp",
+        "heading": "Lounge table",
+        "text": "A close view of a pale marble tabletop shows its slim edge beside a glass and lounge seating."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-exterior-flooring.webp",
+        "heading": "Reading courtyard",
+        "text": "A curved seat follows the edge of a paved garden nook below trailing jasmine."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "67\" × 61\" (170 × 155 cm) · 18mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-329) look like?",
+        "answer": "This soft grey-beige marble has a quieter upper field and a gently rising thread across the lower half. Short white marks gather where the thread meets a cloudy patch of cream."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-329 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 67 × 61 inches and is 18 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-329. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-329 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-824",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-alaska-beige-ils-824",
+    "slug": "alaska-beige-ils-824",
+    "name": "Alaska Beige (ILS-824)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "16mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-slab.webp",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-bathroom.webp",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-table-top.webp",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-slab.webp": "Alaska Beige (ILS-824) in the showroom on timber supports. A dense network of milky white threads covers a light, cool beige ground.",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-interior-flooring.webp": "Alaska Beige interior flooring — a stone floor runs beside a timber bread counter towards a tall arched window.",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-bathroom.webp": "Alaska Beige bathroom — two terracotta bowls rest on a long marble vanity below a wide mirror.",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-interior-cladding.webp": "Alaska Beige interior wall cladding — marble lines the wall above a dark leather banquette and below a brass rack.",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-exterior-cladding.webp": "Alaska Beige exterior wall cladding — pale exterior stone follows the side of a broad staircase to a sheltered gallery entrance.",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-table-top.webp": "Alaska Beige table top — a rectangular stone top sits between striped benches with a bowl of fruit near the window.",
+      "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-exterior-flooring.webp": "Alaska Beige exterior flooring — columns cast alternating bands of sun and shade over paving beside a reflecting pool."
+    },
+    "seoTitle": "Alaska Beige (ILS-824) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-824), beige marble from Turkey, 103 × 60 inches and 16 mm thick. View the slab, bakery floor and restaurant wall designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. A dense network of milky white threads covers a light, cool beige ground. The lower half is cloudier, with patches of white that soften the fine lines. In the breakfast nook, the table brings the pale pattern up against striped upholstery. Broad floor sections show more of the change from one part of the slab to another.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-interior-flooring.webp",
+        "heading": "Bakery floor",
+        "text": "A stone floor runs beside a timber bread counter towards a tall arched window."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-bathroom.webp",
+        "heading": "Twin basins",
+        "text": "Two terracotta bowls rest on a long marble vanity below a wide mirror."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-interior-cladding.webp",
+        "heading": "Restaurant wall",
+        "text": "Marble lines the wall above a dark leather banquette and below a brass rack."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-exterior-cladding.webp",
+        "heading": "Stair enclosure",
+        "text": "Pale exterior stone follows the side of a broad staircase to a sheltered gallery entrance."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-table-top.webp",
+        "heading": "Breakfast nook",
+        "text": "A rectangular stone top sits between striped benches with a bowl of fruit near the window."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-exterior-flooring.webp",
+        "heading": "Garden passage",
+        "text": "Columns cast alternating bands of sun and shade over paving beside a reflecting pool."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "103\" × 60\" (262 × 152 cm) · 16mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-824) look like?",
+        "answer": "A dense network of milky white threads covers a light, cool beige ground. The lower half is cloudier, with patches of white that soften the fine lines."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-824 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 103 × 60 inches and is 16 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-824. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-824 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-8764",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-alaska-beige-ils-8764",
+    "slug": "alaska-beige-ils-8764",
+    "name": "Alaska Beige (ILS-8764)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "18mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-slab.webp",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-bathroom.webp",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-table-top.webp",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-slab.webp": "Alaska Beige (ILS-8764) in the showroom on timber supports. A broad, forked line of ivory reaches in from the left and bends towards the centre.",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-interior-flooring.webp": "Alaska Beige interior flooring — a chandelier and blue curtains frame the broad marble floor of an empty ballroom.",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-bathroom.webp": "Alaska Beige bathroom — a copper tub stands below a pitched timber roof against a full-height marble wall.",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-interior-cladding.webp": "Alaska Beige interior wall cladding — late sunlight crosses stone panels behind a leather daybed and a row of small mirrors.",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-exterior-cladding.webp": "Alaska Beige exterior wall cladding — marble piers alternate with deeply recessed windows on an urban façade.",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-table-top.webp": "Alaska Beige table top — a long marble conference top with rounded ends sits among tan chairs over a blue carpet.",
+      "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-exterior-flooring.webp": "Alaska Beige exterior flooring — marble paving extends from a shaded hammock towards an open canyon at sunset."
+    },
+    "seoTitle": "Alaska Beige (ILS-8764) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-8764), beige marble from Turkey, 116 × 76 inches and 18 mm thick. View the slab, ballroom and library lounge designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. A broad, forked line of ivory reaches in from the left and bends towards the centre. The surrounding beige is flecked with much finer veins. The length of the conference table gives the branches a clear path between the chairs. Upright panels behind the bath bring the pale veining into view against copper.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-interior-flooring.webp",
+        "heading": "Ballroom",
+        "text": "A chandelier and blue curtains frame the broad marble floor of an empty ballroom."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-bathroom.webp",
+        "heading": "Copper bath",
+        "text": "A copper tub stands below a pitched timber roof against a full-height marble wall."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-interior-cladding.webp",
+        "heading": "Library lounge",
+        "text": "Late sunlight crosses stone panels behind a leather daybed and a row of small mirrors."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-exterior-cladding.webp",
+        "heading": "Townhouse façade",
+        "text": "Marble piers alternate with deeply recessed windows on an urban façade."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-table-top.webp",
+        "heading": "Boardroom",
+        "text": "A long marble conference top with rounded ends sits among tan chairs over a blue carpet."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-exterior-flooring.webp",
+        "heading": "Canyon terrace",
+        "text": "Marble paving extends from a shaded hammock towards an open canyon at sunset."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "116\" × 76\" (295 × 193 cm) · 18mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-8764) look like?",
+        "answer": "A broad, forked line of ivory reaches in from the left and bends towards the centre. The surrounding beige is flecked with much finer veins."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-8764 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 116 × 76 inches and is 18 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-8764. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-8764 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-3928",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-alaska-beige-ils-3928",
+    "slug": "alaska-beige-ils-3928",
+    "name": "Alaska Beige (ILS-3928)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Wall Cladding — Exterior",
+      "Table Top",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "16mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-slab.webp",
+    "veinCloseUpImage": "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-slab.webp",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-interior-flooring.webp",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-bathroom.webp",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-interior-cladding.webp",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-exterior-cladding.webp",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-table-top.webp",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-slab.webp": "Alaska Beige (ILS-3928) in the showroom on timber supports. The most distinct feature is a narrow cream band that rises slightly from left to right.",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-interior-flooring.webp": "Alaska Beige interior flooring — skylights illuminate the floor around timber plinths displaying ceramic vessels.",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-bathroom.webp": "Alaska Beige bathroom — a narrow niche holds amber bottles within a veined marble shower wall.",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-interior-cladding.webp": "Alaska Beige interior wall cladding — a continuous stone wall faces dark window frames along a passage towards autumn trees.",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-exterior-cladding.webp": "Alaska Beige exterior wall cladding — bamboo stems stand in front of the stone entrance wall of a quiet courtyard spa.",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-table-top.webp": "Alaska Beige table top — a square tabletop sits between dark floor cushions beside a glazed ceramic tea service.",
+      "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-exterior-flooring.webp": "Alaska Beige exterior flooring — marble paving follows an infinity pool past orange loungers overlooking a wooded hillside."
+    },
+    "seoTitle": "Alaska Beige (ILS-3928) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Alaska Beige (ILS-3928), beige marble from Turkey, 80 × 66 inches and 16 mm thick. View the slab, ceramics gallery and glazed walkway designs.",
+    "description": "Alaska Beige is a beige marble from Turkey. The most distinct feature is a narrow cream band that rises slightly from left to right. Below it, fine white lines break the beige into smaller, irregular patches. The long wall of a glazed passage makes the changing direction easy to follow. On the low dining table, the line sits between dark textiles and pale ceramics.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Exterior wall cladding",
+      "Table top",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-interior-flooring.webp",
+        "heading": "Ceramics gallery",
+        "text": "Skylights illuminate the floor around timber plinths displaying ceramic vessels."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-bathroom.webp",
+        "heading": "Shower recess",
+        "text": "A narrow niche holds amber bottles within a veined marble shower wall."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-interior-cladding.webp",
+        "heading": "Glazed walkway",
+        "text": "A continuous stone wall faces dark window frames along a passage towards autumn trees."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-exterior-cladding.webp",
+        "heading": "Spa entrance",
+        "text": "Bamboo stems stand in front of the stone entrance wall of a quiet courtyard spa."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-table-top.webp",
+        "heading": "Low dining table",
+        "text": "A square tabletop sits between dark floor cushions beside a glazed ceramic tea service."
+      },
+      {
+        "image": "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-exterior-flooring.webp",
+        "heading": "Pool landing",
+        "text": "Marble paving follows an infinity pool past orange loungers overlooking a wooded hillside."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "80\" × 66\" (203 × 168 cm) · 16mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Alaska Beige (ILS-3928) look like?",
+        "answer": "The most distinct feature is a narrow cream band that rises slightly from left to right. Below it, fine white lines break the beige into smaller, irregular patches."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-3928 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 80 × 66 inches and is 16 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-3928. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-3928 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      }
+    ],
+    "pairsWithSlugs": [
+      "alaska-beige-ils-172",
+      "danish-creama-3488",
+      "burberry-beige-sh-22233"
+    ]
+  },
+  {
+    "id": "p-artic-quartz-10247",
+    "slug": "artic-quartz-10247",
+    "name": "Artic Quartz (10247)",
+    "category": "Natural Stones",
+    "subCategory": "Quartzite",
+    "colorFamily": "Multi",
+    "colorDisplay": "Multicolour",
+    "origin": "",
+    "finishes": [],
+    "applications": [
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Table Top",
+      "Kitchen Countertop"
+    ],
+    "thicknesses": [
+      "20mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/artic-quartz-10247/artic-quartz-10247-slab.webp",
+    "veinCloseUpImage": "/images/stones/artic-quartz-10247/artic-quartz-10247-bathroom.webp",
+    "galleryImages": [
+      "/images/stones/artic-quartz-10247/artic-quartz-10247-slab.webp",
+      "/images/stones/artic-quartz-10247/artic-quartz-10247-bathroom.webp",
+      "/images/stones/artic-quartz-10247/artic-quartz-10247-interior-cladding.webp",
+      "/images/stones/artic-quartz-10247/artic-quartz-10247-table-top.webp",
+      "/images/stones/artic-quartz-10247/artic-quartz-10247-kitchen-countertop.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/artic-quartz-10247/artic-quartz-10247-slab.webp": "Artic Quartz (10247) in the showroom on timber supports. Charcoal patches and fine black lines cut through large areas of silvery grey and white.",
+      "/images/stones/artic-quartz-10247/artic-quartz-10247-bathroom.webp": "Artic Quartz bathroom — charcoal and white quartzite wraps a slim vanity with a rectangular basin beneath two mirrors.",
+      "/images/stones/artic-quartz-10247/artic-quartz-10247-interior-cladding.webp": "Artic Quartz interior wall cladding — dark mineral clusters spread across the quartzite wall behind a stage with deep red curtains.",
+      "/images/stones/artic-quartz-10247/artic-quartz-10247-table-top.webp": "Artic Quartz table top — a long patterned quartzite table runs between timber stools below pools of evening light.",
+      "/images/stones/artic-quartz-10247/artic-quartz-10247-kitchen-countertop.webp": "Artic Quartz kitchen countertop — a sink sits within a quartzite worktop beneath a long window overlooking trees."
+    },
+    "seoTitle": "Artic Quartz (10247) | Quartzite Slabs | INTIOSS",
+    "seoDescription": "Explore Artic Quartz (10247), multicolour quartzite, 127 × 76 inches and 20 mm thick. View the slab, bathroom vanity and tasting table designs.",
+    "description": "Artic Quartz is a multicoloured quartzite. Charcoal patches and fine black lines cut through large areas of silvery grey and white. Soft peach tones show through between the darker clusters. On a wall, the charcoal markings make the strongest impression. A smaller cut for a basin or worktop shows how the black lines branch through the paler crystals.",
+    "bestSuitedFor": [
+      "Bathroom",
+      "Interior wall cladding",
+      "Table top",
+      "Kitchen countertop"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/artic-quartz-10247/artic-quartz-10247-bathroom.webp",
+        "heading": "Bathroom vanity",
+        "text": "Charcoal and white quartzite wraps a slim vanity with a rectangular basin beneath two mirrors."
+      },
+      {
+        "image": "/images/stones/artic-quartz-10247/artic-quartz-10247-interior-cladding.webp",
+        "heading": "Recital stage",
+        "text": "Dark mineral clusters spread across the quartzite wall behind a stage with deep red curtains."
+      },
+      {
+        "image": "/images/stones/artic-quartz-10247/artic-quartz-10247-table-top.webp",
+        "heading": "Tasting table",
+        "text": "A long patterned quartzite table runs between timber stools below pools of evening light."
+      },
+      {
+        "image": "/images/stones/artic-quartz-10247/artic-quartz-10247-kitchen-countertop.webp",
+        "heading": "Kitchen counter",
+        "text": "A sink sits within a quartzite worktop beneath a long window overlooking trees."
+      }
+    ],
+    "specs": {
+      "dimensions": "127\" × 76\" (323 × 193 cm) · 20mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Artic Quartz (10247) look like?",
+        "answer": "Charcoal patches and fine black lines cut through large areas of silvery grey and white. Soft peach tones show through between the darker clusters."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot 10247 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 127 × 76 inches and is 20 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot 10247. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot 10247 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For a kitchen worktop, confirm the sink and hob openings, edge detail, support and care requirements with your fabricator."
+      }
+    ],
+    "pairsWithSlugs": [
+      "crystal-quartz-11288",
+      "light-grey-quartzite",
+      "super-white-9237"
+    ]
+  },
+  {
+    "id": "p-bianco-lassa-white-ils-29",
+    "slug": "bianco-lassa-white-ils-29",
+    "name": "Bianco Lassa White (ILS-29)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "White",
+    "origin": "Vietnam",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Table Top",
+      "Kitchen Countertop",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "18mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-slab.webp",
+    "veinCloseUpImage": "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-slab.webp",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-interior-flooring.webp",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-bathroom.webp",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-interior-cladding.webp",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-table-top.webp",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-kitchen-countertop.webp",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-slab.webp": "Bianco Lassa White (ILS-29) in the showroom on timber supports. From a distance the slab reads as a broad field of white.",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-interior-flooring.webp": "Bianco Lassa White interior flooring — a curved staircase frames a white marble floor beside a terracotta figure and an arched window.",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-bathroom.webp": "Bianco Lassa White bathroom — a slim dark tap rises from a white marble bath deck overlooking a garden.",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-interior-cladding.webp": "Bianco Lassa White interior wall cladding — white marble panels form a backdrop to a low timber bench beside an open curtain.",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-table-top.webp": "Bianco Lassa White table top — a clementine rests on a white circular tabletop against a red upholstered seat.",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-kitchen-countertop.webp": "Bianco Lassa White kitchen countertop — light timber cabinets support a white worktop with an inset steel sink beside a lake window.",
+      "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-exterior-flooring.webp": "Bianco Lassa White exterior flooring — white paving reflects the light between blue shutters, flowering pots and sea-facing arches."
+    },
+    "seoTitle": "Bianco Lassa White (ILS-29) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Bianco Lassa White (ILS-29), white marble from Vietnam, 111 × 62 inches and 18 mm thick. View the slab, stair rotunda and fitting suite designs.",
+    "description": "Bianco Lassa White is a white marble from Vietnam. From a distance the slab reads as a broad field of white. A faint warm grey line enters close to the lower edge and rises towards the right. That single diagonal becomes a design choice when the slab is cut. It can cross the front of a worktop or sit at the edge of a quieter stretch of white.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Table top",
+      "Kitchen countertop",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-interior-flooring.webp",
+        "heading": "Stair rotunda",
+        "text": "A curved staircase frames a white marble floor beside a terracotta figure and an arched window."
+      },
+      {
+        "image": "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-bathroom.webp",
+        "heading": "Window bath",
+        "text": "A slim dark tap rises from a white marble bath deck overlooking a garden."
+      },
+      {
+        "image": "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-interior-cladding.webp",
+        "heading": "Fitting suite",
+        "text": "White marble panels form a backdrop to a low timber bench beside an open curtain."
+      },
+      {
+        "image": "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-table-top.webp",
+        "heading": "Breakfast table",
+        "text": "A clementine rests on a white circular tabletop against a red upholstered seat."
+      },
+      {
+        "image": "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-kitchen-countertop.webp",
+        "heading": "Lake kitchen",
+        "text": "Light timber cabinets support a white worktop with an inset steel sink beside a lake window."
+      },
+      {
+        "image": "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-exterior-flooring.webp",
+        "heading": "Sea terrace",
+        "text": "White paving reflects the light between blue shutters, flowering pots and sea-facing arches."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Vietnam",
+      "dimensions": "111\" × 62\" (282 × 157 cm) · 18mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Bianco Lassa White (ILS-29) look like?",
+        "answer": "From a distance the slab reads as a broad field of white. A faint warm grey line enters close to the lower edge and rises towards the right."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot ILS-29 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 111 × 62 inches and is 18 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot ILS-29. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot ILS-29 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      },
+      {
+        "question": "How can I plan a kitchen counter?",
+        "answer": "Compare your template with the 111 × 62 inch slab. Place joints, returns and appliance cutouts with the fabricator before approving the layout."
+      }
+    ],
+    "pairsWithSlugs": [
+      "thassos-white-marble",
+      "statuario-marble",
+      "covelano-bianco-10167"
+    ]
+  },
+  {
+    "id": "p-blue-azul-3555",
+    "slug": "blue-azul-3555",
+    "name": "Blue Azul (3555)",
+    "category": "Natural Stones",
+    "subCategory": "Quartzite",
+    "colorFamily": "Blue",
+    "origin": "Brazil",
+    "finishes": [],
+    "applications": [
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Table Top",
+      "Kitchen Countertop"
+    ],
+    "thicknesses": [
+      "20mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/blue-azul-3555/blue-azul-3555-slab.webp",
+    "veinCloseUpImage": "/images/stones/blue-azul-3555/blue-azul-3555-bathroom.webp",
+    "galleryImages": [
+      "/images/stones/blue-azul-3555/blue-azul-3555-slab.webp",
+      "/images/stones/blue-azul-3555/blue-azul-3555-bathroom.webp",
+      "/images/stones/blue-azul-3555/blue-azul-3555-interior-cladding.webp",
+      "/images/stones/blue-azul-3555/blue-azul-3555-table-top.webp",
+      "/images/stones/blue-azul-3555/blue-azul-3555-kitchen-countertop.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/blue-azul-3555/blue-azul-3555-slab.webp": "Blue Azul (3555) in the showroom on timber supports. Long bands of powder blue and lavender cross a pale background.",
+      "/images/stones/blue-azul-3555/blue-azul-3555-bathroom.webp": "Blue Azul bathroom — blue bands run across the shower wall under a wide rain head beside a timber stool.",
+      "/images/stones/blue-azul-3555/blue-azul-3555-interior-cladding.webp": "Blue Azul interior wall cladding — a horizontal shelf crosses the pale blue quartzite wall behind white seating in a yacht salon.",
+      "/images/stones/blue-azul-3555/blue-azul-3555-table-top.webp": "Blue Azul table top — blue veins follow the length of an oval dining surface overlooking the marina.",
+      "/images/stones/blue-azul-3555/blue-azul-3555-kitchen-countertop.webp": "Blue Azul kitchen countertop — a blue quartzite island sits above pale timber drawers opposite a navy range."
+    },
+    "seoTitle": "Blue Azul (3555) | Quartzite Slabs | INTIOSS",
+    "seoDescription": "Explore Blue Azul (3555), blue quartzite from Brazil, 126 × 57 inches and 20 mm thick. View the slab, spa shower and harbour dining designs.",
+    "description": "Blue Azul is a blue quartzite from Brazil. Long bands of powder blue and lavender cross a pale background. Fine blue lines run together in places, then spread apart to reveal wider areas of cream. The blue bands run along the oval dining table. Behind the shelf in the yacht salon, the lines sit just above the white upholstery.",
+    "bestSuitedFor": [
+      "Bathroom",
+      "Interior wall cladding",
+      "Table top",
+      "Kitchen countertop"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/blue-azul-3555/blue-azul-3555-bathroom.webp",
+        "heading": "Spa shower",
+        "text": "Blue bands run across the shower wall under a wide rain head beside a timber stool."
+      },
+      {
+        "image": "/images/stones/blue-azul-3555/blue-azul-3555-interior-cladding.webp",
+        "heading": "Yacht salon",
+        "text": "A horizontal shelf crosses the pale blue quartzite wall behind white seating in a yacht salon."
+      },
+      {
+        "image": "/images/stones/blue-azul-3555/blue-azul-3555-table-top.webp",
+        "heading": "Harbour dining",
+        "text": "Blue veins follow the length of an oval dining surface overlooking the marina."
+      },
+      {
+        "image": "/images/stones/blue-azul-3555/blue-azul-3555-kitchen-countertop.webp",
+        "heading": "Kitchen island",
+        "text": "A blue quartzite island sits above pale timber drawers opposite a navy range."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Brazil",
+      "dimensions": "126\" × 57\" (320 × 145 cm) · 20mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Blue Azul (3555) look like?",
+        "answer": "Long bands of powder blue and lavender cross a pale background. Fine blue lines run together in places, then spread apart to reveal wider areas of cream."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot 3555 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 126 × 57 inches and is 20 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot 3555. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot 3555 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For a kitchen worktop, confirm the sink and hob openings, edge detail, support and care requirements with your fabricator."
+      }
+    ],
+    "pairsWithSlugs": [
+      "sky-mirror",
+      "vatican-grey",
+      "covelano-bianco-10167"
+    ]
+  },
+  {
+    "id": "p-burberry-beige-sh-22233",
+    "slug": "burberry-beige-sh-22233",
+    "name": "Burberry Beige (SH-22233)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Table Top",
+      "Kitchen Countertop",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "16mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-slab.webp",
+    "veinCloseUpImage": "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-slab.webp",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-interior-flooring.webp",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-bathroom.webp",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-interior-cladding.webp",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-table-top.webp",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-kitchen-countertop.webp",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-slab.webp": "Burberry Beige (SH-22233) in the showroom on timber supports. A pale vein fans out from the lower edge, dividing the beige face into two uneven fields.",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-interior-flooring.webp": "Burberry Beige interior flooring — square lanterns hang above a veined stone floor crossed by window shadows.",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-bathroom.webp": "Burberry Beige bathroom — a pale marble apron wraps a green bath beside an arched opening to the garden.",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-interior-cladding.webp": "Burberry Beige interior wall cladding — warm concealed lighting picks out the marble wall above low teal seats.",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-table-top.webp": "Burberry Beige table top — bands of sunlight cross a curved marble top above a striped woven rug.",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-kitchen-countertop.webp": "Burberry Beige kitchen countertop — a pale vein runs across the counter between a ceramic bowl and a garden window.",
+      "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-exterior-flooring.webp": "Burberry Beige exterior flooring — ferns border a stone landing where black handrails turn towards a second flight of steps."
+    },
+    "seoTitle": "Burberry Beige (SH-22233) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Burberry Beige (SH-22233), beige marble from Turkey, 96 × 64 inches and 16 mm thick. View the slab, courtyard entry and cinema lounge designs.",
+    "description": "Burberry Beige is a beige marble from Turkey. A pale vein fans out from the lower edge, dividing the beige face into two uneven fields. A finer web of lines fills the spaces between the main branches. The illustrated cinema wall pairs those branches across a wide area. On the coffee table, just a few of the finer lines trace the curve of the top.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Table top",
+      "Kitchen countertop",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-interior-flooring.webp",
+        "heading": "Courtyard entry",
+        "text": "Square lanterns hang above a veined stone floor crossed by window shadows."
+      },
+      {
+        "image": "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-bathroom.webp",
+        "heading": "Enamel bath",
+        "text": "A pale marble apron wraps a green bath beside an arched opening to the garden."
+      },
+      {
+        "image": "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-interior-cladding.webp",
+        "heading": "Cinema lounge",
+        "text": "Warm concealed lighting picks out the marble wall above low teal seats."
+      },
+      {
+        "image": "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-table-top.webp",
+        "heading": "Coffee table",
+        "text": "Bands of sunlight cross a curved marble top above a striped woven rug."
+      },
+      {
+        "image": "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-kitchen-countertop.webp",
+        "heading": "Baking counter",
+        "text": "A pale vein runs across the counter between a ceramic bowl and a garden window."
+      },
+      {
+        "image": "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-exterior-flooring.webp",
+        "heading": "Woodland landing",
+        "text": "Ferns border a stone landing where black handrails turn towards a second flight of steps."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "96\" × 64\" (244 × 163 cm) · 16mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Burberry Beige (SH-22233) look like?",
+        "answer": "A pale vein fans out from the lower edge, dividing the beige face into two uneven fields. A finer web of lines fills the spaces between the main branches."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot SH-22233 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 96 × 64 inches and is 16 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot SH-22233. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot SH-22233 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      },
+      {
+        "question": "How can I plan a kitchen counter?",
+        "answer": "Compare your template with the 96 × 64 inch slab. Place joints, returns and appliance cutouts with the fabricator before approving the layout."
+      }
+    ],
+    "pairsWithSlugs": [
+      "burberry-exotica-3421",
+      "burberry-ultima-ks-86",
+      "danish-creama-3488"
+    ]
+  },
+  {
+    "id": "p-burberry-exotica-3421",
+    "slug": "burberry-exotica-3421",
+    "name": "Burberry Exotica (3421)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Table Top",
+      "Kitchen Countertop",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "18mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/burberry-exotica-3421/burberry-exotica-3421-slab.webp",
+    "veinCloseUpImage": "/images/stones/burberry-exotica-3421/burberry-exotica-3421-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-slab.webp",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-interior-flooring.webp",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-bathroom.webp",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-interior-cladding.webp",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-table-top.webp",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-kitchen-countertop.webp",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-slab.webp": "Burberry Exotica (3421) in the showroom on timber supports. Broad bands of sand and light taupe run diagonally through this slab.",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-interior-flooring.webp": "Burberry Exotica interior flooring — a marble floor follows the curve of a glass display case beneath deep plum walls.",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-bathroom.webp": "Burberry Exotica bathroom — two marble walls meet under recessed light beside a dark shower fitting.",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-interior-cladding.webp": "Burberry Exotica interior wall cladding — a brass shelf of white cups hangs against a broad panel of beige marble.",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-table-top.webp": "Burberry Exotica table top — a square marble dining top sits among blue chairs next to an exposed brick wall.",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-kitchen-countertop.webp": "Burberry Exotica kitchen countertop — a pale marble counter runs between a saffron splashback and dark green drawers.",
+      "/images/stones/burberry-exotica-3421/burberry-exotica-3421-exterior-flooring.webp": "Burberry Exotica exterior flooring — olive trees cast narrow shadows over the paving in front of a wall fountain."
+    },
+    "seoTitle": "Burberry Exotica (3421) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Burberry Exotica (3421), beige marble from Turkey, 115 × 70 inches and 18 mm thick. View the slab, watch gallery and tea bar designs.",
+    "description": "Burberry Exotica is a beige marble from Turkey. Broad bands of sand and light taupe run diagonally through this slab. A pale line crosses them from the upper left, turning sharply just below the middle. The change of direction is easy to follow across a wall. A smaller dining top brings out the softer bands between the stronger lines.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Table top",
+      "Kitchen countertop",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/burberry-exotica-3421/burberry-exotica-3421-interior-flooring.webp",
+        "heading": "Watch gallery",
+        "text": "A marble floor follows the curve of a glass display case beneath deep plum walls."
+      },
+      {
+        "image": "/images/stones/burberry-exotica-3421/burberry-exotica-3421-bathroom.webp",
+        "heading": "Corner shower",
+        "text": "Two marble walls meet under recessed light beside a dark shower fitting."
+      },
+      {
+        "image": "/images/stones/burberry-exotica-3421/burberry-exotica-3421-interior-cladding.webp",
+        "heading": "Tea bar",
+        "text": "A brass shelf of white cups hangs against a broad panel of beige marble."
+      },
+      {
+        "image": "/images/stones/burberry-exotica-3421/burberry-exotica-3421-table-top.webp",
+        "heading": "Dining table",
+        "text": "A square marble dining top sits among blue chairs next to an exposed brick wall."
+      },
+      {
+        "image": "/images/stones/burberry-exotica-3421/burberry-exotica-3421-kitchen-countertop.webp",
+        "heading": "Kitchen worktop",
+        "text": "A pale marble counter runs between a saffron splashback and dark green drawers."
+      },
+      {
+        "image": "/images/stones/burberry-exotica-3421/burberry-exotica-3421-exterior-flooring.webp",
+        "heading": "Fountain court",
+        "text": "Olive trees cast narrow shadows over the paving in front of a wall fountain."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "115\" × 70\" (292 × 178 cm) · 18mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Burberry Exotica (3421) look like?",
+        "answer": "Broad bands of sand and light taupe run diagonally through this slab. A pale line crosses them from the upper left, turning sharply just below the middle."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot 3421 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 115 × 70 inches and is 18 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot 3421. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot 3421 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      },
+      {
+        "question": "How can I plan a kitchen counter?",
+        "answer": "Compare your template with the 115 × 70 inch slab. Place joints, returns and appliance cutouts with the fabricator before approving the layout."
+      }
+    ],
+    "pairsWithSlugs": [
+      "burberry-beige-sh-22233",
+      "burberry-ultima-ks-86",
+      "danish-creama-3488"
+    ]
+  },
+  {
+    "id": "p-burberry-ultima-ks-86",
+    "slug": "burberry-ultima-ks-86",
+    "name": "Burberry Ultima (KS-86)",
+    "category": "Natural Stones",
+    "subCategory": "Marble",
+    "colorFamily": "Beige",
+    "origin": "Turkey",
+    "finishes": [],
+    "applications": [
+      "Flooring",
+      "Bathroom",
+      "Wall Cladding — Interior",
+      "Table Top",
+      "Kitchen Countertop",
+      "Exterior Flooring"
+    ],
+    "thicknesses": [
+      "18mm"
+    ],
+    "veining": "Bookmatch-ready",
+    "priceTier": "tier_3",
+    "availability": "Available on request",
+    "primaryImage": "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-slab.webp",
+    "veinCloseUpImage": "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-interior-flooring.webp",
+    "galleryImages": [
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-slab.webp",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-interior-flooring.webp",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-bathroom.webp",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-interior-cladding.webp",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-table-top.webp",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-kitchen-countertop.webp",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-exterior-flooring.webp"
+    ],
+    "galleryAlts": {
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-slab.webp": "Burberry Ultima (KS-86) in the showroom on timber supports. Warm biscuit tones deepen to light brown between small white veins.",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-interior-flooring.webp": "Burberry Ultima interior flooring — light through tall shutters falls on the stone floor inside a curved bookcase.",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-bathroom.webp": "Burberry Ultima bathroom — a pale basin and small brass tap sit above a marble ledge in a peach alcove.",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-interior-cladding.webp": "Burberry Ultima interior wall cladding — a triangular window lights the tall marble wall between two stair flights.",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-table-top.webp": "Burberry Ultima table top — a rounded marble dressing table on slim legs runs along a mauve wall.",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-kitchen-countertop.webp": "Burberry Ultima kitchen countertop — veined stone wraps a generous work surface above timber drawers beneath exposed trusses.",
+      "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-exterior-flooring.webp": "Burberry Ultima exterior flooring — diagonal shadows cross the paved floor of a colonnade facing a dark abstract sculpture."
+    },
+    "seoTitle": "Burberry Ultima (KS-86) | Marble Slabs | INTIOSS",
+    "seoDescription": "Explore Burberry Ultima (KS-86), beige marble from Turkey, 107 × 72 inches and 18 mm thick. View the slab, reading room and stair landing designs.",
+    "description": "Burberry Ultima is a beige marble from Turkey. Warm biscuit tones deepen to light brown between small white veins. Near the top, a broad splash of cream opens into a fan of finer lines. The dressing table shows the small-scale pattern against brass. Larger sections on the stair wall draw attention to the lighter fan near the top of the slab.",
+    "bestSuitedFor": [
+      "Interior flooring",
+      "Bathroom",
+      "Interior wall cladding",
+      "Table top",
+      "Kitchen countertop",
+      "Exterior flooring"
+    ],
+    "whereItWorks": [
+      {
+        "image": "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-interior-flooring.webp",
+        "heading": "Reading room",
+        "text": "Light through tall shutters falls on the stone floor inside a curved bookcase."
+      },
+      {
+        "image": "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-bathroom.webp",
+        "heading": "Vanity ledge",
+        "text": "A pale basin and small brass tap sit above a marble ledge in a peach alcove."
+      },
+      {
+        "image": "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-interior-cladding.webp",
+        "heading": "Stair landing",
+        "text": "A triangular window lights the tall marble wall between two stair flights."
+      },
+      {
+        "image": "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-table-top.webp",
+        "heading": "Dressing table",
+        "text": "A rounded marble dressing table on slim legs runs along a mauve wall."
+      },
+      {
+        "image": "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-kitchen-countertop.webp",
+        "heading": "Kitchen peninsula",
+        "text": "Veined stone wraps a generous work surface above timber drawers beneath exposed trusses."
+      },
+      {
+        "image": "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-exterior-flooring.webp",
+        "heading": "Sculpture walk",
+        "text": "Diagonal shadows cross the paved floor of a colonnade facing a dark abstract sculpture."
+      }
+    ],
+    "specs": {
+      "countryOfOrigin": "Turkey",
+      "dimensions": "107\" × 72\" (272 × 183 cm) · 18mm Thickness",
+      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
+    },
+    "faqs": [
+      {
+        "question": "What does Burberry Ultima (KS-86) look like?",
+        "answer": "Warm biscuit tones deepen to light brown between small white veins. Near the top, a broad splash of cream opens into a fan of finer lines."
+      },
+      {
+        "question": "Will my slab look exactly like the photographs?",
+        "answer": "Veins and colour vary between slabs. The room images are design visualisations. Ask to inspect lot KS-86 in the lighting you plan to use."
+      },
+      {
+        "question": "What size is this lot?",
+        "answer": "The listed slab measures 107 × 72 inches and is 18 mm thick. Ask about usable dimensions before planning cuts or openings."
+      },
+      {
+        "question": "Can I request a bookmatched layout?",
+        "answer": "Ask INTIOSS to check consecutive slabs from lot KS-86. A pair can mirror one vein across a joint. Four panels can mirror the pattern in both directions. The final layout depends on the slabs available."
+      },
+      {
+        "question": "Which finishes are available?",
+        "answer": "Please confirm finish options for lot KS-86 with INTIOSS before ordering."
+      },
+      {
+        "question": "What should I check for this application?",
+        "answer": "For an exterior or wet area, ask your installer to check exposure, drainage, the proposed finish and slip performance where the stone will be walked on."
+      },
+      {
+        "question": "How can I plan a kitchen counter?",
+        "answer": "Compare your template with the 107 × 72 inch slab. Place joints, returns and appliance cutouts with the fabricator before approving the layout."
+      }
+    ],
+    "pairsWithSlugs": [
+      "burberry-beige-sh-22233",
+      "burberry-exotica-3421",
+      "danish-creama-3488"
+    ]
+  },
+  {
     "id": "p-african-rose-quartz",
     "slug": "african-rose-quartz",
     "name": "African Rose Quartz",

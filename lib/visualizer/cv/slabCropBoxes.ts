@@ -10,7 +10,7 @@ export interface NormalizedCropBox {
 }
 
 /**
- * Visually verified inner pure-stone crop rectangles for all 88 catalog slab photographs (43 Natural Stones + 45 Semi-Precious Stones).
+ * Visually verified inner pure-stone crop rectangles for all 106 catalog slab photographs (61 Natural Stones + 45 Semi-Precious Stones).
  * Removes warehouse ceiling trusses, LED lights, side slab racks, steel pillars, concrete floor,
  * timber support blocks, tilted corners, corner notches, and top-edge lot stickers so every
  * 2-slab and 4-slab Book Match render is 100% natural stone edge-to-edge.
@@ -112,6 +112,24 @@ export const SLAB_CROP_BOXES: Record<string, NormalizedCropBox> = {
   "/images/stones/semi-precious/black-petrified-wood-round/black-petrified-wood-round-01-slab.webp": { x: 0.068, y: 0.25, w: 0.872, h: 0.395 },
   "/images/stones/semi-precious/brown-petrified-wood-retro/brown-petrified-wood-retro-01-slab.webp": { x: 0.062, y: 0.293, w: 0.877, h: 0.352 },
   "/images/stones/semi-precious/brown-petrified-wood-round/brown-petrified-wood-round-01-slab.webp": { x: 0.067, y: 0.278, w: 0.872, h: 0.367 },
+  "/images/stones/alaska-beige-ils-172/alaska-beige-ils-172-slab.webp": { x: 0.19, y: 0.145, w: 0.67, h: 0.675 },
+  "/images/stones/alaska-beige-ils-173/alaska-beige-ils-173-slab.webp": { x: 0.145, y: 0.175, w: 0.705, h: 0.645 },
+  "/images/stones/alaska-beige-ils-181/alaska-beige-ils-181-slab.webp": { x: 0.115, y: 0.24, w: 0.77, h: 0.565 },
+  "/images/stones/alaska-beige-ils-184/alaska-beige-ils-184-slab.webp": { x: 0.115, y: 0.24, w: 0.77, h: 0.565 },
+  "/images/stones/alaska-beige-ils-186/alaska-beige-ils-186-slab.webp": { x: 0.145, y: 0.205, w: 0.7, h: 0.605 },
+  "/images/stones/alaska-beige-ils-25371/alaska-beige-ils-25371-slab.webp": { x: 0.23, y: 0.145, w: 0.55, h: 0.675 },
+  "/images/stones/alaska-beige-ils-25383/alaska-beige-ils-25383-slab.webp": { x: 0.22, y: 0.15, w: 0.555, h: 0.675 },
+  "/images/stones/alaska-beige-ils-25401/alaska-beige-ils-25401-slab.webp": { x: 0.145, y: 0.23, w: 0.7, h: 0.575 },
+  "/images/stones/alaska-beige-ils-329/alaska-beige-ils-329-slab.webp": { x: 0.205, y: 0.16, w: 0.605, h: 0.665 },
+  "/images/stones/alaska-beige-ils-824/alaska-beige-ils-824-slab.webp": { x: 0.115, y: 0.175, w: 0.75, h: 0.65 },
+  "/images/stones/alaska-beige-ils-8764/alaska-beige-ils-8764-slab.webp": { x: 0.18, y: 0.16, w: 0.65, h: 0.66 },
+  "/images/stones/alaska-beige-ils-3928/alaska-beige-ils-3928-slab.webp": { x: 0.23, y: 0.155, w: 0.545, h: 0.665 },
+  "/images/stones/artic-quartz-10247/artic-quartz-10247-slab.webp": { x: 0.115, y: 0.14, w: 0.765, h: 0.685 },
+  "/images/stones/bianco-lassa-white-ils-29/bianco-lassa-white-ils-29-slab.webp": { x: 0.115, y: 0.2, w: 0.765, h: 0.625 },
+  "/images/stones/blue-azul-3555/blue-azul-3555-slab.webp": { x: 0.135, y: 0.325, w: 0.75, h: 0.455 },
+  "/images/stones/burberry-beige-sh-22233/burberry-beige-sh-22233-slab.webp": { x: 0.145, y: 0.155, w: 0.71, h: 0.67 },
+  "/images/stones/burberry-exotica-3421/burberry-exotica-3421-slab.webp": { x: 0.12, y: 0.165, w: 0.735, h: 0.66 },
+  "/images/stones/burberry-ultima-ks-86/burberry-ultima-ks-86-slab.webp": { x: 0.165, y: 0.155, w: 0.67, h: 0.665 },
 };
 
 /**
