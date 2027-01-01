@@ -11,6 +11,8 @@ import { ProductHouzezGallery } from "@/components/products/ProductHouzezGallery
 import { ProductShareDownloadActions } from "@/components/products/ProductShareDownloadActions";
 import type { Metadata } from "next";
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return PRODUCTS.map((product) => ({
     slug: product.slug,

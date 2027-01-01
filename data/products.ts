@@ -2153,8 +2153,7 @@ export const PRODUCTS: StoneProduct[] = [
     ],
     "pairsWithSlugs": [
       "opera-grey-kr-99",
-      "premium-grey-ils-369",
-      "vienna-white-7797"
+      "premium-grey-ils-369"
     ]
   },
   {
@@ -2314,8 +2313,7 @@ export const PRODUCTS: StoneProduct[] = [
     ],
     "pairsWithSlugs": [
       "vienna-grey-ils-8060",
-      "vienna-grey-ils-8061",
-      "vienna-white-7797"
+      "vienna-grey-ils-8061"
     ]
   },
   {
@@ -2654,93 +2652,7 @@ export const PRODUCTS: StoneProduct[] = [
     ],
     "pairsWithSlugs": [
       "vienna-grey-ils-8061",
-      "vienna-grey-ils-8062",
-      "vienna-white-7797"
-    ]
-  },
-  {
-    "id": "p-vienna-white-7797",
-    "slug": "vienna-white-7797",
-    "name": "Vienna White (7797)",
-    "category": "Natural Stones",
-    "subCategory": "Marble",
-    "colorFamily": "Grey",
-    "origin": "Turkey",
-    "finishes": [],
-    "applications": [
-      "Flooring",
-      "Bathroom",
-      "Wall Cladding — Interior",
-      "Table Top",
-      "Kitchen Countertop",
-      "Exterior Flooring"
-    ],
-    "thicknesses": [
-      "18mm"
-    ],
-    "veining": "Bookmatch-ready",
-    "priceTier": "tier_3",
-    "availability": "Available on request",
-    "primaryImage": "/images/stones/vienna-white-7797/vienna-white-7797-slab.webp",
-    "veinCloseUpImage": "/images/stones/vienna-white-7797/vienna-white-7797-interior-flooring.webp",
-    "galleryImages": [
-      "/images/stones/vienna-white-7797/vienna-white-7797-slab.webp",
-      "/images/stones/vienna-white-7797/vienna-white-7797-interior-flooring.webp",
-      "/images/stones/vienna-white-7797/vienna-white-7797-bathroom.webp",
-      "/images/stones/vienna-white-7797/vienna-white-7797-interior-cladding.webp",
-      "/images/stones/vienna-white-7797/vienna-white-7797-table-top.webp",
-      "/images/stones/vienna-white-7797/vienna-white-7797-kitchen-countertop.webp",
-      "/images/stones/vienna-white-7797/vienna-white-7797-exterior-flooring.webp"
-    ],
-    "galleryAlts": {
-      "/images/stones/vienna-white-7797/vienna-white-7797-slab.webp": "Vienna White marble slab 7797 with fine warm-toned veins across a pale grey face on two timber supports",
-      "/images/stones/vienna-white-7797/vienna-white-7797-interior-flooring.webp": "Pale grey bookmatched marble floor beneath high windows in a bronze sculpture gallery",
-      "/images/stones/vienna-white-7797/vienna-white-7797-bathroom.webp": "Mirrored Vienna White marble panels above a recessed bath lit by a skylight",
-      "/images/stones/vienna-white-7797/vienna-white-7797-interior-cladding.webp": "Four-way bookmatched Vienna White wall framed by walnut slats behind a black grand piano",
-      "/images/stones/vienna-white-7797/vienna-white-7797-table-top.webp": "Round marble breakfast table with fine taupe veins beside a curved terracotta banquette",
-      "/images/stones/vienna-white-7797/vienna-white-7797-kitchen-countertop.webp": "Slim Vienna White marble worktop over deep blue drawers in a kitchen with a steel range",
-      "/images/stones/vienna-white-7797/vienna-white-7797-exterior-flooring.webp": "Matched pale grey marble floor along an arched garden loggia overlooking olive trees"
-    },
-    "description": "Vienna White is a Turkish marble with a pale grey ground and widely spaced veins. A fine, warm-toned line forks near the upper left of this slab. Further right, another thread runs nearly the full height, branching into a few delicate diagonals near the lower edge. The open areas between them stand out on a round tabletop. In the music room, mirrored cuts bring those same lines together in a soft diamond behind the piano.",
-    "bestSuitedFor": [
-      "Flooring",
-      "Bathroom",
-      "Interior wall cladding",
-      "Table top",
-      "Kitchen countertop",
-      "Exterior flooring"
-    ],
-    "specs": {
-      "countryOfOrigin": "Turkey",
-      "dimensions": "95\" x 56\" (241 x 142 cm) · 18mm Thickness",
-      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Seal before use and re-seal as needed over time."
-    },
-    "faqs": [
-      {
-        "question": "How is Vienna White (7797) different from Vienna Grey?",
-        "answer": "Vienna White (7797) has a paler grey background with more widely spaced, delicate warm-toned veins, creating a lighter and more open appearance across floors, walls and tables."
-      },
-      {
-        "question": "Will my slabs look like the photograph?",
-        "answer": "We photograph the actual lot and aim to show its colours as faithfully as possible. Colours may appear slightly different from screen to screen. While we select lots to be as uniform as possible, veining and tone can still vary from slab to slab, even within the same lot. We'll show you the exact slabs you're considering before you confirm your selection."
-      },
-      {
-        "question": "Can it be used on a kitchen counter?",
-        "answer": "Yes, with care. It is a marble, so lemon, vinegar, wine and turmeric can mark a polished surface. Wipe spills promptly and use a chopping board."
-      },
-      {
-        "question": "How do I look after it day to day?",
-        "answer": "Wipe with warm water, a soft cloth, and a pH-neutral stone cleaner. Avoid acidic or abrasive cleaners, seal before use, and re-seal as needed over time."
-      },
-      {
-        "question": "What slab size is available, and can I see the slabs before deciding?",
-        "answer": "The current lot is measured at 95\" x 56\" (241 x 142 cm) in 18mm thickness, subject to stock availability. Book a private viewing at our studio and we will show you the actual slabs available before you confirm your order."
-      }
-    ],
-    "pairsWithSlugs": [
-      "vienna-grey-ils-8063",
-      "sienna-grey-ils-903",
-      "thassos-white-marble"
+      "vienna-grey-ils-8062"
     ]
   },
   {
@@ -3345,91 +3257,6 @@ export const PRODUCTS: StoneProduct[] = [
     ]
   },
   {
-    "id": "p-iceberg-ils-2573",
-    "slug": "iceberg-ils-2573",
-    "name": "Iceberg (ILS-2573)",
-    "category": "Natural Stones",
-    "subCategory": "Marble",
-    "colorFamily": "Grey",
-    "origin": "Turkey",
-    "finishes": [],
-    "applications": [
-      "Flooring",
-      "Bathroom",
-      "Wall Cladding — Interior",
-      "Table Top",
-      "Kitchen Countertop",
-      "Exterior Flooring"
-    ],
-    "thicknesses": [
-      "18mm"
-    ],
-    "veining": "Bookmatch-ready",
-    "priceTier": "tier_3",
-    "availability": "Available on request",
-    "primaryImage": "/images/stones/iceberg-ils-2573/iceberg-ils-2573-slab.webp",
-    "veinCloseUpImage": "/images/stones/iceberg-ils-2573/iceberg-ils-2573-interior-flooring.webp",
-    "galleryImages": [
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-slab.webp",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-interior-flooring.webp",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-bathroom.webp",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-interior-cladding.webp",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-table-top.webp",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-kitchen-countertop.webp",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-exterior-flooring.webp"
-    ],
-    "galleryAlts": {
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-slab.webp": "Full Iceberg marble slab on two wooden beams, showing soft grey patches and a small notch at the upper right.",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-interior-flooring.webp": "Grey marble flooring around a sunken lounge with rust-coloured seats and a suspended black fireplace.",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-bathroom.webp": "An Iceberg marble vanity beneath a white vessel basin against glossy plum tiles.",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-interior-cladding.webp": "Bookmatched grey marble cladding along an indoor lap pool beneath a narrow skylight.",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-table-top.webp": "Freeform Iceberg marble coffee table on dark timber supports between a curved cream sofa and a navy chair.",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-kitchen-countertop.webp": "A grey marble countertop folds down one end of a pale timber kitchen island beside a woven stool.",
-      "/images/stones/iceberg-ils-2573/iceberg-ils-2573-exterior-flooring.webp": "A circular Iceberg marble floor edged by curved seating on a terrace overlooking the sea."
-    },
-    "description": "Iceberg is a warm grey marble from Turkey. Pale, branching lines trace the edges of broad grey patches, with a lighter cluster just left of centre. The contrast is subtle enough that the pattern reads differently at each scale. A curved coffee table frames one cluster, while the long pool wall shows the movement across several matched panels.",
-    "bestSuitedFor": [
-      "Interior flooring",
-      "Bathroom",
-      "Interior wall cladding",
-      "Table top",
-      "Kitchen countertop",
-      "Exterior flooring"
-    ],
-    "specs": {
-      "countryOfOrigin": "Turkey",
-      "dimensions": "116\" x 80\" (295 x 203 cm) · 18mm Thickness",
-      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
-    },
-    "faqs": [
-      {
-        "question": "What does Iceberg (ILS-2573) marble look like?",
-        "answer": "Iceberg (ILS-2573) is a warm grey marble from Turkey with subtle pale branching lines tracing broad grey patches and a lighter cluster just left of centre."
-      },
-      {
-        "question": "Will my slabs look like the photograph?",
-        "answer": "We photograph the actual lot and aim to show its colours as faithfully as possible. Colours may appear slightly different from screen to screen. While we select lots to be as uniform as possible, veining and tone can still vary from slab to slab, even within the same lot. We'll show you the exact slabs you're considering before you confirm your selection."
-      },
-      {
-        "question": "Can it be used on a kitchen counter?",
-        "answer": "Yes, with normal care. As natural marble, acidic liquids such as lemon, vinegar, wine, coffee, and spices should be wiped promptly. Use a chopping board and trivets for hot cookware, and seal before use."
-      },
-      {
-        "question": "How do I look after it day to day?",
-        "answer": "Wipe with warm water, a soft cloth, and a pH-neutral stone cleaner. Wipe spills promptly, avoid acidic or abrasive cleaners, seal before use, and re-seal as needed over time."
-      },
-      {
-        "question": "What slab size is available, and can I see the slabs before deciding?",
-        "answer": "The current lot is measured at 116\" x 80\" (295 x 203 cm) in 18mm thickness, subject to stock availability. Book a private viewing at our studio and we will show you the actual slabs available before you confirm your order."
-      }
-    ],
-    "pairsWithSlugs": [
-      "opera-grey-kr-99",
-      "premium-grey-ils-369",
-      "vienna-grey-ils-8061"
-    ]
-  },
-  {
     "id": "p-kopen-hegan-a-9816",
     "slug": "kopen-hegan-a-9816",
     "name": "Kopen Hegan (A-9816)",
@@ -3505,91 +3332,6 @@ export const PRODUCTS: StoneProduct[] = [
       "panda-white",
       "panda-white-6904",
       "statuario-marble"
-    ]
-  },
-  {
-    "id": "p-michael-angelo-ils-pn-422",
-    "slug": "michael-angelo-ils-pn-422",
-    "name": "Michael Angelo (ILS-PN-422)",
-    "category": "Natural Stones",
-    "subCategory": "Marble",
-    "colorFamily": "Pink",
-    "origin": "Turkey",
-    "finishes": [],
-    "applications": [
-      "Flooring",
-      "Bathroom",
-      "Wall Cladding — Interior",
-      "Table Top",
-      "Kitchen Countertop",
-      "Exterior Flooring"
-    ],
-    "thicknesses": [
-      "18mm"
-    ],
-    "veining": "Bookmatch-ready",
-    "priceTier": "tier_3",
-    "availability": "Available on request",
-    "primaryImage": "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-slab.webp",
-    "veinCloseUpImage": "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-interior-flooring.webp",
-    "galleryImages": [
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-slab.webp",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-interior-flooring.webp",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-bathroom.webp",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-interior-cladding.webp",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-table-top.webp",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-kitchen-countertop.webp",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-exterior-flooring.webp"
-    ],
-    "galleryAlts": {
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-slab.webp": "Michael Angelo marble slab with muted pink veins and milky white branches on two timber supports in a stone warehouse.",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-interior-flooring.webp": "Bookmatched Michael Angelo flooring curves past a ribbed timber wall and tall windows in a waterfront foyer.",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-bathroom.webp": "Overhead view of a round wooden soaking tub set into a pale Michael Angelo marble deck beside a teak border.",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-interior-cladding.webp": "Four-way bookmatched Michael Angelo marble lines the side of a recital stage beside a cello.",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-table-top.webp": "Round pink marble café table with a bronze pedestal, curved green banquette and cane chair.",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-kitchen-countertop.webp": "Michael Angelo marble countertop on an olive-green island in a kitchen overlooking a lemon tree.",
-      "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-exterior-flooring.webp": "Pale marble paving crosses a garden pond towards a timber gate beneath a tiled roof."
-    },
-    "description": "The pink in Michael Angelo appears in fine, winding lines across a warm cream ground. Broader milky veins cross near the centre of this Turkish marble, then fade into quieter patches towards the right edge. A round tabletop frames a single crossing, while bookmatching brings the pale veins together in a wider pattern across a wall.",
-    "bestSuitedFor": [
-      "Interior flooring",
-      "Bathroom",
-      "Interior wall cladding",
-      "Table top",
-      "Kitchen countertop",
-      "Exterior flooring"
-    ],
-    "specs": {
-      "countryOfOrigin": "Turkey",
-      "dimensions": "95\" x 60\" (241 x 152 cm) · 18mm Thickness",
-      "recommendedCare": "Clean with a pH-neutral stone cleaner and a soft cloth. Wipe spills promptly, seal before use, and re-seal as needed over time."
-    },
-    "faqs": [
-      {
-        "question": "What does Michael Angelo (ILS-PN-422) marble look like?",
-        "answer": "Michael Angelo (ILS-PN-422, Lot 673) is a Turkish marble with fine winding pink lines over a warm cream ground, broader milky veins crossing near the centre, and quieter patches toward the right edge."
-      },
-      {
-        "question": "Will my slabs look like the photograph?",
-        "answer": "We photograph the actual lot and aim to show its colours as faithfully as possible. Colours may appear slightly different from screen to screen. While we select lots to be as uniform as possible, veining and tone can still vary from slab to slab, even within the same lot. We'll show you the exact slabs you're considering before you confirm your selection."
-      },
-      {
-        "question": "Can it be used on a kitchen counter?",
-        "answer": "Yes, with normal care. As natural marble, acidic liquids such as lemon, vinegar, wine, coffee, and spices should be wiped promptly. Use a chopping board and trivets for hot cookware, and seal before use."
-      },
-      {
-        "question": "How do I look after it day to day?",
-        "answer": "Wipe with warm water, a soft cloth, and a pH-neutral stone cleaner. Wipe spills promptly, avoid acidic or abrasive cleaners, seal before use, and re-seal as needed over time."
-      },
-      {
-        "question": "What slab size is available, and can I see the slabs before deciding?",
-        "answer": "The current lot (Lot 673) is measured at 95\" x 60\" (241 x 152 cm) in 18mm thickness, subject to stock availability. Book a private viewing at our studio and we will show you the actual slabs available before you confirm your order."
-      }
-    ],
-    "pairsWithSlugs": [
-      "michael-angelo-marble",
-      "rosso-patagonia-1872",
-      "danish-creama-3488"
     ]
   },
   {

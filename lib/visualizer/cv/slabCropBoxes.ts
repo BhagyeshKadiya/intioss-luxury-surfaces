@@ -10,7 +10,7 @@ export interface NormalizedCropBox {
 }
 
 /**
- * Visually verified inner pure-stone crop rectangles for all 91 catalog slab photographs (46 Natural Stones + 45 Semi-Precious Stones).
+ * Visually verified inner pure-stone crop rectangles for all 88 catalog slab photographs (43 Natural Stones + 45 Semi-Precious Stones).
  * Removes warehouse ceiling trusses, LED lights, side slab racks, steel pillars, concrete floor,
  * timber support blocks, tilted corners, corner notches, and top-edge lot stickers so every
  * 2-slab and 4-slab Book Match render is 100% natural stone edge-to-edge.
@@ -50,7 +50,6 @@ export const SLAB_CROP_BOXES: Record<string, NormalizedCropBox> = {
   "/images/stones/vienna-grey-ils-8061/vienna-grey-ils-8061-slab.webp": { x: 0.17, y: 0.16, w: 0.65, h: 0.625 },
   "/images/stones/vienna-grey-ils-8062/vienna-grey-ils-8062-slab.webp": { x: 0.188, y: 0.145, w: 0.624, h: 0.645 },
   "/images/stones/vienna-grey-ils-8063/vienna-grey-ils-8063-slab.webp": { x: 0.12, y: 0.1, w: 0.76, h: 0.715 },
-  "/images/stones/vienna-white-7797/vienna-white-7797-slab.webp": { x: 0.145, y: 0.22, w: 0.7, h: 0.53 },
   "/images/stones/white-travertine/white-travertine-slab.webp": { x: 0.11, y: 0.085, w: 0.78, h: 0.735 },
   "/images/stones/white-travertine-ils-9345/white-travertine-ils-9345-slab.webp": { x: 0.11, y: 0.29, w: 0.78, h: 0.44 },
   "/images/stones/winter-forest/winter-forest-slab.webp": { x: 0.125, y: 0.125, w: 0.74, h: 0.7 },
@@ -59,9 +58,7 @@ export const SLAB_CROP_BOXES: Record<string, NormalizedCropBox> = {
   "/images/stones/crystal-quartz-11288/crystal-quartz-11288-slab.webp": { x: 0.12, y: 0.13, w: 0.76, h: 0.715 },
   "/images/stones/danish-creama-3488/danish-creama-3488-slab.webp": { x: 0.15, y: 0.15, w: 0.695, h: 0.665 },
   "/images/stones/golden-sunrise-9071/golden-sunrise-9071-slab.webp": { x: 0.11, y: 0.125, w: 0.775, h: 0.715 },
-  "/images/stones/iceberg-ils-2573/iceberg-ils-2573-slab.webp": { x: 0.17, y: 0.155, w: 0.66, h: 0.64 },
   "/images/stones/kopen-hegan-a-9816/kopen-hegan-a-9816-slab.webp": { x: 0.12, y: 0.125, w: 0.755, h: 0.715 },
-  "/images/stones/michael-angelo-ils-pn-422/michael-angelo-ils-pn-422-slab.webp": { x: 0.168, y: 0.155, w: 0.656, h: 0.645 },
   "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-01-slab-off.webp": { x: 0.065, y: 0.288, w: 0.872, h: 0.357 },
   "/images/stones/semi-precious/african-rose-quartz/african-rose-quartz-01-slab-on.webp": { x: 0.067, y: 0.288, w: 0.87, h: 0.357 },
   "/images/stones/semi-precious/crystal-quartz/crystal-quartz-01-slab-off.webp": { x: 0.068, y: 0.252, w: 0.87, h: 0.393 },
