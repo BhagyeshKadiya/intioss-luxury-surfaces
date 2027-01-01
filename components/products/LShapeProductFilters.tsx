@@ -16,14 +16,27 @@ import {
   X,
   Grid3X3,
   LayoutGrid,
+  Ruler,
+  Sun,
 } from "lucide-react";
 import { StoneProduct } from "@/lib/types";
 import { CATEGORY_TYPES_MAP } from "@/data/categoryTypes";
 import {
+  BACKLIT_READY_LABEL,
+  type CatalogFacetCounts,
+  getCatalogFinishOptions,
+  getCatalogOriginOptions,
+  getCatalogPatternOptions,
+  getCatalogThicknessOptions,
   matchesApplicationFilter,
+  matchesAvailabilityFilter,
   matchesCategoryFilter,
   matchesColorFilter,
+  matchesFinishFilter,
+  matchesOriginFilter,
   matchesSubCategoryFilter,
+  matchesThicknessFilter,
+  matchesVeiningFilter,
 } from "@/lib/products/filterUtils";
 import { FilterState, APPLICATION_OPTIONS } from "./ProductFilters";
 
@@ -63,37 +76,6 @@ export const COLOR_PALETTE_OPTIONS: {
   },
 ];
 
-const KNOWN_ORIGIN_COUNTRIES = [
-  "Italy",
-  "Greece",
-  "Brazil",
-  "India",
-  "Spain",
-  "Turkey",
-  "South Africa",
-  "Portugal",
-  "Iran",
-  "Egypt",
-  "China",
-  "Morocco",
-  "Norway",
-  "Madagascar",
-];
-
-function extractOriginLabel(rawOrigin: string): string {
-  const trimmed = rawOrigin.trim();
-  for (const country of KNOWN_ORIGIN_COUNTRIES) {
-    if (trimmed.toLowerCase().includes(country.toLowerCase())) {
-      return country;
-    }
-  }
-  const parts = trimmed.split(",");
-  if (parts.length > 1) {
-    return parts[parts.length - 1].trim();
-  }
-  return trimmed;
-}
-
 const EXTRA_SWATCH_MAP: Record<string, { bg: string; border: string }> = {
   purple: { bg: "#6D28D9", border: "#4C1D95" },
   violet: { bg: "#7C3AED", border: "#5B21B6" },
@@ -131,6 +113,33 @@ function resolveDynamicColorSwatch(colorName: string): { bg: string; border: str
   return { bg: lower, border: "#DDB62B" };
 }
 
+export function getDynamicColorOptions(allProducts: StoneProduct[]) {
+  const options = [...COLOR_PALETTE_OPTIONS];
+  const knownKeys = new Set<string>();
+  options.forEach((opt) => {
+    knownKeys.add(opt.name.toLowerCase());
+    knownKeys.add(opt.label.toLowerCase());
+  });
+
+  allProducts.forEach((p) => {
+    const raw = (p.colorFamily || "").trim();
+    if (!raw) return;
+    const lower = raw.toLowerCase();
+    if (!knownKeys.has(lower)) {
+      knownKeys.add(lower);
+      const swatch = resolveDynamicColorSwatch(raw);
+      options.push({
+        name: raw,
+        label: raw,
+        bg: swatch.bg,
+        border: swatch.border,
+      });
+    }
+  });
+
+  return options;
+}
+
 interface TopLFilterBarProps {
   filterState: FilterState;
   onFilterChange: (next: FilterState) => void;
@@ -145,6 +154,7 @@ interface TopLFilterBarProps {
   totalProducts: number;
   activeFiltersCount: number;
   allProducts: StoneProduct[];
+  facetCounts?: CatalogFacetCounts;
   onRemoveFilter: (key: keyof FilterState, val: string) => void;
 }
 
@@ -159,6 +169,7 @@ function SideTickItem({
   label: string;
   count?: number | string;
 }) {
+  const isZero = typeof count === "number" && count === 0 && !checked;
   return (
     <button
       type="button"
@@ -168,7 +179,9 @@ function SideTickItem({
       className={`group w-full min-h-[44px] lg:min-h-0 flex items-center justify-between py-2 lg:py-1.5 px-2.5 rounded-lg text-left text-sm lg:text-xs font-montserrat transition-all cursor-pointer ${
         checked
           ? "bg-gold/15 text-maroon-deep font-semibold border border-gold/40"
-          : "hover:bg-[#FAF7F2] text-stone-700 hover:text-maroon-deep border border-transparent"
+          : isZero
+            ? "bg-stone-50/70 hover:bg-[#FAF7F2] text-stone-600 hover:text-maroon-deep border border-transparent"
+            : "hover:bg-[#FAF7F2] text-stone-700 hover:text-maroon-deep border border-transparent"
       }`}
     >
       <div className="flex items-center gap-2 min-w-0">
@@ -212,6 +225,7 @@ export function TopLFilterBar({
   totalProducts,
   activeFiltersCount,
   allProducts,
+  facetCounts,
   onRemoveFilter,
 }: TopLFilterBarProps) {
   const toggleArrayFilter = (key: keyof FilterState, value: string) => {
@@ -245,7 +259,7 @@ export function TopLFilterBar({
     return filterState.category.length > 0 ? filterState.category : Object.keys(CATEGORY_TYPES_MAP);
   }, [filterState.category]);
 
-  // Sub-categories from CATEGORY_TYPES_MAP for selected categories
+  // Sub-categories from CATEGORY_TYPES_MAP for selected categories (disjunctive counts)
   const visibleSubCategories = useMemo(() => {
     const seen = new Set<string>();
     const list: { name: string; count: number }[] = [];
@@ -253,59 +267,40 @@ export function TopLFilterBar({
       (CATEGORY_TYPES_MAP[cat] || []).forEach((sub) => {
         if (!seen.has(sub)) {
           seen.add(sub);
-          const count = allProducts.filter((p) => matchesSubCategoryFilter(p, sub)).length;
+          const count =
+            facetCounts?.subCategory[sub] ??
+            allProducts.filter((p) => matchesSubCategoryFilter(p, sub)).length;
           list.push({ name: sub, count });
         }
       });
     });
     return list;
-  }, [activeCategoriesForSubs, allProducts]);
+  }, [activeCategoriesForSubs, allProducts, facetCounts]);
 
   // All marble & stone colors + automatically discover any new colorFamily added to products
-  const dynamicColorOptions = useMemo(() => {
-    const options = [...COLOR_PALETTE_OPTIONS];
-    const knownKeys = new Set<string>();
-    options.forEach((opt) => {
-      knownKeys.add(opt.name.toLowerCase());
-      knownKeys.add(opt.label.toLowerCase());
-    });
-
-    allProducts.forEach((p) => {
-      const raw = (p.colorFamily || "").trim();
-      if (!raw) return;
-      const lower = raw.toLowerCase();
-      if (!knownKeys.has(lower)) {
-        knownKeys.add(lower);
-        const swatch = resolveDynamicColorSwatch(raw);
-        options.push({
-          name: raw,
-          label: raw,
-          bg: swatch.bg,
-          border: swatch.border,
-        });
-      }
-    });
-
-    return options;
-  }, [allProducts]);
+  const dynamicColorOptions = useMemo(() => getDynamicColorOptions(allProducts), [allProducts]);
 
   const colorCounts = useMemo(() => {
     const map = new Map<string, number>();
     dynamicColorOptions.forEach((opt) => {
-      const count = allProducts.filter((p) => matchesColorFilter(p, opt.name)).length;
+      const count =
+        facetCounts?.color[opt.name] ??
+        allProducts.filter((p) => matchesColorFilter(p, opt.name)).length;
       map.set(opt.name, count);
     });
     return map;
-  }, [dynamicColorOptions, allProducts]);
+  }, [dynamicColorOptions, allProducts, facetCounts]);
 
   const categoryCounts = useMemo(() => {
     const map = new Map<string, number>();
     PRIMARY_PRODUCTS.forEach((prod) => {
-      const count = allProducts.filter((p) => matchesCategoryFilter(p, prod.id)).length;
+      const count =
+        facetCounts?.category[prod.id] ??
+        allProducts.filter((p) => matchesCategoryFilter(p, prod.id)).length;
       map.set(prod.id, count);
     });
     return map;
-  }, [allProducts]);
+  }, [allProducts, facetCounts]);
 
   // Unified mobile bottom sheet state (< 768px)
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
@@ -385,43 +380,58 @@ export function TopLFilterBar({
     };
   }, [mobileSheetOpen]);
 
-  // Dynamic Finish / Origin / Pattern counts for the unified mobile bottom sheet
+  // Dynamic Finish / Origin / Thickness / Pattern / Lighting counts for the unified mobile bottom sheet
   const mobileFinishOptions = useMemo(() => {
-    const counts = new Map<string, number>();
-    allProducts.forEach((p) => {
-      (p.finishes || []).forEach((fin) => {
-        const clean = String(fin).trim();
-        if (clean) counts.set(clean, (counts.get(clean) || 0) + 1);
-      });
-    });
-    return Array.from(counts.entries()).map(([label, count]) => ({ label, count }));
-  }, [allProducts]);
+    return getCatalogFinishOptions(allProducts).map((label) => ({
+      label,
+      count:
+        facetCounts?.finishes[label] ??
+        allProducts.filter((p) => matchesFinishFilter(p, label)).length,
+    }));
+  }, [allProducts, facetCounts]);
 
   const mobileOriginOptions = useMemo(() => {
-    const counts = new Map<string, number>();
-    allProducts.forEach((p) => {
-      if (!p.origin) return;
-      const label = extractOriginLabel(p.origin);
-      if (label) counts.set(label, (counts.get(label) || 0) + 1);
-    });
-    return Array.from(counts.entries()).map(([label, count]) => ({ label, count }));
-  }, [allProducts]);
+    return getCatalogOriginOptions(allProducts).map((label) => ({
+      label,
+      count:
+        facetCounts?.origin[label] ??
+        allProducts.filter((p) => matchesOriginFilter(p, label)).length,
+    }));
+  }, [allProducts, facetCounts]);
+
+  const mobileThicknessOptions = useMemo(() => {
+    return getCatalogThicknessOptions(allProducts).map((label) => ({
+      label,
+      count:
+        facetCounts?.thicknesses[label] ??
+        allProducts.filter((p) => matchesThicknessFilter(p, label)).length,
+    }));
+  }, [allProducts, facetCounts]);
 
   const mobilePatternOptions = useMemo(() => {
-    const counts = new Map<string, number>();
-    allProducts.forEach((p) => {
-      const pat = (p.veining || "").trim();
-      if (pat) counts.set(pat, (counts.get(pat) || 0) + 1);
-    });
-    return Array.from(counts.entries()).map(([label, count]) => ({ label, count }));
-  }, [allProducts]);
+    return getCatalogPatternOptions(allProducts).map((label) => ({
+      label,
+      count:
+        facetCounts?.veining[label] ??
+        allProducts.filter((p) => matchesVeiningFilter(p, label)).length,
+    }));
+  }, [allProducts, facetCounts]);
+
+  const mobileBacklitCount = useMemo(() => {
+    return (
+      facetCounts?.availability[BACKLIT_READY_LABEL] ??
+      allProducts.filter((p) => matchesAvailabilityFilter(p, BACKLIT_READY_LABEL)).length
+    );
+  }, [allProducts, facetCounts]);
 
   const mobileAppOptions = useMemo(() => {
     return APPLICATION_OPTIONS.map((app) => ({
       label: app,
-      count: allProducts.filter((p) => matchesApplicationFilter(p, app)).length,
+      count:
+        facetCounts?.applications[app] ??
+        allProducts.filter((p) => matchesApplicationFilter(p, app)).length,
     }));
-  }, [allProducts]);
+  }, [allProducts, facetCounts]);
 
   const nonSearchActiveCount =
     filterState.category.length +
@@ -430,7 +440,9 @@ export function TopLFilterBar({
     filterState.origin.length +
     filterState.finishes.length +
     filterState.applications.length +
-    filterState.veining.length;
+    filterState.thicknesses.length +
+    filterState.veining.length +
+    filterState.availability.length;
 
   return (
     <>
@@ -457,7 +469,7 @@ export function TopLFilterBar({
             aria-label="Sort stones"
             className="min-h-[44px] flex-1 min-w-0 bg-[#FAF7F2] border border-[#DDB62B]/45 text-base font-montserrat text-maroon py-2 px-3 rounded-xl focus:outline-none focus:border-gold cursor-pointer"
           >
-            <option value="featured">Sort By</option>
+            <option value="featured">{searchQuery.trim() ? "Most Relevant" : "Sort By"}</option>
             <option value="name-asc">Name (A – Z)</option>
             <option value="name-desc">Name (Z – A)</option>
           </select>
@@ -543,10 +555,26 @@ export function TopLFilterBar({
                 </button>
               </span>
             ))}
+            {filterState.thicknesses.map((t) => (
+              <span key={`mt-${t}`} className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-[#FAF7F2] text-maroon border border-[#DDB62B]/40 rounded-full shrink-0">
+                <span>{t}</span>
+                <button type="button" onClick={() => onRemoveFilter("thicknesses", t)} aria-label={`Remove ${t}`} className="p-0.5 cursor-pointer">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
             {filterState.veining.map((v) => (
               <span key={`mv-${v}`} className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-[#FAF7F2] text-maroon border border-[#DDB62B]/40 rounded-full shrink-0">
                 <span>{v}</span>
                 <button type="button" onClick={() => onRemoveFilter("veining", v)} aria-label={`Remove ${v}`} className="p-0.5 cursor-pointer">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            {filterState.availability.map((a) => (
+              <span key={`mav-${a}`} className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] bg-gold text-maroon font-semibold rounded-full shrink-0">
+                <span>{a}</span>
+                <button type="button" onClick={() => onRemoveFilter("availability", a)} aria-label={`Remove ${a}`} className="p-0.5 cursor-pointer">
                   <X className="w-3 h-3" />
                 </button>
               </span>
@@ -848,8 +876,26 @@ export function TopLFilterBar({
                       </div>
                     </section>
 
-                    {/* 7. Pattern */}
-                    <section>
+                    {/* 7. Thickness */}
+                    <section className="pb-4 border-b border-[#DDB62B]/20">
+                      <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold mb-2">
+                        Thickness
+                      </h3>
+                      <div className="space-y-0.5">
+                        {mobileThicknessOptions.map(({ label, count }) => (
+                          <SideTickItem
+                            key={`ms-thk-${label}`}
+                            checked={filterState.thicknesses.includes(label)}
+                            onClick={() => toggleArrayFilter("thicknesses", label)}
+                            label={label}
+                            count={count}
+                          />
+                        ))}
+                      </div>
+                    </section>
+
+                    {/* 8. Pattern */}
+                    <section className="pb-4 border-b border-[#DDB62B]/20">
                       <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold mb-2">
                         Pattern
                       </h3>
@@ -863,6 +909,21 @@ export function TopLFilterBar({
                             count={count}
                           />
                         ))}
+                      </div>
+                    </section>
+
+                    {/* 9. Lighting */}
+                    <section>
+                      <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold mb-2">
+                        Lighting
+                      </h3>
+                      <div className="space-y-0.5">
+                        <SideTickItem
+                          checked={filterState.availability.includes(BACKLIT_READY_LABEL)}
+                          onClick={() => toggleArrayFilter("availability", BACKLIT_READY_LABEL)}
+                          label={BACKLIT_READY_LABEL}
+                          count={mobileBacklitCount}
+                        />
                       </div>
                     </section>
                   </div>
@@ -920,23 +981,27 @@ export function TopLFilterBar({
                   : "bg-stone-200/70 text-stone-700"
               }`}
             >
-              {allProducts.length}
+              {facetCounts?.allColorTotal ?? allProducts.length}
             </span>
           </button>
 
           {dynamicColorOptions.map((swatch) => {
             const selected = filterState.colorFamily.includes(swatch.name);
             const count = colorCounts.get(swatch.name) ?? 0;
+            const isZero = count === 0 && !selected;
             return (
               <button
                 key={swatch.name}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => toggleArrayFilter("colorFamily", swatch.name)}
                 title={swatch.label}
                 className={`group inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full border text-[11px] font-montserrat leading-none shrink-0 transition-all cursor-pointer ${
                   selected
                     ? "bg-maroon-deep text-ivory border-gold shadow-xs font-semibold"
-                    : "bg-[#FAF7F2] hover:bg-white text-stone-700 border-gold/30 hover:border-gold"
+                    : isZero
+                      ? "bg-stone-50 hover:bg-[#FAF7F2] text-stone-600 border-stone-200 hover:border-gold"
+                      : "bg-[#FAF7F2] hover:bg-white text-stone-700 border-gold/30 hover:border-gold"
                 }`}
               >
                 <span
@@ -997,22 +1062,26 @@ export function TopLFilterBar({
                   : "bg-stone-200/70 text-stone-700"
               }`}
             >
-              {allProducts.length}
+              {facetCounts?.allCategoryTotal ?? allProducts.length}
             </span>
           </button>
 
           {PRIMARY_PRODUCTS.map((prod) => {
             const selected = filterState.category.includes(prod.id);
             const count = categoryCounts.get(prod.id) ?? 0;
+            const isZero = count === 0 && !selected;
             return (
               <button
                 key={prod.id}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => handleCategoryToggle(prod.id)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-montserrat font-semibold border shrink-0 transition-all cursor-pointer ${
                   selected
                     ? "bg-maroon-deep text-ivory border-gold shadow-xs"
-                    : "bg-[#FAF7F2] text-stone-700 border-gold/35 hover:border-gold hover:text-maroon-deep"
+                    : isZero
+                      ? "bg-stone-50 text-stone-600 border-stone-200 hover:border-gold hover:text-maroon-deep"
+                      : "bg-[#FAF7F2] text-stone-700 border-gold/35 hover:border-gold hover:text-maroon-deep"
                 }`}
               >
                 <span>{prod.shortName}</span>
@@ -1041,15 +1110,19 @@ export function TopLFilterBar({
         <div className="flex-1 min-w-0 flex flex-nowrap overflow-x-auto scrollbar-hide snap-x sm:flex-wrap items-center gap-1.5 py-0.5">
           {visibleSubCategories.map(({ name: sub, count }) => {
             const selected = filterState.subCategory.includes(sub);
+            const isZero = count === 0 && !selected;
             return (
               <button
                 key={sub}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => toggleArrayFilter("subCategory", sub)}
                 className={`snap-start inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-full text-[11px] font-montserrat border shrink-0 whitespace-nowrap transition-all cursor-pointer ${
                   selected
                     ? "bg-gold text-maroon-deep border-maroon-deep/30 font-bold shadow-2xs"
-                    : "bg-white text-stone-700 border-gold/35 hover:border-gold hover:bg-[#FAF7F2] hover:text-maroon-deep font-medium"
+                    : isZero
+                      ? "bg-stone-50 text-stone-600 border-stone-200 hover:border-gold hover:bg-[#FAF7F2] hover:text-maroon-deep font-medium"
+                      : "bg-white text-stone-700 border-gold/35 hover:border-gold hover:bg-[#FAF7F2] hover:text-maroon-deep font-medium"
                 }`}
               >
                 <span>{sub}</span>
@@ -1093,7 +1166,7 @@ export function TopLFilterBar({
             aria-label="Sort stones"
             className="h-9 sm:h-auto bg-[#FAF7F2] border border-[#DDB62B]/40 text-base sm:text-xs max-lg:landscape:text-base font-montserrat text-maroon py-1 px-3 rounded-full focus:outline-none focus:border-gold cursor-pointer"
           >
-            <option value="featured">Sort By</option>
+            <option value="featured">{searchQuery.trim() ? "Most Relevant" : "Sort By"}</option>
             <option value="name-asc">Name (A – Z)</option>
             <option value="name-desc">Name (Z – A)</option>
           </select>
@@ -1203,6 +1276,17 @@ export function TopLFilterBar({
               </button>
             </span>
           ))}
+          {filterState.thicknesses.map((t) => (
+            <span
+              key={`t-${t}`}
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] bg-[#FAF7F2] text-maroon border border-gold/40 rounded-full"
+            >
+              <span>{t}</span>
+              <button type="button" onClick={() => onRemoveFilter("thicknesses", t)} aria-label={`Remove ${t}`} className="hover:text-gold cursor-pointer">
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          ))}
           {filterState.veining.map((v) => (
             <span
               key={`v-${v}`}
@@ -1210,6 +1294,17 @@ export function TopLFilterBar({
             >
               <span>{v}</span>
               <button type="button" onClick={() => onRemoveFilter("veining", v)} aria-label={`Remove ${v}`} className="hover:text-gold cursor-pointer">
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          ))}
+          {filterState.availability.map((a) => (
+            <span
+              key={`av-${a}`}
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] bg-gold text-maroon font-semibold rounded-full"
+            >
+              <span>{a}</span>
+              <button type="button" onClick={() => onRemoveFilter("availability", a)} aria-label={`Remove ${a}`} className="hover:text-maroon-deep cursor-pointer">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -1225,10 +1320,12 @@ export function SideLFilterRail({
   filterState,
   onFilterChange,
   allProducts,
+  facetCounts,
 }: {
   filterState: FilterState;
   onFilterChange: (next: FilterState) => void;
   allProducts: StoneProduct[];
+  facetCounts?: CatalogFacetCounts;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -1253,7 +1350,7 @@ export function SideLFilterRail({
   }, [mobileOpen]);
 
   const toggleSideFilter = (
-    key: "applications" | "finishes" | "origin" | "veining",
+    key: "applications" | "finishes" | "origin" | "thicknesses" | "veining" | "availability",
     value: string
   ) => {
     const current = filterState[key];
@@ -1266,38 +1363,53 @@ export function SideLFilterRail({
     filterState.applications.length +
     filterState.finishes.length +
     filterState.origin.length +
-    filterState.veining.length;
+    filterState.thicknesses.length +
+    filterState.veining.length +
+    filterState.availability.length;
 
-  // Static Applications (all architectural spaces) + Dynamic Finishes, Origins & Patterns from allProducts
+  // Dynamic disjunctive counts for Finishes, Origins, Thicknesses, Patterns & Lighting
   const availableFinishes = useMemo(() => {
-    const counts = new Map<string, number>();
-    allProducts.forEach((p) => {
-      (p.finishes || []).forEach((fin) => {
-        const clean = String(fin).trim();
-        if (clean) counts.set(clean, (counts.get(clean) || 0) + 1);
-      });
-    });
-    return Array.from(counts.entries()).map(([label, count]) => ({ label, count }));
-  }, [allProducts]);
+    return getCatalogFinishOptions(allProducts).map((label) => ({
+      label,
+      count:
+        facetCounts?.finishes[label] ??
+        allProducts.filter((p) => matchesFinishFilter(p, label)).length,
+    }));
+  }, [allProducts, facetCounts]);
 
   const availableOrigins = useMemo(() => {
-    const counts = new Map<string, number>();
-    allProducts.forEach((p) => {
-      if (!p.origin) return;
-      const label = extractOriginLabel(p.origin);
-      if (label) counts.set(label, (counts.get(label) || 0) + 1);
-    });
-    return Array.from(counts.entries()).map(([label, count]) => ({ label, count }));
-  }, [allProducts]);
+    return getCatalogOriginOptions(allProducts).map((label) => ({
+      label,
+      count:
+        facetCounts?.origin[label] ??
+        allProducts.filter((p) => matchesOriginFilter(p, label)).length,
+    }));
+  }, [allProducts, facetCounts]);
+
+  const availableThicknesses = useMemo(() => {
+    return getCatalogThicknessOptions(allProducts).map((label) => ({
+      label,
+      count:
+        facetCounts?.thicknesses[label] ??
+        allProducts.filter((p) => matchesThicknessFilter(p, label)).length,
+    }));
+  }, [allProducts, facetCounts]);
 
   const availablePatterns = useMemo(() => {
-    const counts = new Map<string, number>();
-    allProducts.forEach((p) => {
-      const pat = (p.veining || "").trim();
-      if (pat) counts.set(pat, (counts.get(pat) || 0) + 1);
-    });
-    return Array.from(counts.entries()).map(([label, count]) => ({ label, count }));
-  }, [allProducts]);
+    return getCatalogPatternOptions(allProducts).map((label) => ({
+      label,
+      count:
+        facetCounts?.veining[label] ??
+        allProducts.filter((p) => matchesVeiningFilter(p, label)).length,
+    }));
+  }, [allProducts, facetCounts]);
+
+  const backlitCount = useMemo(() => {
+    return (
+      facetCounts?.availability[BACKLIT_READY_LABEL] ??
+      allProducts.filter((p) => matchesAvailabilityFilter(p, BACKLIT_READY_LABEL)).length
+    );
+  }, [allProducts, facetCounts]);
 
   const content = (
     <div className="space-y-3.5">
@@ -1322,7 +1434,9 @@ export function SideLFilterRail({
         </div>
         <div className="space-y-0.5">
           {APPLICATION_OPTIONS.map((app) => {
-            const count = allProducts.filter((p) => matchesApplicationFilter(p, app)).length;
+            const count =
+              facetCounts?.applications[app] ??
+              allProducts.filter((p) => matchesApplicationFilter(p, app)).length;
             return (
               <SideTickItem
                 key={app}
@@ -1400,8 +1514,40 @@ export function SideLFilterRail({
         </div>
       </div>
 
-      {/* 4. Pattern Multi-Selector */}
-      <div>
+      {/* 4. Thickness Multi-Selector */}
+      <div className="pb-3.5 border-b border-gold/25">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-1.5">
+            <Ruler className="w-3.5 h-3.5 text-gold-dark" />
+            <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold">
+              Thickness
+            </h3>
+          </div>
+          {filterState.thicknesses.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onFilterChange({ ...filterState, thicknesses: [] })}
+              className="text-[10px] font-montserrat text-gold-dark hover:text-maroon-deep underline cursor-pointer"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="space-y-0.5">
+          {availableThicknesses.map(({ label: thk, count }) => (
+            <SideTickItem
+              key={thk}
+              checked={filterState.thicknesses.includes(thk)}
+              onClick={() => toggleSideFilter("thicknesses", thk)}
+              label={thk}
+              count={count}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* 5. Pattern Multi-Selector */}
+      <div className="pb-3.5 border-b border-gold/25">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-1.5">
             <SlidersHorizontal className="w-3.5 h-3.5 text-gold-dark" />
@@ -1429,6 +1575,35 @@ export function SideLFilterRail({
               count={count}
             />
           ))}
+        </div>
+      </div>
+
+      {/* 6. Lighting / Backlit Filter */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-1.5">
+            <Sun className="w-3.5 h-3.5 text-gold-dark" />
+            <h3 className="font-montserrat text-[11px] uppercase tracking-[0.18em] text-maroon-deep font-bold">
+              Lighting
+            </h3>
+          </div>
+          {filterState.availability.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onFilterChange({ ...filterState, availability: [] })}
+              className="text-[10px] font-montserrat text-gold-dark hover:text-maroon-deep underline cursor-pointer"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="space-y-0.5">
+          <SideTickItem
+            checked={filterState.availability.includes(BACKLIT_READY_LABEL)}
+            onClick={() => toggleSideFilter("availability", BACKLIT_READY_LABEL)}
+            label={BACKLIT_READY_LABEL}
+            count={backlitCount}
+          />
         </div>
       </div>
     </div>
@@ -1532,7 +1707,7 @@ export function SideLFilterRail({
       </div>
 
       {/* Desktop Sticky Vertical Arm of the L-Shape */}
-      <div className="hidden lg:block sticky top-24 bg-white border border-gold/45 rounded-3xl p-4 sm:p-5 shadow-[0_12px_36px_rgba(48,12,22,0.06)]">
+      <div className="hidden lg:block sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto luxury-scrollbar bg-white border border-gold/45 rounded-3xl p-4 sm:p-5 shadow-[0_12px_36px_rgba(48,12,22,0.06)]">
         <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-gold/25">
           <span className="font-raleway text-[10px] uppercase tracking-[0.22em] text-maroon font-bold">
             Refine Specifications

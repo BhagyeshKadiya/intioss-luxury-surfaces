@@ -3,12 +3,17 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import Fuse from "fuse.js";
 import { PRODUCTS } from "@/data/products";
 import { StoneProduct } from "@/lib/types";
 import { ProductCard } from "@/components/products/ProductCard";
 import { FilterState } from "@/components/products/ProductFilters";
-import { TopLFilterBar, SideLFilterRail } from "@/components/products/LShapeProductFilters";
+import {
+  TopLFilterBar,
+  SideLFilterRail,
+  PRIMARY_PRODUCTS,
+  getDynamicColorOptions,
+} from "@/components/products/LShapeProductFilters";
+import { APPLICATION_OPTIONS } from "@/components/products/ProductFilters";
 import { CompareDrawer } from "@/components/products/CompareDrawer";
 import { MoodboardDrawer } from "@/components/products/MoodboardDrawer";
 import { BespokeOrderForm } from "@/components/products/BespokeOrderForm";
@@ -16,7 +21,16 @@ import { getWhatsAppUrl } from "@/lib/config";
 import { motion, AnimatePresence } from "motion/react";
 import { MessageSquare, Search, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { CATEGORY_TYPES_MAP } from "@/data/categoryTypes";
-import { filterCatalogProducts } from "@/lib/products/filterUtils";
+import {
+  BACKLIT_READY_LABEL,
+  computeCatalogFacetCounts,
+  createCatalogFuse,
+  filterCatalogProducts,
+  getCatalogFinishOptions,
+  getCatalogOriginOptions,
+  getCatalogPatternOptions,
+  getCatalogThicknessOptions,
+} from "@/lib/products/filterUtils";
 import {
   loadCatalogSnapshot,
   saveCatalogSnapshot,
@@ -32,23 +46,39 @@ import {
   ensureFreshHistoryEntryId,
 } from "@/lib/navigationIntent";
 
+function normalizeColorParam(raw: string | null): string | null {
+  if (!raw) return null;
+  const lower = raw.trim().toLowerCase();
+  if (!lower) return null;
+  if (lower === "gold" || lower === "yellow" || lower === "gold-yellow") return "Gold-Yellow";
+  if (lower === "multi" || lower === "multicolor" || lower === "multicolour" || lower === "multi-color") {
+    return "Multi";
+  }
+  return raw.trim();
+}
+
 function filterStateFromParams(sp: { get(name: string): string | null }): FilterState {
   const cat = sp.get("category");
   const sub = sp.get("subCategory") || sp.get("type");
   const app = sp.get("application");
-  const rawCol = sp.get("color") || sp.get("colorFamily");
-  const col = rawCol ? (rawCol.toLowerCase() === "gold" ? "Gold-Yellow" : rawCol) : null;
+  const col = normalizeColorParam(sp.get("color") || sp.get("colorFamily"));
+  const origin = sp.get("origin");
+  const finish = sp.get("finish");
+  const thickness = sp.get("thickness");
+  const backlit = sp.get("backlit");
+  const isBacklit = backlit === "true" || backlit === "1";
+
   return {
     category: cat ? [cat] : [],
     subCategory: sub ? [sub] : [],
     colorFamily: col ? [col] : [],
-    origin: [],
-    finishes: [],
+    origin: origin ? [origin] : [],
+    finishes: finish ? [finish] : [],
     applications: app ? [app] : [],
-    thicknesses: [],
+    thicknesses: thickness ? [thickness] : [],
     veining: [],
     priceTier: [],
-    availability: [],
+    availability: isBacklit ? [BACKLIT_READY_LABEL] : [],
   };
 }
 
@@ -79,30 +109,12 @@ const ORDER_BASIS_CATEGORIES = [
 function ProductsContent() {
   const searchParams = useSearchParams();
 
-  // Initial filter state from URL params (default to All Products when no ?category= is passed)
-  const initialCategory = searchParams.get("category");
-  const initialSubCategory = searchParams.get("subCategory") || searchParams.get("type");
-  const initialApp = searchParams.get("application");
+  // Initial filter state from URL params (default to All Products when no filter params are passed)
   const initialSearch = searchParams.get("q") || searchParams.get("search") || "";
-  const rawColor = searchParams.get("color") || searchParams.get("colorFamily");
-  const initialColor = rawColor
-    ? rawColor.toLowerCase() === "gold"
-      ? "Gold-Yellow"
-      : rawColor
-    : null;
 
-  const [filterState, setFilterState] = useState<FilterState>({
-    category: initialCategory ? [initialCategory] : [],
-    subCategory: initialSubCategory ? [initialSubCategory] : [],
-    colorFamily: initialColor ? [initialColor] : [],
-    origin: [],
-    finishes: [],
-    applications: initialApp ? [initialApp] : [],
-    thicknesses: [],
-    veining: [],
-    priceTier: [],
-    availability: [],
-  });
+  const [filterState, setFilterState] = useState<FilterState>(() =>
+    filterStateFromParams(searchParams)
+  );
 
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<CatalogSort>("featured");
@@ -400,22 +412,30 @@ function ProductsContent() {
     });
   };
 
-  // Fuse.js search index
-  const fuse = useMemo(() => {
-    return new Fuse(PRODUCTS, {
-      keys: [
-        { name: "name", weight: 2 },
-        { name: "subCategory", weight: 1.5 },
-        { name: "colorFamily", weight: 1.3 },
-        { name: "origin", weight: 1.2 },
-        { name: "applications", weight: 1.2 },
-        { name: "veining", weight: 1 },
-        { name: "category", weight: 1 },
-        { name: "description", weight: 0.5 },
-      ],
-      threshold: 0.35,
-    });
+  // Shared Fuse.js search index (typo-tolerant fallback)
+  const fuse = useMemo(() => createCatalogFuse(PRODUCTS), []);
+
+  // Precomputed option lists for disjunctive facet counting
+  const facetOptions = useMemo(() => {
+    const subSet = new Set<string>();
+    Object.values(CATEGORY_TYPES_MAP).forEach((list) => list.forEach((s) => subSet.add(s)));
+    return {
+      colorNames: getDynamicColorOptions(PRODUCTS).map((c) => c.name),
+      categoryIds: PRIMARY_PRODUCTS.map((p) => p.id),
+      subCategories: Array.from(subSet),
+      applications: APPLICATION_OPTIONS,
+      finishes: getCatalogFinishOptions(PRODUCTS),
+      origins: getCatalogOriginOptions(PRODUCTS),
+      thicknesses: getCatalogThicknessOptions(PRODUCTS),
+      patterns: getCatalogPatternOptions(PRODUCTS),
+    };
   }, []);
+
+  // Disjunctive faceted counts updated dynamically with search + other active filters
+  const facetCounts = useMemo(
+    () => computeCatalogFacetCounts(PRODUCTS, filterState, searchQuery, fuse, facetOptions),
+    [filterState, searchQuery, fuse, facetOptions]
+  );
 
   // Filtered & Sorted products using shared accurate filter helpers
   const filteredProducts = useMemo(() => {
@@ -511,10 +531,14 @@ function ProductsContent() {
       filterState.origin.length +
       filterState.finishes.length +
       filterState.applications.length +
+      filterState.thicknesses.length +
       filterState.veining.length +
+      filterState.availability.length +
       (searchQuery.trim() ? 1 : 0)
     );
   }, [filterState, searchQuery]);
+
+  const hasNonSearchFilters = activeFiltersCount > (searchQuery.trim() ? 1 : 0);
 
   return (
     <div className="min-h-screen bg-ivory text-maroon pt-[72px] md:pt-[84px] pb-28 md:pb-16 relative">
@@ -536,10 +560,19 @@ function ProductsContent() {
               enterKeyHint="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search stone, color, origin, or use case..."
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && searchQuery) {
+                  e.preventDefault();
+                  setSearchQuery("");
+                }
+              }}
+              placeholder="Search stone, lot, color, origin, or backlit..."
               aria-label="Search stone catalog"
               className="w-full h-11 sm:h-9 bg-white border border-[#DDB62B]/45 hover:border-gold pl-10 pr-11 sm:pr-9 text-base max-lg:landscape:text-base lg:text-xs font-montserrat text-maroon-deep placeholder:text-stone-400 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/25 transition-all rounded-full shadow-2xs"
             />
+            <span className="sr-only" role="status" aria-live="polite">
+              Showing {filteredProducts.length} of {PRODUCTS.length} surfaces
+            </span>
             {searchQuery && (
               <button
                 type="button"
@@ -570,18 +603,20 @@ function ProductsContent() {
           totalProducts={PRODUCTS.length}
           activeFiltersCount={activeFiltersCount}
           allProducts={PRODUCTS}
+          facetCounts={facetCounts}
           onRemoveFilter={removeFilter}
         />
       </div>
 
-      {/* L-SHAPE LOWER BODY: Left Vertical Sidebar (Finish, Origin, Pattern) + Right Product Grid */}
+      {/* L-SHAPE LOWER BODY: Left Vertical Sidebar (Application, Finish, Origin, Thickness, Pattern, Lighting) + Right Product Grid */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-4 sm:mt-5 relative z-10">
         <div className="flex flex-col lg:flex-row items-start gap-6 lg:gap-8">
-          {/* Left Arm of L: Finish, Origin, Pattern Multi-Selectors */}
+          {/* Left Arm of L: Application, Finish, Origin, Thickness, Pattern, Lighting */}
           <SideLFilterRail
             filterState={filterState}
             onFilterChange={setFilterState}
             allProducts={PRODUCTS}
+            facetCounts={facetCounts}
           />
 
           {/* Right Main Area: Product Grid */}
@@ -617,7 +652,17 @@ function ProductsContent() {
                     <MessageSquare className="w-4 h-4 text-gold" />
                     <span>Inquire via WhatsApp</span>
                   </a>
+                  {searchQuery.trim() && hasNonSearchFilters && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="min-h-[44px] px-5 py-2.5 text-xs font-montserrat uppercase tracking-wider text-maroon bg-[#FAF7F2] hover:bg-gold/15 border border-gold/45 rounded-full transition-colors cursor-pointer"
+                    >
+                      Clear Search
+                    </button>
+                  )}
                   <button
+                    type="button"
                     onClick={clearAllFilters}
                     className="text-xs font-montserrat uppercase tracking-wider text-grey hover:text-maroon underline cursor-pointer"
                   >
