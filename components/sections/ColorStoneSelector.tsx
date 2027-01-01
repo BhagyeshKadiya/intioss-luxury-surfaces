@@ -127,10 +127,9 @@ export const COLOR_PALETTES: ColorPaletteItem[] = [
     stoneName: "Amazon Green",
     query: "Multi",
     solidColor: "#5C5B52",
-    image: "/images/stones/amazon-green/amazon-green-slab.png",
-    imagePosition: "object-[65%_58%]",
-    imageOrigin: "origin-[65%_58%]",
-    imageScale: "scale-[2.3]",
+    image: "/images/colors/multi-amazon-green.jpg",
+    imagePosition: "object-center",
+    imageScale: "scale-[1.03]",
   },
 ];
 
