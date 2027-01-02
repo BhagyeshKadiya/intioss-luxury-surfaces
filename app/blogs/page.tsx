@@ -6,7 +6,7 @@ import { ArrowRight, Clock, Calendar } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Architectural Journals & Material Science | INTIOSS",
+  title: "Architectural Journals & Material Science",
   description:
     "Curated editorial articles on Italian marble specification, humidity considerations in coastal climates, Indian stone density, and curatorial care.",
   alternates: {

@@ -81,6 +81,9 @@ export default function BookMatchLayout({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(bookMatchJsonLd) }}
       />
+      <h1 className="sr-only">
+        INTIOSS Book Match Studio — Interactive 2-Slab and 4-Slab Marble, Quartzite and Semi-Precious Stone Mirroring
+      </h1>
       {children}
     </>
   );

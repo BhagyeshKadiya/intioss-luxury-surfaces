@@ -1,6 +1,7 @@
 import { PRODUCTS } from "@/data/products";
 import { SERVICES } from "@/data/services";
 import { BLOG_POSTS } from "@/data/blogs";
+import { CURATED_COLLECTIONS } from "@/data/collections";
 import { SITE_CONFIG } from "@/lib/config";
 import type { StoneProduct } from "@/lib/types";
 
@@ -68,7 +69,7 @@ export function GET() {
     `- **Catalog Inventory**: ${PRODUCTS.length} curated surfaces (${naturalStones.length} Natural Stones + ${semiPreciousStones.length} Semi-Precious Stones, including ${backlitCount} backlit Light ON / OFF stones)`,
     `- **Phone / WhatsApp**: ${SITE_CONFIG.phoneDisplay}`,
     `- **Email**: ${SITE_CONFIG.email}`,
-    "- **Service Areas**: Mumbai, Silvassa, Kishangarh, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, Surat, and pan-India dispatch",
+    "- **Service Areas**: Mumbai, Silvassa, Kishangarh, Delhi NCR, Bengaluru, Hyderabad, Ahmedabad, Surat, pan-India, and international architectural inquiries (UAE, USA, UK, Saudi Arabia, Qatar, Singapore, Australia, Europe)",
     "",
     "## Appointment Locations",
     "- **Mumbai (Material Viewing & Selection)**: Quality Marble Stockyard, Western Express Highway, Service Road, Airport Side, Vile Parle (East), Mumbai – 400 099, Maharashtra, India. Hours: Mon – Sat (By Appointment).",
@@ -84,7 +85,14 @@ export function GET() {
     `- [About INTIOSS](${BASE_URL}/about): 55+ years of provenance, masonry heritage, and group companies.`,
     `- [Architectural Journals](${BASE_URL}/blogs): Technical essays on stone selection, climate considerations, and care.`,
     `- [Contact & Private Appointments](${BASE_URL}/contact): Book a visit, request a callback, or connect via WhatsApp or email.`,
+    `- [International Export & Global Supply](${BASE_URL}/international-export): Direct trade inquiries for natural marble, quartzite, and order-basis semi-precious stone slabs for projects outside India.`,
+    `- [AI Marble & Stone Visualizer](${BASE_URL}/ai-visualizer): Preview natural and semi-precious stone surfaces inside interior spaces.`,
     `- [Complete AI Context (llms-full.txt)](${BASE_URL}/llms-full.txt): Full product specifications, descriptions, FAQs, services, and essays in Markdown.`,
+    "",
+    "## Curated Stone Collections",
+    ...CURATED_COLLECTIONS.map(
+      (col) => `- [${col.title}](${BASE_URL}/collections/${col.slug}): ${col.seoDescription}`
+    ),
     "",
     "## Natural Stones Collection",
   ];

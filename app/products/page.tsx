@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ProductsCatalogClient from "@/components/products/ProductsCatalogClient";
 import { PRODUCTS } from "@/data/products";
+import { CURATED_COLLECTIONS } from "@/data/collections";
 
 export const metadata: Metadata = {
   title: "Surface Catalog | Italian Marble, Exotic Quartzite & Architectural Stone",
@@ -82,7 +84,59 @@ export default function ProductsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogJsonLd) }}
       />
+      <h1 className="sr-only">
+        INTIOSS Surface Catalog — Imported Italian Marble, Exotic Quartzite, Travertine and Semi-Precious Stone Slabs
+      </h1>
       <ProductsCatalogClient />
+
+      {/* Server-rendered curated collection links (crawlable by search & AI bots) */}
+      <section
+        aria-label="Explore curated stone collections"
+        className="bg-ivory border-t border-gold/25 py-10 md:py-12"
+      >
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+            <div>
+              <span className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-stone-600 font-semibold block">
+                Curated Guides
+              </span>
+              <h2 className="font-marcellus text-xl sm:text-2xl text-maroon-deep mt-0.5 font-normal">
+                Explore by Stone Collection
+              </h2>
+            </div>
+            <Link
+              href="/international-export"
+              className="text-xs font-montserrat uppercase tracking-[0.14em] font-semibold text-maroon underline decoration-gold/70 underline-offset-4 hover:text-maroon-deep"
+            >
+              International Export Inquiries
+            </Link>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {CURATED_COLLECTIONS.map((col) => (
+              <Link
+                key={col.slug}
+                href={`/collections/${col.slug}`}
+                className="min-h-[44px] md:min-h-[38px] inline-flex items-center px-3.5 py-2 bg-white hover:bg-maroon hover:text-ivory border border-gold/40 text-maroon text-xs font-montserrat font-medium rounded-full transition-colors"
+              >
+                {col.title}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Server-rendered complete index for non-JS crawlers (Googlebot, GPTBot, PerplexityBot, ClaudeBot) */}
+      <nav aria-label="Complete stone catalog index" className="sr-only">
+        <ul>
+          {PRODUCTS.map((product) => (
+            <li key={product.id}>
+              <Link href={`/products/${product.slug}`}>
+                {product.name} — {product.subCategory || product.category}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </>
   );
 }

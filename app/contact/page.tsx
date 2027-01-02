@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { SITE_CONFIG, getWhatsAppUrl } from "@/lib/config";
 import { ConsultationSection } from "@/components/sections/ConsultationSection";
 import { Phone, Mail, MapPin, Clock, MessageSquare, Navigation } from "lucide-react";
@@ -116,6 +117,15 @@ export default function ContactPage() {
                 {SITE_CONFIG.email}
               </a>
             </span>
+            <span aria-hidden="true" className="text-gold-dark">
+              •
+            </span>
+            <Link
+              href="/international-export"
+              className="font-semibold underline underline-offset-4 decoration-gold/70 hover:text-maroon-deep transition-colors"
+            >
+              International Inquiries
+            </Link>
           </p>
         </div>
 

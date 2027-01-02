@@ -19,6 +19,42 @@ export async function generateStaticParams() {
   }));
 }
 
+function formatMaterialSeoLabel(product: StoneProduct): string {
+  const sub = (product.subCategory || "").trim();
+  const isBacklit = Boolean(product.backlight?.enabled);
+  let label = "Natural Stone Slabs";
+  if (product.category === "Semi-Precious Stones") {
+    switch (sub.toLowerCase()) {
+      case "gemstones":
+        label = "Semi-Precious Gemstone Slabs";
+        break;
+      case "crystal":
+        label = "Semi-Precious Crystal Slabs";
+        break;
+      case "agate":
+        label = "Semi-Precious Agate Slabs";
+        break;
+      case "jasper":
+        label = "Semi-Precious Jasper Slabs";
+        break;
+      case "mother of pearl":
+        label = "Mother of Pearl Slabs";
+        break;
+      case "tiger eye":
+        label = "Tiger Eye Semi-Precious Slabs";
+        break;
+      case "petrified wood":
+        label = "Petrified Wood Slabs";
+        break;
+      default:
+        label = sub ? `${sub} Semi-Precious Slabs` : "Semi-Precious Stone Slabs";
+    }
+    return isBacklit ? `Backlit ${label}` : label;
+  }
+  if (sub.toLowerCase() === "quartzine") return "Quartzite Slabs";
+  return sub ? `${sub} Slabs` : `${product.category} Slabs`;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -27,35 +63,58 @@ export async function generateMetadata({
   const product = PRODUCTS.find((p) => p.slug === params.slug);
   if (!product) return {};
 
-  const cleanDesc =
-    product.description ||
-    `${product.name} is a natural stone surface from INTIOSS Luxury Surfaces.`;
+  const materialSeoLabel = formatMaterialSeoLabel(product);
+  const materialLabel = product.subCategory || product.category;
+  const displayOrigin =
+    product.origin && !/exotic quarry/i.test(product.origin)
+      ? product.origin
+      : "";
+  const thickness = product.thicknesses?.[0];
+  const colorLabel =
+    product.colorDisplay ||
+    (product.colorFamily === "Gold-Yellow"
+      ? "Gold / Yellow"
+      : product.colorFamily);
+
+  const fallbackDescParts = [
+    `${product.name} (${colorLabel.toLowerCase()}) — ${materialSeoLabel.toLowerCase()}`,
+    displayOrigin ? `from ${displayOrigin}` : "",
+    thickness ? `in ${thickness}` : "",
+    "curated by INTIOSS Luxury Surfaces for architectural interiors and private viewing.",
+  ].filter(Boolean);
+
+  const rawDescription =
+    product.seoDescription ||
+    (product.description && product.description.length >= 60
+      ? product.description
+      : fallbackDescParts.join(" "));
 
   const metaDescription =
-    product.seoDescription ||
-    (cleanDesc.length > 155
-      ? `${cleanDesc.slice(0, 152).replace(/\s+\S*$/, "")}...`
-      : cleanDesc);
-
-  const materialLabel = product.subCategory || product.category;
+    rawDescription.length > 158
+      ? `${rawDescription.slice(0, 155).replace(/\s+\S*$/, "")}...`
+      : rawDescription;
 
   return {
     title: product.seoTitle
       ? { absolute: product.seoTitle }
-      : `${product.name} | ${materialLabel} Slabs`,
+      : `${product.name} — ${materialSeoLabel}`,
     description: metaDescription,
     alternates: {
       canonical: `/products/${product.slug}`,
     },
     keywords: [
       product.name,
+      `${product.name} slabs`,
       `${product.name} India`,
-      `${product.name} ${materialLabel}`,
-      `natural ${materialLabel.toLowerCase()} slabs Mumbai`,
-      "INTIOSS luxury surfaces",
+      materialSeoLabel,
+      `${materialLabel} slabs Mumbai`,
+      ...(product.backlight?.enabled
+        ? [`Backlit ${product.name}`, "Backlit semi-precious stone slabs"]
+        : []),
+      "INTIOSS Luxury Surfaces",
     ],
     openGraph: {
-      title: `${product.name} | INTIOSS Luxury Surfaces`,
+      title: `${product.name} — ${materialSeoLabel} | INTIOSS Luxury Surfaces`,
       description: metaDescription,
       url: `https://intioss.com/products/${product.slug}`,
       images: [{ url: product.primaryImage, width: 1536, height: 1024, alt: product.name }],
@@ -63,7 +122,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.name} | INTIOSS Luxury Surfaces`,
+      title: `${product.name} — ${materialSeoLabel}`,
       description: metaDescription,
       images: [product.primaryImage],
     },
@@ -326,22 +385,20 @@ export default function ProductDetailPage({
             },
           ]
         : []),
+      {
+        "@type": "PropertyValue",
+        name: "Availability",
+        value:
+          product.availability === "Bespoke Made to Order"
+            ? "Made to Order (Order Basis)"
+            : "Available for Private Viewing (Subject to Lot Availability)",
+      },
     ],
     brand: {
       "@id": "https://intioss.com/#organization",
     },
-    offers: {
-      "@type": "Offer",
-      url: `https://intioss.com/products/${product.slug}`,
-      priceCurrency: "INR",
-      availability:
-        product.availability === "Bespoke Made to Order"
-          ? "https://schema.org/MadeToOrder"
-          : "https://schema.org/InStock",
-      itemCondition: "https://schema.org/NewCondition",
-      seller: {
-        "@id": "https://intioss.com/#organization",
-      },
+    manufacturer: {
+      "@id": "https://intioss.com/#organization",
     },
   };
 

@@ -11,7 +11,7 @@ import { ServicesProductsCarousel } from "@/components/services/ServicesProducts
 import { HexagonBackground } from "@/components/brand/HexagonBackground";
 
 export const metadata: Metadata = {
-  title: "Stone Services & Architectural Execution | INTIOSS",
+  title: "Stone Services & Architectural Execution",
   description:
     "End-to-end architectural stone execution: Luxury civil contracting, block processing, ventilated facades, CNC & waterjet carving, international sourcing, and stone restoration & maintenance.",
   alternates: {

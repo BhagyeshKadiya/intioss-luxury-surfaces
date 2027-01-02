@@ -1,5 +1,6 @@
 import { PRODUCTS } from "@/data/products";
 import { BLOG_POSTS } from "@/data/blogs";
+import { CURATED_COLLECTIONS } from "@/data/collections";
 
 export const dynamic = "force-static";
 
@@ -48,8 +49,17 @@ export function GET() {
     { loc: `${BASE_URL}/services`, lastmod: now, changefreq: "monthly", priority: "0.85" },
     { loc: `${BASE_URL}/contact`, lastmod: now, changefreq: "monthly", priority: "0.85" },
     { loc: `${BASE_URL}/about`, lastmod: now, changefreq: "monthly", priority: "0.8" },
+    { loc: `${BASE_URL}/international-export`, lastmod: now, changefreq: "monthly", priority: "0.85" },
+    { loc: `${BASE_URL}/ai-visualizer`, lastmod: now, changefreq: "monthly", priority: "0.8" },
     { loc: `${BASE_URL}/blogs`, lastmod: now, changefreq: "weekly", priority: "0.8" },
   ];
+
+  const collectionEntries: SitemapEntry[] = CURATED_COLLECTIONS.map((col) => ({
+    loc: `${BASE_URL}/collections/${col.slug}`,
+    lastmod: now,
+    changefreq: "weekly",
+    priority: "0.9",
+  }));
 
   const productEntries: SitemapEntry[] = PRODUCTS.map((product) => {
     const rawImages = [
@@ -84,7 +94,7 @@ export function GET() {
       : undefined,
   }));
 
-  const entries = [...staticEntries, ...productEntries, ...blogEntries];
+  const entries = [...staticEntries, ...collectionEntries, ...productEntries, ...blogEntries];
 
   const xmlParts: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',

@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { HexagonBackground } from "@/components/brand/HexagonBackground";
 
 export const metadata: Metadata = {
-  title: "Our Provenance | About INTIOSS — 55+ Years of Luxury Surfaces",
+  title: "Our Provenance — 55+ Years of Natural Stone Heritage",
   description:
     "Over 55+ Years of Expertise, Experience, and Enduring Trust. INTIOSS is the culmination of more than five decades dedicated to realizing spaces of authentic class, sophistication, and timeless permanence.",
   alternates: {

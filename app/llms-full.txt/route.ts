@@ -2,6 +2,7 @@ import { PRODUCTS } from "@/data/products";
 import { SERVICES } from "@/data/services";
 import { BLOG_POSTS } from "@/data/blogs";
 import { FAQS } from "@/data/faqs";
+import { CURATED_COLLECTIONS } from "@/data/collections";
 import { SITE_CONFIG } from "@/lib/config";
 import type { StoneProduct } from "@/lib/types";
 
@@ -60,7 +61,15 @@ export function GET() {
     `- **Phone / WhatsApp**: ${SITE_CONFIG.phoneDisplay}`,
     `- **Email**: ${SITE_CONFIG.email}`,
     `- **Catalog Count**: ${PRODUCTS.length} curated surfaces (${naturalCount} Natural Stones, ${semiCount} Semi-Precious Stones, ${backlitCount} backlit Light ON / OFF surfaces)`,
-    `- **Group Companies**: ${SITE_CONFIG.group}, ${SITE_CONFIG.parentBrand.name} (${SITE_CONFIG.parentBrand.url}), Marmo Granite International`,
+    "- **Group Companies**: " +
+      `${SITE_CONFIG.group}, ${SITE_CONFIG.parentBrand.name} (${SITE_CONFIG.parentBrand.url}), Marmo Granite International`,
+    "- **International Architectural Inquiries**: " +
+      `${BASE_URL}/international-export (supporting projects across India, UAE, USA, UK, Saudi Arabia, Qatar, Singapore, Australia, and Europe)`,
+    "- **AI Stone Visualizer**: " + `${BASE_URL}/ai-visualizer`,
+    "- **Curated Stone Collections**:",
+    ...CURATED_COLLECTIONS.map(
+      (col) => `  - [${col.title}](${BASE_URL}/collections/${col.slug}): ${col.seoDescription}`
+    ),
     "- **Social Profiles**:",
     ...Object.entries(SITE_CONFIG.socials).map(
       ([platform, url]) => `  - ${platform}: ${url}`

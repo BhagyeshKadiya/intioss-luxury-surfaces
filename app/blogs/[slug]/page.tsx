@@ -23,7 +23,7 @@ export async function generateMetadata({
   if (!post) return {};
 
   return {
-    title: `${post.title} | INTIOSS Journals`,
+    title: post.title,
     description: post.excerpt,
     alternates: {
       canonical: `/blogs/${post.slug}`,

@@ -260,6 +260,9 @@ export function HeroSection() {
 
       {/* Center Hero Logo with Scroll Morph */}
       <div className="relative z-20 flex flex-col items-center justify-center text-center px-4 max-w-5xl mx-auto">
+        <h1 className="sr-only">
+          INTIOSS Luxury Surfaces — Imported Italian Marble, Exotic Quartzite and Semi-Precious Stone Slabs
+        </h1>
         <motion.div
           style={{
             scale: logoScale,

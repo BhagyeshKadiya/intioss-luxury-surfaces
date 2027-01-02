@@ -12,8 +12,9 @@ import { ContentSecurityShield } from "@/components/security/ContentSecurityShie
 export const metadata: Metadata = {
   metadataBase: new URL("https://intioss.com"),
   title: {
-    default: "INTIOSS – Luxury Surfaces",
-    template: "%s | INTIOSS – Luxury Surfaces",
+    default:
+      "INTIOSS Luxury Surfaces | Imported Marble, Quartzite & Semi-Precious Stone Slabs",
+    template: "%s | INTIOSS Luxury Surfaces",
   },
   description:
     "The luxury stone brand of INTIOSS Luxury Surfaces and group companies Quality Marble, Marmo Granite International, and Gandhi Civil Decor. Curating rare Italian marble, semi-precious gemstones, onyx, and architectural surfaces across Mumbai, Silvassa, and Kishangarh.",
@@ -28,16 +29,14 @@ export const metadata: Metadata = {
     "Quality Marble",
   ],
   authors: [{ name: "INTIOSS Luxury Surfaces" }],
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
-    title: "INTIOSS – Luxury Surfaces",
+    title: "INTIOSS Luxury Surfaces | Imported Marble, Quartzite & Semi-Precious Stone Slabs",
     description:
-      "Rare Italian marble, exotic quartzite, semi-precious gemstones, and architectural surfaces across Mumbai, Silvassa, Kishangarh, and pan-India.",
+      "Rare Italian marble, exotic quartzite, semi-precious gemstones, and architectural surfaces across Mumbai, Silvassa, Kishangarh, India, and international projects.",
     url: "https://intioss.com",
     siteName: "INTIOSS Luxury Surfaces",
     locale: "en_IN",
+    alternateLocale: ["en_US", "en_GB", "en_AE"],
     type: "website",
     images: [
       {
@@ -50,9 +49,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "INTIOSS – Luxury Surfaces",
+    title: "INTIOSS Luxury Surfaces | Imported Marble, Quartzite & Semi-Precious Stone Slabs",
     description:
-      "Curators of rare imported marble, exotic quartzite, semi-precious gemstones, and bespoke architectural stone surfaces in India.",
+      "Curators of rare imported marble, exotic quartzite, semi-precious gemstones, and bespoke architectural stone surfaces for India and international projects.",
     images: ["/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp"],
   },
   robots: {
@@ -185,6 +184,14 @@ const jsonLd = {
         "Ahmedabad",
         "Surat",
         "India",
+        "United Arab Emirates",
+        "United States",
+        "United Kingdom",
+        "Saudi Arabia",
+        "Qatar",
+        "Singapore",
+        "Australia",
+        "Europe",
       ],
       knowsAbout: [
         "Italian Marble",
@@ -203,7 +210,7 @@ const jsonLd = {
       url: "https://intioss.com",
       name: "INTIOSS Luxury Surfaces",
       publisher: { "@id": "https://intioss.com/#organization" },
-      inLanguage: "en-IN",
+      inLanguage: "en",
       potentialAction: {
         "@type": "SearchAction",
         target: {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { CategoryShowcaseScroller } from "@/components/sections/CategoryShowcaseScroller";
 import { ColorStoneSelector } from "@/components/sections/ColorStoneSelector";
@@ -8,6 +9,16 @@ import { ConsultationSection } from "@/components/sections/ConsultationSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { FAQS } from "@/data/faqs";
 
+export const metadata: Metadata = {
+  title: {
+    absolute:
+      "INTIOSS Luxury Surfaces | Imported Marble, Quartzite & Semi-Precious Stone Slabs",
+  },
+  alternates: {
+    canonical: "/",
+  },
+};
+
 const homeJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -15,10 +26,10 @@ const homeJsonLd = {
       "@type": "WebPage",
       "@id": "https://intioss.com/#webpage",
       url: "https://intioss.com",
-      name: "INTIOSS – Luxury Surfaces",
+      name: "INTIOSS Luxury Surfaces | Imported Marble, Quartzite & Semi-Precious Stone Slabs",
       isPartOf: { "@id": "https://intioss.com/#website" },
       about: { "@id": "https://intioss.com/#organization" },
-      inLanguage: "en-IN",
+      inLanguage: "en",
     },
     {
       "@type": "FAQPage",
