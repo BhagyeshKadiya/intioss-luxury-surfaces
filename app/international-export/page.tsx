@@ -7,9 +7,9 @@ import { SITE_CONFIG, getWhatsAppUrl } from "@/lib/config";
 import { HexagonBackground } from "@/components/brand/HexagonBackground";
 
 export const metadata: Metadata = {
-  title: "International Export & Global Architectural Stone Supply",
+  title: "International Marble & Gemstone Slab Export",
   description:
-    "Direct project inquiries for semi-precious stone slabs, backlit gemstone surfaces, imported marble, and quartzite for international architects, designers, and buyers from India.",
+    "Direct export inquiries for semi-precious stone slabs, backlit gemstone surfaces, imported marble, and quartzite from India for global projects.",
   keywords: [
     "semi precious stone slabs exporter India",
     "luxury marble supplier export India",
@@ -19,6 +19,11 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "/international-export",
+    languages: {
+      "en-IN": "https://intioss.com/international-export",
+      en: "https://intioss.com/international-export",
+      "x-default": "https://intioss.com/international-export",
+    },
   },
   openGraph: {
     title: "International Export & Global Architectural Stone Supply | INTIOSS Luxury Surfaces",

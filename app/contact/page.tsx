@@ -7,11 +7,18 @@ import type { Metadata } from "next";
 import { HexagonBackground } from "@/components/brand/HexagonBackground";
 
 export const metadata: Metadata = {
-  title: { absolute: "Contact Us | INTIOSS Luxury Surfaces" },
+  title: {
+    absolute: "Private Stone Viewing — Mumbai, Silvassa & Kishangarh | INTIOSS",
+  },
   description:
-    "Whether you're choosing marble for a home, exploring semi-precious surfaces or planning a factory visit, our team can help you arrange a visit around your project.",
+    "Arrange a private marble viewing in Mumbai, a factory visit in Silvassa, or a semi-precious stone viewing in Kishangarh by appointment with INTIOSS.",
   alternates: {
     canonical: "/contact",
+    languages: {
+      "en-IN": "https://intioss.com/contact",
+      en: "https://intioss.com/contact",
+      "x-default": "https://intioss.com/contact",
+    },
   },
   openGraph: {
     title: "Contact Us | INTIOSS Luxury Surfaces",

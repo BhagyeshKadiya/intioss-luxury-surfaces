@@ -11,11 +11,16 @@ import { ServicesProductsCarousel } from "@/components/services/ServicesProducts
 import { HexagonBackground } from "@/components/brand/HexagonBackground";
 
 export const metadata: Metadata = {
-  title: "Stone Services & Architectural Execution",
+  title: "Stone Sourcing, Processing & Contracting",
   description:
-    "End-to-end architectural stone execution: Luxury civil contracting, block processing, ventilated facades, CNC & waterjet carving, international sourcing, and stone restoration & maintenance.",
+    "End-to-end architectural stone execution: civil contracting, block processing, ventilated facades, CNC & waterjet carving, and global sourcing.",
   alternates: {
     canonical: "/services",
+    languages: {
+      "en-IN": "https://intioss.com/services",
+      en: "https://intioss.com/services",
+      "x-default": "https://intioss.com/services",
+    },
   },
   openGraph: {
     title: "Stone Services & Architectural Execution | INTIOSS Luxury Surfaces",

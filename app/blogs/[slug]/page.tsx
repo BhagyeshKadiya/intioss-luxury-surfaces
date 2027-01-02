@@ -24,12 +24,18 @@ export async function generateMetadata({
   const post = BLOG_POSTS.find((p) => p.slug === params.slug);
   if (!post) return {};
 
+  const canonicalUrl = `https://intioss.com/blogs/${post.slug}`;
   return {
-    title: post.title,
+    title: post.seoTitle || post.title,
     description: post.excerpt,
     ...(post.keywords ? { keywords: post.keywords } : {}),
     alternates: {
       canonical: `/blogs/${post.slug}`,
+      languages: {
+        "en-IN": canonicalUrl,
+        en: canonicalUrl,
+        "x-default": canonicalUrl,
+      },
     },
     openGraph: {
       title: post.title,
@@ -65,6 +71,11 @@ export default function BlogPostDetailPage({
     ? post.coverImage
     : `https://intioss.com${post.coverImage.startsWith("/") ? post.coverImage : `/${post.coverImage}`}`;
 
+  const plainWordCount = post.contentHtml
+    .replace(/<[^>]+>/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+
   const articleSchema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -75,6 +86,9 @@ export default function BlogPostDetailPage({
         description: post.excerpt,
         image: absoluteImage,
         datePublished: isoDate,
+        dateModified: isoDate,
+        wordCount: plainWordCount,
+        articleSection: post.category,
         author: {
           "@type": "Organization",
           name: post.author || "INTIOSS Architectural Advisory",
@@ -137,6 +151,8 @@ export default function BlogPostDetailPage({
     .map((s) => getCollectionBySlug(s))
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
+  const siblingGuides = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
+
   return (
     <article className="min-h-screen bg-ivory text-maroon pt-20 md:pt-28 pb-28 md:pb-32 relative overflow-hidden">
       <script
@@ -195,7 +211,7 @@ export default function BlogPostDetailPage({
 
         {/* Article Body */}
         <div
-          className="prose prose-stone max-w-none font-poppins text-sm sm:text-base text-maroon/85 leading-relaxed space-y-6 [&>h3]:font-marcellus [&>h3]:text-2xl [&>h3]:text-maroon [&>h3]:pt-6 [&>h3]:border-t [&>h3]:border-gold/20 [&>p]:leading-relaxed"
+          className="prose prose-stone max-w-none font-poppins text-sm sm:text-base text-maroon/85 leading-relaxed space-y-6 [&>h2]:font-marcellus [&>h2]:text-2xl [&>h2]:text-maroon [&>h2]:pt-6 [&>h2]:border-t [&>h2]:border-gold/20 [&>h3]:font-marcellus [&>h3]:text-2xl [&>h3]:text-maroon [&>h3]:pt-6 [&>h3]:border-t [&>h3]:border-gold/20 [&>p]:leading-relaxed"
           dangerouslySetInnerHTML={{ __html: post.contentHtml }}
         />
 
@@ -278,6 +294,31 @@ export default function BlogPostDetailPage({
                 >
                   <span>{col.title}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-gold-dark" aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Related Architectural Guides (Blog-to-Blog Cross-Linking) */}
+        {siblingGuides.length > 0 && (
+          <section className="mt-12 pt-8 border-t border-gold/25">
+            <h2 className="font-marcellus text-xl sm:text-2xl text-maroon-deep font-normal mb-5">
+              Related Architectural Guides
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              {siblingGuides.map((guide) => (
+                <Link
+                  key={guide.id}
+                  href={`/blogs/${guide.slug}`}
+                  className="group bg-white border border-gold/30 hover:border-gold p-4 transition-colors block"
+                >
+                  <span className="font-montserrat text-[10px] uppercase tracking-[0.16em] text-stone-600 block">
+                    {guide.category} · {guide.readTime}
+                  </span>
+                  <h3 className="font-marcellus text-base text-maroon-deep group-hover:text-maroon mt-1.5 leading-snug">
+                    {guide.seoTitle || guide.title}
+                  </h3>
                 </Link>
               ))}
             </div>

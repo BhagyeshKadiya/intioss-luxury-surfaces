@@ -6,11 +6,16 @@ import { ArrowRight, Clock, Calendar } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Architectural Journals & Material Science",
+  title: "Stone & Marble Architectural Guides",
   description:
-    "Curated editorial articles on Italian marble specification, humidity considerations in coastal climates, Indian stone density, and curatorial care.",
+    "Practical guides on Italian marble selection, exotic quartzite, backlit semi-precious stone slabs, bookmatching, thickness, and care.",
   alternates: {
     canonical: "/blogs",
+    languages: {
+      "en-IN": "https://intioss.com/blogs",
+      en: "https://intioss.com/blogs",
+      "x-default": "https://intioss.com/blogs",
+    },
   },
   openGraph: {
     title: "Architectural Journals & Material Science | INTIOSS Luxury Surfaces",

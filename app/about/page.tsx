@@ -6,11 +6,16 @@ import type { Metadata } from "next";
 import { HexagonBackground } from "@/components/brand/HexagonBackground";
 
 export const metadata: Metadata = {
-  title: "Our Provenance — 55+ Years of Natural Stone Heritage",
+  title: "Our Provenance — 55+ Years in Natural Stone",
   description:
-    "Over 55+ Years of Expertise, Experience, and Enduring Trust. INTIOSS is the culmination of more than five decades dedicated to realizing spaces of authentic class, sophistication, and timeless permanence.",
+    "Over 55 years of heritage in sourcing, processing, and curating Italian marble, quartzite, and semi-precious stone slabs for architects and homeowners.",
   alternates: {
     canonical: "/about",
+    languages: {
+      "en-IN": "https://intioss.com/about",
+      en: "https://intioss.com/about",
+      "x-default": "https://intioss.com/about",
+    },
   },
   openGraph: {
     title: "Our Provenance | About INTIOSS — 55+ Years of Luxury Surfaces",

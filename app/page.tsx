@@ -11,11 +11,15 @@ import { FAQS } from "@/data/faqs";
 
 export const metadata: Metadata = {
   title: {
-    absolute:
-      "INTIOSS Luxury Surfaces | Imported Marble, Quartzite & Semi-Precious Stone Slabs",
+    absolute: "INTIOSS | Imported Marble, Quartzite & Semi-Precious Slabs",
   },
   alternates: {
     canonical: "/",
+    languages: {
+      "en-IN": "https://intioss.com/",
+      en: "https://intioss.com/",
+      "x-default": "https://intioss.com/",
+    },
   },
 };
 

@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Book Match Studio | Interactive 2-Slab & 4-Slab Stone Mirroring",
+  title: "Book Match Studio — 2 & 4-Slab Mirroring",
   description:
-    "Preview real INTIOSS Italian marble, quartzite, travertine, and backlit semi-precious stone slabs in interactive 2-slab and 4-slab bookmatch configurations with dry-lay PNG export.",
+    "Preview real Italian marble, quartzite, and backlit semi-precious stone slabs in 2-slab and 4-slab bookmatch layouts with dry-lay PNG export.",
   alternates: {
     canonical: "/book-match",
+    languages: {
+      "en-IN": "https://intioss.com/book-match",
+      en: "https://intioss.com/book-match",
+      "x-default": "https://intioss.com/book-match",
+    },
   },
   openGraph: {
     title: "Book Match Studio | INTIOSS Luxury Surfaces",

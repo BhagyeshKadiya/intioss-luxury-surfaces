@@ -55,6 +55,31 @@ function formatMaterialSeoLabel(product: StoneProduct): string {
   return sub ? `${sub} Slabs` : `${product.category} Slabs`;
 }
 
+function buildProductTitle(product: StoneProduct, materialSeoLabel: string): string {
+  const nameLower = product.name.toLowerCase();
+  const baseMaterial = (product.subCategory || product.category || "").toLowerCase();
+  const hasMaterialWord =
+    (baseMaterial && nameLower.includes(baseMaterial)) ||
+    /\b(marble|quartzite|quartzine|travertine|agate|jasper|tiger eye|mother of pearl|petrified wood|crystal|amethyst)\b/i.test(
+      nameLower
+    );
+
+  if (product.category === "Semi-Precious Stones") {
+    const isBacklit = Boolean(product.backlight?.enabled);
+    if (hasMaterialWord) {
+      return isBacklit
+        ? `${product.name} — Backlit Semi-Precious Slabs`
+        : `${product.name} — Semi-Precious Slabs`;
+    }
+    return `${product.name} — ${materialSeoLabel}`;
+  }
+
+  if (hasMaterialWord) {
+    return `${product.name} Slabs`;
+  }
+  return `${product.name} — ${materialSeoLabel}`;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -94,13 +119,19 @@ export async function generateMetadata({
       ? `${rawDescription.slice(0, 155).replace(/\s+\S*$/, "")}...`
       : rawDescription;
 
+  const canonicalUrl = `https://intioss.com/products/${product.slug}`;
   return {
     title: product.seoTitle
       ? { absolute: product.seoTitle }
-      : `${product.name} — ${materialSeoLabel}`,
+      : buildProductTitle(product, materialSeoLabel),
     description: metaDescription,
     alternates: {
       canonical: `/products/${product.slug}`,
+      languages: {
+        "en-IN": canonicalUrl,
+        en: canonicalUrl,
+        "x-default": canonicalUrl,
+      },
     },
     keywords: [
       product.name,
@@ -459,10 +490,29 @@ export default function ProductDetailPage({
     ],
   };
 
+  const primaryAbsoluteImage = /^https?:\/\//i.test(product.primaryImage)
+    ? product.primaryImage
+    : encodeURI(
+        `https://intioss.com${product.primaryImage.startsWith("/") ? product.primaryImage : `/${product.primaryImage}`}`
+      );
+
+  const imageObjectSchema = {
+    "@type": "ImageObject",
+    "@id": `https://intioss.com/products/${product.slug}#primaryimage`,
+    url: primaryAbsoluteImage,
+    contentUrl: primaryAbsoluteImage,
+    name: `${product.name} — ${materialLabel} Slab`,
+    caption: `${product.name} (${colourLabel}) ${materialLabel.toLowerCase()} slab${originLabel ? ` from ${originLabel}` : ""}${product.backlight?.enabled ? " — Backlit Light ON / OFF supported" : ""} | INTIOSS Luxury Surfaces`,
+    creditText: "INTIOSS Luxury Surfaces",
+    acquireLicensePage: "https://intioss.com/contact",
+    representativeOfPage: true,
+  };
+
   const jsonLdGraph = {
     "@context": "https://schema.org",
     "@graph": [
       webPageSchema,
+      imageObjectSchema,
       productSchema,
       breadcrumbSchema,
       ...(faqSchema ? [faqSchema] : []),
@@ -758,7 +808,7 @@ export default function ProductDetailPage({
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100 border border-stone-200">
                   <Image
                     src={item.image}
-                    alt={`${product.name} — ${item.label}`}
+                    alt={`${product.name} ${materialLabel} — ${item.label} | INTIOSS`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     className="object-cover"
@@ -836,7 +886,7 @@ export default function ProductDetailPage({
                   <div className="relative aspect-[16/10] w-full overflow-hidden border border-stone-200 bg-stone-100">
                     <Image
                       src={p.primaryImage}
-                      alt={p.name}
+                      alt={`${p.name} — ${p.subCategory || p.category} Slab | INTIOSS`}
                       fill
                       sizes="(max-width: 640px) 100vw, 33vw"
                       className="object-cover group-hover:scale-105 transition-transform duration-500"

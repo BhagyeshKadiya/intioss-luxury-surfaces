@@ -32,12 +32,18 @@ export async function generateMetadata({
     items[0]?.primaryImage ||
     "/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp";
 
+  const canonicalUrl = `https://intioss.com/collections/${collection.slug}`;
   return {
     title: collection.seoTitle,
     description: collection.seoDescription,
     keywords: collection.keywords,
     alternates: {
       canonical: `/collections/${collection.slug}`,
+      languages: {
+        "en-IN": canonicalUrl,
+        en: canonicalUrl,
+        "x-default": canonicalUrl,
+      },
     },
     openGraph: {
       title: `${collection.seoTitle} | INTIOSS Luxury Surfaces`,

@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Architectural Surface Gallery | Marble, Quartzite & Semi-Precious Installations",
+  title: "Luxury Marble & Semi-Precious Stone Gallery",
   description:
-    "Explore the INTIOSS architectural gallery featuring rare Italian marble, exotic quartzite, backlit semi-precious stones, kitchens, living spaces, bathrooms, and bespoke interiors.",
+    "Browse real Italian marble, exotic quartzite, and backlit semi-precious stone installations across kitchens, living spaces, bathrooms, and feature walls.",
   alternates: {
     canonical: "/gallery",
+    languages: {
+      "en-IN": "https://intioss.com/gallery",
+      en: "https://intioss.com/gallery",
+      "x-default": "https://intioss.com/gallery",
+    },
   },
   openGraph: {
     title: "Architectural Surface Gallery | INTIOSS Luxury Surfaces",

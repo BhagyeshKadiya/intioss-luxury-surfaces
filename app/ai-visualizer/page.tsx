@@ -7,11 +7,16 @@ import { VISUALIZER_SPACES } from "@/data/visualizerSpaces";
 import { BeforeAfterSlider } from "@/components/visualizer/BeforeAfterSlider";
 
 export const metadata: Metadata = {
-  title: "AI Marble & Natural Stone Visualizer",
+  title: "AI Marble & Natural Stone Room Visualizer",
   description:
-    "Visualize exquisite marble, quartzite and luxury natural stones in your own interiors and exteriors. Upload your space, explore the INTIOSS collection and discover your ideal stone.",
+    "Preview real Italian marble, quartzite, and luxury natural stone slabs inside your room. Upload a photo or choose a curated architectural space.",
   alternates: {
     canonical: "/ai-visualizer",
+    languages: {
+      "en-IN": "https://intioss.com/ai-visualizer",
+      en: "https://intioss.com/ai-visualizer",
+      "x-default": "https://intioss.com/ai-visualizer",
+    },
   },
   keywords: [
     "AI marble visualizer",
@@ -26,11 +31,26 @@ export const metadata: Metadata = {
     "natural stone visualization for architects",
   ],
   openGraph: {
-    title: "AI Marble & Natural Stone Visualizer | INTIOSS Luxury Surfaces",
+    title: "AI Marble & Natural Stone Room Visualizer | INTIOSS",
     description:
-      "Imagine your space. Experience your stone. Preview real INTIOSS Italian marble and exotic quartzite slabs in your own room.",
+      "Preview real INTIOSS Italian marble and exotic quartzite slabs inside your own room.",
     url: "https://intioss.com/ai-visualizer",
     type: "website",
+    images: [
+      {
+        url: "/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp",
+        width: 1200,
+        height: 630,
+        alt: "INTIOSS AI Marble & Natural Stone Room Visualizer",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AI Marble & Natural Stone Room Visualizer | INTIOSS",
+    description:
+      "Preview real INTIOSS Italian marble and exotic quartzite slabs inside your own room.",
+    images: ["/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp"],
   },
 };
 

@@ -5,11 +5,16 @@ import { PRODUCTS } from "@/data/products";
 import { CURATED_COLLECTIONS } from "@/data/collections";
 
 export const metadata: Metadata = {
-  title: "Surface Catalog | Italian Marble, Exotic Quartzite & Architectural Stone",
+  title: "Marble, Quartzite & Semi-Precious Catalog",
   description:
-    "Explore INTIOSS Luxury Surfaces' curated catalog of imported Italian marble, imported quartzite, semi-precious stones, and bookmatched architectural slabs across India.",
+    "Explore 106 curated Italian marble, exotic quartzite, travertine, and backlit semi-precious stone slabs from INTIOSS Luxury Surfaces.",
   alternates: {
     canonical: "/products",
+    languages: {
+      "en-IN": "https://intioss.com/products",
+      en: "https://intioss.com/products",
+      "x-default": "https://intioss.com/products",
+    },
   },
   openGraph: {
     title: "Surface Catalog | INTIOSS Luxury Surfaces",

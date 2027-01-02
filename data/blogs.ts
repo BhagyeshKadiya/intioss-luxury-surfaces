@@ -5,6 +5,7 @@ export const BLOG_POSTS: BlogPost[] = [
     id: "b1",
     slug: "how-to-choose-marble-mumbai-apartment",
     title: "How to Choose Marble for a Coastal City Residence: Climate, Light & Humidity",
+    seoTitle: "Choosing Marble for Coastal Mumbai Residences",
     excerpt:
       "Coastal humidity, sea breeze salts, and varying natural light angles demand a thoughtful approach when specifying luxury Italian and imported marble.",
     category: "Architectural Guide",
@@ -31,6 +32,7 @@ export const BLOG_POSTS: BlogPost[] = [
     id: "b2",
     slug: "italian-vs-indian-marble-comparative-guide",
     title: "Italian vs. Indian Marble: A Master Craftsman's Comparative Study",
+    seoTitle: "Italian vs. Indian Marble: Comparative Guide",
     excerpt:
       "Beyond provenance lies a tale of geological formation, crystalline purity, density, and tactile warmth. We deconstruct the nuances between European and Indian stones.",
     category: "Material Science",
@@ -56,6 +58,7 @@ export const BLOG_POSTS: BlogPost[] = [
     id: "b3",
     slug: "complete-care-guide-for-marble-floors",
     title: "The Curatorial Guide: Preserving and Maintaining Fine Marble Floors",
+    seoTitle: "Marble Floor Care & Maintenance Guide",
     excerpt:
       "Natural stone is not an inert surface; it is a breathing, metamorphic medium. Here is how leading estates preserve mirror clarity and prevent patina damage.",
     category: "Care & AMC",
@@ -82,6 +85,7 @@ export const BLOG_POSTS: BlogPost[] = [
     id: "b4",
     slug: "marble-vs-quartzite-for-luxury-kitchens-and-interiors",
     title: "Marble vs. Quartzite: Practical Specification Guide for Kitchens, Floors & Walls",
+    seoTitle: "Marble vs. Quartzite for Kitchens & Interiors",
     excerpt:
       "Compare natural marble and exotic quartzite across veining character, surface finishes, common room applications, and day-to-day care before choosing your slab.",
     category: "Material Science",
@@ -112,7 +116,7 @@ export const BLOG_POSTS: BlogPost[] = [
     contentHtml: `
       <p>Architects and homeowners frequently compare natural <strong>marble</strong> and <strong>quartzite</strong> when specifying living room flooring, dining tables, feature walls, and kitchen islands. While both are quarried natural stones supplied in full slabs, they differ in mineral composition, visual palette, and typical project placement.</p>
 
-      <h3>Side-by-Side Specification Comparison</h3>
+      <h2>Side-by-Side Specification Comparison</h2>
       <div class="overflow-x-auto my-6">
         <table class="w-full min-w-[540px] border-collapse border border-gold/35 bg-white text-xs sm:text-sm font-jost">
           <thead>
@@ -147,10 +151,10 @@ export const BLOG_POSTS: BlogPost[] = [
         </table>
       </div>
 
-      <h3>Selecting by Space &amp; Light</h3>
+      <h2>Selecting by Space &amp; Light</h2>
       <p>For calm, continuous living room floors and spa-style bathrooms, marble collections such as <a href="/collections/italian-marble" class="underline text-maroon font-medium">Italian Marble</a> and <a href="/collections/alaska-beige-marble" class="underline text-maroon font-medium">Alaska Beige Marble</a> offer luminous light reflection and classic veining. For statement kitchen islands, bar tops, or focal walls, <a href="/collections/exotic-quartzite" class="underline text-maroon font-medium">Exotic Quartzite</a> lots such as <a href="/products/patagonia" class="underline text-maroon font-medium">Patagonia</a> and <a href="/products/blue-azul-3555" class="underline text-maroon font-medium">Blue Azul (3555)</a> bring bold mineral movement.</p>
 
-      <h3>Practical Care Considerations</h3>
+      <h2>Practical Care Considerations</h2>
       <p>Natural stones are porous to varying degrees and vary organically from slab to slab. Regardless of whether you choose marble or quartzite, plan for routine sealing guidance suitable to the lot, wipe acidic or pigmented spills promptly, and clean with mild, neutral stone-safe cleaners. Always inspect the actual slab lot before fabrication.</p>
     `,
   },
@@ -158,6 +162,7 @@ export const BLOG_POSTS: BlogPost[] = [
     id: "b5",
     slug: "architects-guide-to-backlit-semi-precious-stone-slabs",
     title: "Architect's Guide to Backlit Semi-Precious Stone Slabs: Translucent vs. Opaque Varieties",
+    seoTitle: "Backlit Semi-Precious Stone Slabs Guide",
     excerpt:
       "Learn which semi-precious gemstone slabs support backlighting, how to preview Light ON and Light OFF states online, and where opaque vs. translucent surfaces fit best.",
     category: "Semi-Precious Guide",
@@ -188,7 +193,7 @@ export const BLOG_POSTS: BlogPost[] = [
     contentHtml: `
       <p>Semi-precious stone slabs bring rare mineral character to feature walls, bar fronts, spa suites, reception desks, and bespoke dining tables. One of the first specification decisions architects must make is whether a space calls for a <strong>translucent backlit stone</strong> or an <strong>opaque mineral surface</strong>.</p>
 
-      <h3>Translucent vs. Opaque Semi-Precious Families</h3>
+      <h2>Translucent vs. Opaque Semi-Precious Families</h2>
       <div class="overflow-x-auto my-6">
         <table class="w-full min-w-[540px] border-collapse border border-gold/35 bg-white text-xs sm:text-sm font-jost">
           <thead>
@@ -213,10 +218,10 @@ export const BLOG_POSTS: BlogPost[] = [
         </table>
       </div>
 
-      <h3>Planning Lighting &amp; Maintenance Access</h3>
+      <h2>Planning Lighting &amp; Maintenance Access</h2>
       <p>When specifying backlit panels from the <a href="/collections/backlit-stone-slabs" class="underline text-maroon font-medium">Backlit Stone Slabs</a> collection, coordinate with your lighting consultant early in the drawing stage. Always plan for even light diffusion behind the panel, ventilation for LED drivers, and discreet service access so future maintenance does not disturb the stone surface.</p>
 
-      <h3>Order-Basis Production &amp; Private Viewings</h3>
+      <h2>Order-Basis Production &amp; Private Viewings</h2>
       <p>All 45 semi-precious stones in the INTIOSS portfolio are produced strictly on an <strong>order basis</strong> to custom project dimensions. Private viewings for semi-precious stone surfaces are arranged exclusively in <strong>Kishangarh, Rajasthan</strong> by prior appointment—<a href="/contact" class="underline text-maroon font-medium">connect with our team</a> to share your shortlisted stones and project drawings.</p>
     `,
   },
@@ -224,6 +229,7 @@ export const BLOG_POSTS: BlogPost[] = [
     id: "b6",
     slug: "how-2-slab-and-4-slab-bookmatched-marble-works",
     title: "How 2-Slab & 4-Slab Bookmatched Marble Works (Butterfly, Cross-Book & Diamond Layouts)",
+    seoTitle: "2-Slab & 4-Slab Bookmatched Marble Guide",
     excerpt:
       "Understand how consecutive natural stone slabs mirror into dramatic feature walls, lobbies, and floors—and preview every pattern online before ordering.",
     category: "Architectural Guide",
@@ -254,7 +260,7 @@ export const BLOG_POSTS: BlogPost[] = [
     contentHtml: `
       <p><strong>Bookmatching</strong> places consecutive natural stone slabs cut from the same block adjacent to each other so their veins mirror across a shared seam like the open pages of a book. This technique turns expressive marble and quartzite into architectural focal walls, elevator lobbies, bath surrounds, and dining salon floors.</p>
 
-      <h3>Common Bookmatch Symmetry Patterns</h3>
+      <h2>Common Bookmatch Symmetry Patterns</h2>
       <div class="overflow-x-auto my-6">
         <table class="w-full min-w-[540px] border-collapse border border-gold/35 bg-white text-xs sm:text-sm font-jost">
           <thead>
@@ -284,7 +290,7 @@ export const BLOG_POSTS: BlogPost[] = [
         </table>
       </div>
 
-      <h3>Preview Before You Visit</h3>
+      <h2>Preview Before You Visit</h2>
       <p>Before booking a stockyard visit, test your shortlisted stone inside the interactive <a href="/book-match" class="underline text-maroon font-medium">INTIOSS Book Match Studio</a>. All 106 surfaces—including <a href="/products/golden-statuario-marble" class="underline text-maroon font-medium">Golden Statuario Marble</a>, <a href="/products/paunazo-marble" class="underline text-maroon font-medium">Paunazo Marble</a>, and translucent backlit semi-precious stones—can be previewed and exported as dry-lay PNGs.</p>
       <p>Final bookmatch matching always depends on consecutive slab availability within the chosen lot at the time of reservation.</p>
     `,
@@ -293,6 +299,7 @@ export const BLOG_POSTS: BlogPost[] = [
     id: "b7",
     slug: "guide-to-statuario-and-golden-statuario-italian-marble",
     title: "Guide to Statuario & Golden Statuario Italian Marble: Comparing Lots by Veining & Tone",
+    seoTitle: "Statuario & Golden Statuario Marble Guide",
     excerpt:
       "Every Statuario block from Carrara carries a distinct rhythm of grey or golden veining. Here is how to compare individual lots for floors, walls, and bookmatched statements.",
     category: "Collection Guide",
@@ -323,10 +330,28 @@ export const BLOG_POSTS: BlogPost[] = [
     contentHtml: `
       <p>Few natural stones carry the architectural legacy of Italian Statuario marble. Originating in the Carrara and Tuscany regions, Statuario pairs bright white backgrounds with sweeping, sculptural veins that range from crisp charcoal grey to warm golden amber.</p>
 
-      <h3>Why INTIOSS Lists Statuario Lot by Lot</h3>
+      <h2>Why INTIOSS Lists Statuario Lot by Lot</h2>
       <p>Instead of grouping every white marble under one generic photo, our <a href="/collections/statuario-marble" class="underline text-maroon font-medium">Statuario Marble Collection</a> separates individual lots—including <a href="/products/statuario-marble" class="underline text-maroon font-medium">Statuario Marble</a>, <a href="/products/golden-statuario-marble" class="underline text-maroon font-medium">Golden Statuario Marble</a>, <a href="/products/statuario-rb4384-marble" class="underline text-maroon font-medium">Statuario (RB-4384)</a>, and <a href="/products/statuario-rb599a-marble" class="underline text-maroon font-medium">Statuario (RB-599A)</a>.</p>
 
-      <h3>Practical Specification Tips</h3>
+      <div class="overflow-x-auto my-6">
+        <table class="w-full min-w-[500px] border-collapse border border-gold/35 bg-white text-xs sm:text-sm font-jost">
+          <thead>
+            <tr class="bg-[#FAF7F2] text-maroon-deep font-montserrat text-[11px] uppercase tracking-wider border-b border-gold/35">
+              <th class="p-3 text-left font-semibold">Lot</th>
+              <th class="p-3 text-left font-semibold">Tone &amp; Veining</th>
+              <th class="p-3 text-left font-semibold">Origin</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200">
+            <tr><td class="p-3 font-medium text-maroon-deep"><a href="/products/statuario-marble" class="underline text-maroon">Statuario Marble</a></td><td class="p-3">Bright white with classic grey veins</td><td class="p-3">Carrara, Tuscany, Italy</td></tr>
+            <tr><td class="p-3 font-medium text-maroon-deep"><a href="/products/golden-statuario-marble" class="underline text-maroon">Golden Statuario Marble</a></td><td class="p-3">White base with warm golden-amber veins</td><td class="p-3">Italy</td></tr>
+            <tr><td class="p-3 font-medium text-maroon-deep"><a href="/products/statuario-rb4384-marble" class="underline text-maroon">Statuario (RB-4384)</a></td><td class="p-3">Crisp white numbered lot</td><td class="p-3">Carrara, Tuscany, Italy</td></tr>
+            <tr><td class="p-3 font-medium text-maroon-deep"><a href="/products/statuario-rb599a-marble" class="underline text-maroon">Statuario (RB-599A)</a></td><td class="p-3">Sculptural white numbered lot</td><td class="p-3">Carrara, Tuscany, Italy</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Practical Specification Tips</h2>
       <p>Use the fullscreen <strong>Slab Inspector</strong> on each lot page to inspect exact surface tone and vein texture, and open consecutive lots in the <a href="/book-match" class="underline text-maroon font-medium">Book Match Studio</a> to visualize feature walls. When pairing white Statuario flooring with warm brass or timber millwork, Golden Statuario introduces cohesive warmth; for minimalist monochrome spaces, classic grey-veined Statuario maintains crisp restraint.</p>
     `,
   },
@@ -334,6 +359,7 @@ export const BLOG_POSTS: BlogPost[] = [
     id: "b8",
     slug: "semi-precious-stone-slabs-for-international-architects-and-export",
     title: "Sourcing Semi-Precious Stone Slabs from India for International Projects",
+    seoTitle: "Semi-Precious Stone Slabs Export Guide",
     excerpt:
       "A clear workflow for overseas architects, hospitality designers, and stone buyers evaluating order-basis semi-precious gemstone slabs remotely with INTIOSS.",
     category: "International Trade",
@@ -364,7 +390,24 @@ export const BLOG_POSTS: BlogPost[] = [
     contentHtml: `
       <p>India is a globally recognized center for artisanal semi-precious stone slab assembly. For international architects, boutique hospitality groups, and trade buyers sourcing from the UAE, USA, UK, Europe, Saudi Arabia, Qatar, Singapore, or Australia, clear visual documentation and reliable specification workflows are essential.</p>
 
-      <h3>A Four-Step Remote Specification Workflow</h3>
+      <h2>A Four-Step Remote Specification Workflow</h2>
+      <div class="overflow-x-auto my-6">
+        <table class="w-full min-w-[500px] border-collapse border border-gold/35 bg-white text-xs sm:text-sm font-jost">
+          <thead>
+            <tr class="bg-[#FAF7F2] text-maroon-deep font-montserrat text-[11px] uppercase tracking-wider border-b border-gold/35">
+              <th class="p-3 text-left font-semibold">Step</th>
+              <th class="p-3 text-left font-semibold">Action</th>
+              <th class="p-3 text-left font-semibold">Online Tool</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200">
+            <tr><td class="p-3 font-medium text-maroon-deep">1. Shortlist</td><td class="p-3">Filter by gemstone family &amp; color</td><td class="p-3"><a href="/collections/semi-precious-stone-slabs" class="underline text-maroon">Semi-Precious Collection</a></td></tr>
+            <tr><td class="p-3 font-medium text-maroon-deep">2. Verify Light</td><td class="p-3">Compare Light ON vs Light OFF</td><td class="p-3"><a href="/collections/backlit-stone-slabs" class="underline text-maroon">Backlit Collection</a></td></tr>
+            <tr><td class="p-3 font-medium text-maroon-deep">3. Preview Layout</td><td class="p-3">Export 2-slab or 4-slab dry-lay PNG</td><td class="p-3"><a href="/book-match" class="underline text-maroon">Book Match Studio</a></td></tr>
+            <tr><td class="p-3 font-medium text-maroon-deep">4. Enquire</td><td class="p-3">Share drawings &amp; destination city</td><td class="p-3"><a href="/international-export" class="underline text-maroon">Export Desk</a></td></tr>
+          </tbody>
+        </table>
+      </div>
       <p><strong>1. Shortlist by family &amp; color:</strong> Filter our <a href="/collections/semi-precious-stone-slabs" class="underline text-maroon font-medium">45 semi-precious surfaces</a> across Agate, Amethyst, Crystal, Gemstones, Jasper, Tiger Eye, Mother of Pearl, and Petrified Wood.</p>
       <p><strong>2. Verify lighting behavior:</strong> Check whether your chosen surface is opaque or Backlit Ready—toggle Light ON / OFF on eligible stones such as <a href="/products/amethyst" class="underline text-maroon font-medium">Amethyst</a> and <a href="/products/ruby-agate" class="underline text-maroon font-medium">Ruby Agate</a>.</p>
       <p><strong>3. Export digital layouts:</strong> Preview 2-slab or 4-slab compositions in the <a href="/book-match" class="underline text-maroon font-medium">Book Match Studio</a> and attach dry-lay PNGs to your design presentation.</p>
@@ -375,6 +418,7 @@ export const BLOG_POSTS: BlogPost[] = [
     id: "b9",
     slug: "selecting-beige-and-neutral-marble-alaska-beige-guide",
     title: "Selecting Beige & Neutral Marble: How to Compare Warm Lots Like Alaska Beige & Burberry Beige",
+    seoTitle: "Alaska Beige & Warm Neutral Marble Guide",
     excerpt:
       "Warm neutral marble anchors tranquil residences and hospitality interiors. Here is how to evaluate subtle shade, vein movement, and lot numbers across beige collections.",
     category: "Collection Guide",
@@ -405,7 +449,23 @@ export const BLOG_POSTS: BlogPost[] = [
     contentHtml: `
       <p>Warm neutral stone provides an enduring architectural canvas that pairs naturally with oak, walnut, brushed brass, linen upholstery, and lime-plaster walls. Unlike dramatic white-and-black veining, beige marble creates quiet continuity across open-plan residences and luxury corridors.</p>
 
-      <h3>Comparing Individual Lots in the Same Family</h3>
+      <h2>Comparing Individual Lots in the Same Family</h2>
+      <div class="overflow-x-auto my-6">
+        <table class="w-full min-w-[480px] border-collapse border border-gold/35 bg-white text-xs sm:text-sm font-jost">
+          <thead>
+            <tr class="bg-[#FAF7F2] text-maroon-deep font-montserrat text-[11px] uppercase tracking-wider border-b border-gold/35">
+              <th class="p-3 text-left font-semibold">Series</th>
+              <th class="p-3 text-left font-semibold">Thickness</th>
+              <th class="p-3 text-left font-semibold">Explore</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200">
+            <tr><td class="p-3 font-medium text-maroon-deep">Alaska Beige (12 lots)</td><td class="p-3">16mm</td><td class="p-3"><a href="/collections/alaska-beige-marble" class="underline text-maroon">All 12 Lots</a></td></tr>
+            <tr><td class="p-3 font-medium text-maroon-deep">Burberry Beige (SH-22233)</td><td class="p-3">16mm</td><td class="p-3"><a href="/products/burberry-beige-sh-22233" class="underline text-maroon">View Slab</a></td></tr>
+            <tr><td class="p-3 font-medium text-maroon-deep">White Travertine</td><td class="p-3">18mm</td><td class="p-3"><a href="/products/white-travertine" class="underline text-maroon">View Slab</a></td></tr>
+          </tbody>
+        </table>
+      </div>
       <p>Within our <a href="/collections/alaska-beige-marble" class="underline text-maroon font-medium">Alaska Beige Marble Collection</a>, all 12 numbered Turkish lots—such as <a href="/products/alaska-beige-ils-172" class="underline text-maroon font-medium">Alaska Beige (ILS-172)</a> and <a href="/products/alaska-beige-ils-329" class="underline text-maroon font-medium">Alaska Beige (ILS-329)</a>—are catalogued individually so you can compare exact shading, veining density, and slab dimensions.</p>
       <p>For slightly richer movement and layered taupe accents, designers also pair warm selections with <a href="/products/burberry-beige-sh-22233" class="underline text-maroon font-medium">Burberry Beige (SH-22233)</a> or linear sedimentary <a href="/products/white-travertine" class="underline text-maroon font-medium">White Travertine</a>.</p>
     `,
@@ -414,6 +474,7 @@ export const BLOG_POSTS: BlogPost[] = [
     id: "b10",
     slug: "choosing-stone-slab-thickness-16mm-18mm-20mm-and-order-basis",
     title: "Choosing Stone Slab Thickness: 16mm, 18mm, 20mm & Order-Basis Specifications",
+    seoTitle: "Stone Slab Thickness: 16mm, 18mm & 20mm",
     excerpt:
       "A clear reference explaining the slab thicknesses published across the INTIOSS catalog and how thickness aligns with architectural planning and fabrication.",
     category: "Architectural Guide",
@@ -444,7 +505,7 @@ export const BLOG_POSTS: BlogPost[] = [
     contentHtml: `
       <p>Every natural stone lot in the INTIOSS catalog lists its exact supplied thickness—allowing architects, contractors, and fabricators to plan floor buildup heights, wall cladding framing, mitered edges, and stone counter overhangs accurately from the start.</p>
 
-      <h3>Thickness Overview in the INTIOSS Catalog</h3>
+      <h2>Thickness Overview in the INTIOSS Catalog</h2>
       <div class="overflow-x-auto my-6">
         <table class="w-full min-w-[480px] border-collapse border border-gold/35 bg-white text-xs sm:text-sm font-jost">
           <thead>
@@ -486,6 +547,7 @@ export const BLOG_POSTS: BlogPost[] = [
     id: "b11",
     slug: "planning-a-private-stone-viewing-mumbai-silvassa-kishangarh",
     title: "Planning a Private Stone Viewing: Mumbai, Silvassa & Kishangarh Appointment Guide",
+    seoTitle: "Private Stone Viewing: Mumbai & Kishangarh",
     excerpt:
       "Prepare your visit to the Quality Marble Stockyard in Mumbai, the Silvassa processing factory, or a semi-precious stone viewing in Kishangarh.",
     category: "Showroom & Advisory",
@@ -516,7 +578,7 @@ export const BLOG_POSTS: BlogPost[] = [
     contentHtml: `
       <p>While digital tools—such as full-slab photography, Light ON / OFF toggles, and the <a href="/book-match" class="underline text-maroon font-medium">Book Match Studio</a>—help narrow your shortlist quickly, inspecting physical slabs helps confirm subtle veining, texture, and sheen firsthand.</p>
 
-      <h3>Choose the Right Hub for Your Visit</h3>
+      <h2>Choose the Right Hub for Your Visit</h2>
       <div class="overflow-x-auto my-6">
         <table class="w-full min-w-[540px] border-collapse border border-gold/35 bg-white text-xs sm:text-sm font-jost">
           <thead>

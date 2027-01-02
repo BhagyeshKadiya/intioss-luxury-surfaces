@@ -62,18 +62,29 @@ export function GET() {
   }));
 
   const productEntries: SitemapEntry[] = PRODUCTS.map((product) => {
-    const rawImages = [
+    const offImages = [
       product.primaryImage,
       ...(product.galleryImages || []),
-      ...Object.values(product.backlight?.onImages || {}),
     ].filter(Boolean);
+    const onImageSet = new Set(Object.values(product.backlight?.onImages || {}).filter(Boolean));
+    const rawImages = [...offImages, ...Array.from(onImageSet)];
+    const material = product.subCategory || product.category;
+    const originPart =
+      product.origin && !/exotic quarry/i.test(product.origin)
+        ? ` (${product.origin})`
+        : "";
+    const backlitTag = product.backlight?.enabled ? "Backlit " : "";
 
-    const uniqueImages = Array.from(new Set(rawImages)).map((img) => ({
-      loc: toAbsoluteUrl(img),
-      title: product.galleryTitles?.[img]
+    const uniqueImages = Array.from(new Set(rawImages)).map((img) => {
+      const baseTitle = product.galleryTitles?.[img]
         ? `${product.name} — ${product.galleryTitles[img]}`
-        : product.name,
-    }));
+        : `${product.name} — ${backlitTag}${material} Slab${originPart}`;
+      const lightNote = onImageSet.has(img) ? " (Light ON)" : "";
+      return {
+        loc: toAbsoluteUrl(img),
+        title: `${baseTitle}${lightNote} | INTIOSS`,
+      };
+    });
 
     return {
       loc: `${BASE_URL}/products/${product.slug}`,

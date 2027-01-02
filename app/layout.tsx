@@ -12,12 +12,11 @@ import { ContentSecurityShield } from "@/components/security/ContentSecurityShie
 export const metadata: Metadata = {
   metadataBase: new URL("https://intioss.com"),
   title: {
-    default:
-      "INTIOSS Luxury Surfaces | Imported Marble, Quartzite & Semi-Precious Stone Slabs",
-    template: "%s | INTIOSS Luxury Surfaces",
+    default: "INTIOSS | Imported Marble, Quartzite & Semi-Precious Slabs",
+    template: "%s | INTIOSS",
   },
   description:
-    "The luxury stone brand of INTIOSS Luxury Surfaces and group companies Quality Marble, Marmo Granite International, and Gandhi Civil Decor. Curating rare Italian marble, semi-precious gemstones, onyx, and architectural surfaces across Mumbai, Silvassa, and Kishangarh.",
+    "Curators of rare Italian marble, exotic quartzite, and backlit semi-precious stone slabs across Mumbai, Silvassa, Kishangarh, and global projects.",
   keywords: [
     "Italian Marble Mumbai",
     "Luxury Surfaces Silvassa",
@@ -30,9 +29,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "INTIOSS Luxury Surfaces" }],
   openGraph: {
-    title: "INTIOSS Luxury Surfaces | Imported Marble, Quartzite & Semi-Precious Stone Slabs",
+    title: "INTIOSS | Imported Marble, Quartzite & Semi-Precious Slabs",
     description:
-      "Rare Italian marble, exotic quartzite, semi-precious gemstones, and architectural surfaces across Mumbai, Silvassa, Kishangarh, India, and international projects.",
+      "Rare Italian marble, exotic quartzite, and backlit semi-precious stone slabs across Mumbai, Silvassa, Kishangarh, and international projects.",
     url: "https://intioss.com",
     siteName: "INTIOSS Luxury Surfaces",
     locale: "en_IN",
@@ -49,9 +48,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "INTIOSS Luxury Surfaces | Imported Marble, Quartzite & Semi-Precious Stone Slabs",
+    title: "INTIOSS | Imported Marble, Quartzite & Semi-Precious Slabs",
     description:
-      "Curators of rare imported marble, exotic quartzite, semi-precious gemstones, and bespoke architectural stone surfaces for India and international projects.",
+      "Rare imported marble, exotic quartzite, and semi-precious stone slabs for India and international architectural projects.",
     images: ["/hero/Intioss_Golden-Statuario_Living-Room-Flooring_03.webp"],
   },
   robots: {

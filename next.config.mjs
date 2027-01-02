@@ -33,6 +33,21 @@ const nextConfig = {
   headers: async () => [
     {
       source: '/:path*',
+      has: [
+        {
+          type: 'host',
+          value: '(?<host>.*\\.vercel\\.app)',
+        },
+      ],
+      headers: [
+        {
+          key: 'X-Robots-Tag',
+          value: 'noindex, nofollow',
+        },
+      ],
+    },
+    {
+      source: '/:path*',
       headers: [
         {
           key: 'Strict-Transport-Security',

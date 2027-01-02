@@ -2724,6 +2724,7 @@ export const PRODUCTS: StoneProduct[] = [
     "id": "p-white-travertine-ils-9345",
     "slug": "white-travertine-ils-9345",
     "name": "White Travertine",
+    "seoTitle": "White Travertine (ILS-9345) — Turkish Travertine Slabs | INTIOSS",
     "category": "Natural Stones",
     "subCategory": "Travertine",
     "colorFamily": "White",
