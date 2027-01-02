@@ -190,4 +190,8 @@ export interface BlogPost {
   author: string;
   coverImage: string;
   contentHtml: string;
+  keywords?: string[];
+  faqs?: { question: string; answer: string }[];
+  relatedProductSlugs?: string[];
+  relatedCollectionSlugs?: string[];
 }
