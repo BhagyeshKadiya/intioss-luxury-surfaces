@@ -343,11 +343,25 @@ function tokenizeQuery(rawQuery: string): string[] {
   return meaningful.length > 0 ? meaningful : rawTokens;
 }
 
+const WORD_PREFIX_REGEX_CACHE = new Map<string, RegExp>();
+
+function getWordPrefixRegex(term: string): RegExp {
+  let re = WORD_PREFIX_REGEX_CACHE.get(term);
+  if (!re) {
+    re = new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(term)}`);
+    WORD_PREFIX_REGEX_CACHE.set(term, re);
+  }
+  return re;
+}
+
 function tokenMatchesText(text: string, variant: string): boolean {
   if (!variant || !text) return false;
-  if (text.includes(variant)) return true;
+  if (/\d/.test(variant)) {
+    return text.includes(variant);
+  }
+  if (getWordPrefixRegex(variant).test(text)) return true;
   if (variant.includes("-")) {
-    return text.includes(variant.replace(/-/g, " "));
+    return getWordPrefixRegex(variant.replace(/-/g, " ")).test(text);
   }
   return false;
 }
@@ -407,28 +421,39 @@ export function searchCatalogProducts(
     let score = 0;
 
     // Bonus for exact/prefix/phrase matches
+    const hasDigitInQuery = /\d/.test(normalizedQuery);
     if (item.name === normalizedQuery || item.slug === normalizedQuery) {
       score += 1000;
     } else if (item.name.startsWith(normalizedQuery)) {
       score += 500;
     } else if (
-      item.name.includes(normalizedQuery) ||
-      (compactQuery.length >= 2 && item.compactName.includes(compactQuery))
+      (hasDigitInQuery
+        ? item.name.includes(normalizedQuery)
+        : getWordPrefixRegex(normalizedQuery).test(item.name)) ||
+      (hasDigitInQuery && compactQuery.length >= 2 && item.compactName.includes(compactQuery))
     ) {
       score += 300;
     }
 
-    // Special compact phrase match (e.g., "ILS 172" -> "ils172")
-    const compactPhraseHit = compactQuery.length >= 3 && item.compactAll.includes(compactQuery);
+    // Special compact phrase match for lot/dimension/thickness codes (e.g., "ILS 172" -> "ils172")
+    const compactPhraseHit =
+      hasDigitInQuery && compactQuery.length >= 3 && item.compactAll.includes(compactQuery);
 
     for (const token of tokens) {
       const variants = getTokenVariants(token);
       const compactTok = compactText(token);
+      const hasDigitInTok = /\d/.test(compactTok);
       let matchedThisToken = false;
       let tokenBestScore = 0;
 
       for (const variant of variants) {
-        if (tokenMatchesText(item.name, variant) || (variant === token && compactTok.length >= 2 && item.compactName.includes(compactTok))) {
+        if (
+          tokenMatchesText(item.name, variant) ||
+          (variant === token &&
+            hasDigitInTok &&
+            compactTok.length >= 2 &&
+            item.compactName.includes(compactTok))
+        ) {
           matchedThisToken = true;
           let pts = 120;
           if (hasWholeWord(item.name, variant)) pts += 40;
